@@ -158,6 +158,7 @@ pub async fn run_inference_benchmark(
         warmup,
     })
     .await
+    .map_err(|error| error.to_string())
 }
 
 /// 获取系统信息（携带 Tauri 桌面壳版本号）

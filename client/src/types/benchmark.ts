@@ -9,8 +9,6 @@ export interface BenchmarkEnvironment {
   processor: string;
   cpu_count: number;
   onnxruntime: string;
-  onnxruntime_path: string;
-  models_dir: string;
 }
 
 export interface BenchmarkModelResult {
@@ -69,7 +67,6 @@ export interface BenchmarkReport {
   schema_version: number;
   tool: string;
   generated_at: string;
-  root: string;
   environment: BenchmarkEnvironment;
   options: {
     iterations: number;

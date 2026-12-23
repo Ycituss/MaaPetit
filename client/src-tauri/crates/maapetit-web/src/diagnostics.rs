@@ -72,7 +72,11 @@ pub(super) async fn inference_benchmark(
 ) -> impl IntoResponse {
     match maapetit_core::benchmark::run_inference_benchmark(request).await {
         Ok(report) => Json(report).into_response(),
-        Err(message) => (StatusCode::BAD_REQUEST, message).into_response(),
+        Err(error) => {
+            let status = StatusCode::from_u16(error.status_code())
+                .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+            (status, error.message().to_string()).into_response()
+        }
     }
 }
 

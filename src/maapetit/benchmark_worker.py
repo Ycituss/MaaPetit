@@ -128,7 +128,6 @@ class BackendReport:
 
 @dataclass(frozen=True)
 class BenchmarkReport:
-    root: Path
     environment: dict[str, Any]
     backends: tuple[BackendReport, ...]
     iterations: int
@@ -142,7 +141,6 @@ class BenchmarkReport:
             "schema_version": SCHEMA_VERSION,
             "tool": "maapetit.benchmark",
             "generated_at": self.generated_at,
-            "root": str(self.root),
             "environment": self.environment,
             "options": {
                 "iterations": self.iterations,
@@ -188,6 +186,16 @@ def grade_pond_vision(p50_ms: float) -> str:
         if p50_ms <= threshold:
             return grade
     return POND_SLOW_GRADE
+
+
+def _redact_paths(message: str, root: Path) -> str:
+    """Remove the host checkout/runtime path from messages exposed to clients."""
+    text = str(message)
+    raw = str(root)
+    variants = {raw, raw.replace("\\", "/"), raw.replace("/", "\\")}
+    for variant in sorted(filter(None, variants), key=len, reverse=True):
+        text = text.replace(variant, ".")
+    return text
 
 
 def _model_input(shape: tuple[int, ...]) -> Any:
@@ -248,7 +256,7 @@ def benchmark_model(
         )
 
     if not model_path.is_file():
-        return make_result(ok=False, error=f"找不到模型文件: {model_path}")
+        return make_result(ok=False, error=f"找不到模型文件: {spec.relative_path}")
     if iterations < 1:
         return make_result(ok=False, error="iterations 必须大于 0")
     if warmup < 0:
@@ -261,7 +269,7 @@ def benchmark_model(
 
     raw = model_path.read_bytes()
     if not raw:
-        return make_result(ok=False, error=f"模型文件为空: {model_path}")
+        return make_result(ok=False, error=f"模型文件为空: {spec.relative_path}")
 
     started = timer()
     session: Any = None
@@ -292,8 +300,9 @@ def benchmark_model(
             timings.append((timer() - tick) * 1000.0)
 
         stats = summarize_samples(timings)
-        actual_backend = f"ort:{getattr(session, 'backend_device', 'unknown')}"
-        device = str(getattr(session, "_device_label", "") or getattr(session, "backend_device", ""))
+        backend_device = str(getattr(session, "backend_device", "unknown") or "unknown")
+        actual_backend = f"ort:{backend_device}"
+        device = str(getattr(session, "device_label", "") or ("CPU" if backend_device == "cpu" else backend_device))
         return make_result(
             ok=True,
             load_ms=load_ms,
@@ -307,11 +316,11 @@ def benchmark_model(
             device=device,
             execution_provider=str(getattr(session, "execution_provider", "") or ""),
         )
-    except Exception as error:  # noqa: BLE001 - CLI reports failures per model
+    except Exception as error:  # noqa: BLE001 - host reports failures per model
         return make_result(
             ok=False,
             load_ms=max(0.0, (timer() - started) * 1000.0),
-            error=f"{type(error).__name__}: {error}",
+            error=f"{type(error).__name__}: {_redact_paths(str(error), root)}",
         )
     finally:
         if session is not None:
@@ -365,32 +374,7 @@ def _backend_warnings(backend: str, results: Sequence[ModelResult]) -> tuple[str
 def _find_onnxruntime_library(root: Path) -> Path | None:
     from maapetit.agent.ort_ctypes import find_onnxruntime_dll
 
-    configured = os.environ.get("MAAFW_BINARY_PATH", "").strip()
-    if configured:
-        found = find_onnxruntime_dll(Path(configured) / "onnxruntime_maa.dll") if os.name == "nt" else None
-        if found is None:
-            found = find_onnxruntime_dll()
-        if found is not None:
-            return found
-    maafw_dir = root / "maafw"
-    if os.name == "nt":
-        candidate = maafw_dir / "onnxruntime_maa.dll"
-        if candidate.is_file():
-            return candidate
-    elif sys.platform == "darwin":
-        for name in ("libonnxruntime_maa.dylib", "libonnxruntime.dylib"):
-            candidate = maafw_dir / name
-            if candidate.is_file():
-                return candidate
-        for candidate in sorted(maafw_dir.glob("libonnxruntime.*.dylib")):
-            if candidate.is_file():
-                return candidate
-    else:
-        for name in ("libonnxruntime_maa.so", "libonnxruntime.so.1", "libonnxruntime.so"):
-            candidate = maafw_dir / name
-            if candidate.is_file():
-                return candidate
-    return find_onnxruntime_dll()
+    return find_onnxruntime_dll(root=root)
 
 
 @contextmanager
@@ -458,8 +442,6 @@ def _environment_info(root: Path, dll_path: Path | None) -> dict[str, Any]:
         "processor": _cpu_name(),
         "cpu_count": os.cpu_count() or 0,
         "onnxruntime": ort_version,
-        "onnxruntime_path": str(dll_path) if dll_path is not None else "",
-        "models_dir": str(root / "resource" / "model"),
     }
 
 
@@ -535,7 +517,6 @@ def run_benchmark(
             )
 
     return BenchmarkReport(
-        root=resolved_root,
         environment=_environment_info(resolved_root, resolved_dll),
         backends=tuple(reports),
         iterations=iterations,
@@ -572,7 +553,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             backends=backends,
         )
     except Exception as error:  # noqa: BLE001 - host reports failures to the UI
-        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        message = _redact_paths(f"{type(error).__name__}: {error}", args.root.expanduser().resolve())
+        print(message, file=sys.stderr)
         return 1
     print(json.dumps(report.to_dict(), ensure_ascii=False))
     return 0

@@ -97,7 +97,11 @@ def _onnxruntime_library_names() -> tuple[str, ...]:
     return ("libonnxruntime_maa.so", "libonnxruntime.so.1", "libonnxruntime.so")
 
 
-def find_onnxruntime_dll(explicit_path: str | Path | None = None) -> Path | None:
+def find_onnxruntime_dll(
+    explicit_path: str | Path | None = None,
+    *,
+    root: str | Path | None = None,
+) -> Path | None:
     """Locate MaaFramework's bundled ONNX Runtime shared library."""
     names = _onnxruntime_library_names()
     candidates: list[Path] = []
@@ -108,10 +112,13 @@ def find_onnxruntime_dll(explicit_path: str | Path | None = None) -> Path | None
         env_dir = os.environ.get("MAAFW_BINARY_PATH")
         if env_dir:
             directories.append(Path(env_dir))
-        from maapetit.paths import app_root
+        if root is not None:
+            directories.append(Path(root) / "maafw")
+        else:
+            from maapetit.paths import app_root
 
-        repo_root = app_root()
-        directories.append(repo_root / "maafw")
+            repo_root = app_root()
+            directories.append(repo_root / "maafw")
         directories.append(Path.cwd() / "maafw")
         try:
             py_parent_root = Path(sys.executable).resolve().parents[1]
@@ -514,8 +521,7 @@ class OrtCtypesSession:
             return
         if not self._dml_requested:
             return
-        device = "CPU" if self.backend_device == "cpu" else self._device_label
-        _log_device(self.model_id, self._selection, f"{device}（ORT {self._rt.version}）")
+        _log_device(self.model_id, self._selection, f"{self.device_label}（ORT {self._rt.version}）")
 
     def _create_session(self, model_bytes: bytes, dml_devices: list[int], *, use_coreml: bool = False) -> None:
         runtime = self._rt
@@ -631,6 +637,15 @@ class OrtCtypesSession:
         # Wait for a concurrent CPU rebuild before deciding to replace the cache entry.
         with self._lock:
             return not self._closed
+
+    @property
+    def device_label(self) -> str:
+        """User-facing device label that stays accurate after a CPU fallback."""
+        if self.backend_device == "cpu":
+            return "CPU"
+        if self.backend_device == "closed":
+            return "Closed"
+        return self._device_label
 
     def run(self, blob: Frame, *, record: bool = True) -> F32Array:
         """Serialize inference, session replacement and one retry of the same frame."""

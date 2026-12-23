@@ -21,6 +21,8 @@ import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { runInferenceBenchmark } from '@/services/benchmarkService';
 import type {
   BenchmarkBackendReport,
+  BenchmarkComparisonItem,
+  BenchmarkEnvironment,
   BenchmarkModelResult,
   BenchmarkReport,
   InferenceBenchmarkBackend,
@@ -84,6 +86,332 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
+function EnvironmentGrid({ environment }: { environment: BenchmarkEnvironment }) {
+  const { t } = useTranslation();
+  const items = [
+    { label: t('benchmark.processor'), value: environment.processor || '—' },
+    { label: t('benchmark.cores'), value: String(environment.cpu_count || '—') },
+    { label: t('benchmark.onnxRuntime'), value: environment.onnxruntime || '—' },
+    { label: t('benchmark.appVersion'), value: environment.app_version || '—' },
+  ];
+  return (
+    <div className="mp-card">
+      <div className="mp-card-head">
+        <h3 className="mp-card-title flex items-center gap-2">
+          <Info className="h-4 w-4 text-accent" aria-hidden="true" />
+          {t('benchmark.environment')}
+        </h3>
+      </div>
+      <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item) => (
+          <div key={item.label} className="rounded-lg border border-border bg-bg-canvas px-3 py-2.5">
+            <div className="text-caption font-medium text-text-muted">{item.label}</div>
+            <div className="mt-0.5 break-words text-xs font-semibold text-text-primary">{item.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ModelLatencyTable({ models }: { models: BenchmarkModelResult[] }) {
+  const { t } = useTranslation();
+  if (models.length === 0) return null;
+  const maxP50 = Math.max(1, ...models.map((model) => model.p50_ms ?? 0));
+  const modelLabel = (model: BenchmarkModelResult) =>
+    t(`benchmark.models.${model.key}`, { defaultValue: model.label });
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <table className="w-full min-w-[760px] text-left text-xs">
+        <caption className="sr-only">{t('benchmark.perModel')}</caption>
+        <thead className="bg-bg-canvas/60 text-caption text-text-muted">
+          <tr>
+            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.model')}</th>
+            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.input')}</th>
+            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.backendCol')}</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.initMs')}</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.meanMs')}</th>
+            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.p50')}</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.p95')}</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.p99')}</th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.perSec')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {models.map((model) => {
+            const p50 = model.p50_ms ?? 0;
+            const backendName = (model.actual_backend || 'unknown').replace(/^ort:/, '');
+            return (
+              <tr key={model.key} className="align-middle">
+                <td className="px-3 py-2.5">
+                  <div className="font-medium text-text-primary">{modelLabel(model)}</div>
+                  <div className="font-mono text-micro text-text-muted">{model.key}</div>
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-text-secondary">
+                  {model.shape?.[2]}×{model.shape?.[3]}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5">
+                  <span className={clsx(
+                    'inline-flex rounded px-1.5 py-0.5 font-mono text-micro font-semibold',
+                    backendName.startsWith('dml') ? 'bg-accent/10 text-accent' : 'bg-bg-hover text-text-secondary',
+                  )}>
+                    {backendName}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.load_ms)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.mean_ms)}</td>
+                <td className="w-28 px-3 py-2.5">
+                  <div className="tabular-nums font-semibold text-text-primary">{formatMs(model.p50_ms)}</div>
+                  <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-bg-hover">
+                    <div
+                      className="h-full rounded-full bg-accent"
+                      style={{ width: `${Math.min(100, Math.max(3, (p50 / maxP50) * 100))}%` }}
+                    />
+                  </div>
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.p95_ms)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.p99_ms)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-primary">
+                  {p50 > 0 ? (1000 / p50).toFixed(1) : '—'}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function BackendResultCard({
+  entry,
+  thresholds,
+}: {
+  entry: BenchmarkBackendReport;
+  thresholds: typeof DEFAULT_THRESHOLDS;
+}) {
+  const { t } = useTranslation();
+  const summary = entry.summary;
+  const grade = gradeKey(summary);
+  const thresholdsForCard = summary.thresholds_ms ?? thresholds;
+  const successful = entry.models.filter((model) => model.ok);
+  const failed = entry.models.filter((model) => !model.ok);
+  const devices = Array.from(new Set(successful.map((model) => model.device).filter(Boolean))) as string[];
+  const modelLabel = (model: BenchmarkModelResult) =>
+    t(`benchmark.models.${model.key}`, { defaultValue: model.label });
+
+  const warnings = (() => {
+    if (entry.backend !== 'directml') return [];
+    const dml = successful.filter((model) => (model.actual_backend || '').startsWith('ort:dml'));
+    const cpu = successful.filter((model) => !(model.actual_backend || '').startsWith('ort:dml'));
+    if (successful.length > 0 && dml.length === 0) return [t('benchmark.directmlFallback')];
+    if (dml.length > 0 && cpu.length > 0) {
+      return [t('benchmark.directmlPartial', { models: cpu.map(modelLabel).join('、') })];
+    }
+    return [];
+  })();
+
+  const metricCards = [
+    summary.pond_vision_ms != null && {
+      key: 'pond',
+      title: t('benchmark.pondPass'),
+      hint: t('benchmark.pondPassHint'),
+      ms: summary.pond_vision_ms,
+      grade,
+    },
+    summary.coastal_vision_ms != null && {
+      key: 'coastal',
+      title: t('benchmark.coastalPass'),
+      hint: t('benchmark.coastalPassHint'),
+      ms: summary.coastal_vision_ms,
+    },
+  ].filter(Boolean) as {
+    key: string;
+    title: string;
+    hint: string;
+    ms: number;
+    grade?: InferenceGradeKey | null;
+  }[];
+
+  const isDirectML = entry.backend === 'directml';
+  return (
+    <div className="mp-card">
+      <div className="mp-card-head flex-wrap">
+        <h3 className="mp-card-title flex items-center gap-2">
+          {isDirectML
+            ? <Monitor className="h-4 w-4 text-accent" />
+            : <Cpu className="h-4 w-4 text-accent" />}
+          {isDirectML ? t('benchmark.backendDirectML') : t('benchmark.backendCpu')}
+        </h3>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {devices.map((device) => (
+            <span
+              key={device}
+              className="inline-flex max-w-full items-center rounded-md border border-border bg-bg-canvas px-2 py-1 text-caption font-medium text-text-secondary"
+            >
+              <span className="truncate">{device}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-4 p-4">
+        {warnings.map((warning) => (
+          <div
+            key={warning}
+            role="status"
+            className="flex items-start gap-2 rounded-lg border border-warning/35 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{warning}</span>
+          </div>
+        ))}
+
+        {metricCards.length > 0 && (
+          <div className={clsx('grid gap-3', metricCards.length > 1 && 'sm:grid-cols-2')}>
+            {metricCards.map((card) => {
+              const scaleMax = Math.max(thresholdsForCard.average, card.ms);
+              const width = Math.min(100, Math.max(2, (card.ms / scaleMax) * 100));
+              return (
+                <div key={card.key} className="rounded-lg border border-border bg-bg-canvas p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-text-primary">{card.title}</div>
+                      <div className="mt-0.5 text-caption leading-4 text-text-muted">{card.hint}</div>
+                    </div>
+                    {card.grade && (
+                      <span
+                        className={clsx(
+                          'inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-caption font-semibold',
+                          GRADE_BADGE[card.grade],
+                        )}
+                      >
+                        {t(`benchmark.grades.${card.grade}`)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary">
+                      {formatMs(card.ms)}
+                    </span>
+                    <span className="text-xs text-text-muted">ms</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-hover">
+                    <div
+                      className={clsx('h-full rounded-full transition-[width]', card.grade ? GRADE_BAR[card.grade] : 'bg-accent')}
+                      style={{ width: `${width}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {summary.pond_vision_ms != null && (
+          <p className="text-caption leading-4 text-text-muted">
+            {t('benchmark.gradeHint', {
+              excellent: thresholdsForCard.excellent,
+              good: thresholdsForCard.good,
+              average: thresholdsForCard.average,
+            })}
+          </p>
+        )}
+
+        <ModelLatencyTable models={successful} />
+
+        {failed.length > 0 && (
+          <div className="rounded-lg border border-warning/35 bg-warning/10 px-3 py-2.5 text-xs text-warning">
+            <div className="font-medium">{t('benchmark.failedModels')}</div>
+            <ul className="mt-1 space-y-1 text-text-secondary">
+              {failed.map((model) => (
+                <li key={model.key} className="break-words">
+                  <span className="font-medium text-text-primary">{modelLabel(model)}</span>
+                  {' · '}
+                  <span className="font-mono text-caption">{model.error || '—'}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {(summary.inland_v7_ms != null || summary.inland_v4_ms != null) && (
+          <div className="flex flex-wrap gap-2 text-caption text-text-muted">
+            {summary.inland_v7_ms != null && (
+              <span className="rounded-md border border-border bg-bg-canvas px-2 py-1">
+                v7 {formatMs(summary.inland_v7_ms)} ms
+              </span>
+            )}
+            {summary.inland_v4_ms != null && (
+              <span className="rounded-md border border-border bg-bg-canvas px-2 py-1">
+                v4 {formatMs(summary.inland_v4_ms)} ms
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ComparisonCard({ items }: { items: BenchmarkComparisonItem[] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mp-card">
+      <div className="mp-card-head">
+        <h3 className="mp-card-title flex items-center gap-2">
+          <Activity className="h-4 w-4 text-accent" aria-hidden="true" />
+          {t('benchmark.comparison')}
+        </h3>
+      </div>
+      <div className="overflow-x-auto p-4 pt-0">
+        <table className="mt-3 w-full min-w-[560px] text-left text-xs">
+          <caption className="sr-only">{t('benchmark.comparison')}</caption>
+          <thead className="text-caption text-text-muted">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.model')}</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.cpuP50')}</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.directmlP50')}</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.speedup')}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.verdict')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {items.map((item) => (
+              <tr key={item.key}>
+                <td className="px-3 py-2.5">
+                  <div className="font-medium text-text-primary">
+                    {t(`benchmark.models.${item.key}`, { defaultValue: item.label })}
+                  </div>
+                  <div className="font-mono text-micro text-text-muted">{item.key}</div>
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(item.cpu_p50_ms)} ms</td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(item.directml_p50_ms)} ms</td>
+                <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-text-primary">
+                  {item.speedup > 0 ? `${item.speedup.toFixed(2)}x` : '—'}
+                </td>
+                <td className="px-3 py-2.5">
+                  <span className={clsx(
+                    'inline-flex rounded-md border px-2 py-0.5 text-caption font-medium',
+                    item.faster === 'directml' && 'border-success/35 bg-success/10 text-success',
+                    item.faster === 'cpu' && 'border-warning/35 bg-warning/10 text-warning',
+                    item.faster === 'similar' && 'border-border bg-bg-canvas text-text-secondary',
+                  )}>
+                    {item.faster === 'directml'
+                      ? t('benchmark.fasterDirectML')
+                      : item.faster === 'cpu'
+                        ? t('benchmark.fasterCpu')
+                        : t('benchmark.fasterSimilar')}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export function BenchmarkSection() {
   const { t } = useTranslation();
   const { backendOS } = useAppStore(useShallow((state) => ({ backendOS: state.backendOS })));
@@ -112,9 +440,6 @@ export function BenchmarkSection() {
     return options;
   }, [t, windows]);
 
-  const modelLabel = (model: BenchmarkModelResult) =>
-    t(`benchmark.models.${model.key}`, { defaultValue: model.label });
-
   const run = async () => {
     if (loading) return;
     setLoading(true);
@@ -140,24 +465,6 @@ export function BenchmarkSection() {
       .map((key) => report.backends[key])
       .filter((entry): entry is BenchmarkBackendReport => Boolean(entry));
   }, [report]);
-
-  const backendTitle = (key: string) =>
-    key === 'directml' ? t('benchmark.backendDirectML') : t('benchmark.backendCpu');
-
-  const backendIcon = (key: string) =>
-    key === 'directml' ? <Monitor className="h-4 w-4 text-accent" /> : <Cpu className="h-4 w-4 text-accent" />;
-
-  const localizedWarnings = (entry: BenchmarkBackendReport): string[] => {
-    if (entry.backend !== 'directml') return [];
-    const ok = entry.models.filter((model) => model.ok);
-    const dml = ok.filter((model) => (model.actual_backend || '').startsWith('ort:dml'));
-    const cpu = ok.filter((model) => !(model.actual_backend || '').startsWith('ort:dml'));
-    if (ok.length > 0 && dml.length === 0) return [t('benchmark.directmlFallback')];
-    if (dml.length > 0 && cpu.length > 0) {
-      return [t('benchmark.directmlPartial', { models: cpu.map(modelLabel).join('、') })];
-    }
-    return [];
-  };
 
   const thresholds = reportEntries[0]?.summary.thresholds_ms ?? DEFAULT_THRESHOLDS;
   const runningLabel = t('benchmark.running');
@@ -274,295 +581,13 @@ export function BenchmarkSection() {
 
       {report && (
         <div className={clsx('space-y-4', loading && 'opacity-60')} aria-busy={loading || undefined}>
-          <div className="mp-card">
-            <div className="mp-card-head">
-              <h3 className="mp-card-title flex items-center gap-2">
-                <Info className="h-4 w-4 text-accent" aria-hidden="true" />
-                {t('benchmark.environment')}
-              </h3>
-            </div>
-            <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: t('benchmark.processor'), value: report.environment.processor || '—' },
-                { label: t('benchmark.cores'), value: String(report.environment.cpu_count || '—') },
-                { label: t('benchmark.onnxRuntime'), value: report.environment.onnxruntime || '—' },
-                { label: t('benchmark.appVersion'), value: report.environment.app_version || '—' },
-              ].map((item) => (
-                <div key={item.label} className="rounded-lg border border-border bg-bg-canvas px-3 py-2.5">
-                  <div className="text-caption font-medium text-text-muted">{item.label}</div>
-                  <div className="mt-0.5 break-words text-xs font-semibold text-text-primary">{item.value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {reportEntries.map((entry) => {
-            const summary = entry.summary;
-            const grade = gradeKey(summary);
-            const thresholdsForCard = summary.thresholds_ms ?? thresholds;
-            const successful = entry.models.filter((model) => model.ok);
-            const failed = entry.models.filter((model) => !model.ok);
-            const devices = Array.from(new Set(successful.map((model) => model.device).filter(Boolean))) as string[];
-            const maxP50 = Math.max(1, ...successful.map((model) => model.p50_ms ?? 0));
-            const warnings = localizedWarnings(entry);
-
-            const metricCards = [
-              summary.pond_vision_ms != null && {
-                key: 'pond',
-                title: t('benchmark.pondPass'),
-                hint: t('benchmark.pondPassHint'),
-                ms: summary.pond_vision_ms,
-                grade,
-              },
-              summary.coastal_vision_ms != null && {
-                key: 'coastal',
-                title: t('benchmark.coastalPass'),
-                hint: t('benchmark.coastalPassHint'),
-                ms: summary.coastal_vision_ms,
-              },
-            ].filter(Boolean) as {
-              key: string;
-              title: string;
-              hint: string;
-              ms: number;
-              grade?: InferenceGradeKey | null;
-            }[];
-
-            return (
-              <div key={entry.backend} className="mp-card">
-                <div className="mp-card-head flex-wrap">
-                  <h3 className="mp-card-title flex items-center gap-2">
-                    {backendIcon(entry.backend)}
-                    {backendTitle(entry.backend)}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {devices.map((device) => (
-                      <span
-                        key={device}
-                        className="inline-flex max-w-full items-center rounded-md border border-border bg-bg-canvas px-2 py-1 text-caption font-medium text-text-secondary"
-                      >
-                        <span className="truncate">{device}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-4 p-4">
-                  {warnings.map((warning) => (
-                    <div
-                      key={warning}
-                      role="status"
-                      className="flex items-start gap-2 rounded-lg border border-warning/35 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning"
-                    >
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{warning}</span>
-                    </div>
-                  ))}
-
-                  {metricCards.length > 0 && (
-                    <div className={clsx('grid gap-3', metricCards.length > 1 && 'sm:grid-cols-2')}>
-                      {metricCards.map((card) => {
-                        const scaleMax = Math.max(thresholdsForCard.average, card.ms);
-                        const width = Math.min(100, Math.max(2, (card.ms / scaleMax) * 100));
-                        return (
-                          <div key={card.key} className="rounded-lg border border-border bg-bg-canvas p-4">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="text-xs font-semibold text-text-primary">{card.title}</div>
-                                <div className="mt-0.5 text-caption leading-4 text-text-muted">{card.hint}</div>
-                              </div>
-                              {card.grade && (
-                                <span
-                                  className={clsx(
-                                    'inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-caption font-semibold',
-                                    GRADE_BADGE[card.grade],
-                                  )}
-                                >
-                                  {t(`benchmark.grades.${card.grade}`)}
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-3 flex items-baseline gap-1.5">
-                              <span className="text-2xl font-bold tabular-nums tracking-tight text-text-primary">
-                                {formatMs(card.ms)}
-                              </span>
-                              <span className="text-xs text-text-muted">ms</span>
-                            </div>
-                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-hover">
-                              <div
-                                className={clsx('h-full rounded-full transition-[width]', card.grade ? GRADE_BAR[card.grade] : 'bg-accent')}
-                                style={{ width: `${width}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {summary.pond_vision_ms != null && (
-                    <p className="text-caption leading-4 text-text-muted">
-                      {t('benchmark.gradeHint', {
-                        excellent: thresholdsForCard.excellent,
-                        good: thresholdsForCard.good,
-                        average: thresholdsForCard.average,
-                      })}
-                    </p>
-                  )}
-
-                  {successful.length > 0 && (
-                    <div className="overflow-x-auto rounded-lg border border-border">
-                      <table className="w-full min-w-[760px] text-left text-xs">
-                        <caption className="sr-only">{t('benchmark.perModel')}</caption>
-                        <thead className="bg-bg-canvas/60 text-caption text-text-muted">
-                          <tr>
-                            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.model')}</th>
-                            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.input')}</th>
-                            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.backendCol')}</th>
-                            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.initMs')}</th>
-                            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.meanMs')}</th>
-                            <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.p50')}</th>
-                            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.p95')}</th>
-                            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.p99')}</th>
-                            <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.perSec')}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {successful.map((model) => {
-                            const p50 = model.p50_ms ?? 0;
-                            const backendName = (model.actual_backend || 'unknown').replace(/^ort:/, '');
-                            return (
-                              <tr key={model.key} className="align-middle">
-                                <td className="px-3 py-2.5">
-                                  <div className="font-medium text-text-primary">{modelLabel(model)}</div>
-                                  <div className="font-mono text-micro text-text-muted">{model.key}</div>
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2.5 text-text-secondary">
-                                  {model.shape?.[2]}×{model.shape?.[3]}
-                                </td>
-                                <td className="whitespace-nowrap px-3 py-2.5">
-                                  <span className={clsx(
-                                    'inline-flex rounded px-1.5 py-0.5 font-mono text-micro font-semibold',
-                                    backendName.startsWith('dml') ? 'bg-accent/10 text-accent' : 'bg-bg-hover text-text-secondary',
-                                  )}>
-                                    {backendName}
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.load_ms)}</td>
-                                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.mean_ms)}</td>
-                                <td className="w-28 px-3 py-2.5">
-                                  <div className="tabular-nums font-semibold text-text-primary">{formatMs(model.p50_ms)}</div>
-                                  <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-bg-hover">
-                                    <div
-                                      className="h-full rounded-full bg-accent"
-                                      style={{ width: `${Math.min(100, Math.max(3, (p50 / maxP50) * 100))}%` }}
-                                    />
-                                  </div>
-                                </td>
-                                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.p95_ms)}</td>
-                                <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(model.p99_ms)}</td>
-                                <td className="px-3 py-2.5 text-right tabular-nums text-text-primary">
-                                  {p50 > 0 ? (1000 / p50).toFixed(1) : '—'}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
-                  {failed.length > 0 && (
-                    <div className="rounded-lg border border-warning/35 bg-warning/10 px-3 py-2.5 text-xs text-warning">
-                      <div className="font-medium">{t('benchmark.failedModels')}</div>
-                      <ul className="mt-1 space-y-1 text-text-secondary">
-                        {failed.map((model) => (
-                          <li key={model.key} className="break-words">
-                            <span className="font-medium text-text-primary">{modelLabel(model)}</span>
-                            {' · '}
-                            <span className="font-mono text-caption">{model.error || '—'}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {(summary.inland_v7_ms != null || summary.inland_v4_ms != null) && (
-                    <div className="flex flex-wrap gap-2 text-caption text-text-muted">
-                      {summary.inland_v7_ms != null && (
-                        <span className="rounded-md border border-border bg-bg-canvas px-2 py-1">
-                          v7 {formatMs(summary.inland_v7_ms)} ms
-                        </span>
-                      )}
-                      {summary.inland_v4_ms != null && (
-                        <span className="rounded-md border border-border bg-bg-canvas px-2 py-1">
-                          v4 {formatMs(summary.inland_v4_ms)} ms
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-
-          {report.comparison.length > 0 && (
-            <div className="mp-card">
-              <div className="mp-card-head">
-                <h3 className="mp-card-title flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-accent" aria-hidden="true" />
-                  {t('benchmark.comparison')}
-                </h3>
-              </div>
-              <div className="overflow-x-auto p-4 pt-0">
-                <table className="mt-3 w-full min-w-[560px] text-left text-xs">
-                  <caption className="sr-only">{t('benchmark.comparison')}</caption>
-                  <thead className="text-caption text-text-muted">
-                    <tr>
-                      <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.model')}</th>
-                      <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.cpuP50')}</th>
-                      <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.directmlP50')}</th>
-                      <th scope="col" className="px-3 py-2 text-right font-medium">{t('benchmark.speedup')}</th>
-                      <th scope="col" className="px-3 py-2 font-medium">{t('benchmark.verdict')}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {report.comparison.map((item) => (
-                      <tr key={item.key}>
-                        <td className="px-3 py-2.5">
-                          <div className="font-medium text-text-primary">
-                            {t(`benchmark.models.${item.key}`, { defaultValue: item.label })}
-                          </div>
-                          <div className="font-mono text-micro text-text-muted">{item.key}</div>
-                        </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(item.cpu_p50_ms)} ms</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{formatMs(item.directml_p50_ms)} ms</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-text-primary">
-                          {item.speedup > 0 ? `${item.speedup.toFixed(2)}x` : '—'}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span className={clsx(
-                            'inline-flex rounded-md border px-2 py-0.5 text-caption font-medium',
-                            item.faster === 'directml' && 'border-success/35 bg-success/10 text-success',
-                            item.faster === 'cpu' && 'border-warning/35 bg-warning/10 text-warning',
-                            item.faster === 'similar' && 'border-border bg-bg-canvas text-text-secondary',
-                          )}>
-                            {item.faster === 'directml'
-                              ? t('benchmark.fasterDirectML')
-                              : item.faster === 'cpu'
-                                ? t('benchmark.fasterCpu')
-                                : t('benchmark.fasterSimilar')}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+          <EnvironmentGrid environment={report.environment} />
+          {reportEntries.map((entry) => (
+            <BackendResultCard key={entry.backend} entry={entry} thresholds={thresholds} />
+          ))}
+          {report.comparison.length > 0 && <ComparisonCard items={report.comparison} />}
         </div>
       )}
     </section>
   );
 }
-

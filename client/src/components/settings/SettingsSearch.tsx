@@ -91,7 +91,8 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
       ...(!desktop || !debugBuild ? ['mirrorChyan.channel'] : []),
     ],
     benchmark: [
-      'benchmark.description', 'benchmark.backend', 'benchmark.backendCpu', 'benchmark.backendDirectML', 'benchmark.backendBoth',
+      'benchmark.description', 'benchmark.backend', 'benchmark.backendCpu',
+      ...(windows ? ['benchmark.backendDirectML', 'benchmark.backendBoth'] : []),
       'benchmark.iterations', 'benchmark.warmup', 'benchmark.run', 'benchmark.pondPass', 'benchmark.coastalPass',
       'benchmark.comparison', 'benchmark.disclaimer',
     ],

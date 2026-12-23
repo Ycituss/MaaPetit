@@ -28,7 +28,7 @@ class _FakeSession:
         self.run_seconds = run_seconds
         self.load_seconds = load_seconds
         self.backend_device = "cpu"
-        self._device_label = "cpu"
+        self.device_label = "CPU"
         self.execution_provider = "CPUExecutionProvider"
         self.fail_message = fail_message
         self.closed = False
@@ -126,6 +126,7 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
         self.assertAlmostEqual(result.load_ms, 100.0, places=3)
         self.assertAlmostEqual(result.p50_ms, 12.0, places=3)
         self.assertEqual(result.actual_backend, "ort:cpu")
+        self.assertEqual(result.device, "CPU")
         self.assertEqual(session.calls, 6)
         self.assertTrue(session.closed)
         self.assertEqual(captured["warmup_shape"], (1, 3, 16, 16))
@@ -141,6 +142,7 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
             )
             self.assertFalse(missing.ok)
             self.assertIn("找不到模型文件", missing.error or "")
+            self.assertNotIn(tmp, missing.error or "")
 
             root = self._make_root(tmp)
             bad = worker.benchmark_model(
@@ -169,7 +171,6 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
 
     def test_report_serializes_to_json_compatible_dict(self) -> None:
         report = worker.BenchmarkReport(
-            root=Path("."),
             environment={"app_version": "test", "python": "3.12"},
             backends=(),
             iterations=2,
@@ -182,6 +183,49 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["options"]["models"], ["reticle_cls"])
         self.assertEqual(payload["backends"], {})
+        self.assertNotIn("root", payload)
+        self.assertNotIn("onnxruntime_path", payload["environment"])
+        self.assertNotIn("models_dir", payload["environment"])
+
+    def test_environment_and_errors_never_expose_host_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = worker._environment_info(root, None)
+            self.assertNotIn("onnxruntime_path", env)
+            self.assertNotIn("models_dir", env)
+            text = f"failed at {root}/resource/model/demo.onnx"
+            redacted = worker._redact_paths(text, root)
+            self.assertNotIn(str(root), redacted)
+            self.assertIn("./resource/model/demo.onnx", redacted)
+
+    def test_fallback_session_reports_cpu_device_label(self) -> None:
+        class StaleLabelSession(_FakeSession):
+            def __init__(self, clock: _Clock) -> None:
+                super().__init__(clock)
+                self.backend_device = "cpu"
+                del self.device_label
+                self._device_label = "DirectML GPU 0 - Test GPU"
+
+        clock = _Clock()
+        session = StaleLabelSession(clock)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._make_root(tmp)
+            result = worker.benchmark_model(
+                self._spec(), root, backend="directml", iterations=1, warmup=0,
+                timer=clock, session_factory=lambda *a, **k: session,
+            )
+        self.assertTrue(result.ok, result.error)
+        self.assertEqual(result.actual_backend, "ort:cpu")
+        self.assertEqual(result.device, "CPU")
+
+    def test_find_onnxruntime_library_reuses_shared_lookup(self) -> None:
+        from unittest.mock import patch
+
+        with patch(
+            "maapetit.agent.ort_ctypes.find_onnxruntime_dll", return_value=Path("/tmp/ort.so"),
+        ) as finder:
+            self.assertEqual(worker._find_onnxruntime_library(Path("/tmp/root")), Path("/tmp/ort.so"))
+        finder.assert_called_once_with(root=Path("/tmp/root"))
 
 
 if __name__ == "__main__":

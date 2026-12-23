@@ -10,7 +10,6 @@ const report = {
   schema_version: 1,
   tool: 'maapetit.benchmark',
   generated_at: '2026-12-23T19:00:00+08:00',
-  root: 'C:/MaaPetit',
   environment: {
     app_version: '0.3.0-beta.4',
     python: '3.12.10',
@@ -18,8 +17,6 @@ const report = {
     processor: 'Test Ryzen CPU',
     cpu_count: 16,
     onnxruntime: '1.19.2',
-    onnxruntime_path: 'ort.dll',
-    models_dir: 'resource/model',
   },
   options: { iterations: 20, warmup: 3, models: ['fish_det', 'inland_seg_v7'] },
   backends: {

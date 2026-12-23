@@ -704,3 +704,27 @@ class TestDmlRuntimeFallback(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestOrtPublicDeviceLabel(unittest.TestCase):
+    def test_cpu_fallback_does_not_keep_stale_directml_label(self):
+        session = object.__new__(ort_ctypes.OrtCtypesSession)
+        session.backend_device = "cpu"
+        session._device_label = "DirectML GPU 0 - Test GPU"
+        self.assertEqual(session.device_label, "CPU")
+
+        session.backend_device = "dml:1"
+        session._device_label = "DirectML GPU 1 - Test GPU"
+        self.assertEqual(session.device_label, "DirectML GPU 1 - Test GPU")
+
+    def test_find_onnxruntime_dll_accepts_explicit_root(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            maafw = root / "maafw"
+            maafw.mkdir()
+            name = ort_ctypes._onnxruntime_library_names()[0]
+            dll = maafw / name
+            dll.write_bytes(b"placeholder")
+            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": ""}):
+                self.assertEqual(ort_ctypes.find_onnxruntime_dll(root=root), dll)
