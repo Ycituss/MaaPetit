@@ -46,6 +46,17 @@ Solutions for the most common startup, window capture, simulated input, HDR, fis
 - **Keep HUD overlays closed**: Before pressing `Z`, MaaPetit checks that no tool is mid-use and no map, dialogue, or popup covers the HUD so `Z` inputs are never swallowed.
 - **Batch-cook easy rations**: Open **Cooking Recipe Workbench**, turn on **Normal Ingredients Only** under **Advanced filters** on the Recipes tab and sort by Strength to pick a dish that uses no rare ingredients, then batch-cook it with [Auto-Cooking](features/cooking.md).
 
+## How to Benchmark Local AI Inference Performance
+
+To check whether fishing, tree chopping, or dialogue recognition is limited by this machine's compute, open **Settings → Privacy, Data & System → Inference Benchmark** in the app; no game window or task is required:
+
+1. Choose a backend: `CPU`, `DirectML (GPU)`, or `Compare CPU & DirectML` (DirectML is Windows-only).
+2. Adjust timed runs and warmup runs as needed, then click **Run benchmark**. The first DirectML session may take tens of seconds to initialize.
+3. Results show initialization time, mean / P50 / P95 / P99 latency, and operations per second for fish detection, line/coastal/chop segmentation, and reticle classification, plus typical pond and coastal vision pass times with a reference grade. The comparison mode also lists each model's speedup and actual device.
+
+- The benchmark measures raw model inference only — no screen capture, OpenCV pre/post-processing, OCR, or key/bite waits — so the grade is not equal to in-game catch throughput. Run it once with the game closed and once with the game running to see CPU contention; if DirectML helps some models but hurts others, decide with the comparison measurements.
+- The last result is saved locally and remains visible when you reopen the settings page.
+
 ## Antivirus Alerts or Windows Smart App Control Blocks the Agent
 
 - MaaPetit is open-source under `AGPL-3.0-only`, with all source code and GitHub Actions release builds published in the official repository. Unsigned portable binaries and input-simulation libraries occasionally trigger heuristic false positives.

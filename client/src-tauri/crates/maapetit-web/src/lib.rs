@@ -781,6 +781,7 @@ protected_routes! {
     get "/ws" => socket::ws_upgrade,
     get "/system/locked" => diagnostics::locked,
     get "/system/directml-adapters" => diagnostics::directml_adapters,
+    post "/system/inference-benchmark" => diagnostics::inference_benchmark,
     post "/maa/save-draw" => diagnostics::draw,
     get "/logs" => logs::get_all_logs,
     get "/feedback-nodes" => logs::feedback_nodes,

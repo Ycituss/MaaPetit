@@ -146,6 +146,20 @@ pub async fn directml_adapters() -> Result<Vec<runtime::directml::DirectmlAdapte
     runtime::directml::directml_adapters().await
 }
 
+#[tauri::command]
+pub async fn run_inference_benchmark(
+    backend: Option<String>,
+    iterations: Option<u32>,
+    warmup: Option<u32>,
+) -> Result<serde_json::Value, String> {
+    runtime::benchmark::run_inference_benchmark(runtime::benchmark::InferenceBenchmarkRequest {
+        backend,
+        iterations,
+        warmup,
+    })
+    .await
+}
+
 /// 获取系统信息（携带 Tauri 桌面壳版本号）
 #[tauri::command]
 pub fn get_system_info() -> SystemInfo {

@@ -18,5 +18,6 @@ export { HotkeysPageSection } from './game/HotkeysPageSection';
 export { RemoteAccessSection } from './remote/RemoteAccessSection';
 export { PrivacySection } from './system/PrivacySection';
 export { LogsStorageSection } from './system/LogsStorageSection';
+export { BenchmarkSection } from './system/BenchmarkSection';
 export { BackupSection } from './system/BackupSection';
 export { NetworkSection } from './system/NetworkSection';

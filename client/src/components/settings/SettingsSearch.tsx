@@ -90,6 +90,11 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
       ...(desktop && !debugBuild ? ['silentUpdate.autoUpdate', 'mirrorChyan.checkUpdate'] : []),
       ...(!desktop || !debugBuild ? ['mirrorChyan.channel'] : []),
     ],
+    benchmark: [
+      'benchmark.description', 'benchmark.backend', 'benchmark.backendCpu', 'benchmark.backendDirectML', 'benchmark.backendBoth',
+      'benchmark.iterations', 'benchmark.warmup', 'benchmark.run', 'benchmark.pondPass', 'benchmark.coastalPass',
+      'benchmark.comparison', 'benchmark.disclaimer',
+    ],
     debug: [
       'debug.devMode', 'debug.saveDraw', 'settings.cards.envDiagnostics',
       'debug.maafwVersion', 'debug.systemInfo',
@@ -123,6 +128,7 @@ function buildIndex(pages: TocItem[], t: (key: string) => string, inSeason: bool
       }
       if (key === 'notification.qqFormat') aliases.push('QQ Markdown');
       if (key === 'debug.debugOverlayTitle') aliases.push(t('debug.island'), t('settings.fishingOverlayPlacementMode'));
+      if (key === 'benchmark.description') aliases.push('benchmark', 'GPU', 'CPU', 'DirectML', '性能测试');
       if (key === 'webserver.enabled') aliases.push(t('webserver.title'));
       if (option) aliases.push(option);
       entries.push({ key, text: [title, ...aliases].map(searchable).join('\n') });

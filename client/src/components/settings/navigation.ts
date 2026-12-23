@@ -16,6 +16,7 @@ export type SettingsNavIcon =
   | 'globe'
   | 'refresh'
   | 'terminal'
+  | 'gauge'
   | 'feedback'
   | 'info';
 
@@ -41,6 +42,7 @@ const pages: TocItem[] = [
   { id: 'backup', group: 'system', labelKey: 'settings.nav.backup', icon: 'archive' },
   { id: 'network', group: 'system', labelKey: 'settings.nav.network', icon: 'globe' },
   { id: 'update', group: 'system', labelKey: 'settings.nav.update', icon: 'refresh' },
+  { id: 'benchmark', group: 'system', labelKey: 'settings.nav.benchmark', icon: 'gauge' },
   { id: 'debug', group: 'system', labelKey: 'settings.nav.debug', icon: 'terminal' },
   { id: 'feedback', group: 'support', labelKey: 'feedback.title', icon: 'feedback' },
   { id: 'about', group: 'support', labelKey: 'about.title', icon: 'info' },
