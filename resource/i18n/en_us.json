@@ -805,5 +805,10 @@
   "option.SixCalibration_Debug.label": "Debug logging",
   "option.SixCalibration_Debug.description": "Show turns, landing markers, expected and actual positions, residual errors and rejected samples. Off by default.",
   "option.SixCalibration_Debug.case.Yes.label": "On",
-  "option.SixCalibration_Debug.case.No.label": "Off"
+  "option.SixCalibration_Debug.case.No.label": "Off",
+  "setting.fishing_vision.label": "Fishing Water Surface",
+  "option.FishingWaterSurface.label": "Current Water Surface",
+  "option.FishingWaterSurface.description": "Select the fish-shadow recognition weights for the current water surface. Default uses the built-in model; Sakura uses a dedicated 6-class model (single shadow, school, golden shadow, bobber, and aim rings). Restart the fishing task after changing this option.",
+  "option.FishingWaterSurface.case.Default": "Default",
+  "option.FishingWaterSurface.case.Sakura": "Sakura"
 }

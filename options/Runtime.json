@@ -7,7 +7,8 @@
     "MouseMotionSpeed",
     "DirectMLAcceleration",
     "NetworkReconnect",
-    "PlayerPositionCalibration"
+    "PlayerPositionCalibration",
+    "FishingWaterSurface"
   ],
   "setting": [
     {
@@ -17,6 +18,14 @@
         "GameDisplayProfile",
         "DirectMLAcceleration",
         "PlayerPositionCalibration"
+      ],
+      "default_expand": true
+    },
+    {
+      "name": "fishing_vision",
+      "label": "$setting.fishing_vision.label",
+      "option": [
+        "FishingWaterSurface"
       ],
       "default_expand": true
     },
@@ -350,6 +359,36 @@
             "MaaPetit_PlayerPositionCalibration": {
               "custom_action_param": {
                 "mode": "axis_intersection"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FishingWaterSurface": {
+      "type": "select",
+      "label": "$option.FishingWaterSurface.label",
+      "description": "$option.FishingWaterSurface.description",
+      "default_case": "Default",
+      "cases": [
+        {
+          "name": "Default",
+          "label": "$option.FishingWaterSurface.case.Default",
+          "pipeline_override": {
+            "MaaPetit_WaterSurface": {
+              "custom_action_param": {
+                "surface": "default"
+              }
+            }
+          }
+        },
+        {
+          "name": "Sakura",
+          "label": "$option.FishingWaterSurface.case.Sakura",
+          "pipeline_override": {
+            "MaaPetit_WaterSurface": {
+              "custom_action_param": {
+                "surface": "sakura"
               }
             }
           }

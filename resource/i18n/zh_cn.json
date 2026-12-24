@@ -805,5 +805,10 @@
   "option.SixCalibration_Debug.label": "调试日志（Debug）",
   "option.SixCalibration_Debug.description": "在日志栏显示转角、落点线型、目标和实测位置、复核误差以及样本舍弃原因。默认关闭。",
   "option.SixCalibration_Debug.case.Yes.label": "开启",
-  "option.SixCalibration_Debug.case.No.label": "关闭"
+  "option.SixCalibration_Debug.case.No.label": "关闭",
+  "setting.fishing_vision.label": "钓鱼水面识别",
+  "option.FishingWaterSurface.label": "当前水面类型",
+  "option.FishingWaterSurface.description": "按当前水面外观选择鱼影识别权重。默认水面使用内置模型；樱花水面使用专用 6 类模型（单鱼影、鱼群、金边鱼影、浮标与瞄准圈）。更改后请重新运行钓鱼任务。",
+  "option.FishingWaterSurface.case.Default": "默认水面",
+  "option.FishingWaterSurface.case.Sakura": "樱花水面"
 }

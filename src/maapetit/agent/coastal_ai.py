@@ -40,11 +40,15 @@ from maapetit.agent.time_budget import timed_fn
 
 
 FISH_MODEL_PATH = RESOURCE / "model" / "fish" / "fish_det.onnx"
+SAKURA_FISH_MODEL_PATH = RESOURCE / "model" / "fish" / "fish_det_sakura.onnx"
 COASTAL_SEG_MODEL_PATH = RESOURCE / "model" / "coastal" / "coastal_seg.onnx"
 RETICLE_CLS_MODEL_PATH = RESOURCE / "model" / "coastal" / "reticle_cls.onnx"
 
 _FISH_INPUT_W = 640
 _FISH_INPUT_H = 384
+_SAKURA_INPUT_SIZE = 960
+_WATER_SURFACE = "default"
+_WATER_SURFACE_LOCK = threading.Lock()
 _SEG_INPUT_W = 320
 _SEG_INPUT_H = 192
 _RETICLE_CROP_W = 192
@@ -206,19 +210,30 @@ def _net_backend_name(net: _OnnxNet | None) -> str:
 
 
 class FishDetectorAI:
-    """Thread-safe YOLOv8n ONNX fish & gold-fish detector (ORT CPU with `cv2.dnn` fallback)."""
+    """Thread-safe ONNX fish & gold-fish detector (ORT CPU with `cv2.dnn` fallback).
+
+    Default weights use YOLOv8n 640x384 with 2 classes (`fish`, `gold_fish`).
+    Sakura water surface uses a dedicated YOLO11n 960x960 6-class model:
+    `0: single_shadow`, `1: five_school`, `2: golden_shadow`, `3: bobber`,
+    `4: aim_ring_solid`, `5: aim_ring_dashed`. Only shadow classes are used here.
+    """
 
     def __init__(
         self,
-        model_path: Path = FISH_MODEL_PATH,
+        model_path: Path | None = None,
         *,
-        input_w: int = _FISH_INPUT_W,
-        input_h: int = _FISH_INPUT_H,
+        input_w: int | None = None,
+        input_h: int | None = None,
         prefer_ort: bool = True,
+        sakura: bool = False,
     ) -> None:
-        self.model_path = Path(model_path)
-        self.input_w = int(input_w)
-        self.input_h = int(input_h)
+        self.sakura = bool(sakura)
+        self.model_path = Path(model_path or (SAKURA_FISH_MODEL_PATH if self.sakura else FISH_MODEL_PATH))
+        self.input_w = int(input_w or (_SAKURA_INPUT_SIZE if self.sakura else _FISH_INPUT_W))
+        self.input_h = int(input_h or (_SAKURA_INPUT_SIZE if self.sakura else _FISH_INPUT_H))
+        self.class_ids: tuple[int, ...] = (0, 1, 2) if self.sakura else (0, 1)
+        self.fish_classes: tuple[int, ...] = (0, 1) if self.sakura else (0,)
+        self.gold_class: int = 2 if self.sakura else 1
         self._lock = threading.Lock()
         self._net = _load_onnx_net(
             self.model_path, prefer_ort=prefer_ort, warmup_shape=(1, 3, self.input_h, self.input_w),
@@ -290,8 +305,11 @@ class FishDetectorAI:
 
         boxes_xywh = out[:, :4]
         scores = out[:, 4:]
-        class_ids = np.argmax(scores, axis=1)
-        confs = scores[np.arange(scores.shape[0]), class_ids]
+        class_ids_cfg: tuple[int, ...] = getattr(self, "class_ids", (0, 1))
+        shadow_scores = scores[:, class_ids_cfg]
+        shadow_classes = np.argmax(shadow_scores, axis=1)
+        class_ids = np.asarray(class_ids_cfg)[shadow_classes]
+        confs = shadow_scores[np.arange(shadow_scores.shape[0]), shadow_classes]
 
         min_thr = float(min(conf_fish, conf_gold))
         keep = confs >= min_thr
@@ -332,7 +350,7 @@ class FishDetectorAI:
         for idx in np.asarray(idxs).reshape(-1):
             cls = int(class_ids[idx])
             conf = float(confs[idx])
-            is_gold = cls == 1
+            is_gold = cls == getattr(self, "gold_class", 1)
             if is_gold and conf < conf_gold:
                 continue
             if (not is_gold) and conf < conf_fish:
@@ -603,8 +621,23 @@ _SINGLETON_LOCK = threading.Lock()
 # Separate caches so changing the setting cannot reuse the other backend or
 # close a model that another task is still using.
 _FISH_DETECTORS: dict[DmlCacheKey, FishDetectorAI | None] = {}
+_FISH_DETECTORS_SAKURA: dict[DmlCacheKey, FishDetectorAI | None] = {}
 _COASTAL_SEGMENTERS: dict[DmlCacheKey, CoastalSegmenterAI | None] = {}
 _RETICLE_CLASSIFIERS: dict[DmlCacheKey, ReticleClassifierAI | None] = {}
+
+
+def set_water_surface(surface: str | None) -> str:
+    """Select the fish-shadow detector weights for the current water surface."""
+    global _WATER_SURFACE
+    mode = "sakura" if str(surface or "default").strip().lower() == "sakura" else "default"
+    with _WATER_SURFACE_LOCK:
+        _WATER_SURFACE = mode
+    return mode
+
+
+def get_water_surface() -> str:
+    with _WATER_SURFACE_LOCK:
+        return _WATER_SURFACE
 
 
 class _CachedModel(Protocol):
@@ -632,6 +665,8 @@ def _get_model[T: _CachedModel](cache: dict[DmlCacheKey, T | None], factory: Cal
 
 
 def get_fish_detector() -> FishDetectorAI | None:
+    if get_water_surface() == "sakura":
+        return _get_model(_FISH_DETECTORS_SAKURA, lambda: FishDetectorAI(sakura=True))
     return _get_model(_FISH_DETECTORS, FishDetectorAI)
 
 
@@ -646,8 +681,12 @@ def get_reticle_classifier() -> ReticleClassifierAI | None:
 def reset_ai_models() -> None:
     """Reset lazy singletons (useful in offline unit tests)."""
     with _SINGLETON_LOCK:
-        old = [*_FISH_DETECTORS.values(), *_COASTAL_SEGMENTERS.values(), *_RETICLE_CLASSIFIERS.values()]
+        old = [
+            *_FISH_DETECTORS.values(), *_FISH_DETECTORS_SAKURA.values(),
+            *_COASTAL_SEGMENTERS.values(), *_RETICLE_CLASSIFIERS.values(),
+        ]
         _FISH_DETECTORS.clear()
+        _FISH_DETECTORS_SAKURA.clear()
         _COASTAL_SEGMENTERS.clear()
         _RETICLE_CLASSIFIERS.clear()
     for model in old:

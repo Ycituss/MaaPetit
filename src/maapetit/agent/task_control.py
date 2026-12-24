@@ -171,6 +171,7 @@ class ForegroundSession:
         self.display_profile = display_profile(context)
         self.mouse_motion_speed = self._resolve_mouse_motion_speed()
         self.directml_enabled, self.directml_device = self._resolve_directml()
+        self.water_surface = self._resolve_water_surface()
         self.directml_logged: set[tuple[str, str]] = set()
         self._controller = None
         self._adapter: _WindowAdapter | ForegroundInput | None = None
@@ -427,6 +428,17 @@ class ForegroundSession:
             return params.get("enabled") is True, None if device == "auto" else ManualDevice(str(device))
         except Exception:
             return False, None
+
+    def _resolve_water_surface(self):
+        """`FishingWaterSurface` global option selects the fish-shadow detector weights."""
+        try:
+            surface = str(node_action_params(self.context, "MaaPetit_WaterSurface").get("surface")
+                          or "default").strip().lower()
+            from maapetit.agent import coastal_ai
+            return coastal_ai.set_water_surface(surface)
+        except Exception:
+            traceback.print_exc()
+            return "default"
 
     def _resolve_mouse_motion_speed(self):
         """`MouseMotionSpeed` global-option value, cached once (like `display_profile`) so

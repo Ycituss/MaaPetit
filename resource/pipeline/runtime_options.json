@@ -49,5 +49,13 @@
     "custom_action_param": {
       "mode": "image_recognition"
     }
+  },
+  "MaaPetit_WaterSurface": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "maapetit.feature_settings",
+    "custom_action_param": {
+      "surface": "default"
+    }
   }
 }

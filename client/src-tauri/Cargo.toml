@@ -70,7 +70,7 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-maapetit.36"
+version = "2.7.1-maapetit.36-yc-20261224-170316"
 
 [package]
 name = "mxu"
