@@ -17,14 +17,7 @@
       "option": [
         "GameDisplayProfile",
         "DirectMLAcceleration",
-        "PlayerPositionCalibration"
-      ],
-      "default_expand": true
-    },
-    {
-      "name": "fishing_vision",
-      "label": "$setting.fishing_vision.label",
-      "option": [
+        "PlayerPositionCalibration",
         "FishingWaterSurface"
       ],
       "default_expand": true
