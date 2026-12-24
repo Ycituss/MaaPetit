@@ -663,6 +663,7 @@ export interface AppSettings {
   webServerEnabled?: boolean; // Web 服务器是否启用（默认 false，重启生效）
   allowLanHttp?: boolean; // 已确认通过明文 HTTP 允许局域网访问（绑定 0.0.0.0，重启生效）
   webServerPort?: number; // Web 服务器监听端口（默认 12701，重启生效）
+  publicOrigin?: string; // 反向代理 / 隧道场景下的可信公网 Origin（如 https://maa.example.com；显式 "" 关闭且不回退环境变量，字段缺失才回退；重启生效）
   minimizeToTray?: boolean; // 关闭时最小化到托盘（默认 false）
   /** 没有任务时断开游戏窗口，开始任务时再连接（默认 true）：一直捕获画面会让游戏在显示鼠标的界面掉帧 */
   releaseWindowWhenIdle?: boolean;

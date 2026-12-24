@@ -73,8 +73,12 @@ type ConnectionStatusHandler = (connected: boolean) => void;
 // 内部状态
 // ============================================================================
 
+const HEARTBEAT_INTERVAL_MS = 3000;
+const HEARTBEAT_TIMEOUT_MS = 5000;
+
 let ws: WebSocket | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let reconnectDelay = 1000;
 let stopped = false;
 let active = false;
@@ -86,6 +90,7 @@ const harvestCommitHandlers = new Set<HarvestSessionCommitHandler>();
 const configChangedHandlers = new Set<ConfigChangedHandler>();
 const stateChangedHandlers = new Set<StateChangedHandler>();
 const connectionStatusHandlers = new Set<ConnectionStatusHandler>();
+const proxyUpgradeHandlers = new Set<(blocked: boolean) => void>();
 
 /** 当前是否处于已连接状态（用于去重通知） */
 let currentlyConnected = false;
@@ -93,6 +98,78 @@ let currentlyConnected = false;
 let hasEverConnected = false;
 /** 是否发生过一次意外断连（供晚注册的订阅者恢复当前断连态） */
 let hasUnexpectedDisconnect = false;
+/** 连续握手失败次数，用于区分后端断开与反代未透传 WebSocket 升级 */
+let failedAttempts = 0;
+/** 反向代理阻断 WebSocket 升级，但 HTTP 接口仍可用 */
+let proxyUpgradeBlocked = false;
+
+function notifyProxyUpgradeBlocked(blocked: boolean) {
+  if (proxyUpgradeBlocked === blocked) return;
+  proxyUpgradeBlocked = blocked;
+  for (const handler of [...proxyUpgradeHandlers]) {
+    try {
+      handler(blocked);
+    } catch (error) {
+      log.warn('WebSocket proxy-upgrade 订阅者执行异常:', error);
+    }
+  }
+}
+
+let heartbeatSeq = 0;
+let heartbeatInFlight = false;
+
+function stopHeartbeatPolling() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+  // Invalidate any in-flight response so it cannot overwrite a newer state.
+  heartbeatSeq += 1;
+  heartbeatInFlight = false;
+}
+
+/**
+ * Re-check HTTP reachability on every heartbeat while WS is down, so a proxy
+ * upgrade suppression is cleared as soon as HTTP becomes unreachable again.
+ * Requests are serialized with a sequence guard to prevent overlapping stale responses.
+ */
+function pollHttpReachability() {
+  if (currentlyConnected || stopped || typeof fetch === 'undefined') {
+    stopHeartbeatPolling();
+    return;
+  }
+  if (heartbeatInFlight) return;
+  const seq = ++heartbeatSeq;
+  heartbeatInFlight = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), HEARTBEAT_TIMEOUT_MS);
+  void fetch('/api/heartbeat', { cache: 'no-store', signal: controller.signal })
+    .then(response => {
+      if (seq !== heartbeatSeq || currentlyConnected || stopped) return;
+      if (response.ok && !hasEverConnected) {
+        log.warn('HTTP 可达但 WebSocket 升级失败：请确认反向代理完整透传 Connection/Upgrade 请求头');
+        notifyProxyUpgradeBlocked(true);
+      } else {
+        notifyProxyUpgradeBlocked(false);
+      }
+      if (response.status === 401) window.location.reload();
+    })
+    .catch(() => {
+      if (seq === heartbeatSeq && !currentlyConnected && !stopped) {
+        notifyProxyUpgradeBlocked(false);
+      }
+    })
+    .finally(() => {
+      clearTimeout(timeout);
+      if (seq === heartbeatSeq) heartbeatInFlight = false;
+    });
+}
+
+function startHeartbeatPolling() {
+  if (heartbeatTimer || stopped || typeof fetch === 'undefined') return;
+  pollHttpReachability();
+  heartbeatTimer = setInterval(pollHttpReachability, HEARTBEAT_INTERVAL_MS);
+}
 
 function safeInvoke<T extends unknown[]>(
   handlers: Set<(...args: T) => void>,
@@ -157,7 +234,10 @@ function onOpen(event: Event) {
   if (event.currentTarget !== ws) return;
 
   log.info('WebSocket 已连接');
+  stopHeartbeatPolling();
   reconnectDelay = 1000;
+  failedAttempts = 0;
+  notifyProxyUpgradeBlocked(false);
 
   if (hasEverConnected && !currentlyConnected) {
     log.info('后端恢复，刷新页面以重新同步状态');
@@ -177,14 +257,13 @@ function onClose(event: CloseEvent) {
   currentlyConnected = false;
   if (!stopped) {
     log.warn(`WebSocket 断开 (code=${event.code})，准备重连`);
+    failedAttempts += 1;
     const shouldForceNotify = !hasUnexpectedDisconnect;
     hasUnexpectedDisconnect = true;
     notifyConnectionStatus(false, shouldForceNotify);
     scheduleReconnect();
-    if (hasEverConnected && typeof fetch !== 'undefined') {
-      void fetch('/api/heartbeat', { cache: 'no-store' }).then(response => {
-        if (response.status === 401 && !currentlyConnected && !stopped) window.location.reload();
-      }).catch(() => { /* A host restart is handled by the reconnect timer. */ });
+    if (hasEverConnected || failedAttempts >= 2) {
+      startHeartbeatPolling();
     }
   }
 }
@@ -280,7 +359,10 @@ export function disconnect(): void {
   currentlyConnected = false;
   hasEverConnected = false;
   hasUnexpectedDisconnect = false;
+  stopHeartbeatPolling();
   reconnectDelay = 1000;
+  failedAttempts = 0;
+  notifyProxyUpgradeBlocked(false);
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -349,6 +431,22 @@ export function onConfigChanged(handler: ConfigChangedHandler): () => void {
 export function onStateChanged(handler: StateChangedHandler): () => void {
   stateChangedHandlers.add(handler);
   return () => stateChangedHandlers.delete(handler);
+}
+
+/**
+ * 订阅「HTTP 正常但反向代理未透传 WebSocket 升级」状态。
+ * 该场景下不应显示「与后端服务的连接已中断」提示，因为业务 API 仍可用。
+ */
+export function onProxyUpgradeBlocked(handler: (blocked: boolean) => void): () => void {
+  proxyUpgradeHandlers.add(handler);
+  if (proxyUpgradeBlocked) {
+    try {
+      handler(true);
+    } catch (error) {
+      log.warn('WebSocket proxy-upgrade 初始回放异常:', error);
+    }
+  }
+  return () => proxyUpgradeHandlers.delete(handler);
 }
 
 /** 订阅连接状态变更（connected: true/false），返回取消订阅函数 */

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   getAddressOptions,
   getEffectivePortDisplay,
+  getRuntimePublicAddress,
+  isPublicOriginPendingRestart,
+  normalizePublicOrigin,
   resolvePortInputCommit,
   type WebServerInfo,
 } from '@/features/settings/WebServerSection';
@@ -124,5 +127,100 @@ describe('Web server addresses', () => {
       nextPortEdited: false,
       needsRestart: false,
     });
+  });
+
+  it('shows only the running effective public origin and flags pending config separately', () => {
+    const runningInfo: WebServerInfo = {
+      ...info,
+      effectivePublicOrigin: null,
+      publicOriginSource: 'none',
+    };
+    expect(getRuntimePublicAddress(runningInfo)).toBeNull();
+    expect(getRuntimePublicAddress(null)).toBeNull();
+    expect(getRuntimePublicAddress({ ...runningInfo, effectivePublicOrigin: 'https://live.example.com' }))
+      .toBe('https://live.example.com');
+
+    // Configured but not restarted: must not be advertised as the current address.
+    expect(isPublicOriginPendingRestart({
+      configured: 'https://pending.example.com',
+      originConfigured: true,
+      invalid: false,
+      runtimeAddress: getRuntimePublicAddress(runningInfo),
+      info: runningInfo,
+    })).toBe(true);
+
+    // Config matches running value after restart: no pending flag.
+    const activeInfo: WebServerInfo = {
+      ...runningInfo,
+      effectivePublicOrigin: 'https://pending.example.com',
+      publicOriginSource: 'config',
+    };
+    expect(isPublicOriginPendingRestart({
+      configured: 'https://pending.example.com',
+      originConfigured: true,
+      invalid: false,
+      runtimeAddress: getRuntimePublicAddress(activeInfo),
+      info: activeInfo,
+    })).toBe(false);
+
+    // Legacy config absent + env fallback active: env pill explains the runtime value,
+    // not a pending restart.
+    const envInfo: WebServerInfo = {
+      ...runningInfo,
+      effectivePublicOrigin: 'https://env.example.com',
+      publicOriginSource: 'env',
+    };
+    expect(isPublicOriginPendingRestart({
+      configured: '',
+      originConfigured: false,
+      invalid: false,
+      runtimeAddress: getRuntimePublicAddress(envInfo),
+      info: envInfo,
+    })).toBe(false);
+
+    // Clicking "disable public trust (ignore env var)" writes an explicit empty marker;
+    // it is pending until restart clears the env-sourced runtime value.
+    expect(isPublicOriginPendingRestart({
+      configured: '',
+      originConfigured: true,
+      invalid: false,
+      runtimeAddress: getRuntimePublicAddress(envInfo),
+      info: envInfo,
+    })).toBe(true);
+  });
+
+  it('treats empty configured origin and disabled runtime as the same null state', () => {
+    expect(normalizePublicOrigin('')).toBeNull();
+    expect(normalizePublicOrigin('   ')).toBeNull();
+    expect(normalizePublicOrigin('not-a-url')).toBeNull();
+    expect(normalizePublicOrigin('https://*.example.com')).toBeNull();
+    expect(normalizePublicOrigin('http://127.0.0.1:12701')).toBeNull();
+    expect(normalizePublicOrigin('http://localhost:12701')).toBeNull();
+    expect(normalizePublicOrigin('http://[::1]:12701')).toBeNull();
+    // DNS root dots on special-purpose loopback hosts must not slip through.
+    expect(normalizePublicOrigin('https://localhost.')).toBeNull();
+    expect(normalizePublicOrigin('https://printer.localhost.')).toBeNull();
+    expect(normalizePublicOrigin('https://127.0.0.1.')).toBeNull();
+    expect(normalizePublicOrigin('https://[::1].')).toBeNull();
+    expect(normalizePublicOrigin('https://maa.example.com:443/')).toBe('https://maa.example.com');
+    expect(normalizePublicOrigin('https://maa.example.com:8443')).toBe('https://maa.example.com:8443');
+    // Trailing dot is a distinct browser Origin, never folded into the bare domain.
+    expect(normalizePublicOrigin('https://maa.example.com.')).toBe('https://maa.example.com.');
+    expect(normalizePublicOrigin('https://[2001:db8::1]')).toBe('https://[2001:db8::1]');
+
+    const disabledInfo: WebServerInfo = {
+      ...info,
+      effectivePublicOrigin: null,
+      publicOriginSource: 'none',
+    };
+    expect(getRuntimePublicAddress(disabledInfo)).toBeNull();
+    // Explicitly cleared + restarted: must NOT keep showing "pending restart".
+    expect(isPublicOriginPendingRestart({
+      configured: '',
+      originConfigured: true,
+      invalid: false,
+      runtimeAddress: getRuntimePublicAddress(disabledInfo),
+      info: disabledInfo,
+    })).toBe(false);
   });
 });

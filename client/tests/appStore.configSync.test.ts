@@ -297,6 +297,86 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     expect(edited.instances[1].tasks[1].enabledByController).toEqual({ win32_ctrl: false, other: false });
   });
 
+  it('persists publicOrigin when it is the only changed setting', async () => {
+    setTauriEnv(true);
+    const store = useAppStore.getState();
+    store.importConfig(makeConfig());
+    store.setConfigPersistenceReady(true);
+    await flushSaveConfigAsync();
+    h.saved.length = 0;
+
+    store.setPublicOrigin('https://maa.example.com');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(h.saved).toHaveLength(1);
+    expect((h.saved[0].config.settings as Record<string, unknown>).publicOrigin)
+      .toBe('https://maa.example.com');
+  });
+
+  it('keeps explicit empty publicOrigin on disk when cleared (no env fallback after restart)', async () => {
+    setTauriEnv(true);
+    const store = useAppStore.getState();
+    const base = makeConfig();
+    (base.settings as Record<string, unknown>).publicOrigin = 'https://maa.example.com';
+    store.importConfig(base);
+    store.setConfigPersistenceReady(true);
+    await flushSaveConfigAsync();
+    h.saved.length = 0;
+
+    store.setPublicOrigin('');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(h.saved).toHaveLength(1);
+    const savedSettings = h.saved.at(-1)!.config.settings as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(savedSettings, 'publicOrigin')).toBe(true);
+    expect(savedSettings.publicOrigin).toBe('');
+
+    // Reloading the saved config must preserve the explicit-clear marker.
+    store.importConfig(h.saved.at(-1)!.config as unknown as MxuConfig);
+    await flushSaveConfigAsync();
+    h.saved.length = 0;
+    store.setPublicOrigin('https://second.example.com');
+    await vi.advanceTimersByTimeAsync(600);
+    store.setPublicOrigin('');
+    await vi.advanceTimersByTimeAsync(600);
+    const latestSettings = h.saved.at(-1)!.config.settings as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(latestSettings, 'publicOrigin')).toBe(true);
+    expect(latestSettings.publicOrigin).toBe('');
+  });
+
+  it('omits publicOrigin for legacy configs that never declared the field', async () => {
+    setTauriEnv(true);
+    const store = useAppStore.getState();
+    store.importConfig(makeConfig());
+    store.setConfigPersistenceReady(true);
+    await flushSaveConfigAsync();
+    h.saved.length = 0;
+    store.setWebServerPort(12705);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(h.saved.length).toBeGreaterThan(0);
+    const savedSettings = h.saved.at(-1)!.config.settings as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(JSON.parse(JSON.stringify(savedSettings)), 'publicOrigin')).toBe(false);
+  });
+
+  it.each([null, true, 42, { origin: 'https://cfg.example.com' }])(
+    'treats invalid publicOrigin type %p as explicit close, not env fallback',
+    async (invalid) => {
+      setTauriEnv(true);
+      const store = useAppStore.getState();
+      const base = makeConfig();
+      (base.settings as Record<string, unknown>).publicOrigin = invalid;
+      store.importConfig(base);
+      store.setConfigPersistenceReady(true);
+      expect(useAppStore.getState().publicOrigin).toBe('');
+      expect(useAppStore.getState().publicOriginConfigured).toBe(true);
+      await flushSaveConfigAsync();
+      h.saved.length = 0;
+      store.setWebServerPort(12705);
+      await vi.advanceTimersByTimeAsync(600);
+      const savedSettings = h.saved.at(-1)!.config.settings as Record<string, unknown>;
+      expect(Object.prototype.hasOwnProperty.call(savedSettings, 'publicOrigin')).toBe(true);
+      expect(savedSettings.publicOrigin).toBe('');
+    },
+  );
+
   it.each([
     [undefined, 'toggle', true, false],
     ['', 'all', false, true],

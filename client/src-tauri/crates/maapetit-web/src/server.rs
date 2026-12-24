@@ -4,7 +4,7 @@ use std::io;
 use tokio::{net::TcpListener, task::JoinHandle};
 
 /// Listen preferences before resolving host-specific policy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebSettings {
     /// Desktop opt-in or daemon default.
     pub enabled: bool,
@@ -12,11 +12,51 @@ pub struct WebSettings {
     pub port: u16,
     /// Requested network scope.
     pub allow_lan: bool,
+    /// Optional trusted public origin behind a reverse proxy / tunnel.
+    pub public_origin: Option<String>,
+    /// Where the effective public origin came from: "config", "env" or "none".
+    pub public_origin_source: &'static str,
 }
+
+/// Normalize a configured public origin to the exact browser `Origin` form
+/// (`scheme://host[:port]`). Wildcards and loopback hosts are rejected so a
+/// public trust entry can never blur the local-management boundary or turn
+/// into a pattern match.
+pub fn parse_public_origin(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    if raw.is_empty() || raw.contains('*') {
+        return None;
+    }
+    let url = reqwest::Url::parse(raw).ok()?;
+    let host = url.host_str()?;
+    // A DNS root dot is significant for browser Origins (example.com != example.com.),
+    // so only the host classification strips it; the returned Origin stays exact.
+    let host_key = host.trim_end_matches('.');
+    if !matches!(url.scheme(), "http" | "https")
+        || host.is_empty()
+        || host.contains('*')
+        || is_loopback_host(host_key)
+        || host_key.starts_with("127.")
+        || host_key.eq_ignore_ascii_case("localhost")
+        || host_key.to_ascii_lowercase().ends_with(".localhost")
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return None;
+    }
+    // reqwest::Url strips the default port; keep the exact serialized Origin.
+    let origin = url.origin().ascii_serialization();
+    (origin != "null").then_some(origin)
+}
+
 impl WebSettings {
     /// Parse preferences shared by both hosts.
     pub fn desktop(config: &serde_json::Value) -> Self {
         let settings = &config["settings"];
+        let (public_origin, public_origin_source) = resolve_desktop_public_origin(settings);
         Self {
             enabled: settings["webServerEnabled"].as_bool().unwrap_or(false),
             port: settings["webServerPort"]
@@ -25,8 +65,38 @@ impl WebSettings {
                 .filter(|&v| v != 0)
                 .unwrap_or(DEFAULT_PORT),
             allow_lan: settings["allowLanHttp"].as_bool().unwrap_or(false),
+            public_origin,
+            public_origin_source,
         }
     }
+}
+
+/// Distinguish an explicit config value (including empty = disabled) from an
+/// absent field that may fall back to an injected `MAAPETIT_PUBLIC_ORIGIN` value.
+/// Keeping the environment input injectable avoids process-global env mutation in tests.
+pub(super) fn resolve_desktop_public_origin_with_env(
+    settings: &serde_json::Value,
+    env_origin: Option<&str>,
+) -> (Option<String>, &'static str) {
+    match settings.get("publicOrigin") {
+        // Only an absent field may fall back to the environment. Explicit empty strings
+        // and invalid types (null/bool/number/object) must keep public trust disabled.
+        Some(value) => match value.as_str().and_then(parse_public_origin) {
+            Some(origin) => (Some(origin), "config"),
+            None => (None, "none"),
+        },
+        None => match env_origin.and_then(parse_public_origin) {
+            Some(origin) => (Some(origin), "env"),
+            None => (None, "none"),
+        },
+    }
+}
+
+pub(super) fn resolve_desktop_public_origin(
+    settings: &serde_json::Value,
+) -> (Option<String>, &'static str) {
+    let env_value = std::env::var("MAAPETIT_PUBLIC_ORIGIN").ok();
+    resolve_desktop_public_origin_with_env(settings, env_value.as_deref())
 }
 
 /// A bound listener with a fully configured application.
@@ -36,6 +106,8 @@ pub struct WebServer {
     pub(super) listener: TcpListener,
     pub(super) router: Router,
     pub(super) address: SocketAddr,
+    public_origin: Option<String>,
+    public_origin_source: &'static str,
 }
 
 impl WebServer {
@@ -89,6 +161,8 @@ impl WebServer {
             aggregator,
             actual_port: address.port(),
             allow_lan_access: settings.allow_lan,
+            public_origin: settings.public_origin.clone(),
+            public_origin_source: settings.public_origin_source,
         });
         log::info!("Web server listening on {address}");
         Ok(Self {
@@ -97,6 +171,8 @@ impl WebServer {
             listener,
             router,
             address,
+            public_origin: settings.public_origin,
+            public_origin_source: settings.public_origin_source,
         })
     }
 
@@ -116,6 +192,8 @@ impl WebServer {
             address,
             task,
             sessions: self.sessions,
+            public_origin: self.public_origin,
+            public_origin_source: self.public_origin_source,
         }
     }
 }
@@ -128,8 +206,15 @@ pub struct ServerHandle {
     address: SocketAddr,
     /// Serving task retained until joined.
     task: JoinHandle<io::Result<()>>,
+    public_origin: Option<String>,
+    public_origin_source: &'static str,
 }
 impl ServerHandle {
+    /// Effective trusted public origin and its source ("config", "env", "none").
+    pub fn public_origin(&self) -> (Option<String>, &'static str) {
+        (self.public_origin.clone(), self.public_origin_source)
+    }
+
     /// A successful host-controlled installation requests an orderly relaunch.
     pub fn restart_requested(&self) -> impl std::future::Future<Output = ()> + Send + 'static {
         let restart = self.restart.clone();
@@ -152,7 +237,13 @@ impl ServerHandle {
         let port = self.address.port();
         eprintln!("MaaPetit Web: http://127.0.0.1:{port}/");
         if self.address.ip().is_unspecified() {
-            for address in web_server_info(self.listener()).lan_addresses {
+            for address in web_server_info(
+                self.listener(),
+                self.public_origin.clone(),
+                self.public_origin_source,
+            )
+            .lan_addresses
+            {
                 eprintln!(
                     "MaaPetit LAN: http://{}:{port}/ ({})",
                     address.ip, address.name
@@ -205,6 +296,103 @@ mod tests {
         assert!(WebSettings::desktop(&config).allow_lan);
     }
 
+    #[test]
+    fn desktop_reads_and_normalizes_public_origin() {
+        let config = serde_json::json!({"settings": {
+            "publicOrigin": "  https://maa.example.com:443/  "
+        }});
+        assert_eq!(
+            WebSettings::desktop(&config).public_origin.as_deref(),
+            Some("https://maa.example.com")
+        );
+    }
+
+    #[test]
+    fn parse_public_origin_rejects_invalid_values() {
+        for raw in [
+            "",
+            "maa.example.com",
+            "ftp://maa.example.com",
+            "https://maa.example.com/path",
+            "https://maa.example.com?x=1",
+            "https://user@maa.example.com",
+            "https://",
+            "https://*.example.com",
+            "https://maa.*.com",
+            "http://127.0.0.1:8443",
+            "http://127.0.0.2:12701",
+            "http://[::1]:12701",
+            "http://localhost:12701",
+            "http://localhost.:12701",
+            "http://printer.localhost:12701",
+            "http://printer.localhost.:12701",
+            "http://127.0.0.1.:12701",
+            "http://[::1].:12701",
+            "https://maa.example.com:99999",
+            "https://bad authority",
+        ] {
+            assert_eq!(parse_public_origin(raw), None, "should reject: {raw}");
+        }
+        assert_eq!(
+            parse_public_origin("https://maa.example.com:443").as_deref(),
+            Some("https://maa.example.com")
+        );
+        assert_eq!(
+            parse_public_origin("https://maa.example.com:8443").as_deref(),
+            Some("https://maa.example.com:8443")
+        );
+        assert_eq!(
+            parse_public_origin("https://maa.example.com.").as_deref(),
+            Some("https://maa.example.com.")
+        );
+        assert_eq!(
+            parse_public_origin("https://[2001:db8::1]").as_deref(),
+            Some("https://[2001:db8::1]")
+        );
+    }
+
+    #[test]
+    fn public_origin_distinguishes_explicit_clear_from_env_fallback() {
+        let env = Some("https://env.example.com");
+
+        // Explicit empty config disables public trust without env fallback.
+        let empty = serde_json::json!({"settings": {"publicOrigin": ""}});
+        assert_eq!(
+            resolve_desktop_public_origin_with_env(&empty["settings"], env),
+            (None, "none")
+        );
+        let config = serde_json::json!({"settings": {"publicOrigin": "https://cfg.example.com"}});
+        assert_eq!(
+            resolve_desktop_public_origin_with_env(&config["settings"], env),
+            (Some("https://cfg.example.com".to_owned()), "config")
+        );
+        // Absent config field falls back to the injected environment value.
+        let absent = serde_json::json!({"settings": {}});
+        assert_eq!(
+            resolve_desktop_public_origin_with_env(&absent["settings"], env),
+            (Some("https://env.example.com".to_owned()), "env")
+        );
+        assert_eq!(
+            resolve_desktop_public_origin_with_env(&absent["settings"], None),
+            (None, "none")
+        );
+        // Present but non-string values are invalid config, never an env fallback.
+        for invalid in [
+            serde_json::Value::Null,
+            serde_json::Value::Bool(true),
+            serde_json::json!(42),
+            serde_json::json!({"origin": "https://cfg.example.com"}),
+            serde_json::json!(["https://cfg.example.com"]),
+        ] {
+            let settings = serde_json::json!({"settings": {"publicOrigin": invalid}});
+            assert_eq!(
+                resolve_desktop_public_origin_with_env(&settings["settings"], env),
+                (None, "none"),
+                "should not fall back for {invalid}"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn lifecycle_shutdown_releases_listener_immediately() {
         let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
@@ -216,6 +404,8 @@ mod tests {
             router: Router::new(),
             address: addr,
             sessions: Arc::default(),
+            public_origin: None,
+            public_origin_source: "none",
         }
         .spawn();
         assert!(bind_non_inheritable_listener(addr).is_err());

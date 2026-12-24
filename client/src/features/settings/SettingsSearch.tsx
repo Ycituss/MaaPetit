@@ -61,7 +61,7 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
     ],
     remote: [
       'webserver.devices', 'notification.botRemoteCardTitle', 'notification.botCommands', 'notification.botControl',
-      ...(desktop ? ['webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.address'] : []),
+      ...(desktop ? ['webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.publicOrigin', 'webserver.address'] : []),
     ],
     'ai-assistant': [
       ...(desktop ? ['aiAssistantSection.title', 'aiAssistantSection.allowWrite'] : []),

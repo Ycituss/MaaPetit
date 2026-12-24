@@ -93,13 +93,15 @@ fn aggregator_mutation_origin_allowed(headers: &HeaderMap) -> bool {
     let Ok(uri) = origin.parse::<axum::http::Uri>() else {
         return false;
     };
-    if !matches!(uri.scheme_str(), Some("http" | "https")) {
+    let Some(scheme) = uri.scheme_str() else {
+        return false;
+    };
+    if !matches!(scheme, "http" | "https") {
         return false;
     }
-    if uri
-        .authority()
-        .is_some_and(|a| a.as_str().eq_ignore_ascii_case(host))
-    {
+    let default_port = if scheme == "https" { 443 } else { 80 };
+    let expected = format!("{}://{}", scheme, super::normalize_authority(host, default_port));
+    if super::normalize_origin(origin) == expected {
         return true;
     }
     #[cfg(debug_assertions)]
@@ -139,6 +141,17 @@ mod aggregator_route_tests {
             headers.insert(header::ORIGIN, "http://localhost:1420".parse().unwrap());
             assert!(aggregator_mutation_origin_allowed(&headers));
         }
+    }
+
+    #[test]
+    fn mutation_origin_normalizes_default_ports() {
+        let mut headers = HeaderMap::new();
+        headers.insert(header::HOST, "maa.example.com:443".parse().unwrap());
+        headers.insert(header::ORIGIN, "https://maa.example.com".parse().unwrap());
+        assert!(aggregator_mutation_origin_allowed(&headers));
+        headers.insert(header::HOST, "maa.example.com".parse().unwrap());
+        headers.insert(header::ORIGIN, "https://maa.example.com:443".parse().unwrap());
+        assert!(aggregator_mutation_origin_allowed(&headers));
     }
 
     #[test]

@@ -10,6 +10,12 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SwitchButton } from '@/components/ui/FormControls.tsx';
 import { CopyValue, WebDevices } from '@/features/settings/remote/WebDevices';
 import { renderInlineAddressNode } from '@/features/settings/remote/WebPairingModal';
+import {
+  PublicOriginRow,
+  normalizePublicOrigin,
+  getRuntimePublicAddress,
+  isPublicOriginPendingRestart,
+} from '@/features/settings/remote/PublicOriginRow';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { SelectDropdown, type SelectDropdownOption } from '@/components/ui/SelectDropdown';
@@ -24,6 +30,13 @@ const MAX_PORT_FALLBACK_ATTEMPTS = 10;
 let preferredIp: string | undefined;
 let lastKnownInfo: WebServerInfo | null = null;
 let portEditedInSession = false;
+let appliedPublicOrigin: string | undefined;
+
+export {
+  normalizePublicOrigin,
+  getRuntimePublicAddress,
+  isPublicOriginPendingRestart,
+} from '@/features/settings/remote/PublicOriginRow';
 
 export function getEffectivePortDisplay(
   info: WebServerInfo | null,
@@ -94,6 +107,9 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
     setWebServerEnabled,
     webServerPort: configuredPort,
     setWebServerPort: setConfiguredPort,
+    publicOrigin,
+    publicOriginConfigured,
+    setPublicOrigin,
   } = useAppStore(
     useShallow((state) => ({
       allowLanAccess: state.allowLanAccess,
@@ -102,6 +118,9 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
       setWebServerEnabled: state.setWebServerEnabled,
       webServerPort: state.webServerPort,
       setWebServerPort: state.setWebServerPort,
+      publicOrigin: state.publicOrigin,
+      publicOriginConfigured: state.publicOriginConfigured,
+      setPublicOrigin: state.setPublicOrigin,
     })),
   );
   const [showRestartPrompt, setShowRestartPrompt] = useState(false);
@@ -114,6 +133,21 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
   const { port: displayedPort, fallbackFrom } = getEffectivePortDisplay(info, configuredPort, portEditedByUser);
   const [portInput, setPortInput] = useState(String(displayedPort));
 
+  const publicAddress = useMemo(() => getRuntimePublicAddress(info), [info]);
+  const publicReady = Boolean(publicAddress);
+  const configuredPublicAddress = useMemo(() => normalizePublicOrigin(publicOrigin), [publicOrigin]);
+  const publicOriginPendingRestart = isPublicOriginPendingRestart({
+    configured: publicOrigin,
+    originConfigured: publicOriginConfigured,
+    invalid: false,
+    runtimeAddress: publicAddress,
+    info,
+  });
+
+  useEffect(() => {
+    if (appliedPublicOrigin === undefined) appliedPublicOrigin = publicOrigin;
+  }, [publicOrigin]);
+
   useEffect(() => {
     setPortInput(String(displayedPort));
   }, [displayedPort]);
@@ -123,13 +157,16 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
     if (!showRestartPrompt || !info) return;
     const portMatchesRunning =
       info.port === configuredPort || (!portEditedByUser && fallbackFrom !== null);
+    // Explicitly disabling an env-sourced origin keeps the banner until the restart applies it.
+    const originMatchesRunning = !publicOriginPendingRestart &&
+      (appliedPublicOrigin === undefined || publicOrigin === appliedPublicOrigin || info.publicOriginSource === 'env');
     const matchesRunning = info.running
-      ? webServerEnabled && allowLanAccess === info.allowLanAccess && portMatchesRunning
+      ? webServerEnabled && allowLanAccess === info.allowLanAccess && portMatchesRunning && originMatchesRunning
       : !webServerEnabled;
     if (matchesRunning) {
       setShowRestartPrompt(false);
     }
-  }, [showRestartPrompt, info, webServerEnabled, allowLanAccess, configuredPort, portEditedByUser, fallbackFrom]);
+  }, [showRestartPrompt, info, webServerEnabled, allowLanAccess, configuredPort, portEditedByUser, fallbackFrom, publicOrigin, publicOriginPendingRestart]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -239,15 +276,20 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
     try {
       const { restartApp } = await import('@/services/updateService.ts');
       await restartApp();
+      appliedPublicOrigin = publicOrigin;
     } catch (err) {
       loggers.ui.error('重启失败:', err);
     }
+  }, [publicOrigin]);
+
+  const handleOpenUrl = useCallback(async (url: string) => {
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(url);
   }, []);
 
   const handleOpenWebServer = async () => {
     if (!listeningAddress) return;
-    const { openUrl } = await import('@tauri-apps/plugin-opener');
-    await openUrl(listeningAddress);
+    await handleOpenUrl(listeningAddress);
   };
 
   if (!isTauri()) {
@@ -264,7 +306,7 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
   return (
     <section id="section-webserver" className="@container space-y-5">
       {!compact && <h2 className="text-base font-bold text-text-primary">{t('webserver.title')}</h2>}
-      <div hidden={!show('webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.address')} className="mp-card overflow-hidden">
+      <div hidden={!show('webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.publicOrigin', 'webserver.address')} className="mp-card overflow-hidden">
         {/* Row 1: Enable server */}
         <div hidden={!showEnable} className="mp-set-row">
           <div className="flex flex-wrap items-center gap-2">
@@ -338,6 +380,18 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
           />
         </div>
 
+        {/* Row 4: Trusted public origin behind a reverse proxy / tunnel */}
+        <PublicOriginRow
+          visible={show('webserver.publicOrigin')}
+          info={info}
+          publicOrigin={publicOrigin}
+          publicAddress={publicAddress}
+          configuredPublicAddress={configuredPublicAddress}
+          pendingRestart={publicOriginPendingRestart}
+          onChange={setPublicOrigin}
+          onRestartPrompt={() => setShowRestartPrompt(true)}
+        />
+
         {/* Soft live-status footer (only when running or reporting status fetch failure) */}
         {infoFailed ? (
           <div
@@ -347,12 +401,12 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
             {t('webserver.statusUnavailable')}
           </div>
         ) : listeningAddress && selected && (
-          <div hidden={!show('webserver.address')} className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-bg-tertiary/70 px-4 py-3 dark:bg-bg-tertiary/40">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-              <div className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-text-secondary">
-                {t('webserver.address')}
-                <HelpTip alwaysVisible content={t('webserver.addressHint')} />
-              </div>
+          <div hidden={!show('webserver.address')} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-border bg-bg-tertiary/70 px-4 py-3 dark:bg-bg-tertiary/40">
+            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-text-secondary">
+              {t('webserver.address')}
+              <HelpTip alwaysVisible content={t('webserver.addressHint')} />
+            </div>
+            <div className="min-w-0">
               {dropdownOptions.length > 1 ? (
                 <SelectDropdown
                   ariaLabel={t('webserver.address')}
@@ -382,6 +436,30 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
                 openButton
               )}
             </div>
+
+            {publicReady && publicAddress && (
+              <>
+                <div className="shrink-0 whitespace-nowrap text-xs font-medium text-text-secondary">
+                  {t('webserver.publicOriginTag')}
+                </div>
+                <div className="min-w-0">
+                  <div className="inline-flex h-8 max-w-full items-center rounded-lg border border-border bg-bg-elevated/90 px-3">
+                    <span className="truncate font-mono text-xs">{publicAddress}</span>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <CopyValue key={publicAddress} value={publicAddress} />
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenUrl(publicAddress)}
+                    className="mp-btn mp-btn-sm"
+                  >
+                    <ExternalLink size={15} aria-hidden />
+                    {t('webserver.open')}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

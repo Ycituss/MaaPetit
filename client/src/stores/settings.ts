@@ -83,6 +83,9 @@ export const SAVED_AS_IS = {
   explorationEnabled: { fallback: false },
   webServerEnabled: { fallback: false },
   webServerPort: { fallback: 12701 },
+  // Trusted public origin behind a reverse proxy. `publicOriginConfigured` tracks whether the
+  // key exists in the file, so explicit empty/invalid values never fall back to the env var.
+  publicOrigin: { check: (saved) => (typeof saved === 'string' ? saved : '') },
   minimizeToTray: { fallback: false },
   releaseWindowWhenIdle: { fallback: true },
   autoStartInstanceId: { fallback: undefined },

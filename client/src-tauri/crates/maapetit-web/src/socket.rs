@@ -9,10 +9,26 @@ pub(super) async fn ws_upgrade(
     State(state): State<WebState>,
     headers: HeaderMap,
 ) -> impl IntoResponse {
-    if let Some(origin) = headers.get(header::ORIGIN) {
-        if !is_allowed_origin_value(origin, &headers, state.actual_port, state.allow_lan_access) {
-            return StatusCode::FORBIDDEN.into_response();
+    let public_origin = state.public_origin.as_deref();
+    let public_host = request_host_matches_public(
+        headers.get(header::HOST).and_then(|v| v.to_str().ok()),
+        public_origin,
+    );
+    match headers.get(header::ORIGIN) {
+        Some(origin) => {
+            if !is_allowed_origin_value(
+                origin,
+                &headers,
+                state.actual_port,
+                state.allow_lan_access,
+                public_origin,
+            ) {
+                return StatusCode::FORBIDDEN.into_response();
+            }
         }
+        // WebSocket upgrades on the public Host must prove their Origin explicitly.
+        None if public_host => return StatusCode::FORBIDDEN.into_response(),
+        None => {}
     }
 
     ws.on_upgrade(move |socket| async move {

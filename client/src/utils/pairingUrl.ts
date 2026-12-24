@@ -3,6 +3,10 @@ export interface WebServerInfo {
   port: number | null;
   allowLanAccess: boolean;
   lanAddresses: { ip: string; name: string }[];
+  /** Effective trusted public origin currently enforced by the backend. */
+  effectivePublicOrigin?: string | null;
+  /** Source of the effective public origin: config, env or none. */
+  publicOriginSource?: 'config' | 'env' | 'none';
 }
 
 export interface LanPairingTarget {
@@ -22,10 +26,10 @@ export interface QrPanelState {
 export interface PairingInviteState {
   code: string | null;
   version: number;
-  errorKey: 'invalidCode' | 'saveError' | 'unavailable' | null;
+  errorKey: 'invalidCode' | 'saveError' | 'unavailable' | 'cookieMissing' | null;
 }
 
-export type PairSubmitOutcome = 'success' | 'invalidCode' | 'saveError' | 'unavailable';
+export type PairSubmitOutcome = 'success' | 'invalidCode' | 'saveError' | 'unavailable' | 'cookieMissing';
 
 export interface PairingDeviceSummary {
   id: string;

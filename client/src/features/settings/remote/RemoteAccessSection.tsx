@@ -9,7 +9,7 @@ export function RemoteAccessSection() {
   return (
     <section className="space-y-4" id="section-remote">
       <h2 className="text-base font-bold text-text-primary">{t('settings.nav.remote')}</h2>
-      {show('webserver.enabled', 'webserver.devices', 'webserver.allowLanAccess', 'webserver.port', 'webserver.address') && <WebServerSection compact />}
+      {show('webserver.enabled', 'webserver.devices', 'webserver.allowLanAccess', 'webserver.port', 'webserver.publicOrigin', 'webserver.address') && <WebServerSection compact />}
       {show('notification.botRemoteCardTitle', 'notification.botCommands', 'notification.botControl') && <BotControlCard />}
     </section>
   );

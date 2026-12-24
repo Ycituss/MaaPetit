@@ -42,6 +42,8 @@ fn host() -> WebState {
         sessions: Arc::default(),
         actual_port: DEFAULT_PORT,
         allow_lan_access: false,
+        public_origin: None,
+        public_origin_source: "none",
         app_config: Arc::new(AppConfigState::open(missing, missing)),
         maa_state: Arc::default(),
         events: Arc::new(EventBus::new(16)),

@@ -144,7 +144,10 @@ describe('wsService (Issue #208)', () => {
     const socket = MockWebSocket.instances[0];
     socket.emit('open');
     socket.emit('close', { code: 1006 });
-    expect(fetch).toHaveBeenCalledWith('/api/heartbeat', { cache: 'no-store' });
+    expect(fetch).toHaveBeenCalledWith('/api/heartbeat', expect.objectContaining({
+      cache: 'no-store',
+      signal: expect.anything(),
+    }));
     await heartbeat;
     expect(reloadMock).toHaveBeenCalledTimes(1);
     expect(service.isConnected()).toBe(false);
@@ -241,6 +244,78 @@ describe('wsService (Issue #208)', () => {
     unsubGoodMsg();
     unsubThrowingStatus();
     unsubGoodStatus();
+  });
+
+  it('reports a proxy upgrade block instead of a backend outage when HTTP stays reachable', async () => {
+    const wsService = await import('@/services/wsService');
+    const states: boolean[] = [];
+    const off = wsService.onProxyUpgradeBlocked(blocked => states.push(blocked));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+
+    wsService.connect();
+    MockWebSocket.instances[0].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(1100);
+    MockWebSocket.instances[1].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states).toContain(true);
+    expect(reloadMock).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(2100);
+    MockWebSocket.instances[2].readyState = MockWebSocket.OPEN;
+    MockWebSocket.instances[2].emit('open');
+    expect(states[states.length - 1]).toBe(false);
+    off();
+  });
+
+  it('clears proxy upgrade suppression when later heartbeats lose HTTP reachability', async () => {
+    const wsService = await import('@/services/wsService');
+    const states: boolean[] = [];
+    const off = wsService.onProxyUpgradeBlocked(blocked => states.push(blocked));
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockRejectedValueOnce(new Error('network down'));
+    vi.stubGlobal('fetch', fetch);
+
+    wsService.connect();
+    MockWebSocket.instances[0].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(1100);
+    MockWebSocket.instances[1].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states).toEqual([true]);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(states).toEqual([true, false]);
+    off();
+  });
+
+  it('serializes heartbeats so overlapping ticks cannot send stale responses', async () => {
+    const wsService = await import('@/services/wsService');
+    const states: boolean[] = [];
+    const off = wsService.onProxyUpgradeBlocked(blocked => states.push(blocked));
+    let resolveFirst: (response: Response) => void = () => {};
+    const first = new Promise<Response>(resolve => { resolveFirst = resolve; });
+    const fetch = vi.fn()
+      .mockReturnValueOnce(first)
+      .mockResolvedValueOnce(new Response(null, { status: 500 }));
+    vi.stubGlobal('fetch', fetch);
+
+    wsService.connect();
+    MockWebSocket.instances[0].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(1100);
+    MockWebSocket.instances[1].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    resolveFirst(new Response(null, { status: 200 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states).toEqual([true]);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(states).toEqual([true, false]);
+    off();
   });
 
   it('ensureConnected reconnects immediately during backoff and stays no-op when inactive or connected', async () => {

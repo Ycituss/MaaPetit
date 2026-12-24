@@ -345,6 +345,7 @@ export function prepareConfigImport(
     customAccents,
     selectedController,
     selectedResource,
+    publicOriginConfigured: Object.prototype.hasOwnProperty.call(config.settings ?? {}, 'publicOrigin'),
     nextInstanceNumber: maxNumber + 1,
     recentlyClosed: (config.recentlyClosed || []).map(migrateFlow).map((rc) => ({
       ...rc,

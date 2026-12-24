@@ -484,6 +484,13 @@ export interface AppState extends Settings {
   setAllowLanAccess: (enabled: boolean) => void;
   setWebServerPort: (port: number) => void;
 
+  /** 反向代理 / 隧道场景下的可信公网 Origin（留空关闭，重启生效） */
+  publicOrigin: string;
+  setPublicOrigin: (origin: string) => void;
+
+  /** 配置文件是否显式包含 publicOrigin 字段；区分「显式清空关闭」与「未配置可回退环境变量」 */
+  publicOriginConfigured: boolean;
+
   /** 后端真实 OS（运行时从后端获取，'' = 未知；用于控制器平台过滤、更新资产匹配等，不持久化） */
   backendOS: string;
   backendArch: string;

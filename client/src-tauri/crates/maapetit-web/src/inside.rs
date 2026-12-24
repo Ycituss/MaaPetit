@@ -224,6 +224,8 @@ mod tests {
             events: host.events.clone(),
             actual_port,
             allow_lan_access: true,
+            public_origin: None,
+            public_origin_source: "none",
         });
         serve(web, service).await;
         // And what only the desktop's pages are to reach, as if somebody had opened it to the network.

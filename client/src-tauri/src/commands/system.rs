@@ -15,6 +15,14 @@ fn listener(state: &Web) -> Option<(u16, bool)> {
     state.lock().ok()?.as_ref()?.listener()
 }
 
+fn web_snapshot(state: &Web) -> Option<(u16, bool, Option<String>, &'static str)> {
+    let guard = state.lock().ok()?;
+    let handle = guard.as_ref()?;
+    let (port, lan) = handle.listener()?;
+    let (public_origin, public_origin_source) = handle.public_origin();
+    Some((port, lan, public_origin, public_origin_source))
+}
+
 /// 退出或重启前的统一收尾：在核心清理之外一并销毁桌面悬浮窗。
 ///
 /// 各子步骤均幂等，可安全在 `restart_app`、`restart_as_admin` 与 `RunEvent::Exit` 中重复调用。
@@ -347,10 +355,15 @@ pub fn get_web_server_port(web: State<'_, Web>) -> u16 {
 pub async fn get_web_server_info(
     web: State<'_, Web>,
 ) -> Result<maapetit_web::WebServerInfo, String> {
-    let addr = listener(&web);
-    tauri::async_runtime::spawn_blocking(move || maapetit_web::web_server_info(addr))
-        .await
-        .map_err(|e| e.to_string())
+    let (addr, public_origin, public_origin_source) = match web_snapshot(&web) {
+        Some((port, lan, origin, source)) => (Some((port, lan)), origin, source),
+        None => (None, None, "none"),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        maapetit_web::web_server_info(addr, public_origin, public_origin_source)
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

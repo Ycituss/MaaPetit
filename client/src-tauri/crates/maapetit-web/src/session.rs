@@ -65,17 +65,20 @@ pub(super) struct Access {
 }
 
 impl Access {
-    fn new(request: &Request, lease: &Lease) -> Self {
+    fn new(request: &Request, lease: &Lease, public_origin: Option<&str>) -> Self {
         let headers = request.headers();
         let peer = request
             .extensions()
             .get::<axum::extract::ConnectInfo<SocketAddr>>();
+        let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
+        // Fail closed when the request Host overlaps the configured public origin:
+        // public traffic must never inherit loopback local-management privileges.
+        let overlaps_public = crate::request_host_matches_public(host, public_origin);
         let local = peer.is_some_and(|addr| addr.0.ip().is_loopback())
-            && headers
-                .get(header::HOST)
-                .and_then(|h| h.to_str().ok())
+            && host
                 .and_then(|h| h.parse::<axum::http::uri::Authority>().ok())
                 .is_some_and(|h| is_loopback_host(h.host()))
+            && !overlaps_public
             && !headers.keys().any(|name| {
                 matches!(name.as_str(), "forwarded" | "via" | "x-real-ip")
                     || name.as_str().starts_with("x-forwarded-")
@@ -403,7 +406,7 @@ pub(super) async fn require(
     let Some(lease) = key.and_then(|key| state.sessions.lease(key)) else {
         return StatusCode::UNAUTHORIZED.into_response();
     };
-    let access = Access::new(&request, &lease);
+    let access = Access::new(&request, &lease, state.public_origin.as_deref());
     let path = request.uri().path();
     let is_revoke = path == "/sessions/revoke";
     let management = is_revoke
@@ -450,6 +453,7 @@ pub(super) async fn login(
     headers: HeaderMap,
     Json(code): Json<String>,
 ) -> axum::response::Response {
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let device = headers
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
@@ -460,7 +464,7 @@ pub(super) async fn login(
         Ok(Ok(key)) => (
             StatusCode::NO_CONTENT,
             [
-                (header::SET_COOKIE, cookie(&key)),
+                (header::SET_COOKIE, cookie(&key, secure)),
                 (header::CACHE_CONTROL, HeaderValue::from_static("no-store")),
             ],
         )
@@ -474,22 +478,68 @@ pub(super) async fn login(
 }
 
 /// Refresh the browser cookie without turning bearer authentication into a cookie.
-pub(super) async fn browser_heartbeat(headers: HeaderMap) -> axum::response::Response {
+pub(super) async fn browser_heartbeat(
+    State(state): State<WebState>,
+    headers: HeaderMap,
+) -> axum::response::Response {
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let mut response = Json(serde_json::json!({ "ok": true })).into_response();
     if !headers.contains_key(header::AUTHORIZATION) {
         if let Some(key) = credential(&headers) {
             response
                 .headers_mut()
-                .insert(header::SET_COOKIE, cookie(key));
+                .insert(header::SET_COOKIE, cookie(key, secure));
         }
     }
     response
 }
 
+/// Mark the session cookie `Secure` only for requests that actually arrived through the
+/// configured HTTPS public origin. A reverse proxy terminates TLS before forwarding to
+/// loopback over plain HTTP, so `public_origin` alone cannot describe every request:
+/// direct LAN/loopback HTTP clients must still receive a usable cookie.
+fn cookie_secure(headers: &HeaderMap, public_origin: Option<&str>) -> bool {
+    let Some(public) = public_origin else {
+        return false;
+    };
+    let Ok(uri) = public.parse::<axum::http::Uri>() else {
+        return false;
+    };
+    if uri.scheme_str() != Some("https") {
+        return false;
+    }
+    let Some(public_host) = uri.authority().map(|a| super::normalize_authority(a.as_str(), 443)) else {
+        return false;
+    };
+    let host_matches = |host: &str| super::normalize_authority(host, 443) == public_host;
+    if headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(host_matches)
+    {
+        return true;
+    }
+    headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|origin| super::normalize_origin(origin) == super::normalize_origin(public))
+}
+
 // Browser retention rolls forward with use. The host has no time-based device expiry.
-fn cookie(key: &str) -> HeaderValue {
+fn cookie(key: &str, secure: bool) -> HeaderValue {
+    let suffix = if secure { "; Secure" } else { "" };
     let mut value = HeaderValue::from_str(&format!(
-        "maapetit_session={key}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=31536000"
+        "maapetit_session={key}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=31536000{suffix}"
+    ))
+    .expect("URL-safe credential");
+    value.set_sensitive(true);
+    value
+}
+
+fn expire_cookie(secure: bool) -> HeaderValue {
+    let suffix = if secure { "; Secure" } else { "" };
+    let mut value = HeaderValue::from_str(&format!(
+        "maapetit_session=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0{suffix}"
     ))
     .expect("URL-safe credential");
     value.set_sensitive(true);
@@ -542,14 +592,12 @@ pub(super) async fn logout(
     let Some(key) = credential(&headers).map(str::to_owned) else {
         return StatusCode::UNAUTHORIZED.into_response();
     };
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let sessions = state.sessions.clone();
     match tokio::task::spawn_blocking(move || sessions.logout_key(&key)).await {
         Ok(Ok(())) => (
             StatusCode::NO_CONTENT,
-            [(
-                header::SET_COOKIE,
-                "maapetit_session=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0",
-            )],
+            [(header::SET_COOKIE, expire_cookie(secure))],
         )
             .into_response(),
         Ok(Err(err)) => storage_error(err).into_response(),
@@ -758,6 +806,397 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn reverse_proxy_public_origin_passes_pairing_and_api_but_blocks_forged_origins() {
+        let sessions = Arc::new(Sessions::default());
+        let mut host = state(sessions.clone());
+        host.public_origin = Some("https://maa.example.com".to_owned());
+        let api = router(host);
+
+        // 1) 配对：Cloudflare 隧道转发后 Host/Origin 为公网域名，端口 443
+        let pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("sec-fetch-site", "same-origin")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&sessions.issue()).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(cookie.contains("Secure"), "HTTPS public origin must set Secure cookie");
+        let key = cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+
+        // 2) 业务 API：使用配对得到的 cookie 访问
+        let get = |host: &str, origin: &str, fetch_site: &str, key: &str| {
+            axum::http::Request::builder()
+                .method("GET")
+                .uri("/api/notifications/history")
+                .header("host", host)
+                .header("origin", origin)
+                .header("sec-fetch-site", fetch_site)
+                .header("cookie", format!("maapetit_session={key}"))
+                .body(Body::empty())
+                .unwrap()
+        };
+        let resp = api
+            .clone()
+            .oneshot(get("maa.example.com", "https://maa.example.com", "same-origin", &key))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 3) 伪造来源与跨站 Fetch Metadata 均被拒
+        for (host, origin, site) in [
+            ("evil.example", "https://evil.example", "same-origin"),
+            ("maa.example.com", "https://evil.example", "same-origin"),
+            ("127.0.0.1:12701", "https://maa.example.com", "same-origin"),
+            ("maa.example.com", "http://127.0.0.1:12701", "same-origin"),
+            ("maa.example.com", "https://maa.example.com", "same-site"),
+            ("maa.example.com", "https://maa.example.com", "cross-site"),
+            ("127.0.0.1:12701", "http://127.0.0.1:12701", "same-site"),
+            ("maa.example.com", "tauri://localhost", "same-origin"),
+            ("maa.example.com", "http://tauri.localhost", "same-origin"),
+        ] {
+            let resp = api.clone().oneshot(get(host, origin, site, &key)).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{host} {origin} {site}");
+        }
+
+        // Public Host state-changing writes without Origin must be rejected.
+        let public_write = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("sec-fetch-site", "same-origin")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&sessions.issue()).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(public_write).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        // Public Host same-origin GET without Origin (e.g. heartbeat) stays compatible.
+        let public_get = axum::http::Request::get("/api/heartbeat")
+            .header("host", "maa.example.com")
+            .header("cookie", format!("maapetit_session={key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(public_get).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 4) 本机直连不受影响（保留 sec-fetch-site 同源检查）
+        let resp = api
+            .clone()
+            .oneshot(get("127.0.0.1:12701", "http://127.0.0.1:12701", "same-origin", &key))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 5) WebSocket 升级走同一套校验：用真实连接确认反代域名可 101 升级
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let mut ws_state = state(sessions.clone());
+        ws_state.public_origin = Some("https://maa.example.com".to_owned());
+        let server = tokio::spawn(async move {
+            axum::serve(
+                listener,
+                router(ws_state).into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+        });
+        let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+        let upgrade = format!(
+            "GET /api/ws HTTP/1.1\r\nHost: maa.example.com\r\nOrigin: https://maa.example.com\r\nCookie: maapetit_session={key}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        );
+        stream.write_all(upgrade.as_bytes()).await.unwrap();
+        let mut response = [0u8; 256];
+        let read = stream.read(&mut response).await.unwrap();
+        let head = String::from_utf8_lossy(&response[..read]);
+        assert!(head.starts_with("HTTP/1.1 101"), "unexpected WS response: {head}");
+
+        // A WebSocket upgrade on the public Host without Origin must be rejected.
+        let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+        let upgrade = format!(
+            "GET /api/ws HTTP/1.1\r\nHost: maa.example.com\r\nCookie: maapetit_session={key}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        );
+        stream.write_all(upgrade.as_bytes()).await.unwrap();
+        let mut response = [0u8; 256];
+        let read = stream.read(&mut response).await.unwrap();
+        let head = String::from_utf8_lossy(&response[..read]);
+        assert!(head.starts_with("HTTP/1.1 403"), "unexpected WS response: {head}");
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn public_reverse_proxy_session_has_no_local_management_privileges() {
+        let sessions = Arc::new(Sessions::default());
+        let mut state = state(sessions.clone());
+        state.public_origin = Some("https://maa.example.com".to_owned());
+        let api = router(state);
+
+        // Pair through the trusted public Host/Origin to obtain a normal public session.
+        let pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("sec-fetch-site", "same-origin")
+            .header("content-type", "application/json")
+            .extension(axum::extract::ConnectInfo(
+                "127.0.0.1:43210".parse::<SocketAddr>().unwrap(),
+            ))
+            .body(Body::from(serde_json::to_string(&sessions.issue()).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let cookie = resp
+            .headers()
+            .get(header::SET_COOKIE)
+            .unwrap()
+            .to_str()
+            .unwrap();
+        let key = cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .trim_start_matches("maapetit_session=")
+            .to_owned();
+        let lease = sessions.lease(&key).unwrap();
+
+        let public_request = |method: Method, path: &str, peer: &str| {
+            axum::http::Request::builder()
+                .method(method)
+                .uri(format!("/api{path}"))
+                .header("host", "maa.example.com")
+                .header("origin", "https://maa.example.com")
+                .header("sec-fetch-site", "same-origin")
+                .header("cookie", format!("maapetit_session={key}"))
+                .header("content-type", "application/json")
+                .extension(axum::extract::ConnectInfo(
+                    peer.parse::<SocketAddr>().unwrap(),
+                ))
+                .body(Body::from("{}"))
+                .unwrap()
+        };
+
+        // #1772 local-management routes: BotKey, credentials, device revocation, Bot switches.
+        for path in [
+            "/credentials/set",
+            "/credentials/remove",
+            "/updates/proxy",
+            "/notifications/test",
+            "/notifications/qq/start",
+            "/notifications/qq/poll",
+            "/notifications/qq/botkey/start",
+            "/notifications/qq/botkey/poll",
+            "/notifications/qq/botkey/cancel",
+            "/sessions/revoke",
+        ] {
+            // A reverse proxy on loopback must not elevate a public session.
+            for peer in ["127.0.0.1:43210", "192.0.2.1:80"] {
+                let resp = api
+                    .clone()
+                    .oneshot(public_request(Method::POST, path, peer))
+                    .await
+                    .unwrap();
+                assert_eq!(resp.status(), StatusCode::FORBIDDEN, "path={path} peer={peer}");
+            }
+        }
+
+        // Config commits from a public session are non-local, so #1772 blocks Bot escalation.
+        let req = public_request(Method::PUT, "/config", "127.0.0.1:43210");
+        let access = Access::new(&req, &lease, Some("https://maa.example.com"));
+        assert_eq!(access.check(), Ok(false));
+    }
+
+    #[tokio::test]
+    async fn public_config_commit_and_loopback_overlap_cannot_escalate_bot_privileges() {
+        use maapetit_config::AppConfigState;
+
+        let dir = tempfile::tempdir().unwrap();
+        let app_config = Arc::new(AppConfigState::open(dir.path(), dir.path()));
+        let sessions = Arc::new(Sessions::default());
+        let code = sessions.issue();
+        let key = sessions.redeem(&code, "browser").unwrap();
+        let lease = sessions.lease(&key).unwrap();
+
+        let make_api = |public_origin: Option<&str>| {
+            let mut state = state(sessions.clone());
+            state.app_config = app_config.clone();
+            state.public_origin = public_origin.map(str::to_owned);
+            router(state)
+        };
+        let commit = |revision: u64, host: &str, origin: &str, peer: &str| {
+            axum::http::Request::put("/api/config")
+                .header("host", host)
+                .header("origin", origin)
+                .header("sec-fetch-site", "same-origin")
+                .header("cookie", format!("maapetit_session={key}"))
+                .header("content-type", "application/json")
+                .extension(axum::extract::ConnectInfo(
+                    peer.parse::<SocketAddr>().unwrap(),
+                ))
+                .body(Body::from(
+                    serde_json::json!({
+                        "revision": revision,
+                        "config": {
+                            "settings": {
+                                "externalNotification": {
+                                    "delivery": {"botCommands": true, "botControl": true},
+                                    "configs": []
+                                }
+                            },
+                            "instances": []
+                        }
+                    })
+                    .to_string(),
+                ))
+                .unwrap()
+        };
+        let bot_delivery = || {
+            app_config.snapshot().value["settings"]["externalNotification"]["delivery"].clone()
+        };
+
+        // Real public-session PUT /api/config through a loopback reverse proxy must be
+        // rejected and leave Bot switches untouched.
+        let public_api = make_api(Some("https://maa.example.com"));
+        let resp = public_api
+            .clone()
+            .oneshot(commit(
+                0,
+                "maa.example.com",
+                "https://maa.example.com",
+                "127.0.0.1:43210",
+            ))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(app_config.snapshot().revision, 0);
+        assert_ne!(bot_delivery()["botCommands"], true);
+        assert_ne!(bot_delivery()["botControl"], true);
+
+        // Boundary: a configured public origin overlapping loopback is fail-closed even
+        // when the request Host really is that loopback address.
+        let overlap_api = make_api(Some("http://127.0.0.1:12701"));
+        let req = commit(0, "127.0.0.1:12701", "http://127.0.0.1:12701", "127.0.0.1:43210");
+        assert_eq!(
+            Access::new(&req, &lease, Some("http://127.0.0.1:12701")).check(),
+            Ok(false)
+        );
+        let resp = overlap_api.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(app_config.snapshot().revision, 0);
+
+        // Normal loopback management still works when no public origin is configured.
+        let local_api = make_api(None);
+        let req = commit(0, "127.0.0.1:12701", "http://127.0.0.1:12701", "127.0.0.1:43210");
+        assert_eq!(Access::new(&req, &lease, None).check(), Ok(true));
+        let resp = local_api.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(app_config.snapshot().revision, 1);
+        assert_eq!(bot_delivery()["botCommands"], true);
+    }
+
+    #[tokio::test]
+    async fn public_https_origin_does_not_add_secure_to_lan_http_cookies() {
+        let sessions = Arc::new(Sessions::default());
+        let mut state = state(sessions.clone());
+        state.allow_lan_access = true;
+        state.public_origin = Some("https://maa.example.com".to_owned());
+        let api = router(state);
+
+        // LAN HTTP pairing must not receive a Secure cookie that the browser discards.
+        let code = sessions.issue();
+        let lan_pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "192.168.1.50:12701")
+            .header("origin", "http://192.168.1.50:12701")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&code).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(lan_pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let lan_cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(lan_cookie.contains("HttpOnly; SameSite=Strict; Path=/api"));
+        assert!(!lan_cookie.contains("Secure"), "{lan_cookie}");
+        let lan_key = lan_cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+
+        // LAN heartbeat keeps the cookie usable and does not turn it into Secure.
+        let lan_heartbeat = axum::http::Request::get("/api/heartbeat")
+            .header("host", "192.168.1.50:12701")
+            .header("cookie", format!("maapetit_session={lan_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(lan_heartbeat).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert!(!resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+
+        // HTTPS public origin still receives a Secure cookie on pairing/heartbeat/logout.
+        let code = sessions.issue();
+        let public_pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&code).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(public_pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let public_cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(public_cookie.contains("Secure"), "{public_cookie}");
+        let public_key = public_cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+        let public_heartbeat = axum::http::Request::get("/api/heartbeat")
+            .header("host", "maa.example.com")
+            .header("cookie", format!("maapetit_session={public_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(public_heartbeat).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert!(resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+
+        let lan_logout = axum::http::Request::delete("/api/session")
+            .header("host", "192.168.1.50:12701")
+            .header("cookie", format!("maapetit_session={lan_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(lan_logout).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        assert!(!resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+        let public_logout = axum::http::Request::delete("/api/session")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("cookie", format!("maapetit_session={public_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.oneshot(public_logout).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        assert!(resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+    }
+
+    #[tokio::test]
     async fn notification_history_requires_a_live_session_and_is_read_only() {
         let sessions = Arc::new(Sessions::default());
         let key = sessions.redeem(&sessions.issue(), "browser").unwrap();
@@ -869,7 +1308,7 @@ mod tests {
             }
         }
         let local = request("127.0.0.1:80", false, "/credentials/set");
-        let pending = Access::new(&local, &lease);
+        let pending = Access::new(&local, &lease, None);
         assert!(pending.manage().is_ok());
         assert_eq!(
             api.clone().oneshot(local).await.unwrap().status(),
@@ -937,6 +1376,8 @@ mod tests {
             sessions,
             actual_port: 12701,
             allow_lan_access: false,
+            public_origin: None,
+            public_origin_source: "none",
             app_config: Arc::new(AppConfigState::open(
                 std::path::Path::new("missing"),
                 std::path::Path::new("missing"),

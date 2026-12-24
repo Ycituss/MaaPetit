@@ -43,6 +43,8 @@ export interface LoadResult {
   webServerPort?: number; // 后端 Web 服务器实际监听端口（浏览器模式下用于 WS 直连）
   backendOS?: string; // 后端真实 OS（用于控制器过滤、更新匹配等；Tauri/HTTP 路径填充，dev 预览为空）
   backendArch?: string; // 后端真实架构
+  effectivePublicOrigin?: string | null; // 后端实际生效的可信公网 Origin
+  publicOriginSource?: 'config' | 'env' | 'none'; // 生效公网 Origin 的来源
 }
 
 /**
@@ -489,6 +491,8 @@ export async function autoLoadInterface(): Promise<LoadResult> {
       webServerPort?: number;
       backendOS?: string;
       backendArch?: string;
+      effectivePublicOrigin?: string | null;
+      publicOriginSource?: 'config' | 'env' | 'none';
     };
 
     const tryFetchInterface = async (
@@ -523,6 +527,8 @@ export async function autoLoadInterface(): Promise<LoadResult> {
         webServerPort: apiResult.webServerPort,
         backendOS: apiResult.backendOS,
         backendArch: apiResult.backendArch,
+        effectivePublicOrigin: apiResult.effectivePublicOrigin,
+        publicOriginSource: apiResult.publicOriginSource,
       };
     }
     log.info('后端 HTTP API 不可用，回退到静态文件加载');

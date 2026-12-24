@@ -113,6 +113,10 @@ pub struct WebServerInfo {
     port: Option<u16>,
     allow_lan_access: bool,
     lan_addresses: Vec<LanAddress>,
+    /// Effective trusted public origin currently in force (config or env fallback).
+    effective_public_origin: Option<String>,
+    /// Origin of the effective public origin: "config", "env" or "none".
+    public_origin_source: &'static str,
 }
 
 #[derive(serde::Serialize)]
@@ -215,7 +219,11 @@ fn rank_addresses(mut addresses: Vec<LanAddress>, route: Option<Ipv4Addr>) -> Ve
     addresses
 }
 
-pub fn web_server_info(listener: Option<(u16, bool)>) -> WebServerInfo {
+pub fn web_server_info(
+    listener: Option<(u16, bool)>,
+    effective_public_origin: Option<String>,
+    public_origin_source: &'static str,
+) -> WebServerInfo {
     let allow_lan_access = listener.is_some_and(|(_, lan)| lan);
     let mut addresses = Vec::new();
     if allow_lan_access {
@@ -238,6 +246,8 @@ pub fn web_server_info(listener: Option<(u16, bool)>) -> WebServerInfo {
         port: listener.map(|(port, _)| port),
         allow_lan_access,
         lan_addresses: addresses,
+        effective_public_origin,
+        public_origin_source,
     }
 }
 
@@ -529,10 +539,19 @@ struct WebState {
     events: Arc<EventBus>,
     actual_port: u16,
     allow_lan_access: bool,
+    /// Optional trusted public origin behind a reverse proxy / tunnel, e.g. https://maa.example.com
+    public_origin: Option<String>,
+    /// Where `public_origin` came from: "config", "env" or "none".
+    public_origin_source: &'static str,
 }
 
-fn is_loopback_host(host: &str) -> bool {
-    let trimmed = host.trim_start_matches('[').trim_end_matches(']');
+pub(crate) fn is_loopback_host(host: &str) -> bool {
+    // DNS root dots are ignored only when classifying special-purpose loopback hosts.
+    // Normal public origins keep strict browser Origin comparison (no dot folding).
+    let trimmed = host
+        .trim_end_matches('.')
+        .trim_start_matches('[')
+        .trim_end_matches(']');
     trimmed.eq_ignore_ascii_case("localhost") || trimmed == "127.0.0.1" || trimmed == "::1"
 }
 
@@ -554,12 +573,102 @@ fn is_lan_host(host: &str) -> bool {
 }
 
 /// 校验浏览器 Origin 是否在允许的本地/Tauri/局域网白名单内。
+/// Normalize an authority for strict browser-Origin comparison: lowercase the
+/// host and drop only its explicit default port. Trailing dots are significant
+/// in browser Origins (`https://example.com` != `https://example.com.`), and
+/// bracketed IPv6 literals must not be split on their internal colons.
+pub(crate) fn normalize_authority(authority: &str, default_port: u16) -> String {
+    let authority = authority.trim();
+    let stripped = if let Some((host, port)) = authority.rsplit_once(':') {
+        if (host.ends_with(']') || !host.contains(':'))
+            && port.parse::<u16>().ok() == Some(default_port)
+        {
+            host
+        } else {
+            authority
+        }
+    } else {
+        authority
+    };
+    stripped.to_ascii_lowercase()
+}
+
+/// Normalize an http(s) origin for case-insensitive, default-port-insensitive comparison.
+/// Normalize a standard browser Origin (`http(s)://host[:port]`) for exact comparison.
+/// Non-standard values (`null`, opaque schemes, paths, credentials, wildcards, invalid
+/// ports) normalize to an empty string so they can never match a configured origin.
+pub(crate) fn normalize_origin(origin: &str) -> String {
+    let trimmed = origin.trim().trim_end_matches('/');
+    let Some((scheme, authority)) = trimmed.split_once("://") else {
+        return String::new();
+    };
+    let default_port = match scheme.to_ascii_lowercase().as_str() {
+        "https" => 443,
+        "http" => 80,
+        _ => return String::new(),
+    };
+    if authority.is_empty()
+        || authority.contains(['/', '?', '#', '@', '*', ' '])
+        || authority.parse::<axum::http::uri::Authority>().is_err()
+    {
+        return String::new();
+    }
+    let port_part = if let Some(end) = authority.rfind(']') {
+        authority[end + 1..].strip_prefix(':')
+    } else {
+        authority.rsplit_once(':').map(|(_, port)| port)
+    };
+    if let Some(port) = port_part {
+        if port.parse::<u16>().ok().filter(|&v| v != 0).is_none() {
+            return String::new();
+        }
+    }
+    format!("{}://{}", scheme.to_ascii_lowercase(), normalize_authority(authority, default_port))
+}
+
+fn public_origin_default_port(public_origin: &str) -> Option<u16> {
+    match public_origin.parse::<axum::http::Uri>().ok()?.scheme_str()? {
+        "https" => Some(443),
+        "http" => Some(80),
+        _ => None,
+    }
+}
+
+fn public_authority(public_origin: Option<&str>) -> Option<String> {
+    let public = public_origin?;
+    let default_port = public_origin_default_port(public)?;
+    let uri = public.parse::<axum::http::Uri>().ok()?;
+    Some(normalize_authority(uri.authority()?.as_str(), default_port))
+}
+
+pub(crate) fn request_host_matches_public(
+    request_host: Option<&str>,
+    public_origin: Option<&str>,
+) -> bool {
+    let Some(host) = request_host else {
+        return false;
+    };
+    let Some(public_host) = public_authority(public_origin) else {
+        return false;
+    };
+    let default_port = public_origin.and_then(public_origin_default_port).unwrap_or(443);
+    normalize_authority(host, default_port) == public_host
+}
+
 fn is_allowed_origin(
     origin: &str,
     request_host: Option<&str>,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
+    // A request on the configured public Host accepts ONLY the configured public
+    // Origin — this must precede the Tauri WebView allowlist.
+    if request_host_matches_public(request_host, public_origin) {
+        return public_origin
+            .is_some_and(|public| normalize_origin(origin) == normalize_origin(public));
+    }
+
     // Tauri WebView 内嵌源（macOS/Linux: tauri://localhost；Windows WebView2: http(s)://tauri.localhost）
     if origin.eq_ignore_ascii_case("tauri://localhost")
         || origin.eq_ignore_ascii_case("http://tauri.localhost")
@@ -621,12 +730,13 @@ fn is_allowed_origin_value(
     headers: &HeaderMap,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
     let Ok(origin_str) = origin.to_str() else {
         return false;
     };
     let request_host = headers.get(header::HOST).and_then(|v| v.to_str().ok());
-    is_allowed_origin(origin_str, request_host, actual_port, allow_lan_access)
+    is_allowed_origin(origin_str, request_host, actual_port, allow_lan_access, public_origin)
 }
 
 fn is_api_request_origin_allowed(
@@ -634,9 +744,10 @@ fn is_api_request_origin_allowed(
     headers: &HeaderMap,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
     if let Some(origin) = headers.get(header::ORIGIN) {
-        return is_allowed_origin_value(origin, headers, actual_port, allow_lan_access);
+        return is_allowed_origin_value(origin, headers, actual_port, allow_lan_access, public_origin);
     }
 
     // 拦截不带 Origin 的跨站状态变更请求（例如浏览器 simple POST / 表单 CSRF）
@@ -644,6 +755,10 @@ fn is_api_request_origin_allowed(
         *method,
         Method::POST | Method::PUT | Method::DELETE | Method::PATCH
     );
+    // 公网 Host 的写请求必须携带匹配的 Origin；同源无 Origin GET（如心跳）保持兼容。
+    if is_state_changing && request_host_matches_public(headers.get(header::HOST).and_then(|v| v.to_str().ok()), public_origin) {
+        return false;
+    }
     if is_state_changing {
         if let Some(fetch_site) = headers.get("sec-fetch-site").and_then(|v| v.to_str().ok()) {
             if fetch_site.eq_ignore_ascii_case("cross-site") {
@@ -665,10 +780,12 @@ async fn enforce_api_origin(
         .get(header::HOST)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<axum::http::uri::Authority>().ok());
+    let public_origin = state.public_origin.as_deref();
     let valid_host = host.as_ref().is_some_and(|h| {
         (is_loopback_host(h.host()) || (state.allow_lan_access && is_lan_host(h.host())))
             && h.port_u16().unwrap_or(80) == state.actual_port
-    });
+    }) || request_host_matches_public(host.as_ref().map(|h| h.as_str()), public_origin);
+    // Fetch Metadata checks always stay active for local/LAN and public requests alike.
     if !valid_host
         || headers
             .get("sec-fetch-site")
@@ -678,6 +795,7 @@ async fn enforce_api_origin(
             req.headers(),
             state.actual_port,
             state.allow_lan_access,
+            public_origin,
         )
     {
         return (
@@ -816,6 +934,7 @@ async fn normalize_host(mut request: Request, next: Next) -> axum::response::Res
 fn router(state: WebState) -> Router {
     let actual_port = state.actual_port;
     let allow_lan_access = state.allow_lan_access;
+    let public_origin = state.public_origin.clone();
     let api_routes = inside::for_both(state.host())
         .merge(browser_routes())
         .merge(maa::browser_routes())
@@ -871,7 +990,8 @@ fn router(state: WebState) -> Router {
     // 仅允许 Tauri WebView、本机同端口（及 debug 模式 Vite 1420）和开启局域网访问时的私网同端口来源。
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(move |origin, parts| {
-            is_allowed_origin_value(origin, &parts.headers, actual_port, allow_lan_access)
+            is_allowed_origin_value(origin, &parts.headers, actual_port, allow_lan_access,
+                public_origin.as_deref())
         }))
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
         .allow_headers([header::CONTENT_TYPE, header::ACCEPT, header::AUTHORIZATION]);
@@ -994,7 +1114,7 @@ mod security_hardening_tests {
             "http://[::1]:12701",
         ] {
             assert!(
-                is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false),
+                is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false, None),
                 "expected allowed origin: {}",
                 origin
             );
@@ -1011,7 +1131,7 @@ mod security_hardening_tests {
             "http://192.168.1.20:12701",
         ] {
             assert!(
-                !is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false),
+                !is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false, None),
                 "expected rejected origin: {}",
                 origin
             );
@@ -1024,39 +1144,183 @@ mod security_hardening_tests {
             "http://192.168.1.50:12701",
             Some("192.168.1.50:12701"),
             12701,
-            false
+            false,
+            None
         ));
         assert!(is_allowed_origin(
             "http://192.168.1.50:12701",
             Some("192.168.1.50:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(is_allowed_origin(
             "http://100.88.12.3:12701",
             Some("100.88.12.3:12701"),
             12701,
-            true
+            true,
+            None
         ));
         // Mismatched Host header or public IP / public domain must still be rejected
         assert!(!is_allowed_origin(
             "http://192.168.1.50:12701",
             Some("192.168.1.99:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(!is_allowed_origin(
             "http://8.8.8.8:12701",
             Some("8.8.8.8:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(!is_allowed_origin(
             "https://evil.example:12701",
             Some("evil.example:12701"),
             12701,
-            true
+            true,
+            None
         ));
+    }
+
+    #[test]
+    fn public_origin_allows_reverse_proxy_and_still_rejects_others() {
+        let public = Some("https://maa.example.com");
+        assert!(is_allowed_origin(
+            "https://maa.example.com",
+            Some("maa.example.com"),
+            12701,
+            false,
+            public
+        ));
+        assert!(!is_allowed_origin(
+            "https://evil.example",
+            Some("evil.example"),
+            12701,
+            false,
+            public
+        ));
+        assert!(!is_allowed_origin(
+            "https://maa.example.com.evil",
+            Some("maa.example.com.evil"),
+            12701,
+            false,
+            public
+        ));
+        // Loopback still works when public origin is configured
+        assert!(is_allowed_origin(
+            "http://127.0.0.1:12701",
+            Some("127.0.0.1:12701"),
+            12701,
+            false,
+            public
+        ));
+        // The public origin must never be accepted on a local/LAN Host.
+        assert!(!is_allowed_origin(
+            "https://maa.example.com",
+            Some("127.0.0.1:12701"),
+            12701,
+            false,
+            public
+        ));
+        assert!(!is_allowed_origin(
+            "https://maa.example.com",
+            Some("192.168.1.50:12701"),
+            12701,
+            true,
+            public
+        ));
+        // A public Host must not accept a local/LAN Origin.
+        assert!(!is_allowed_origin(
+            "http://127.0.0.1:12701",
+            Some("maa.example.com"),
+            12701,
+            false,
+            public
+        ));
+        // Default :443 is normalized consistently between Host and Origin.
+        assert!(is_allowed_origin(
+            "https://maa.example.com",
+            Some("maa.example.com:443"),
+            12701,
+            false,
+            public
+        ));
+        assert!(is_allowed_origin(
+            "https://maa.example.com:443",
+            Some("maa.example.com"),
+            12701,
+            false,
+            public
+        ));
+    }
+
+    #[test]
+    fn browser_origin_semantics_reject_trailing_dot_wildcards_ipv6_and_invalid_authority() {
+        assert_eq!(normalize_authority("maa.example.com:443", 443), "maa.example.com");
+        assert_eq!(normalize_authority("maa.example.com.:443", 443), "maa.example.com.");
+        assert_eq!(normalize_authority("maa.example.com:8443", 443), "maa.example.com:8443");
+        assert_eq!(normalize_authority("[2001:db8::1]:443", 443), "[2001:db8::1]");
+        assert_eq!(normalize_authority("[2001:db8::1]:8443", 443), "[2001:db8::1]:8443");
+        assert_eq!(normalize_authority("[::1]", 80), "[::1]");
+        // Root dots are stripped only for special-purpose loopback classification.
+        assert!(is_loopback_host("localhost."));
+        assert!(is_loopback_host("LOCALHOST."));
+        assert!(is_loopback_host("[::1]."));
+        assert!(!is_loopback_host("maa.example.com."));
+
+        let public = Some("https://maa.example.com");
+        // Browsers treat a trailing-dot host as a distinct Origin.
+        for (origin, host) in [
+            ("https://maa.example.com.", "maa.example.com."),
+            ("https://maa.example.com.", "maa.example.com"),
+            ("https://maa.example.com", "maa.example.com."),
+            ("https://maa.example.com:8443", "maa.example.com:8443"),
+            ("http://maa.example.com:80", "maa.example.com"),
+            ("https://*.example.com", "maa.example.com"),
+            ("https://maa.example.com:99999", "maa.example.com"),
+            ("https://maa.example.com/path", "maa.example.com"),
+            ("https://user@maa.example.com", "maa.example.com"),
+            ("https://[2001:db8::1]", "[2001:db8::1]"),
+        ] {
+            assert!(
+                !is_allowed_origin(origin, Some(host), 12701, false, public),
+                "should reject origin={origin} host={host}"
+            );
+        }
+
+        // IPv6 public origin keeps literal brackets and normalizes only its default port.
+        let ipv6_public = Some("https://[2001:db8::1]");
+        assert!(request_host_matches_public(Some("[2001:db8::1]:443"), ipv6_public));
+        assert!(!request_host_matches_public(Some("[2001:db8::1]:8443"), ipv6_public));
+        assert!(!request_host_matches_public(Some("[2001:db8::2]"), ipv6_public));
+        assert!(!request_host_matches_public(Some("invalid authority"), ipv6_public));
+        assert!(is_allowed_origin(
+            "https://[2001:db8::1]:443",
+            Some("[2001:db8::1]"),
+            12701,
+            false,
+            ipv6_public
+        ));
+
+        // Non-standard Origin values never normalize to a trusted origin.
+        assert_eq!(normalize_origin("https://maa.example.com:443/"), "https://maa.example.com");
+        assert_eq!(normalize_origin("HTTP://MAA.EXAMPLE.COM:80"), "http://maa.example.com");
+        for malformed in [
+            "",
+            "null",
+            "tauri://localhost",
+            "https://maa.example.com/path",
+            "https://maa.example.com?x=1",
+            "https://user@maa.example.com",
+            "https://*.example.com",
+            "https://maa.example.com:99999",
+            "https://bad authority",
+        ] {
+            assert_eq!(normalize_origin(malformed), "", "should reject origin={malformed}");
+        }
     }
 
     #[test]
@@ -1069,20 +1333,23 @@ mod security_hardening_tests {
             &Method::POST,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
         assert!(!is_api_request_origin_allowed(
             &Method::PUT,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
         // Non-CORS <img> GET from Tauri WebView without Origin stays compatible
         assert!(is_api_request_origin_allowed(
             &Method::GET,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
 
         // Disallowed Origin on GET is still rejected
@@ -1091,7 +1358,8 @@ mod security_hardening_tests {
             &Method::GET,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
     }
 

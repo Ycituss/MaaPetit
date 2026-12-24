@@ -15,6 +15,8 @@ pub(super) async fn get_interface(State(state): State<WebState>) -> impl IntoRes
             "basePath": base_path,
             "dataPath": "",
             "webServerPort": state.actual_port,
+            "effectivePublicOrigin": state.public_origin,
+            "publicOriginSource": state.public_origin_source,
             "backendOS": std::env::consts::OS,
             "backendArch": std::env::consts::ARCH,
         }))

@@ -258,6 +258,11 @@ export function createPreferencesSlice(set: AppStore['setState'], get: AppStore[
     // Web 服务器端口（需重启生效）
     setWebServerPort: (port) => set({ webServerPort: port }),
 
+    // 可信公网 Origin（反向代理 / 隧道，需重启生效）
+    publicOrigin: '',
+    publicOriginConfigured: false,
+    setPublicOrigin: (origin) => set({ publicOrigin: origin, publicOriginConfigured: true }),
+
     // 后端真实 OS/架构（运行时从后端获取，不持久化；用于控制器平台过滤、更新资产匹配等）
     backendOS: '',
     backendArch: '',

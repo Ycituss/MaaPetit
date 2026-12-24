@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WifiOff, Loader2 } from 'lucide-react';
+import { WifiOff, Loader2, RefreshCwOff } from 'lucide-react';
 import { isTauri } from '@/utils/paths';
 import * as wsService from '@/services/wsService';
 
@@ -13,18 +13,37 @@ import * as wsService from '@/services/wsService';
 export function ConnectionLostOverlay() {
   const { t } = useTranslation();
   const [disconnected, setDisconnected] = useState(false);
+  const [proxyUpgradeBlocked, setProxyUpgradeBlocked] = useState(false);
 
   useEffect(() => {
     if (isTauri()) return;
 
-    const unlisten = wsService.onConnectionStatus((connected) => {
+    const unlistenStatus = wsService.onConnectionStatus((connected) => {
       setDisconnected(!connected);
     });
+    const unlistenProxy = wsService.onProxyUpgradeBlocked(setProxyUpgradeBlocked);
 
-    return unlisten;
+    return () => {
+      unlistenStatus();
+      unlistenProxy();
+    };
   }, []);
 
   if (isTauri() || !disconnected) return null;
+
+  // HTTP API reachable but the reverse proxy dropped the WebSocket upgrade: keep business
+  // operations unobstructed and show only a low-key badge instead of the red disconnect bar.
+  if (proxyUpgradeBlocked) {
+    return (
+      <div
+        role="status"
+        className="fixed bottom-3 right-3 z-50 flex items-center gap-1.5 rounded-full border border-border bg-bg-tertiary/90 px-2.5 py-1 text-xs text-text-secondary shadow-sm backdrop-blur-sm select-none pointer-events-none"
+      >
+        <RefreshCwOff className="w-3 h-3 shrink-0" aria-hidden />
+        <span>{t('connectionLost.realtimeUnavailable')}</span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center gap-1.5 sm:gap-2 bg-red-500/90 text-white px-3 sm:px-4 py-1.5 text-xs shadow-sm shrink-0 select-none animate-in slide-in-from-top duration-200 min-w-0">
