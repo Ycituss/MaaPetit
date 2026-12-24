@@ -432,6 +432,7 @@ pub(super) async fn login(
     headers: HeaderMap,
     Json(code): Json<String>,
 ) -> axum::response::Response {
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let device = headers
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
@@ -442,7 +443,7 @@ pub(super) async fn login(
         Ok(Ok(key)) => (
             StatusCode::NO_CONTENT,
             [
-                (header::SET_COOKIE, cookie(&key)),
+                (header::SET_COOKIE, cookie(&key, secure)),
                 (header::CACHE_CONTROL, HeaderValue::from_static("no-store")),
             ],
         )
@@ -456,22 +457,77 @@ pub(super) async fn login(
 }
 
 /// Refresh the browser cookie without turning bearer authentication into a cookie.
-pub(super) async fn browser_heartbeat(headers: HeaderMap) -> axum::response::Response {
+pub(super) async fn browser_heartbeat(
+    State(state): State<WebState>,
+    headers: HeaderMap,
+) -> axum::response::Response {
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let mut response = Json(serde_json::json!({ "ok": true })).into_response();
     if !headers.contains_key(header::AUTHORIZATION) {
         if let Some(key) = credential(&headers) {
             response
                 .headers_mut()
-                .insert(header::SET_COOKIE, cookie(key));
+                .insert(header::SET_COOKIE, cookie(key, secure));
         }
     }
     response
 }
 
+/// Mark the session cookie `Secure` only for requests that actually arrived through the
+/// configured HTTPS public origin. A reverse proxy terminates TLS before forwarding to
+/// loopback over plain HTTP, so `public_origin` alone cannot describe every request:
+/// direct LAN/loopback HTTP clients must still receive a usable cookie.
+fn cookie_secure(headers: &HeaderMap, public_origin: Option<&str>) -> bool {
+    let Some(public) = public_origin else {
+        return false;
+    };
+    let Ok(uri) = public.parse::<axum::http::Uri>() else {
+        return false;
+    };
+    if uri.scheme_str() != Some("https") {
+        return false;
+    }
+    let Some(public_host) = uri.authority().map(|a| a.as_str()) else {
+        return false;
+    };
+    let host_matches = |host: &str| {
+        host.eq_ignore_ascii_case(public_host)
+            || host
+                .strip_suffix(":443")
+                .is_some_and(|h| h.eq_ignore_ascii_case(public_host))
+    };
+    if headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(host_matches)
+    {
+        return true;
+    }
+    headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|origin| {
+            origin
+                .trim_end_matches('/')
+                .eq_ignore_ascii_case(public.trim_end_matches('/'))
+        })
+}
+
 // Browser retention rolls forward with use. The host has no time-based device expiry.
-fn cookie(key: &str) -> HeaderValue {
+fn cookie(key: &str, secure: bool) -> HeaderValue {
+    let suffix = if secure { "; Secure" } else { "" };
     let mut value = HeaderValue::from_str(&format!(
-        "maapetit_session={key}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=31536000"
+        "maapetit_session={key}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=31536000{suffix}"
+    ))
+    .expect("URL-safe credential");
+    value.set_sensitive(true);
+    value
+}
+
+fn expire_cookie(secure: bool) -> HeaderValue {
+    let suffix = if secure { "; Secure" } else { "" };
+    let mut value = HeaderValue::from_str(&format!(
+        "maapetit_session=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0{suffix}"
     ))
     .expect("URL-safe credential");
     value.set_sensitive(true);
@@ -524,14 +580,12 @@ pub(super) async fn logout(
     let Some(key) = credential(&headers).map(str::to_owned) else {
         return StatusCode::UNAUTHORIZED.into_response();
     };
+    let secure = cookie_secure(&headers, state.public_origin.as_deref());
     let sessions = state.sessions.clone();
     match tokio::task::spawn_blocking(move || sessions.logout_key(&key)).await {
         Ok(Ok(())) => (
             StatusCode::NO_CONTENT,
-            [(
-                header::SET_COOKIE,
-                "maapetit_session=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0",
-            )],
+            [(header::SET_COOKIE, expire_cookie(secure))],
         )
             .into_response(),
         Ok(Err(err)) => storage_error(err).into_response(),
@@ -740,6 +794,190 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn reverse_proxy_public_origin_passes_pairing_and_api_but_blocks_forged_origins() {
+        let sessions = Arc::new(Sessions::default());
+        let mut host = state(sessions.clone());
+        host.public_origin = Some("https://maa.example.com".to_owned());
+        let api = router(host);
+
+        // 1) 配对：Cloudflare 隧道转发后 Host/Origin 为公网域名，端口 443
+        let pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("sec-fetch-site", "same-site")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&sessions.issue()).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(cookie.contains("Secure"), "HTTPS public origin must set Secure cookie");
+        let key = cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+
+        // 2) 业务 API：使用配对得到的 cookie 访问
+        let get = |host: &str, origin: &str, key: &str| {
+            axum::http::Request::builder()
+                .method("GET")
+                .uri("/api/notifications/history")
+                .header("host", host)
+                .header("origin", origin)
+                .header("sec-fetch-site", "same-site")
+                .header("cookie", format!("maapetit_session={key}"))
+                .body(Body::empty())
+                .unwrap()
+        };
+        let resp = api
+            .clone()
+            .oneshot(get("maa.example.com", "https://maa.example.com", &key))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 3) 伪造来源仍被拒
+        let resp = api
+            .clone()
+            .oneshot(get("evil.example", "https://evil.example", &key))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        // 4) 本机直连不受影响
+        let resp = api
+            .clone()
+            .oneshot(get("127.0.0.1:12701", "http://127.0.0.1:12701", &key))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 5) WebSocket 升级走同一套校验：用真实连接确认反代域名可 101 升级
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let mut ws_state = state(sessions.clone());
+        ws_state.public_origin = Some("https://maa.example.com".to_owned());
+        let server = tokio::spawn(async move {
+            axum::serve(
+                listener,
+                router(ws_state).into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+        });
+        let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+        let upgrade = format!(
+            "GET /api/ws HTTP/1.1\r\nHost: maa.example.com\r\nOrigin: https://maa.example.com\r\nCookie: maapetit_session={key}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        );
+        stream.write_all(upgrade.as_bytes()).await.unwrap();
+        let mut response = [0u8; 256];
+        let read = stream.read(&mut response).await.unwrap();
+        let head = String::from_utf8_lossy(&response[..read]);
+        assert!(head.starts_with("HTTP/1.1 101"), "unexpected WS response: {head}");
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn public_https_origin_does_not_add_secure_to_lan_http_cookies() {
+        let sessions = Arc::new(Sessions::default());
+        let mut state = state(sessions.clone());
+        state.allow_lan_access = true;
+        state.public_origin = Some("https://maa.example.com".to_owned());
+        let api = router(state);
+
+        // LAN HTTP pairing must not receive a Secure cookie that the browser discards.
+        let code = sessions.issue();
+        let lan_pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "192.168.1.50:12701")
+            .header("origin", "http://192.168.1.50:12701")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&code).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(lan_pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let lan_cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(lan_cookie.contains("HttpOnly; SameSite=Strict; Path=/api"));
+        assert!(!lan_cookie.contains("Secure"), "{lan_cookie}");
+        let lan_key = lan_cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+
+        // LAN heartbeat keeps the cookie usable and does not turn it into Secure.
+        let lan_heartbeat = axum::http::Request::get("/api/heartbeat")
+            .header("host", "192.168.1.50:12701")
+            .header("cookie", format!("maapetit_session={lan_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(lan_heartbeat).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert!(!resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+
+        // HTTPS public origin still receives a Secure cookie on pairing/heartbeat/logout.
+        let code = sessions.issue();
+        let public_pair = axum::http::Request::post("/api/session/pair")
+            .header("host", "maa.example.com")
+            .header("origin", "https://maa.example.com")
+            .header("content-type", "application/json")
+            .body(Body::from(serde_json::to_string(&code).unwrap()))
+            .unwrap();
+        let resp = api.clone().oneshot(public_pair).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        let public_cookie = resp.headers()["set-cookie"].to_str().unwrap().to_owned();
+        assert!(public_cookie.contains("Secure"), "{public_cookie}");
+        let public_key = public_cookie
+            .split(';')
+            .next()
+            .unwrap()
+            .strip_prefix("maapetit_session=")
+            .unwrap()
+            .to_owned();
+        let public_heartbeat = axum::http::Request::get("/api/heartbeat")
+            .header("host", "maa.example.com")
+            .header("cookie", format!("maapetit_session={public_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(public_heartbeat).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert!(resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+
+        let lan_logout = axum::http::Request::delete("/api/session")
+            .header("host", "192.168.1.50:12701")
+            .header("cookie", format!("maapetit_session={lan_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.clone().oneshot(lan_logout).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        assert!(!resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+        let public_logout = axum::http::Request::delete("/api/session")
+            .header("host", "maa.example.com")
+            .header("cookie", format!("maapetit_session={public_key}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = api.oneshot(public_logout).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+        assert!(resp.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Secure"));
+    }
+
+    #[tokio::test]
     async fn notification_history_requires_a_live_session_and_is_read_only() {
         let sessions = Arc::new(Sessions::default());
         let key = sessions.redeem(&sessions.issue(), "browser").unwrap();
@@ -915,6 +1153,7 @@ mod tests {
             sessions,
             actual_port: 12701,
             allow_lan_access: false,
+            public_origin: None,
             app_config: Arc::new(AppConfigState::open(
                 std::path::Path::new("missing"),
                 std::path::Path::new("missing"),

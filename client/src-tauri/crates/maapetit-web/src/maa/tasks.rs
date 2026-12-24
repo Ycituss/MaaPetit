@@ -466,6 +466,7 @@ mod tests {
             sessions: sessions.clone(),
             actual_port: 12701,
             allow_lan_access: false,
+            public_origin: None,
             app_config: Arc::new(AppConfigState::open(base, data)),
             maa_state: Arc::default(),
             events: Arc::new(EventBus::new(16)),

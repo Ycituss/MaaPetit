@@ -4,7 +4,7 @@ use std::io;
 use tokio::{net::TcpListener, task::JoinHandle};
 
 /// Listen preferences before resolving host-specific policy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebSettings {
     /// Desktop opt-in or daemon default.
     pub enabled: bool,
@@ -12,7 +12,31 @@ pub struct WebSettings {
     pub port: u16,
     /// Requested network scope.
     pub allow_lan: bool,
+    /// Optional trusted public origin behind a reverse proxy / tunnel.
+    pub public_origin: Option<String>,
 }
+
+/// Normalize a configured public origin to the exact `Origin` header form (`scheme://host[:port]`).
+pub fn parse_public_origin(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let url = reqwest::Url::parse(raw).ok()?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host_str().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return None;
+    }
+    let origin = url.origin().ascii_serialization();
+    (origin != "null").then_some(origin)
+}
+
 impl WebSettings {
     /// Parse preferences shared by both hosts.
     pub fn desktop(config: &serde_json::Value) -> Self {
@@ -25,6 +49,9 @@ impl WebSettings {
                 .filter(|&v| v != 0)
                 .unwrap_or(DEFAULT_PORT),
             allow_lan: settings["allowLanHttp"].as_bool().unwrap_or(false),
+            public_origin: settings["publicOrigin"]
+                .as_str()
+                .and_then(parse_public_origin),
         }
     }
 }
@@ -89,6 +116,11 @@ impl WebServer {
             aggregator,
             actual_port: address.port(),
             allow_lan_access: settings.allow_lan,
+            public_origin: settings.public_origin.clone().or_else(|| {
+                std::env::var("MAAPETIT_PUBLIC_ORIGIN")
+                    .ok()
+                    .and_then(|v| parse_public_origin(&v))
+            }),
         });
         log::info!("Web server listening on {address}");
         Ok(Self {
@@ -203,6 +235,36 @@ mod tests {
         assert!(!WebSettings::desktop(&config).allow_lan);
         config["settings"]["allowLanHttp"] = true.into();
         assert!(WebSettings::desktop(&config).allow_lan);
+    }
+
+    #[test]
+    fn desktop_reads_and_normalizes_public_origin() {
+        let config = serde_json::json!({"settings": {
+            "publicOrigin": "  https://maa.example.com:443/  "
+        }});
+        assert_eq!(
+            WebSettings::desktop(&config).public_origin.as_deref(),
+            Some("https://maa.example.com")
+        );
+    }
+
+    #[test]
+    fn parse_public_origin_rejects_invalid_values() {
+        for raw in [
+            "",
+            "maa.example.com",
+            "ftp://maa.example.com",
+            "https://maa.example.com/path",
+            "https://maa.example.com?x=1",
+            "https://user@maa.example.com",
+            "https://",
+        ] {
+            assert_eq!(parse_public_origin(raw), None, "should reject: {raw}");
+        }
+        assert_eq!(
+            parse_public_origin("http://127.0.0.1:8443").as_deref(),
+            Some("http://127.0.0.1:8443")
+        );
     }
 
     #[tokio::test]

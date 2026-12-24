@@ -23,6 +23,22 @@ const MAX_PORT_FALLBACK_ATTEMPTS = 10;
 let preferredIp: string | undefined;
 let lastKnownInfo: WebServerInfo | null = null;
 let portEditedInSession = false;
+let appliedPublicOrigin: string | undefined;
+
+/** 规范化反向代理的可信公网 Origin；仅允许 http(s)://host[:port]，不接受路径/查询/凭据。 */
+export function normalizePublicOrigin(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const url = new URL(trimmed);
+    if (!['http:', 'https:'].includes(url.protocol)) return null;
+    if (!url.hostname || url.username || url.password) return null;
+    if (url.pathname !== '/' || url.search || url.hash) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
 
 export function getEffectivePortDisplay(
   info: WebServerInfo | null,
@@ -93,6 +109,8 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
     setWebServerEnabled,
     webServerPort: configuredPort,
     setWebServerPort: setConfiguredPort,
+    publicOrigin,
+    setPublicOrigin,
   } = useAppStore(
     useShallow((state) => ({
       allowLanAccess: state.allowLanAccess,
@@ -101,6 +119,8 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
       setWebServerEnabled: state.setWebServerEnabled,
       webServerPort: state.webServerPort,
       setWebServerPort: state.setWebServerPort,
+      publicOrigin: state.publicOrigin,
+      setPublicOrigin: state.setPublicOrigin,
     })),
   );
   const [showRestartPrompt, setShowRestartPrompt] = useState(false);
@@ -112,23 +132,36 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
 
   const { port: displayedPort, fallbackFrom } = getEffectivePortDisplay(info, configuredPort, portEditedByUser);
   const [portInput, setPortInput] = useState(String(displayedPort));
+  const [originInput, setOriginInput] = useState(publicOrigin);
+  const [originInvalid, setOriginInvalid] = useState(false);
+
+  useEffect(() => {
+    if (appliedPublicOrigin === undefined) appliedPublicOrigin = publicOrigin;
+  }, [publicOrigin]);
 
   useEffect(() => {
     setPortInput(String(displayedPort));
   }, [displayedPort]);
+
+  useEffect(() => {
+    setOriginInput(publicOrigin);
+    setOriginInvalid(false);
+  }, [publicOrigin]);
 
   // Dismiss restart banner automatically if the user reverts settings back to the running state.
   useEffect(() => {
     if (!showRestartPrompt || !info) return;
     const portMatchesRunning =
       info.port === configuredPort || (!portEditedByUser && fallbackFrom !== null);
+    const originMatchesRunning =
+      appliedPublicOrigin === undefined || publicOrigin === appliedPublicOrigin;
     const matchesRunning = info.running
-      ? webServerEnabled && allowLanAccess === info.allowLanAccess && portMatchesRunning
+      ? webServerEnabled && allowLanAccess === info.allowLanAccess && portMatchesRunning && originMatchesRunning
       : !webServerEnabled;
     if (matchesRunning) {
       setShowRestartPrompt(false);
     }
-  }, [showRestartPrompt, info, webServerEnabled, allowLanAccess, configuredPort, portEditedByUser, fallbackFrom]);
+  }, [showRestartPrompt, info, webServerEnabled, allowLanAccess, configuredPort, portEditedByUser, fallbackFrom, publicOrigin]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -177,6 +210,8 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
   const options = useMemo(() => getAddressOptions(info), [info]);
   const selected = options.find(({ value }) => value === selectedIp) ?? options[0];
   const listeningAddress = selected?.label;
+  const publicAddress = useMemo(() => normalizePublicOrigin(publicOrigin), [publicOrigin]);
+  const publicReady = Boolean(allowLanAccess && publicAddress);
   // The configured switch and the running listener can disagree until restart.
   const showEnable = show('webserver.enabled') || (show('webserver.address') && (infoFailed || !listeningAddress));
 
@@ -234,19 +269,39 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
     }
   }, [portInput, configuredPort, info, portEditedByUser, setConfiguredPort]);
 
+  const handleOriginBlur = useCallback(() => {
+    const normalized = normalizePublicOrigin(originInput);
+    if (normalized === null) {
+      setOriginInvalid(true);
+      setOriginInput(publicOrigin);
+      return;
+    }
+    setOriginInvalid(false);
+    setOriginInput(normalized);
+    if (normalized !== publicOrigin) {
+      setPublicOrigin(normalized);
+      if (isTauri()) setShowRestartPrompt(true);
+    }
+  }, [originInput, publicOrigin, setPublicOrigin]);
+
   const handleRestart = useCallback(async () => {
     try {
       const { restartApp } = await import('@/services/updateService.ts');
       await restartApp();
+      appliedPublicOrigin = publicOrigin;
     } catch (err) {
       loggers.ui.error('重启失败:', err);
     }
+  }, [publicOrigin]);
+
+  const handleOpenUrl = useCallback(async (url: string) => {
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(url);
   }, []);
 
   const handleOpenWebServer = async () => {
     if (!listeningAddress) return;
-    const { openUrl } = await import('@tauri-apps/plugin-opener');
-    await openUrl(listeningAddress);
+    await handleOpenUrl(listeningAddress);
   };
 
   if (!isTauri()) {
@@ -263,7 +318,7 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
   return (
     <section id="section-webserver" className="@container space-y-5">
       {!compact && <h2 className="text-base font-bold text-text-primary">{t('webserver.title')}</h2>}
-      <div hidden={!show('webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.address')} className="mp-card overflow-hidden">
+      <div hidden={!show('webserver.enabled', 'webserver.allowLanAccess', 'webserver.port', 'webserver.publicOrigin', 'webserver.address')} className="mp-card overflow-hidden">
         {/* Row 1: Enable server */}
         <div hidden={!showEnable} className="mp-set-row">
           <div className="flex flex-wrap items-center gap-2">
@@ -337,6 +392,57 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
           />
         </div>
 
+        {/* Row 4: Trusted public origin behind a reverse proxy / tunnel */}
+        <div hidden={!show('webserver.publicOrigin')} className="mp-set-row">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="mp-set-row-label">
+              {t('webserver.publicOrigin')}
+              <Tooltip content={`${t('webserver.publicOriginHint')} ${t('webserver.publicOriginWarning')}`}>
+                <button
+                  type="button"
+                  aria-label={t('webserver.publicOriginHint')}
+                  className="inline-flex cursor-help items-center justify-center rounded p-1 text-warning focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <TriangleAlert size={16} aria-hidden />
+                </button>
+              </Tooltip>
+            </div>
+            {originInvalid && (
+              <span className="mp-pill mp-pill-neutral text-error">
+                {t('webserver.publicOriginInvalid')}
+              </span>
+            )}
+            {publicOrigin.trim() && !allowLanAccess && (
+              <span className="mp-pill mp-pill-neutral text-error">
+                {t('webserver.publicOriginRequiresLan')}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {publicOrigin.trim() && !allowLanAccess && (
+              <button
+                type="button"
+                onClick={() => changeAccess('lan', true)}
+                className="mp-btn mp-btn-sm"
+              >
+                {t('webserver.publicOriginEnableLan')}
+              </button>
+            )}
+            <input
+              type="text"
+              inputMode="url"
+              spellCheck={false}
+              value={originInput}
+              placeholder={t('webserver.publicOriginPlaceholder')}
+              aria-label={t('webserver.publicOrigin')}
+              onChange={(e) => { setOriginInput(e.target.value); setOriginInvalid(false); }}
+              onBlur={handleOriginBlur}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              className="mp-input mp-control-sm w-56 font-mono text-xs"
+            />
+          </div>
+        </div>
+
         {/* Soft live-status footer (only when running or reporting status fetch failure) */}
         {infoFailed ? (
           <div
@@ -346,12 +452,12 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
             {t('webserver.statusUnavailable')}
           </div>
         ) : listeningAddress && selected && (
-          <div hidden={!show('webserver.address')} className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-bg-tertiary/70 px-4 py-3 dark:bg-bg-tertiary/40">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-              <div className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-text-secondary">
-                {t('webserver.address')}
-                <HelpTip alwaysVisible content={t('webserver.addressHint')} />
-              </div>
+          <div hidden={!show('webserver.address')} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-border bg-bg-tertiary/70 px-4 py-3 dark:bg-bg-tertiary/40">
+            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-text-secondary">
+              {t('webserver.address')}
+              <HelpTip alwaysVisible content={t('webserver.addressHint')} />
+            </div>
+            <div className="min-w-0">
               {dropdownOptions.length > 1 ? (
                 <SelectDropdown
                   ariaLabel={t('webserver.address')}
@@ -381,6 +487,30 @@ export function WebServerSection({ compact = false }: { compact?: boolean }) {
                 openButton
               )}
             </div>
+
+            {publicReady && publicAddress && (
+              <>
+                <div className="shrink-0 whitespace-nowrap text-xs font-medium text-text-secondary">
+                  {t('webserver.publicOriginTag')}
+                </div>
+                <div className="min-w-0">
+                  <div className="inline-flex h-8 max-w-full items-center rounded-lg border border-border bg-bg-elevated/90 px-3">
+                    <span className="truncate font-mono text-xs">{publicAddress}</span>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <CopyValue key={publicAddress} value={publicAddress} />
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenUrl(publicAddress)}
+                    className="mp-btn mp-btn-sm"
+                  >
+                    <ExternalLink size={15} aria-hidden />
+                    {t('webserver.open')}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 

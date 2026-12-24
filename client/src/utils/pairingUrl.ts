@@ -22,10 +22,10 @@ export interface QrPanelState {
 export interface PairingInviteState {
   code: string | null;
   version: number;
-  errorKey: 'invalidCode' | 'saveError' | 'unavailable' | null;
+  errorKey: 'invalidCode' | 'saveError' | 'unavailable' | 'cookieMissing' | null;
 }
 
-export type PairSubmitOutcome = 'success' | 'invalidCode' | 'saveError' | 'unavailable';
+export type PairSubmitOutcome = 'success' | 'invalidCode' | 'saveError' | 'unavailable' | 'cookieMissing';
 
 export interface PairingDeviceSummary {
   id: string;

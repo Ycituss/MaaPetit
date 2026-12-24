@@ -94,6 +94,7 @@ const harvestCommitHandlers = new Set<HarvestSessionCommitHandler>();
 const configChangedHandlers = new Set<ConfigChangedHandler>();
 const stateChangedHandlers = new Set<StateChangedHandler>();
 const connectionStatusHandlers = new Set<ConnectionStatusHandler>();
+const proxyUpgradeHandlers = new Set<(blocked: boolean) => void>();
 
 /** 当前是否处于已连接状态（用于去重通知） */
 let currentlyConnected = false;
@@ -101,6 +102,22 @@ let currentlyConnected = false;
 let hasEverConnected = false;
 /** 是否发生过一次意外断连（供晚注册的订阅者恢复当前断连态） */
 let hasUnexpectedDisconnect = false;
+/** 连续握手失败次数，用于区分后端断开与反代未透传 WebSocket 升级 */
+let failedAttempts = 0;
+/** 反向代理阻断 WebSocket 升级，但 HTTP 接口仍可用 */
+let proxyUpgradeBlocked = false;
+
+function notifyProxyUpgradeBlocked(blocked: boolean) {
+  if (proxyUpgradeBlocked === blocked) return;
+  proxyUpgradeBlocked = blocked;
+  for (const handler of [...proxyUpgradeHandlers]) {
+    try {
+      handler(blocked);
+    } catch (error) {
+      log.warn('WebSocket proxy-upgrade 订阅者执行异常:', error);
+    }
+  }
+}
 
 function safeInvoke<T extends unknown[]>(
   handlers: Set<(...args: T) => void>,
@@ -166,6 +183,8 @@ function onOpen(event: Event) {
 
   log.info('WebSocket 已连接');
   reconnectDelay = 1000;
+  failedAttempts = 0;
+  notifyProxyUpgradeBlocked(false);
 
   if (hasEverConnected && !currentlyConnected) {
     log.info('后端恢复，刷新页面以重新同步状态');
@@ -185,12 +204,17 @@ function onClose(event: CloseEvent) {
   currentlyConnected = false;
   if (!stopped) {
     log.warn(`WebSocket 断开 (code=${event.code})，准备重连`);
+    failedAttempts += 1;
     const shouldForceNotify = !hasUnexpectedDisconnect;
     hasUnexpectedDisconnect = true;
     notifyConnectionStatus(false, shouldForceNotify);
     scheduleReconnect();
-    if (hasEverConnected && typeof fetch !== 'undefined') {
+    if ((hasEverConnected || failedAttempts >= 2) && typeof fetch !== 'undefined') {
       void fetch('/api/heartbeat', { cache: 'no-store' }).then(response => {
+        if (response.ok && !currentlyConnected && !stopped && !hasEverConnected) {
+          log.warn('HTTP 可达但 WebSocket 升级失败：请确认反向代理完整透传 Connection/Upgrade 请求头');
+          notifyProxyUpgradeBlocked(true);
+        }
         if (response.status === 401 && !currentlyConnected && !stopped) window.location.reload();
       }).catch(() => { /* A host restart is handled by the reconnect timer. */ });
     }
@@ -295,6 +319,8 @@ export function disconnect(): void {
   hasEverConnected = false;
   hasUnexpectedDisconnect = false;
   reconnectDelay = 1000;
+  failedAttempts = 0;
+  notifyProxyUpgradeBlocked(false);
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
     reconnectTimer = null;
@@ -363,6 +389,22 @@ export function onConfigChanged(handler: ConfigChangedHandler): () => void {
 export function onStateChanged(handler: StateChangedHandler): () => void {
   stateChangedHandlers.add(handler);
   return () => stateChangedHandlers.delete(handler);
+}
+
+/**
+ * 订阅「HTTP 正常但反向代理未透传 WebSocket 升级」状态。
+ * 该场景下不应显示「与后端服务的连接已中断」提示，因为业务 API 仍可用。
+ */
+export function onProxyUpgradeBlocked(handler: (blocked: boolean) => void): () => void {
+  proxyUpgradeHandlers.add(handler);
+  if (proxyUpgradeBlocked) {
+    try {
+      handler(true);
+    } catch (error) {
+      log.warn('WebSocket proxy-upgrade 初始回放异常:', error);
+    }
+  }
+  return () => proxyUpgradeHandlers.delete(handler);
 }
 
 /** 订阅连接状态变更（connected: true/false），返回取消订阅函数 */

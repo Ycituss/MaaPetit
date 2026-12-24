@@ -526,6 +526,8 @@ struct WebState {
     events: Arc<EventBus>,
     actual_port: u16,
     allow_lan_access: bool,
+    /// Optional trusted public origin behind a reverse proxy / tunnel, e.g. https://maa.example.com
+    public_origin: Option<String>,
 }
 
 fn is_loopback_host(host: &str) -> bool {
@@ -556,6 +558,7 @@ fn is_allowed_origin(
     request_host: Option<&str>,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
     // Tauri WebView 内嵌源（macOS/Linux: tauri://localhost；Windows WebView2: http(s)://tauri.localhost）
     if origin.eq_ignore_ascii_case("tauri://localhost")
@@ -591,6 +594,12 @@ fn is_allowed_origin(
     let is_dev_vite_port = cfg!(debug_assertions) && scheme == "http" && origin_port == 1420;
     let port_matches = (actual_port > 0 && origin_port == actual_port) || is_dev_vite_port;
 
+    if let Some(public) = public_origin {
+        if origin.trim_end_matches('/').eq_ignore_ascii_case(public.trim_end_matches('/')) {
+            return true;
+        }
+    }
+
     if is_loopback_host(origin_host) {
         return port_matches;
     }
@@ -618,12 +627,13 @@ fn is_allowed_origin_value(
     headers: &HeaderMap,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
     let Ok(origin_str) = origin.to_str() else {
         return false;
     };
     let request_host = headers.get(header::HOST).and_then(|v| v.to_str().ok());
-    is_allowed_origin(origin_str, request_host, actual_port, allow_lan_access)
+    is_allowed_origin(origin_str, request_host, actual_port, allow_lan_access, public_origin)
 }
 
 fn is_api_request_origin_allowed(
@@ -631,9 +641,10 @@ fn is_api_request_origin_allowed(
     headers: &HeaderMap,
     actual_port: u16,
     allow_lan_access: bool,
+    public_origin: Option<&str>,
 ) -> bool {
     if let Some(origin) = headers.get(header::ORIGIN) {
-        return is_allowed_origin_value(origin, headers, actual_port, allow_lan_access);
+        return is_allowed_origin_value(origin, headers, actual_port, allow_lan_access, public_origin);
     }
 
     // 拦截不带 Origin 的跨站状态变更请求（例如浏览器 simple POST / 表单 CSRF）
@@ -662,19 +673,27 @@ async fn enforce_api_origin(
         .get(header::HOST)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<axum::http::uri::Authority>().ok());
+    let public_origin = state.public_origin.as_deref();
+    let public_host = public_origin
+        .and_then(|o| o.parse::<axum::http::Uri>().ok())
+        .and_then(|u| u.authority().map(|a| a.as_str().to_owned()));
     let valid_host = host.as_ref().is_some_and(|h| {
         (is_loopback_host(h.host()) || (state.allow_lan_access && is_lan_host(h.host())))
             && h.port_u16().unwrap_or(80) == state.actual_port
+    }) || public_host.as_deref().is_some_and(|p| {
+        host.as_ref().is_some_and(|h| h.as_str().eq_ignore_ascii_case(p))
     });
     if !valid_host
-        || headers
-            .get("sec-fetch-site")
-            .is_some_and(|v| v == "cross-site" || v == "same-site")
+        || (public_host.is_none()
+            && headers
+                .get("sec-fetch-site")
+                .is_some_and(|v| v == "cross-site" || v == "same-site"))
         || !is_api_request_origin_allowed(
             req.method(),
             req.headers(),
             state.actual_port,
             state.allow_lan_access,
+            public_origin,
         )
     {
         return (
@@ -798,6 +817,7 @@ async fn normalize_host(mut request: Request, next: Next) -> axum::response::Res
 fn router(state: WebState) -> Router {
     let actual_port = state.actual_port;
     let allow_lan_access = state.allow_lan_access;
+    let public_origin = state.public_origin.clone();
     let api_routes = business_routes()
         .merge(maa::routes())
         .fallback(|| async { StatusCode::NOT_FOUND })
@@ -852,7 +872,8 @@ fn router(state: WebState) -> Router {
     // 仅允许 Tauri WebView、本机同端口（及 debug 模式 Vite 1420）和开启局域网访问时的私网同端口来源。
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(move |origin, parts| {
-            is_allowed_origin_value(origin, &parts.headers, actual_port, allow_lan_access)
+            is_allowed_origin_value(origin, &parts.headers, actual_port, allow_lan_access,
+                public_origin.as_deref())
         }))
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
         .allow_headers([header::CONTENT_TYPE, header::ACCEPT, header::AUTHORIZATION]);
@@ -975,7 +996,7 @@ mod security_hardening_tests {
             "http://[::1]:12701",
         ] {
             assert!(
-                is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false),
+                is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false, None),
                 "expected allowed origin: {}",
                 origin
             );
@@ -992,7 +1013,7 @@ mod security_hardening_tests {
             "http://192.168.1.20:12701",
         ] {
             assert!(
-                !is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false),
+                !is_allowed_origin(origin, Some("127.0.0.1:12701"), 12701, false, None),
                 "expected rejected origin: {}",
                 origin
             );
@@ -1005,38 +1026,78 @@ mod security_hardening_tests {
             "http://192.168.1.50:12701",
             Some("192.168.1.50:12701"),
             12701,
-            false
+            false,
+            None
         ));
         assert!(is_allowed_origin(
             "http://192.168.1.50:12701",
             Some("192.168.1.50:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(is_allowed_origin(
             "http://100.88.12.3:12701",
             Some("100.88.12.3:12701"),
             12701,
-            true
+            true,
+            None
         ));
         // Mismatched Host header or public IP / public domain must still be rejected
         assert!(!is_allowed_origin(
             "http://192.168.1.50:12701",
             Some("192.168.1.99:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(!is_allowed_origin(
             "http://8.8.8.8:12701",
             Some("8.8.8.8:12701"),
             12701,
-            true
+            true,
+            None
         ));
         assert!(!is_allowed_origin(
             "https://evil.example:12701",
             Some("evil.example:12701"),
             12701,
-            true
+            true,
+            None
+        ));
+    }
+
+    #[test]
+    fn public_origin_allows_reverse_proxy_and_still_rejects_others() {
+        let public = Some("https://maa.example.com");
+        assert!(is_allowed_origin(
+            "https://maa.example.com",
+            Some("maa.example.com"),
+            12701,
+            false,
+            public
+        ));
+        assert!(!is_allowed_origin(
+            "https://evil.example",
+            Some("evil.example"),
+            12701,
+            false,
+            public
+        ));
+        assert!(!is_allowed_origin(
+            "https://maa.example.com.evil",
+            Some("maa.example.com.evil"),
+            12701,
+            false,
+            public
+        ));
+        // Loopback still works when public origin is configured
+        assert!(is_allowed_origin(
+            "http://127.0.0.1:12701",
+            Some("127.0.0.1:12701"),
+            12701,
+            false,
+            public
         ));
     }
 
@@ -1050,20 +1111,23 @@ mod security_hardening_tests {
             &Method::POST,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
         assert!(!is_api_request_origin_allowed(
             &Method::PUT,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
         // Non-CORS <img> GET from Tauri WebView without Origin stays compatible
         assert!(is_api_request_origin_allowed(
             &Method::GET,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
 
         // Disallowed Origin on GET is still rejected
@@ -1072,7 +1136,8 @@ mod security_hardening_tests {
             &Method::GET,
             &headers,
             12701,
-            false
+            false,
+            None
         ));
     }
 

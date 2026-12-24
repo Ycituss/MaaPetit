@@ -439,6 +439,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
             allowLanHttp: state.allowLanAccess,
             webServerEnabled: state.webServerEnabled,
             webServerPort: state.webServerPort,
+            publicOrigin: state.publicOrigin.trim() || undefined,
             autoStartInstanceId: state.autoStartInstanceId,
             autoRunOnLaunch: state.autoRunOnLaunch,
             autoStartRemovedInstanceName: state.autoStartRemovedInstanceName,

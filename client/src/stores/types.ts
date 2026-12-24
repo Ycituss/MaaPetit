@@ -550,6 +550,10 @@ export interface AppState {
   webServerPort: number;
   setWebServerPort: (port: number) => void;
 
+  /** 反向代理 / 隧道场景下的可信公网 Origin（留空关闭，重启生效） */
+  publicOrigin: string;
+  setPublicOrigin: (origin: string) => void;
+
   /** 后端真实 OS（运行时从后端获取，'' = 未知；用于控制器平台过滤、更新资产匹配等，不持久化） */
   backendOS: string;
   backendArch: string;

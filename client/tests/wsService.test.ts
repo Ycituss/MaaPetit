@@ -241,6 +241,27 @@ describe('wsService (Issue #208)', () => {
     unsubGoodStatus();
   });
 
+  it('reports a proxy upgrade block instead of a backend outage when HTTP stays reachable', async () => {
+    const wsService = await import('@/services/wsService');
+    const states: boolean[] = [];
+    const off = wsService.onProxyUpgradeBlocked(blocked => states.push(blocked));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+
+    wsService.connect();
+    MockWebSocket.instances[0].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(1100);
+    MockWebSocket.instances[1].emit('close', { code: 1006 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(states).toContain(true);
+    expect(reloadMock).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(2100);
+    MockWebSocket.instances[2].readyState = MockWebSocket.OPEN;
+    MockWebSocket.instances[2].emit('open');
+    expect(states[states.length - 1]).toBe(false);
+    off();
+  });
+
   it('ensureConnected reconnects immediately during backoff and stays no-op when inactive or connected', async () => {
     const wsService = await import('@/services/wsService');
 

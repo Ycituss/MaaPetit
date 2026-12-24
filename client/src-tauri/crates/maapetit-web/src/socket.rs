@@ -10,7 +10,13 @@ pub(super) async fn ws_upgrade(
     headers: HeaderMap,
 ) -> impl IntoResponse {
     if let Some(origin) = headers.get(header::ORIGIN) {
-        if !is_allowed_origin_value(origin, &headers, state.actual_port, state.allow_lan_access) {
+        if !is_allowed_origin_value(
+            origin,
+            &headers,
+            state.actual_port,
+            state.allow_lan_access,
+            state.public_origin.as_deref(),
+        ) {
             return StatusCode::FORBIDDEN.into_response();
         }
     }

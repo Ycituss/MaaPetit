@@ -13,18 +13,25 @@ import * as wsService from '@/services/wsService';
 export function ConnectionLostOverlay() {
   const { t } = useTranslation();
   const [disconnected, setDisconnected] = useState(false);
+  const [proxyUpgradeBlocked, setProxyUpgradeBlocked] = useState(false);
 
   useEffect(() => {
     if (isTauri()) return;
 
-    const unlisten = wsService.onConnectionStatus((connected) => {
+    const unlistenStatus = wsService.onConnectionStatus((connected) => {
       setDisconnected(!connected);
     });
+    const unlistenProxy = wsService.onProxyUpgradeBlocked(setProxyUpgradeBlocked);
 
-    return unlisten;
+    return () => {
+      unlistenStatus();
+      unlistenProxy();
+    };
   }, []);
 
-  if (isTauri() || !disconnected) return null;
+  // HTTP API reachable but the reverse proxy dropped the WebSocket upgrade: business
+  // operations keep working, so do not show the misleading "backend disconnected" bar.
+  if (isTauri() || !disconnected || proxyUpgradeBlocked) return null;
 
   return (
     <div className="flex items-center justify-center gap-1.5 sm:gap-2 bg-red-500/90 text-white px-3 sm:px-4 py-1.5 text-xs shadow-sm shrink-0 select-none animate-in slide-in-from-top duration-200 min-w-0">

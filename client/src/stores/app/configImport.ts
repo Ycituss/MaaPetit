@@ -451,6 +451,7 @@ export function prepareConfigImport(
     allowLanAccess: config.settings.allowLanHttp === true,
     webServerEnabled: config.settings.webServerEnabled ?? false,
     webServerPort: config.settings.webServerPort ?? 12701,
+    publicOrigin: config.settings.publicOrigin ?? '',
     autoStartInstanceId: config.settings.autoStartInstanceId,
     autoRunOnLaunch: config.settings.autoRunOnLaunch ?? false,
     autoStartRemovedInstanceName: config.settings.autoStartRemovedInstanceName,
