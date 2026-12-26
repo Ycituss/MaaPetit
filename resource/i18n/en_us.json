@@ -1,4 +1,6 @@
 {
+  "task.item_labels.label": "Item name overlay",
+  "task.item_labels.description": "Show labels and flower colors in construction and backpack views. Ctrl+F highlights visible construction items. Shop hints show the last observed count. Characters sharing a data directory share these records. Clear them from the tray. Windows only.",
   "setting.game_engine.label": "Display & Vision Engine",
   "setting.uid_cover.label": "UID cover",
   "setting.task_behavior.label": "Task Execution Policy",

@@ -45,6 +45,7 @@ import maapetit.agent.action.glenn_sell
 import maapetit.agent.action.inland_lake_fishing
 import maapetit.agent.action.pond_route
 import maapetit.agent.action.island_map
+import maapetit.agent.action.item_labels
 import maapetit.agent.action.map_player_locate
 import maapetit.agent.action.minimap_goto
 import maapetit.agent.action.motion_calibrate_action

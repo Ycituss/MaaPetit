@@ -1,0 +1,13 @@
+{
+  "task": [
+    {
+      "name": "item_labels",
+      "label": "$task.item_labels.label",
+      "description": "$task.item_labels.description",
+      "group": ["experimental"],
+      "controller": ["petit_windows"],
+      "entry": "MaaPetit_ItemLabels",
+      "default_check": false
+    }
+  ]
+}

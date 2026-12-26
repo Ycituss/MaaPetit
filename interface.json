@@ -175,6 +175,7 @@
     "tasks/GlenSell.json",
     "tasks/ShopItemScan.json",
     "tasks/Cooking.json",
+    "tasks/ItemLabels.json",
     "tasks/TreeChopping.json",
     "tasks/CloseGame.json",
     "tasks/Daily.json",

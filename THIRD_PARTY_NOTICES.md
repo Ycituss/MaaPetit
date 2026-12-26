@@ -49,6 +49,8 @@ JS 和 Rust 依赖的精确版本见 `client/pnpm-lock.yaml` 和 `client/src-tau
 
 `client/src/data/handbook/furniture.json`、`client/src/data/handbook/clothing.json` 的家具和服饰资料（分类、尺寸、颜色、材质、套组、售价、制作材料与获取方式）以及 `client/src/data/handbook/locales/living.json` 的多语言标签，由 `scripts/sync_living_catalog.py` 从 [gameta.gg 星布谷地资料站](https://gameta.gg/petit-planet/zh-hans/) 公开页面整理，仅用于图鉴显示、检索和材料计算；该站是玩家资料站，不是官方数据，游戏数据权利归相应权利人。侧边栏「家具」「服饰」「本地相册」的图标（`client/src/assets/icons/nav-furniture.webp`、`nav-clothing.webp`、`nav-album.webp`）由[星布谷地 BWIKI](https://wiki.biligame.com/xbgd/) 的「花野栖居舞台」「寻梦星河连衣裙」「硕果云云相片」物品图标裁边缩小而成，游戏美术素材权利归相应权利人。
 
+`item-labels/plants.npz` 由 `scripts/item_labels/prepare_plants.py` 在 Windows 构建时根据[星布谷地 BWIKI](https://wiki.biligame.com/xbgd/银杏树) 的树木、树苗和灌木图标生成，仅供物品名浮窗本地识别。游戏美术素材权利归相应权利人。
+
 `resource/data/flower_inventory.npz` 由 `scripts/build_flower_atlas.py` 根据[星布谷地 BWIKI 花卉图鉴](https://wiki.biligame.com/xbgd/花卉图鉴)的花苞与花株图标生成。`resource/data/flower_ui.npz` 包含从游戏界面提取的按钮与数字识别模板。两者仅用于本地离线识别，相关游戏素材权利归相应权利人。
 
 ## PetitPlanet-TileArt

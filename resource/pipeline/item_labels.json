@@ -1,0 +1,9 @@
+{
+  "MaaPetit_ItemLabels": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "maapetit.item_labels",
+    "custom_action_param": {},
+    "timeout": 90000
+  }
+}

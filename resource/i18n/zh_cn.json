@@ -1,4 +1,6 @@
 {
+  "task.item_labels.label": "物品名浮窗",
+  "task.item_labels.description": "建设和背包显示物品名与花色，岛建按 Ctrl+F 高亮查找。格连商店仅提示上次识别的数量。Windows 专用，同一数据目录下的角色共用记录，可在托盘清空。",
   "setting.game_engine.label": "画面与识别引擎",
   "setting.uid_cover.label": "UID 遮挡",
   "setting.task_behavior.label": "任务运行策略",

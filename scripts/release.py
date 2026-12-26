@@ -247,6 +247,39 @@ def write_cooking_names(output: Path) -> None:
     (output / "resource/data/cooking_names.json").write_text(json.dumps(packs, ensure_ascii=False), encoding="utf-8")
 
 
+def stage_item_labels(output: Path) -> None:
+    """Compile the Windows label overlay and verify its upstream icon bundle."""
+    folder = output / "item-labels"
+    folder.mkdir(exist_ok=True)
+    src = ROOT / "scripts/item_labels"
+    csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    subprocess.run([
+        str(csc), "/nologo", "/codepage:65001", "/target:winexe", "/platform:x64",
+        "/optimize+", "/unsafe", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll",
+        "/out:" + str(folder / "ItemLabels.exe"), str(src / "Labels.cs"),
+    ], check=True)
+    shutil.copy2(src / "recognizer.py", folder)
+    shutil.copy2(src / "collection_view.py", folder)
+    manifest_path = ROOT / "build/resource-packs/living-icons.json"
+    manifest = read_json(manifest_path)
+    # The client also uses this manifest. Keep the cache keyed by its digest.
+    pack = download({
+        "name": f"living-icons-{manifest['sha256'][:8]}.npz",
+        "url": manifest["url"],
+        "sha256": manifest["sha256"],
+    })
+    shutil.copy2(pack, folder / "living-icons.npz")
+    shutil.copy2(manifest_path, folder / "living-icons.json")
+    # Prepare the optional tree atlas once at build time, never from a game session.
+    try:
+        subprocess.run([
+            str(output / "python/python.exe"), "-B", "-I", "-X", "utf8",
+            str(src / "prepare_plants.py"), str(CACHE / "item-plants"), str(folder / "plants.npz"),
+        ], check=True, timeout=120)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        print("Tree atlas unavailable. Other labels are still enabled.", flush=True)
+
+
 def copy_runtime_assets(output: Path) -> None:
     for directory in RUNTIME_DIRS:
         shutil.copytree(ROOT / directory, output / directory, ignore=runtime_ignored)
@@ -369,6 +402,7 @@ def prepare(output: Path, *, verify: bool = True, clean: bool = False) -> Path:
     site_packages = output / "python/Lib/site-packages"
     install_locked_wheels(site_packages, py_ver, "x86_64-pc-windows-msvc")
     stage_maafw_from_wheels(site_packages, output, maafw_ver)
+    stage_item_labels(output)
     copy_runtime_assets(output)
     shutil.copy2(ROOT / "build/runtime.lock.json", output / "runtime-manifest.json")
     verify_runtime(output)
