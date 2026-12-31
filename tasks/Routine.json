@@ -160,6 +160,4695 @@
         }
       }
     },
+    "NpcVisit_Target": {
+      "type": "select",
+      "label": "$option.NpcChat_Target.label",
+      "description": "$option.NpcVisit_Target.description",
+      "default_case": "yunguo",
+      "cases": [
+        {
+          "name": "yunguo",
+          "label": "$option.NpcChat_Target.case.yunguo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "云果"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_yunguo",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "mianduoli",
+          "label": "$option.NpcChat_Target.case.mianduoli",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "绵朵莉"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_mianduoli",
+            "NpcVisit_Chat",
+            "NpcVisit_Special",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "yizuoqi",
+          "label": "$option.NpcChat_Target.case.yizuoqi",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "伊佐奇"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_yizuoqi",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "duojielang",
+          "label": "$option.NpcChat_Target.case.duojielang",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "多杰朗"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_duojielang",
+            "NpcVisit_Chat",
+            "NpcVisit_Special",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "manman",
+          "label": "$option.NpcChat_Target.case.manman",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "蛮蛮"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_manman",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "rebeier",
+          "label": "$option.NpcChat_Target.case.rebeier",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "热贝尔"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_rebeier",
+            "NpcVisit_Chat",
+            "NpcVisit_Special",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "heyu",
+          "label": "$option.NpcChat_Target.case.heyu",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "鹤玉"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_heyu",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "safeili",
+          "label": "$option.NpcChat_Target.case.safeili",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "萨飞里"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_safeili",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "hapeinuo",
+          "label": "$option.NpcChat_Target.case.hapeinuo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "哈佩诺"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_hapeinuo",
+            "NpcVisit_Chat",
+            "NpcVisit_Special",
+            "NpcVisit_Invite"
+          ]
+        },
+        {
+          "name": "tika",
+          "label": "$option.NpcChat_Target.case.tika",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "缇卡"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Gift_tika",
+            "NpcVisit_Chat",
+            "NpcVisit_NoAbility",
+            "NpcVisit_Invite"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Travel": {
+      "type": "select",
+      "label": "$option.NpcChat_NavMode.label",
+      "description": "$option.NpcVisit_NavMode.description",
+      "default_case": "auto",
+      "cases": [
+        {
+          "name": "auto",
+          "label": "$option.NpcVisit_NavMode.auto",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "nav_mode": "auto"
+              }
+            }
+          }
+        },
+        {
+          "name": "manual",
+          "label": "$option.NpcVisit_NavMode.manual",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "nav_mode": "manual"
+              }
+            }
+          }
+        },
+        {
+          "name": "nearby_only",
+          "label": "$option.NpcVisit_NavMode.nearby",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "nav_mode": "nearby_only"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Unknown": {
+      "type": "select",
+      "label": "$option.NpcVisit_Unknown.label",
+      "description": "$option.NpcVisit_Unknown.description",
+      "default_case": "pause",
+      "cases": [
+        {
+          "name": "pause",
+          "label": "$option.NpcVisit_Unknown.pause",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_unknown_last": false
+              }
+            }
+          }
+        },
+        {
+          "name": "last",
+          "label": "$option.NpcVisit_Unknown.last",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_unknown_last": true
+              }
+            }
+          }
+        },
+        {
+          "name": "manual",
+          "label": "$option.NpcVisit_Unknown.manual",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_unknown_last": "manual"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_AcceptRequests": {
+      "type": "switch",
+      "label": "$option.NpcVisit_AcceptRequests.label",
+      "description": "$option.NpcVisit_AcceptRequests.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_accept_requests": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_accept_requests": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Special": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Special.label",
+      "description": "$option.NpcVisit_Special.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_special": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_special": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Invite": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Invite.label",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_invite": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_invite": false
+              }
+            }
+          }
+        }
+      ],
+      "description": "$option.NpcVisit_Invite.description"
+    },
+    "NpcVisit_Chat": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.chat",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_chat": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_chat": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Gift_yunguo": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_yunguo"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_yunguo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "裁荷长凳"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "暖黄新草盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_苹果",
+          "label": "$option.NpcVisit_Gift.item_30161",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "苹果"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_竹子",
+          "label": "$option.NpcVisit_Gift.item_30109",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "竹子"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_竹香苹果冰",
+          "label": "$option.NpcVisit_Gift.item_2010056",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "竹香苹果冰"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_外婆菜饭",
+          "label": "$option.NpcVisit_Gift.item_2010062",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "外婆菜饭"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_mianduoli": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_mianduoli"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_mianduoli": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "朱顶红盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "凉草编织地板"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_杂草",
+          "label": "$option.NpcVisit_Gift.item_50000",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "杂草"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_云朵小饼干",
+          "label": "$option.NpcVisit_Gift.item_2010322",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "云朵小饼干"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_毛绒天空玩偶",
+          "label": "$option.NpcVisit_Gift.item_1861",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "毛绒天空玩偶"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_眠月睡袍",
+          "label": "$option.NpcVisit_Gift.item_1160515",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "眠月睡袍"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_yizuoqi": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_yizuoqi"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_yizuoqi": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "旷野木栅栏"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "裁荷长凳"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_独角仙米面包",
+          "label": "$option.NpcVisit_Gift.item_2010057",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "独角仙米面包"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_独角仙",
+          "label": "$option.NpcVisit_Gift.item_44052",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "独角仙"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_黄金大兜丸雕像",
+          "label": "$option.NpcVisit_Gift.item_1599",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "黄金大兜丸雕像"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_野趣犬屋",
+          "label": "$option.NpcVisit_Gift.item_1413",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "野趣犬屋"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_duojielang": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_duojielang"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_duojielang": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "凉草编织地板"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "暖黄新草盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_冬虫夏草煲",
+          "label": "$option.NpcVisit_Gift.item_2010059",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "冬虫夏草煲"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_牧流云制帽箱",
+          "label": "$option.NpcVisit_Gift.item_1629",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "牧流云制帽箱"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_manman": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_manman"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_manman": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "朱顶红盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "凉草编织地板"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_专业放映机",
+          "label": "$option.NpcVisit_Gift.item_2532",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "专业放映机"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_桃林侠风木人桩",
+          "label": "$option.NpcVisit_Gift.item_2235",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "桃林侠风木人桩"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_桃林侠风梅花桩",
+          "label": "$option.NpcVisit_Gift.item_2236",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "桃林侠风梅花桩"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_rebeier": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_rebeier"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_rebeier": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "裁荷长凳"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "暖黄新草盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_轰炸大菇肉",
+          "label": "$option.NpcVisit_Gift.item_2010058",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "轰炸大菇肉"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_流金石",
+          "label": "$option.NpcVisit_Gift.item_30131",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "流金石"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_heyu": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_heyu"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_heyu": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "朱顶红盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "凉草编织地板"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_得闲茶炉",
+          "label": "$option.NpcVisit_Gift.item_2289",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "得闲茶炉"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_地三鲜",
+          "label": "$option.NpcVisit_Gift.item_2010075",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "地三鲜"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_鹤长生书法组",
+          "label": "$option.NpcVisit_Gift.item_2417",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "鹤长生书法组"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_迎客松种子",
+          "label": "$option.NpcVisit_Gift.item_50367",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "迎客松种子"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_safeili": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_safeili"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_safeili": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "旷野木栅栏"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "朱顶红盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "凉草编织地板"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_手作虎斑猫玩偶",
+          "label": "$option.NpcVisit_Gift.item_1666",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "手作虎斑猫玩偶"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_黄花仙人球盆栽",
+          "label": "$option.NpcVisit_Gift.item_1528",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "黄花仙人球盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_落日原风滚草",
+          "label": "$option.NpcVisit_Gift.item_2121",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "落日原风滚草"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_拾穗麦草垛",
+          "label": "$option.NpcVisit_Gift.item_1584",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "拾穗麦草垛"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_骄阳橙运动鞋",
+          "label": "$option.NpcVisit_Gift.item_1160371",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "骄阳橙运动鞋"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_hapeinuo": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_hapeinuo"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_hapeinuo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "旷野木栅栏"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "裁荷长凳"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_卡拉红汁炖肉",
+          "label": "$option.NpcVisit_Gift.item_2010068",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "卡拉红汁炖肉"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_有电充电桩",
+          "label": "$option.NpcVisit_Gift.item_1829",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "有电充电桩"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_泊光充能书柜",
+          "label": "$option.NpcVisit_Gift.item_2128",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "泊光充能书柜"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_泊光启航氛围灯",
+          "label": "$option.NpcVisit_Gift.item_2129",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "泊光启航氛围灯"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Gift_tika": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": true
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Strategy_tika"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_gift": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Strategy_tika": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "budget"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "旷野木栅栏"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "裁荷长凳"
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "building",
+                "gift_name": "暖黄新草盆栽"
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "love"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_牛油果",
+          "label": "$option.NpcVisit_Gift.item_30265",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "牛油果"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_百果甜甜圈",
+          "label": "$option.NpcVisit_Gift.item_2010323",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "百果甜甜圈"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_果果乐实验箱",
+          "label": "$option.NpcVisit_Gift.item_2244",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "果果乐实验箱"
+              }
+            }
+          }
+        },
+        {
+          "name": "love_时尚黑猫眼墨镜",
+          "label": "$option.NpcVisit_Gift.item_1160575",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "favorite",
+                "gift_name": "时尚黑猫眼墨镜"
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "gift_strategy": "custom"
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Item"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Item": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "gift_name": "{gift_name}"
+          }
+        }
+      }
+    },
+    "NpcVisit_Row_yunguo": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.yunguo",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_mianduoli": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.mianduoli",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "special",
+          "label": "$option.NpcVisit_Activity.mianduoli",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "special": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_yizuoqi": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.yizuoqi",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_duojielang": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.duojielang",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "special",
+          "label": "$option.NpcVisit_Activity.duojielang",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "special": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_manman": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.manman",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_rebeier": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.rebeier",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "special",
+          "label": "$option.NpcVisit_Activity.rebeier",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "special": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_heyu": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.heyu",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_safeili": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.safeili",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_hapeinuo": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.hapeinuo",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "special",
+          "label": "$option.NpcVisit_Activity.hapeinuo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "special": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Row_tika": {
+      "type": "checkbox",
+      "label": "$option.NpcChat_Target.case.tika",
+      "default_case": [],
+      "cases": [
+        {
+          "name": "chat",
+          "label": "$option.NpcVisit_Mode.chat",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "chat": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_yunguo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.yunguo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "yunguo": "云果"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.yunguo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "yunguo": "闷果儿"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_mianduoli": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.mianduoli",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "mianduoli": "绵朵莉"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.mianduoli",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "mianduoli": "卷卷儿"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_yizuoqi": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.yizuoqi",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "yizuoqi": "伊佐奇"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.yizuoqi",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "yizuoqi": "小虎郎"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_duojielang": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.duojielang",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "duojielang": "多杰朗"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.duojielang",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "duojielang": "阿朗"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_manman": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.manman",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "manman": "蛮蛮"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.manman",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "manman": "阿蛮"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_rebeier": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.rebeier",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "rebeier": "热贝尔"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.rebeier",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "rebeier": "叛逆小石头"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_heyu": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.heyu",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "heyu": "鹤玉"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.heyu",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "heyu": "小鹤儿"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_safeili": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.safeili",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "safeili": "萨飞里"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.safeili",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "safeili": "飞耳多"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_hapeinuo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.hapeinuo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "hapeinuo": "哈佩诺"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.hapeinuo",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "hapeinuo": "哈尔"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Call_tika": {
+      "type": "select",
+      "label": "$option.NpcVisit_Call.label",
+      "default_case": "unset",
+      "cases": [
+        {
+          "name": "unset",
+          "label": "$option.NpcVisit_Call.unset"
+        },
+        {
+          "name": "name",
+          "label": "$option.NpcChat_Target.case.tika",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "tika": "缇卡"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "nickname",
+          "label": "$option.NpcVisit_Call.nickname.tika",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_call_names": {
+                  "tika": "毛坨坨"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NpcVisit_Nicknames": {
+      "type": "input",
+      "label": "$option.NpcVisit_Nicknames.label",
+      "inputs": [
+        {
+          "name": "yunguo",
+          "label": "$option.NpcChat_Target.case.yunguo",
+          "default": ""
+        },
+        {
+          "name": "mianduoli",
+          "label": "$option.NpcChat_Target.case.mianduoli",
+          "default": ""
+        },
+        {
+          "name": "yizuoqi",
+          "label": "$option.NpcChat_Target.case.yizuoqi",
+          "default": ""
+        },
+        {
+          "name": "duojielang",
+          "label": "$option.NpcChat_Target.case.duojielang",
+          "default": ""
+        },
+        {
+          "name": "manman",
+          "label": "$option.NpcChat_Target.case.manman",
+          "default": ""
+        },
+        {
+          "name": "rebeier",
+          "label": "$option.NpcChat_Target.case.rebeier",
+          "default": ""
+        },
+        {
+          "name": "heyu",
+          "label": "$option.NpcChat_Target.case.heyu",
+          "default": ""
+        },
+        {
+          "name": "safeili",
+          "label": "$option.NpcChat_Target.case.safeili",
+          "default": ""
+        },
+        {
+          "name": "hapeinuo",
+          "label": "$option.NpcChat_Target.case.hapeinuo",
+          "default": ""
+        },
+        {
+          "name": "tika",
+          "label": "$option.NpcChat_Target.case.tika",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_nicknames": {
+              "yunguo": "{yunguo}",
+              "mianduoli": "{mianduoli}",
+              "yizuoqi": "{yizuoqi}",
+              "duojielang": "{duojielang}",
+              "manman": "{manman}",
+              "rebeier": "{rebeier}",
+              "heyu": "{heyu}",
+              "safeili": "{safeili}",
+              "hapeinuo": "{hapeinuo}",
+              "tika": "{tika}"
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Levels": {
+      "type": "input",
+      "label": "$option.NpcVisit_Levels.label",
+      "inputs": [
+        {
+          "name": "yunguo",
+          "label": "$option.NpcChat_Target.case.yunguo",
+          "default": ""
+        },
+        {
+          "name": "mianduoli",
+          "label": "$option.NpcChat_Target.case.mianduoli",
+          "default": ""
+        },
+        {
+          "name": "yizuoqi",
+          "label": "$option.NpcChat_Target.case.yizuoqi",
+          "default": ""
+        },
+        {
+          "name": "duojielang",
+          "label": "$option.NpcChat_Target.case.duojielang",
+          "default": ""
+        },
+        {
+          "name": "manman",
+          "label": "$option.NpcChat_Target.case.manman",
+          "default": ""
+        },
+        {
+          "name": "rebeier",
+          "label": "$option.NpcChat_Target.case.rebeier",
+          "default": ""
+        },
+        {
+          "name": "heyu",
+          "label": "$option.NpcChat_Target.case.heyu",
+          "default": ""
+        },
+        {
+          "name": "safeili",
+          "label": "$option.NpcChat_Target.case.safeili",
+          "default": ""
+        },
+        {
+          "name": "hapeinuo",
+          "label": "$option.NpcChat_Target.case.hapeinuo",
+          "default": ""
+        },
+        {
+          "name": "tika",
+          "label": "$option.NpcChat_Target.case.tika",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_levels": {
+              "yunguo": "{yunguo}",
+              "mianduoli": "{mianduoli}",
+              "yizuoqi": "{yizuoqi}",
+              "duojielang": "{duojielang}",
+              "manman": "{manman}",
+              "rebeier": "{rebeier}",
+              "heyu": "{heyu}",
+              "safeili": "{safeili}",
+              "hapeinuo": "{hapeinuo}",
+              "tika": "{tika}"
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_EditLevels": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Levels.label",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Levels"
+          ]
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_EditMatrix": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Table",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Nicknames",
+            "NpcVisit_Call_yunguo",
+            "NpcVisit_Row_yunguo",
+            "NpcVisit_Send_yunguo",
+            "NpcVisit_Call_mianduoli",
+            "NpcVisit_Row_mianduoli",
+            "NpcVisit_Send_mianduoli",
+            "NpcVisit_Call_yizuoqi",
+            "NpcVisit_Row_yizuoqi",
+            "NpcVisit_Send_yizuoqi",
+            "NpcVisit_Call_duojielang",
+            "NpcVisit_Row_duojielang",
+            "NpcVisit_Send_duojielang",
+            "NpcVisit_Call_manman",
+            "NpcVisit_Row_manman",
+            "NpcVisit_Send_manman",
+            "NpcVisit_Call_rebeier",
+            "NpcVisit_Row_rebeier",
+            "NpcVisit_Send_rebeier",
+            "NpcVisit_Call_heyu",
+            "NpcVisit_Row_heyu",
+            "NpcVisit_Send_heyu",
+            "NpcVisit_Call_safeili",
+            "NpcVisit_Row_safeili",
+            "NpcVisit_Send_safeili",
+            "NpcVisit_Call_hapeinuo",
+            "NpcVisit_Row_hapeinuo",
+            "NpcVisit_Send_hapeinuo",
+            "NpcVisit_Call_tika",
+            "NpcVisit_Row_tika",
+            "NpcVisit_Send_tika",
+            "NpcVisit_EditLevels"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "target_mode": "inline"
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "option": [
+            "NpcVisit_Nicknames",
+            "NpcVisit_Call_yunguo",
+            "NpcVisit_Call_mianduoli",
+            "NpcVisit_Call_yizuoqi",
+            "NpcVisit_Call_duojielang",
+            "NpcVisit_Call_manman",
+            "NpcVisit_Call_rebeier",
+            "NpcVisit_Call_heyu",
+            "NpcVisit_Call_safeili",
+            "NpcVisit_Call_hapeinuo",
+            "NpcVisit_Call_tika",
+            "NpcVisit_Target"
+          ]
+        }
+      ],
+      "description": "$option.NpcVisit_EditMatrix.description"
+    },
+    "NpcVisit_Send_yunguo": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_yunguo"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_yunguo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "building_裁荷长凳"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "building_暖黄新草盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_苹果",
+          "label": "$option.NpcVisit_Gift.item_30161",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "love_苹果"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_竹子",
+          "label": "$option.NpcVisit_Gift.item_30109",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "love_竹子"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_竹香苹果冰",
+          "label": "$option.NpcVisit_Gift.item_2010056",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "love_竹香苹果冰"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_外婆菜饭",
+          "label": "$option.NpcVisit_Gift.item_2010062",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "love_外婆菜饭"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yunguo": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_yunguo"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_yunguo": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "yunguo": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_mianduoli": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_mianduoli"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_mianduoli": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "building_朱顶红盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "building_凉草编织地板"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_杂草",
+          "label": "$option.NpcVisit_Gift.item_50000",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "love_杂草"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_云朵小饼干",
+          "label": "$option.NpcVisit_Gift.item_2010322",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "love_云朵小饼干"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_毛绒天空玩偶",
+          "label": "$option.NpcVisit_Gift.item_1861",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "love_毛绒天空玩偶"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_眠月睡袍",
+          "label": "$option.NpcVisit_Gift.item_1160515",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "love_眠月睡袍"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "mianduoli": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_mianduoli"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_mianduoli": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "mianduoli": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_yizuoqi": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_yizuoqi"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_yizuoqi": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "building_旷野木栅栏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "building_裁荷长凳"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_独角仙米面包",
+          "label": "$option.NpcVisit_Gift.item_2010057",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "love_独角仙米面包"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_独角仙",
+          "label": "$option.NpcVisit_Gift.item_44052",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "love_独角仙"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_黄金大兜丸雕像",
+          "label": "$option.NpcVisit_Gift.item_1599",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "love_黄金大兜丸雕像"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_野趣犬屋",
+          "label": "$option.NpcVisit_Gift.item_1413",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "love_野趣犬屋"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "yizuoqi": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_yizuoqi"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_yizuoqi": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "yizuoqi": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_duojielang": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_duojielang"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_duojielang": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "building_凉草编织地板"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "building_暖黄新草盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_冬虫夏草煲",
+          "label": "$option.NpcVisit_Gift.item_2010059",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "love_冬虫夏草煲"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_牧流云制帽箱",
+          "label": "$option.NpcVisit_Gift.item_1629",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "love_牧流云制帽箱"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "duojielang": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_duojielang"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_duojielang": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "duojielang": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_manman": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_manman"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_manman": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "building_朱顶红盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "building_凉草编织地板"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_专业放映机",
+          "label": "$option.NpcVisit_Gift.item_2532",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "love_专业放映机"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_桃林侠风木人桩",
+          "label": "$option.NpcVisit_Gift.item_2235",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "love_桃林侠风木人桩"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_桃林侠风梅花桩",
+          "label": "$option.NpcVisit_Gift.item_2236",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "love_桃林侠风梅花桩"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "manman": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_manman"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_manman": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "manman": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_rebeier": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_rebeier"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_rebeier": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "building_裁荷长凳"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "building_暖黄新草盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_轰炸大菇肉",
+          "label": "$option.NpcVisit_Gift.item_2010058",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "love_轰炸大菇肉"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_流金石",
+          "label": "$option.NpcVisit_Gift.item_30131",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "love_流金石"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "rebeier": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_rebeier"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_rebeier": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "rebeier": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_heyu": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_heyu"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_heyu": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "building_朱顶红盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "building_凉草编织地板"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_得闲茶炉",
+          "label": "$option.NpcVisit_Gift.item_2289",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "love_得闲茶炉"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_地三鲜",
+          "label": "$option.NpcVisit_Gift.item_2010075",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "love_地三鲜"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_鹤长生书法组",
+          "label": "$option.NpcVisit_Gift.item_2417",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "love_鹤长生书法组"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_迎客松种子",
+          "label": "$option.NpcVisit_Gift.item_50367",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "love_迎客松种子"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "heyu": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_heyu"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_heyu": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "heyu": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_safeili": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_safeili"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_safeili": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "building_旷野木栅栏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_朱顶红盆栽",
+          "label": "$option.NpcVisit_Gift.item_1925",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "building_朱顶红盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_凉草编织地板",
+          "label": "$option.NpcVisit_Gift.item_1815",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "building_凉草编织地板"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_手作虎斑猫玩偶",
+          "label": "$option.NpcVisit_Gift.item_1666",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love_手作虎斑猫玩偶"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_黄花仙人球盆栽",
+          "label": "$option.NpcVisit_Gift.item_1528",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love_黄花仙人球盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_落日原风滚草",
+          "label": "$option.NpcVisit_Gift.item_2121",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love_落日原风滚草"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_拾穗麦草垛",
+          "label": "$option.NpcVisit_Gift.item_1584",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love_拾穗麦草垛"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_骄阳橙运动鞋",
+          "label": "$option.NpcVisit_Gift.item_1160371",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "love_骄阳橙运动鞋"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "safeili": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_safeili"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_safeili": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "safeili": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_hapeinuo": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_hapeinuo"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_hapeinuo": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "building_旷野木栅栏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "building_裁荷长凳"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_卡拉红汁炖肉",
+          "label": "$option.NpcVisit_Gift.item_2010068",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "love_卡拉红汁炖肉"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_有电充电桩",
+          "label": "$option.NpcVisit_Gift.item_1829",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "love_有电充电桩"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_泊光充能书柜",
+          "label": "$option.NpcVisit_Gift.item_2128",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "love_泊光充能书柜"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_泊光启航氛围灯",
+          "label": "$option.NpcVisit_Gift.item_2129",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "love_泊光启航氛围灯"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "hapeinuo": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_hapeinuo"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_hapeinuo": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "hapeinuo": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_Send_tika": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Mode.gift",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "NpcVisit_Pick_tika"
+          ],
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "gift": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off"
+        }
+      ]
+    },
+    "NpcVisit_Pick_tika": {
+      "type": "select",
+      "label": "$option.NpcVisit_Strategy.label",
+      "default_case": "budget",
+      "cases": [
+        {
+          "name": "budget",
+          "label": "$option.NpcVisit_Strategy.budget",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "budget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_旷野木栅栏",
+          "label": "$option.NpcVisit_Gift.item_1836",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "building_旷野木栅栏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_裁荷长凳",
+          "label": "$option.NpcVisit_Gift.item_1969",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "building_裁荷长凳"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "building_暖黄新草盆栽",
+          "label": "$option.NpcVisit_Gift.item_1680",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "building_暖黄新草盆栽"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love",
+          "label": "$option.NpcVisit_Strategy.love",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "love"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_牛油果",
+          "label": "$option.NpcVisit_Gift.item_30265",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "love_牛油果"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_百果甜甜圈",
+          "label": "$option.NpcVisit_Gift.item_2010323",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "love_百果甜甜圈"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_果果乐实验箱",
+          "label": "$option.NpcVisit_Gift.item_2244",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "love_果果乐实验箱"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "love_时尚黑猫眼墨镜",
+          "label": "$option.NpcVisit_Gift.item_1160575",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "love_时尚黑猫眼墨镜"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "custom",
+          "label": "$option.NpcVisit_Strategy.custom",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_rows": {
+                  "tika": {
+                    "choice": "custom"
+                  }
+                }
+              }
+            }
+          },
+          "option": [
+            "NpcVisit_Name_tika"
+          ]
+        }
+      ]
+    },
+    "NpcVisit_Name_tika": {
+      "type": "input",
+      "label": "$option.NpcVisit_Item.label",
+      "inputs": [
+        {
+          "name": "gift_name",
+          "label": "$option.NpcVisit_Item.label",
+          "default": ""
+        }
+      ],
+      "pipeline_override": {
+        "Obsyc_NpcVisit": {
+          "custom_action_param": {
+            "visit_rows": {
+              "tika": {
+                "custom": "{gift_name}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NpcVisit_NoAbility": {
+      "type": "switch",
+      "label": "$option.NpcVisit_Special.label",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_special": false
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "Obsyc_NpcVisit": {
+              "custom_action_param": {
+                "visit_special": false
+              }
+            }
+          }
+        }
+      ]
+    },
     "NpcChat_Target": {
       "type": "select",
       "label": "$option.NpcChat_Target.label",
@@ -775,6 +5464,28 @@
         "NpcChat_Target",
         "NpcChat_Rounds",
         "NpcChat_NavMode"
+      ]
+    },
+    {
+      "name": "npc_visit",
+      "label": "$task.npc_visit.label",
+      "description": "$task.npc_visit.description",
+      "group": [
+        "routine"
+      ],
+      "default_check": false,
+      "entry": "Obsyc_NpcVisit",
+      "controller": [
+        "petit_windows",
+        "petit_linux_gamescope",
+        "petit_linux_portal",
+        "petit_macos"
+      ],
+      "option": [
+        "NpcVisit_Travel",
+        "NpcVisit_AcceptRequests",
+        "NpcVisit_Unknown",
+        "NpcVisit_EditMatrix"
       ]
     },
     {

@@ -457,17 +457,7 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
             <div>
               <div className="text-caption text-[var(--mp-hud-muted)]">
                 {t('fishingOverlay.kpiEfficiency', {
-                  mode: t(
-                    vm.primaryMode === 'coastal'
-                      ? 'fishingOverlay.modeCoastal'
-                      : vm.primaryMode === 'bazaar_bridge'
-                        ? 'fishingOverlay.modeBazaar'
-                        : vm.primaryMode === 'inland_lake'
-                          ? 'fishingOverlay.modeInland'
-                          : vm.primaryMode === 'spot'
-                            ? 'fishingOverlay.modeSpot'
-                            : 'fishingOverlay.modeAssist',
-                  ),
+                  mode: vm.primaryModeLabel,
                 })}
               </div>
               <div className="text-[18px] font-bold leading-none text-[var(--mp-hud-success)] tabular-nums mt-1">
@@ -475,17 +465,7 @@ function ClassicFishingOverlay({ config, stats, nowTick, setConfig, toggleClickT
                 <span className="text-caption font-normal text-[var(--mp-hud-success)]/80 ml-0.5">{t('fishingOverlay.unitPerHour')}</span>
               </div>
               <div className="text-caption text-[var(--mp-hud-muted)] mt-1 truncate tabular-nums">
-                {t(
-                  vm.primaryMode === 'coastal'
-                    ? 'fishingOverlay.modeCoastal'
-                    : vm.primaryMode === 'bazaar_bridge'
-                      ? 'fishingOverlay.modeBazaar'
-                      : vm.primaryMode === 'inland_lake'
-                        ? 'fishingOverlay.modeInland'
-                        : vm.primaryMode === 'spot'
-                          ? 'fishingOverlay.modeSpot'
-                          : 'fishingOverlay.modeAssist',
-                )}{' '}
+                {vm.primaryModeLabel}{' '}
                 {vm.primaryModeDurationLabel.replace(/分$/, t('fishingOverlay.minUnit', { n: '' })).replace(/秒$/, t('fishingOverlay.secUnit', { n: '' }))} · {vm.primaryModeCatches} {t('fishingOverlay.unitFish')}
               </div>
             </div>

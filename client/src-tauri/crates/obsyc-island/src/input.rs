@@ -99,26 +99,28 @@ pub fn hit(f: &Capsule, x: i32, y: i32) -> Action {
                         return Action::More;
                     }
                     let count = if versions.modes.is_empty() {
-                        6
+                        crate::data::FISHING_FILTERS.len() as i32
                     } else {
                         versions.modes.len() as i32
                     };
-                    let start = 468 - 35 * count;
+                    let step = crate::mode_chip_step(count);
+                    let start = 468 - step * count;
                     return if (39..69).contains(&row) && (start..468).contains(&x) {
-                        Action::Mode(((x - start) / 35) as u8)
+                        Action::Mode(((x - start) / step) as u8)
                     } else {
                         Action::Ignore
                     };
                 }
                 if let Some(history) = &drawer.history {
                     let count = if history.modes.is_empty() {
-                        6
+                        crate::data::FISHING_FILTERS.len() as i32
                     } else {
                         history.modes.len() as i32
                     };
-                    let start = 468 - 35 * count;
+                    let step = crate::mode_chip_step(count);
+                    let start = 468 - step * count;
                     if (39..69).contains(&row) && (start..468).contains(&x) {
-                        return Action::Mode(((x - start) / 35) as u8);
+                        return Action::Mode(((x - start) / step) as u8);
                     }
                     if (98..198).contains(&row) && (23..461).contains(&x) {
                         let slot = (x - 23) as usize * history.recent.len() / 438;

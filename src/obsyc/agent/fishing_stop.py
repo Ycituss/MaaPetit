@@ -113,6 +113,11 @@ class _ReachedLimit(str):
         return instance
 
 
+def is_timed_stop_reason(reason: str) -> bool:
+    """Distinguish a settled timer from other terminal results such as depleted stamina."""
+    return isinstance(reason, _ReachedLimit) and reason.code in ("time_limit", "no_catch")
+
+
 def _duration_label(minutes: int) -> str:
     return f"已达到 {minutes} 分钟"
 

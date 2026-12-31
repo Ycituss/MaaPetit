@@ -1,6 +1,6 @@
 //! Exclusive admission, one-shot preparation and native result collection.
 use super::obsyc_agent::Jobs;
-use super::types::{InstanceRuntime, ObsycState, Prepared, TaskRunState, TaskStatus};
+use super::types::{InstanceRuntime, ObsycState, Prepared, SegmentTasks, TaskRunState, TaskStatus};
 use std::sync::Arc;
 
 #[derive(Debug)]
@@ -387,7 +387,7 @@ impl Reservation {
             runtime.task_run_state = Default::default();
             runtime.sessions.clear();
             runtime.remaining_segments = 0;
-            runtime.segment_task_ids.clear();
+            runtime.segment_tasks = Default::default();
             runtime.privileged_task_ids.clear();
             runtime.runtime_privileged_nodes.clear();
             runtime.stop = reservation.stop.clone();
@@ -406,18 +406,52 @@ impl Reservation {
         &self.id
     }
 
-    fn owns_task(&self, id: i64) -> impl Fn() -> bool + Send + 'static {
-        self.owns_run(move |tasks| tasks.pending_task_ids.contains(&id))
+    fn owns_no_catch(
+        &self,
+        id: i64,
+    ) -> impl Fn(Option<crate::FishingScene>) -> bool + Send + 'static {
+        let state = Arc::downgrade(&self.state);
+        let instance = self.instance.clone();
+        let run = self.id.clone();
+        let stop = self.stop.clone();
+        move |scene| {
+            let Some(state) = state.upgrade() else {
+                return false;
+            };
+            state.instances.lock().is_ok_and(|instances| {
+                instances.get(&instance).is_some_and(|runtime| {
+                    runtime
+                        .active_run
+                        .as_ref()
+                        .is_some_and(|active| active.id == run)
+                        && runtime.task_run_state.pending_task_ids.contains(&id)
+                        && (scene != Some(crate::FishingScene::SixPond)
+                            || runtime.segment_tasks.six_route_only(id) == Some(false))
+                        && !stop.requested()
+                })
+            })
+        }
     }
 
-    fn owns_progress(&self, selected: &str, id: Option<i64>) -> impl Fn() -> bool + use<> {
+    fn owns_progress(
+        &self,
+        selected: &str,
+        id: Option<i64>,
+        entry: &'static str,
+    ) -> impl Fn() -> bool + use<> {
         let selected = selected.to_owned();
-        self.owns_run(move |tasks| tasks.progress_task() == Some((selected.as_str(), id)))
+        self.owns_run(move |runtime| {
+            // Check the accepted override in the same live segment as the mapping.
+            // A route test uses the fishing entry, even after a rejected edit.
+            runtime.task_run_state.progress_task() == Some((selected.as_str(), id))
+                && (entry != crate::FishingScene::SixPond.entry()
+                    || id.is_some_and(|task| runtime.segment_tasks.six_route_only(task) == Some(false)))
+        })
     }
 
     fn owns_run(
         &self,
-        check: impl Fn(&TaskRunState) -> bool + Send + Sync + 'static,
+        check: impl Fn(&InstanceRuntime) -> bool + Send + Sync + 'static,
     ) -> impl Fn() -> bool + Send + Sync + 'static {
         let state = Arc::downgrade(&self.state);
         let instance = self.instance.clone();
@@ -433,14 +467,14 @@ impl Reservation {
                         .active_run
                         .as_ref()
                         .is_some_and(|active| active.id == run)
-                        && check(&runtime.task_run_state)
+                        && check(runtime)
                         && !stop.requested()
                 })
             })
         }
     }
 
-    fn finished_ids(&self, tasker: &obsyc_hdr::BoundTasker) -> Option<Box<[i64]>> {
+    fn finished_segment(&self, tasker: &obsyc_hdr::BoundTasker) -> Option<SegmentTasks> {
         let instances = self
             .state
             .instances
@@ -454,12 +488,7 @@ impl Reservation {
             runtime.active_run.as_ref().map(|run| &run.id),
             Some(&self.id)
         );
-        Some(
-            runtime
-                .segment_task_ids
-                .clone()
-                .into_boxed_slice(),
-        )
+        Some(runtime.segment_tasks.clone())
     }
 }
 
@@ -492,7 +521,7 @@ impl Drop for Reservation {
                     runtime.preparing = false;
                     runtime.connection = None;
                     runtime.remaining_segments = 0;
-                    runtime.segment_task_ids.clear();
+                    runtime.segment_tasks = Default::default();
                     runtime.privileged_task_ids.clear();
                     runtime.runtime_privileged_nodes.clear();
                 }
@@ -534,7 +563,7 @@ impl Reservation {
                 .map_err(|e| e.to_string())?;
             runtime.preparing = true;
             runtime.connection = None;
-            runtime.segment_task_ids.clear();
+            runtime.segment_tasks = Default::default();
             runtime.privileged_task_ids.clear();
             runtime.runtime_privileged_nodes.clear();
             runtime.start_generation = runtime.start_generation.wrapping_add(1);
@@ -711,6 +740,26 @@ pub fn verify_update_restart(state: &ObsycState) -> Result<(), String> {
     Ok(())
 }
 
+/// Cancellation is proven only at a guard before the first native post.
+/// A later stop cannot turn an unsuccessful or uncertain post into a skipped job.
+#[derive(Debug)]
+pub enum SubmissionError {
+    CancelledBeforePost,
+    Failed(String),
+}
+
+impl From<String> for SubmissionError {
+    fn from(message: String) -> Self {
+        Self::Failed(message)
+    }
+}
+
+impl From<&str> for SubmissionError {
+    fn from(message: &str) -> Self {
+        Self::Failed(message.to_owned())
+    }
+}
+
 /// Own the originally submitted IDs and native handles through result collection.
 pub struct TaskGroup {
     jobs: Jobs,
@@ -726,7 +775,10 @@ impl TaskGroup {
     ) -> Result<Self, String> {
         Self::submit_inner(reservation, events, request, false)
             .await
-            .map_err(|(_, err)| err)
+            .map_err(|(_, err)| match err {
+                SubmissionError::CancelledBeforePost => "MXU_PRE_ACTION_CANCELLED".into(),
+                SubmissionError::Failed(message) => message,
+            })
     }
 
     /// Submit a continuation segment while returning the `Reservation` on error so
@@ -735,7 +787,7 @@ impl TaskGroup {
         reservation: Reservation,
         events: std::sync::Arc<crate::EventBus>,
         mut request: crate::TaskStart,
-    ) -> Result<Self, (Reservation, String)> {
+    ) -> Result<Self, (Reservation, SubmissionError)> {
         request.reset_state = false;
         Self::submit_inner(reservation, events, request, true).await
     }
@@ -745,25 +797,27 @@ impl TaskGroup {
         events: std::sync::Arc<crate::EventBus>,
         mut request: crate::TaskStart,
         is_continuation: bool,
-    ) -> Result<Self, (Reservation, String)> {
+    ) -> Result<Self, (Reservation, SubmissionError)> {
         if request.instance_id != reservation.instance {
             if is_continuation {
                 reservation.finalize_incomplete(None, false, &events);
             }
             return Err((reservation, "实例与预约不一致".into()));
         }
-        if let Err(err) = reservation.check() {
+        if reservation.check().is_err() {
             if is_continuation {
                 reservation.finalize_incomplete(None, true, &events);
             }
-            return Err((reservation, err));
+            return Err((reservation, SubmissionError::CancelledBeforePost));
         }
         let setup_err = match reservation.state.instances.lock() {
-            Err(err) => Some((err.to_string(), false)),
+            Err(err) => Some(SubmissionError::Failed(err.to_string())),
             Ok(mut instances) => match instances.get_mut(&reservation.instance) {
-                None => Some(("Instance not found".into(), false)),
+                None => Some("Instance not found".into()),
+                // The reservation could have stopped while waiting for the lock.
+                Some(_) if reservation.check().is_err() => Some(SubmissionError::CancelledBeforePost),
                 Some(runtime) => match runtime.check_setup(Some(&reservation.id)) {
-                    Err(err) => Some((err, true)),
+                    Err(err) => Some(err.into()),
                     Ok(()) => {
                         runtime.preparing = false;
                         runtime.connection = None;
@@ -772,9 +826,9 @@ impl TaskGroup {
                 },
             },
         };
-        if let Some((err, check_stopped)) = setup_err {
+        if let Some(err) = setup_err {
             if is_continuation {
-                let stopped = check_stopped && reservation.check().is_err();
+                let stopped = matches!(err, SubmissionError::CancelledBeforePost);
                 reservation.finalize_incomplete(None, stopped, &events);
             }
             return Err((reservation, err));
@@ -812,12 +866,15 @@ impl TaskGroup {
                     Err(join_err) => log::warn!("Agent cleanup join failed: {join_err}"),
                     Ok(Ok(())) => {}
                 }
-                let cancelled = reservation.check();
+                // A stop during cleanup changes the outcome, but never proves that
+                // a continuation failed before attempting its first native post.
+                let stopped = reservation.check().is_err();
                 if is_continuation {
-                    reservation.finalize_incomplete(None, cancelled.is_err(), &events);
+                    reservation.finalize_incomplete(None, stopped, &events);
+                } else if stopped {
+                    return Err((reservation, SubmissionError::Failed("MXU_PRE_ACTION_CANCELLED".into())));
                 }
-                let final_err = cancelled.err().unwrap_or(error);
-                return Err((reservation, final_err));
+                return Err((reservation, error));
             }
         };
         Ok(Self { jobs, reservation })
@@ -843,7 +900,7 @@ impl TaskGroup {
 
     /// IDs accepted by ObsycFramework.
     pub fn ids(&self) -> &[i64] {
-        &self.jobs.ids
+        &self.jobs.segment.ids
     }
     /// Recheck the live reservation, including tasks appended after submission.
     pub fn next_no_catch(
@@ -858,15 +915,15 @@ impl TaskGroup {
             return None;
         }
         let latest = events.clone();
-        let owned = self.reservation.owns_task(event.task);
+        let owned = self.reservation.owns_no_catch(event.task);
         let tasker = self.jobs.tasker.clone();
         let live_scene = move || {
-            if !owned() {
+            if !owned(None) {
                 return None;
             }
             let detail = tasker.get_task_detail(event.task).ok()??;
             let scene = crate::no_catch::running(&detail)?;
-            if !owned()
+            if !owned(Some(scene))
                 || !matches!(latest.has_changed(), Ok(false))
                 || *latest.borrow() != Some(event)
             {
@@ -934,7 +991,7 @@ impl TaskGroup {
         task: Option<i64>,
         entry: &'static str,
     ) -> impl Fn() -> bool + use<> {
-        let owned = self.reservation.owns_progress(selected, task);
+        let owned = self.reservation.owns_progress(selected, task, entry);
         let tasker = self.jobs.tasker.clone();
         move || {
             if !owned() || !tasker.running() {
@@ -964,14 +1021,18 @@ impl TaskGroup {
         Some(ids)
     }
 
+    /// Supplement the regular entry matches with six-pond jobs that actually fish.
+    pub fn with_six_fishing(&self, matched: Vec<i64>) -> Vec<i64> {
+        self.jobs.segment.with_six_fishing(matched)
+    }
+
     /// Includes failed submissions, which have no native ID.
     pub fn expected(&self) -> usize {
         self.jobs.expected
     }
     /// Query this group's task IDs even if the instance has since been replaced.
     pub fn statuses(&self) -> Box<[TaskStatus]> {
-        self.jobs
-            .ids
+        self.ids()
             .iter()
             .map(|id| TaskStatus::query(&self.jobs.tasker, *id).unwrap_or(TaskStatus::Failed))
             .collect()
@@ -994,13 +1055,13 @@ impl TaskGroup {
     /// Pending tasks are included while the framework processes the queue.
     pub fn running(&mut self) -> bool {
         // Serialize the final running check with post_task, including late additions.
-        let Some(ids) = self.reservation.finished_ids(&self.jobs.tasker) else {
+        let Some(segment) = self.reservation.finished_segment(&self.jobs.tasker) else {
             return true;
         };
-        if let Some(appended) = ids.get(self.jobs.ids.len()..) {
+        if let Some(appended) = segment.ids.get(self.ids().len()..) {
             self.jobs.expected = self.jobs.submitted.append(self.jobs.expected, appended);
         }
-        self.jobs.ids = ids;
+        self.jobs.segment = segment;
         false
     }
 
@@ -1015,6 +1076,45 @@ impl TaskGroup {
 #[cfg(test)]
 mod update_activity_tests {
     use super::*;
+
+    #[test]
+    fn only_fishing_jobs_require_journals_in_a_mixed_segment() {
+        let mut runtime = InstanceRuntime::default();
+        let six = "Obsyc_SixFishing";
+        let route = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":true}}}"#;
+        let normal = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":false}}}"#;
+        let other = r#"{"Obsyc_SixFishing":{"custom_action_param":{"laps":1}}}"#;
+        let tasks = [
+            (1, six, "[]".to_owned()),
+            (2, six, format!("[{route},{other}]")),
+            (3, six, format!("[{route},{normal}]")),
+            (4, "Obsyc_InlandLakeFishing", route.to_owned()),
+            (5, "Obsyc_CoastalFishing", "{}".to_owned()),
+            (6, "Obsyc_BazaarBridgeFishing", "{}".to_owned()),
+            (7, "Obsyc_SixCalibration", "{}".to_owned()),
+            (8, "Obsyc_StartGame", "{}".to_owned()),
+        ];
+        for (id, entry, pipeline) in &tasks {
+            runtime.record_submitted_task(*id, entry, pipeline);
+        }
+        let selected = tasks.iter().filter_map(|(id, entry, _)| {
+            crate::FishingScene::ALL.iter().any(|scene| scene.entry() == *entry).then_some(*id)
+        }).collect();
+        assert_eq!(runtime.segment_tasks.with_six_fishing(selected), [1, 3, 4, 5, 6]);
+        assert_eq!(runtime.segment_tasks.with_six_fishing(vec![1, 2, 3, 4]), [1, 3, 4]);
+        assert_eq!(runtime.segment_tasks.ids.len(), tasks.len());
+
+        // A late append and successful native overrides only affect their own IDs.
+        let initial = runtime.segment_tasks.clone();
+        runtime.record_submitted_task(9, six, route);
+        runtime.record_submitted_override(9, other);
+        assert_eq!(runtime.segment_tasks.with_six_fishing(vec![]), [1, 3]);
+        runtime.record_submitted_override(9, normal);
+        runtime.record_submitted_override(1, route);
+        assert_eq!(runtime.segment_tasks.with_six_fishing(vec![]), [3, 9]);
+        assert_eq!(initial.with_six_fishing(vec![]), [1, 3]);
+        assert_eq!(runtime.segment_tasks.ids.last(), Some(&9));
+    }
 
     #[test]
     fn progress_follows_only_the_current_selection_and_native_slot() {
@@ -1048,7 +1148,7 @@ mod update_activity_tests {
             policy: None,
         };
         let permit = Reservation::acquire(&state, "i", run, &events).unwrap();
-        let current = permit.owns_progress("a", Some(7));
+        let current = permit.owns_progress("a", Some(7), crate::FishingScene::Pond.entry());
         let edit = |update: fn(&mut InstanceRuntime)| {
             let mut instances = state.instances.lock().unwrap();
             update(instances.get_mut("i").unwrap());
@@ -1070,11 +1170,11 @@ mod update_activity_tests {
         assert!(!current());
         start(7);
         assert!(current());
-        assert!(!permit.owns_progress("b", Some(7))());
-        assert!(!permit.owns_progress("a", None)());
+        assert!(!permit.owns_progress("b", Some(7), crate::FishingScene::Pond.entry())());
+        assert!(!permit.owns_progress("a", None, crate::FishingScene::Pond.entry())());
         start(8);
         assert!(!current());
-        let appended = permit.owns_progress("a", Some(8));
+        let appended = permit.owns_progress("a", Some(8), crate::FishingScene::Pond.entry());
         assert!(appended());
         edit(|runtime| runtime.active_run.as_mut().unwrap().id = "new".into());
         assert!(!appended());
@@ -1084,6 +1184,114 @@ mod update_activity_tests {
         assert!(!appended());
         drop(permit);
         assert!(!appended());
+    }
+
+    #[test]
+    fn six_pond_progress_requires_the_accepted_mode_at_every_check() {
+        let state = Arc::new(ObsycState::default());
+        let events = crate::EventBus::new(8);
+        let run = crate::ActiveRun {
+            id: "six".into(),
+            trigger: crate::RunTrigger::Manual,
+            started_at: 42,
+            policy: None,
+        };
+        let permit = Reservation::acquire(&state, "i", run, &events).unwrap();
+        let entry = crate::FishingScene::SixPond.entry();
+        let route = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":true}}}"#;
+        let fish = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":false}}}"#;
+        let current = permit.owns_progress("ponds", Some(7), entry);
+        let edit = |pipeline: &str| {
+            let mut instances = state.instances.lock().unwrap();
+            instances.get_mut("i").unwrap().record_submitted_override(7, pipeline);
+        };
+        {
+            let mut instances = state.instances.lock().unwrap();
+            let runtime = instances.get_mut("i").unwrap();
+            runtime.record_submitted_task(7, entry, route);
+            runtime.record_submitted_task(8, entry, fish);
+            runtime.task_run_state.register(7, Some("ponds"));
+            runtime.task_run_state.register(8, Some("other"));
+        }
+        // A pending edit changed the saved option, but no tasker accepted it.
+        assert!(crate::commands::obsyc_core::override_pipeline(&state, "i", 7, fish).is_err());
+        crate::commands::utils::handle_task_callback(
+            &state, &events, "i", "Tasker.Task.Starting", r#"{"task_id":7}"#,
+        );
+        assert!(!current());
+        // A successful edit becomes visible without creating a new delivery guard.
+        edit(fish);
+        assert!(current());
+        assert!(!permit.owns_progress("ponds", None, entry)());
+        assert!(!permit.owns_progress("ponds", Some(8), entry)());
+        edit(r#"{"Obsyc_SixFishing":{"custom_action_param":{"laps":2}}}"#);
+        assert!(current());
+        edit(route);
+        assert!(!current());
+        edit(fish);
+        assert!(current());
+        edit(r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":null}}}"#);
+        assert!(!current());
+        edit(fish);
+        assert!(current());
+        state.instances.lock().unwrap().get_mut("i").unwrap().segment_tasks = Default::default();
+        assert!(!current());
+    }
+
+    #[test]
+    fn six_pond_no_catch_tracks_the_accepted_mode_across_rejected_and_accepted_edits() {
+        let state = Arc::new(ObsycState::default());
+        let events = crate::EventBus::new(8);
+        let run = crate::ActiveRun {
+            id: "six-nc".into(),
+            trigger: crate::RunTrigger::Manual,
+            started_at: 42,
+            policy: None,
+        };
+        let permit = Reservation::acquire(&state, "i", run, &events).unwrap();
+        let entry = crate::FishingScene::SixPond.entry();
+        let route = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":true}}}"#;
+        let fish = r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":false}}}"#;
+        let guard_route = permit.owns_no_catch(7);
+        let guard_fish = permit.owns_no_catch(8);
+        let guard_pond = permit.owns_no_catch(9);
+        {
+            let mut instances = state.instances.lock().unwrap();
+            let runtime = instances.get_mut("i").unwrap();
+            runtime.record_submitted_task(7, entry, route);
+            runtime.record_submitted_task(8, entry, fish);
+            runtime.record_submitted_task(9, crate::FishingScene::Pond.entry(), "{}");
+            runtime.task_run_state.register(7, Some("ponds-route"));
+            runtime.task_run_state.register(8, Some("ponds-fish"));
+            runtime.task_run_state.register(9, Some("pond"));
+        }
+        // Rejected native overrides in BOTH directions must preserve the accepted mode.
+        assert!(crate::commands::obsyc_core::override_pipeline(&state, "i", 7, fish).is_err());
+        assert!(crate::commands::obsyc_core::override_pipeline(&state, "i", 8, route).is_err());
+        assert!(guard_route(None));
+        assert!(!guard_route(Some(crate::FishingScene::SixPond)));
+        assert!(guard_fish(None));
+        assert!(guard_fish(Some(crate::FishingScene::SixPond)));
+        assert!(guard_pond(Some(crate::FishingScene::Pond)));
+
+        // Accepted overrides flip eligibility immediately; ambiguous overrides suppress six-pond alerts.
+        {
+            let mut instances = state.instances.lock().unwrap();
+            let runtime = instances.get_mut("i").unwrap();
+            runtime.record_submitted_override(7, fish);
+            runtime.record_submitted_override(8, route);
+        }
+        assert!(guard_route(Some(crate::FishingScene::SixPond)));
+        assert!(!guard_fish(Some(crate::FishingScene::SixPond)));
+
+        {
+            let mut instances = state.instances.lock().unwrap();
+            instances
+                .get_mut("i")
+                .unwrap()
+                .record_submitted_override(7, r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":null}}}"#);
+        }
+        assert!(!guard_route(Some(crate::FishingScene::SixPond)));
     }
 
     #[test]
@@ -1097,14 +1305,14 @@ mod update_activity_tests {
             policy: None,
         };
         let permit = Reservation::acquire(&state, "i", run, &events).unwrap();
-        let current = permit.owns_task(7);
-        assert!(!current());
+        let current = permit.owns_no_catch(7);
+        assert!(!current(None));
         let mut instances = state.instances.lock().unwrap();
         instances.get_mut("i").unwrap().task_run_state.register(7, None);
         drop(instances);
-        assert!(current());
+        assert!(current(None));
         drop(permit);
-        assert!(!current());
+        assert!(!current(None));
     }
 
     #[test]
@@ -1389,7 +1597,12 @@ mod update_activity_tests {
             let mut instances = state.instances.lock().unwrap();
             let rt = instances.get_mut("i").unwrap();
             rt.preparing = false;
-            rt.segment_task_ids.push(101);
+            rt.record_submitted_task(
+                101,
+                "Obsyc_SixFishing",
+                r#"{"Obsyc_SixFishing":{"custom_action_param":{"route_only":true}}}"#,
+            );
+            assert!(rt.segment_tasks.with_six_fishing(vec![101]).is_empty());
             rt.start_generation
         };
         permit.begin_next_segment().unwrap();
@@ -1398,7 +1611,8 @@ mod update_activity_tests {
             let rt = instances.get("i").unwrap();
             assert!(rt.preparing);
             assert!(rt.connection.is_none());
-            assert!(rt.segment_task_ids.is_empty());
+            assert!(rt.segment_tasks.ids.is_empty());
+            assert_eq!(rt.segment_tasks.with_six_fishing(vec![101]), [101]);
             assert_eq!(rt.start_generation, initial_gen.wrapping_add(1));
         }
         crate::stop_task(&state, "i", "run-1").unwrap();
@@ -1490,6 +1704,54 @@ mod update_activity_tests {
         }
     }
 
+    fn continuation_request() -> crate::TaskStart {
+        crate::TaskStart {
+            instance_id: "i".into(),
+            tasks: vec![],
+            agent_configs: None,
+            cwd: String::new(),
+            tcp_compat_mode: false,
+            pi_envs: None,
+            reset_state: false,
+            controller_info: None,
+            remaining_segments: 0,
+            extra_pending_selected_ids: vec![],
+            all_task_names: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn only_an_explicit_reservation_stop_proves_a_continuation_was_cancelled() {
+        for stopped in [false, true] {
+            let state = Arc::new(ObsycState::default());
+            let events = Arc::new(crate::EventBus::new(16));
+            let run = crate::ActiveRun {
+                id: "run-cont".into(),
+                trigger: crate::RunTrigger::Manual,
+                started_at: 1,
+                policy: None,
+            };
+            let permit = Reservation::acquire(&state, "i", run, &events).unwrap();
+            if stopped {
+                crate::stop_task(&state, "i", "run-cont").unwrap();
+            } else {
+                // A stale setup yields the legacy cancellation text without a stop.
+                state.instances.lock().unwrap().get_mut("i").unwrap().preparing = false;
+            }
+            let Err((returned, error)) =
+                TaskGroup::submit_continuation(permit, events, continuation_request()).await
+            else {
+                panic!("invalid continuation started")
+            };
+            assert_eq!(returned.signal().requested(), stopped);
+            if stopped {
+                assert!(matches!(error, SubmissionError::CancelledBeforePost));
+            } else {
+                assert!(matches!(error, SubmissionError::Failed(s) if s == "MXU_PRE_ACTION_CANCELLED"));
+            }
+        }
+    }
+
     #[tokio::test]
     async fn submit_continuation_failure_returns_reservation_and_keeps_admission_closed() {
         let state = Arc::new(ObsycState::default());
@@ -1513,25 +1775,13 @@ mod update_activity_tests {
                 .insert("t-after".into(), "pending".into());
         }
         // Resource/controller are missing, so start_tasks will fail inside submit_continuation.
-        let request = crate::TaskStart {
-            instance_id: "i".into(),
-            tasks: vec![],
-            agent_configs: None,
-            cwd: String::new(),
-            tcp_compat_mode: false,
-            pi_envs: None,
-            reset_state: false,
-            controller_info: None,
-            remaining_segments: 0,
-            extra_pending_selected_ids: vec![],
-            all_task_names: None,
-        };
+        let request = continuation_request();
         let Err((returned_permit, err)) =
             TaskGroup::submit_continuation(permit, Arc::clone(&events), request).await
         else {
             panic!("expected continuation submission to fail without loaded resource");
         };
-        assert!(!err.is_empty());
+        assert!(matches!(err, SubmissionError::Failed(message) if !message.is_empty()));
 
         // Admission must remain closed while the caller holds the returned Reservation.
         let rival = Reservation::acquire(

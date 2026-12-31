@@ -363,6 +363,7 @@ mod tests {
             ("fishing_coastal", "CoastalFishing"),
             ("fishing_inland_lake", "InlandLakeFishing"),
             ("fishing_bazaar_bridge", "BazaarFishing"),
+            ("six_fishing", "SixFishing"),
         ] {
             let toggle = format!("{prefix}_IntervalNotify");
             let minutes = format!("{prefix}_IntervalMinutes");
@@ -384,6 +385,10 @@ mod tests {
             let mut queued = on.clone();
             queued["instances"][0]["tasks"][0]["enabled"] = json!(false);
             queued["instances"][0]["tasks"][0]["enabledByController"] = json!({"pc":false});
+            if task_name == "six_fishing" {
+                queued["instances"][0]["tasks"][0]["optionValues"]["SixFishing_RouteOnly"] =
+                    json!({"value":true});
+            }
             assert_eq!(restored(&queued).progress_interval("i", "a"), 0);
 
             let mut disabled = on.clone();

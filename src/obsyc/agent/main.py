@@ -48,6 +48,7 @@ import obsyc.agent.action.minimap_goto
 import obsyc.agent.action.motion_calibrate_action
 import obsyc.agent.action.music_play
 import obsyc.agent.action.npc_chat
+import obsyc.agent.action.npc_visit
 import obsyc.agent.action.open_meteors
 import obsyc.agent.action.recipe_explore
 import obsyc.agent.action.recipe_hint

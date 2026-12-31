@@ -50,6 +50,7 @@
   "webServerEnabled": true,
   "webServerPort": 18080,
   "welcomeShownHash": "a1b2c3",
+  "win32CaptureCompatibility": true,
   "windowPinClickThrough": true,
   "windowPinOpacity": 70,
   "windowPosition": {"x":120,"y":80},

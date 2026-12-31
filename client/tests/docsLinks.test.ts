@@ -52,6 +52,7 @@ describe('docsLinks URL builder and contextual mapping', () => {
       'claim_mail',
       'claim_events',
       'npc_chat',
+      'npc_visit',
       'star_visit',
       'redeem_codes',
       'open_meteors',

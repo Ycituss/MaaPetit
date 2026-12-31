@@ -131,6 +131,7 @@ export default {
     every: "每 {{minutes}} 分钟",
     inland_lake: "鱼塘自动钓鱼",
     bazaar_bridge: "星空街市绕桥自动钓鱼",
+    six_ponds: "双排六池钓鱼",
     coastal: "海岸巡逻",
     specialHint: "在海岸巡逻、鱼塘自动钓鱼或双排六池钓到焕彩鱼时即时提醒。独立于进度间隔和结算统计，不影响截图或窗口动效。",
     special: "渔获特殊通知",

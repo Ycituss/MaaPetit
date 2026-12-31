@@ -10,7 +10,7 @@
   },
   "name": "Obsyc",
   "label": "Obsyc",
-  "version": "0.3.0-beta.5-yc-20261231-163812",
+  "version": "0.3.0-beta.6-yc-20270101-021028",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",

@@ -1,6 +1,7 @@
 // ObsycFramework 服务层
 // 封装 Tauri 命令调用，提供前端友好的 API
 
+import { Win32ScreencapMethod } from '@/types/obsyc';
 import { invoke } from '@tauri-apps/api/core';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
 import type {
@@ -327,7 +328,7 @@ export const obsycService = {
       `/obsyc/instances/${encodeURIComponent(instanceId)}/disconnect`,
       {},
     );
-    if (outcome === 'released') log.info('已断开游戏窗口:', instanceId);
+    log.info('游戏窗口释放结果:', instanceId, outcome);
     return outcome;
   },
 
@@ -350,10 +351,22 @@ export const obsycService = {
   /**
    * 连接控制器（异步，通过回调通知完成状态）
    * @param instanceId 实例 ID
-   * @param config 控制器配置
+   * @param requested 控制器配置
    * @returns 连接请求 ID，通过监听 obsyc-callback 事件获取完成状态
    */
-  async connectController(instanceId: string, config: ControllerConfig, runId?: string): Promise<number> {
+  async connectController(instanceId: string, requested: ControllerConfig, runId?: string): Promise<number> {
+    // 所有入口在新连接时读取同一设置，不修改已保存的控制器配置或运行中的连接。
+    const compatible = requested.type === 'Win32' && useAppStore.getState().win32CaptureCompatibility === true;
+    const config = compatible ? {
+      ...requested,
+      screencap_method: Number(Win32ScreencapMethod.DXGI_DesktopDup_Window),
+      screencap_fallbacks: [Number(Win32ScreencapMethod.ScreenDC), Number(Win32ScreencapMethod.PrintWindow)],
+    } : requested;
+    if (config.type === 'Win32') {
+      log.info('Win32 截图方式及回退顺序:', instanceId, {
+        compatible, primary: config.screencap_method, fallbacks: config.screencap_fallbacks,
+      });
+    }
     log.info('连接控制器, 实例:', instanceId, '类型:', config.type);
     log.debug('控制器配置:', config);
 

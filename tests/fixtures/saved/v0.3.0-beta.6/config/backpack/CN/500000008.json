@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "ingredients": {
+      "items": {
+        "30161": [
+          0
+        ],
+        "41002": [
+          3,
+          1,
+          0
+        ]
+      },
+      "source": "scan",
+      "updated_at": "2026-12-01T08:00:00Z",
+      "given": {
+        "30161": {
+          "tika": {
+            "counts": [
+              3
+            ],
+            "unread": 0
+          }
+        },
+        "41002": {
+          "tika": {
+            "counts": [
+              2,
+              0,
+              0
+            ],
+            "unread": 0
+          }
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-01T08:00:00Z"
+}

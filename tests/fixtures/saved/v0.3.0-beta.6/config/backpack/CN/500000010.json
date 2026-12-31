@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "ingredients": {
+      "items": {
+        "41002": [
+          0,
+          3,
+          0
+        ]
+      },
+      "source": "scan",
+      "updated_at": "2026-12-03T08:00:00Z",
+      "unresolved": [
+        {
+          "rank": 0,
+          "stars": 0,
+          "count": null,
+          "material": "30161"
+        }
+      ],
+      "looks": [
+        {
+          "place": "stove",
+          "at": "2026-12-01T08:00:00Z",
+          "whole": true
+        }
+      ],
+      "read_at": {
+        "41002": [
+          null,
+          "2026-12-03T08:00:00Z",
+          null
+        ]
+      },
+      "given": {
+        "30161": {
+          "tika": {
+            "counts": [],
+            "unread": 1
+          },
+          "yunguo": {
+            "counts": [],
+            "unread": 1
+          }
+        },
+        "41002": {
+          "tika": {
+            "counts": [
+              5,
+              0,
+              0
+            ],
+            "unread": 0
+          }
+        }
+      },
+      "used": {
+        "30161": 2
+      }
+    }
+  },
+  "updated_at": "2026-12-03T08:00:00Z"
+}

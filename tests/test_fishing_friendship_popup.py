@@ -116,6 +116,20 @@ class FriendshipPopupTests(unittest.TestCase):
                 cv2.fillConvexPoly(frame, bank, (78, 173, 228))
                 self.assertTrue(guard.ready(frame))
 
+    def test_off_center_gold_cut_by_vertical_boundary_is_not_a_friendship_popup(self):
+        # #1756: sunlit scenery in the bottom right of the star band. Its hue,
+        # area, size and dim surround all pass the original star checks.
+        frame = np.full((720, 1280, 3), (58, 121, 52), dtype=np.uint8)
+        patch = np.array([[640, 185], [661, 172], [718, 211], [671, 268], [629, 255]])
+        cv2.fillConvexPoly(frame, patch, (70, 210, 245))
+        for view in (frame, cv2.flip(frame, 1)):
+            self.assertFalse(_has_friendship_completion_cue(view))
+        # A thin connected strip may extend the bounding box across the center.
+        frame[252:256, 602:645] = (70, 210, 245)
+        self.assertFalse(_has_friendship_completion_cue(frame))
+        # A centered pair can still be clipped during the entrance animation.
+        self.assertTrue(_has_friendship_completion_cue(np.roll(_overlay(), 32, axis=0)))
+
     def test_dense_patch_does_not_hide_a_separate_friendship_cue(self):
         frame = np.roll(_overlay(), 18, axis=0)  # Leave a gap between the stars and the patch.
         frame[120:160, 670:742] = (78, 173, 228)

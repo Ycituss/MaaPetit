@@ -149,6 +149,12 @@ const ORDINARY: &[BuiltinTask] = &[
         en: "Auto-Chat with Neighbor",
     },
     BuiltinTask {
+        key: "npc_visit",
+        entry: "Obsyc_NpcVisit",
+        zh: "友邻任务",
+        en: "Neighbor visit",
+    },
+    BuiltinTask {
         key: "star_visit",
         entry: "Obsyc_StarVisit",
         zh: "星空码拜访",
@@ -167,8 +173,8 @@ const ORDINARY: &[BuiltinTask] = &[
         en: "Scan Items at Glenn's Goods",
     },
     BuiltinTask {
-        key: "six_fishing",
-        entry: "Obsyc_SixFishing",
+        key: crate::FishingScene::SixPond.task_name(),
+        entry: crate::FishingScene::SixPond.entry(),
         zh: "双排六池钓鱼（顺时针）",
         en: "Clockwise fishing in six ponds",
     },

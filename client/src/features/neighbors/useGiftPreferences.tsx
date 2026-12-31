@@ -25,12 +25,13 @@ export function useGiftPreferences(id: string, plan?: { link?: PreferenceLink; o
     void change({ found: { [id]: { [reaction]: { [giftKey(gift)]: next } } } });
   } : undefined;
   const onOpenTag = (reaction: GiftReaction, gift: Gift) => setTag({ ...gift, reaction });
-  const tagPeek = (living: LivingEntries, label: (name: string) => string, opener: (name: string) => (() => void) | undefined, market: boolean) => (
+  const tagPeek = (living: LivingEntries, label: (name: string) => string, opener: (name: string) => (() => void) | undefined, market: boolean, tagLabel?: (name: string) => string) => (
     <GiftTagPeek
       tag={tag}
       suggested={plan?.link?.item}
       neighborId={id}
       label={label}
+      tagLabel={tagLabel}
       onClose={closeTag}
       living={living}
       opener={opener}

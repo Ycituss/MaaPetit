@@ -7,6 +7,22 @@ import {
 } from '@/utils/fishingOverlayStats';
 
 describe('fishingOverlayStats', () => {
+  it('shows the running six-pond session separately from a larger pond total', () => {
+    const now = new Date('2026-12-10T11:58:00+08:00');
+    const today = {
+      summary: { by_mode: {
+        inland_lake: { catches: 30, duration_secs: 600 },
+        six_ponds: { catches: 5, duration_secs: 60 },
+      } },
+      sessions: [{ mode: 'six_ponds', status: 'running', started_at: now.toISOString() }],
+    };
+    const stats = { stats: { days: { '2026-12-10': today } } } as FishingStatsResponse;
+    const outcome = buildFishingOverlayViewModel(stats, now);
+    expect(outcome.primaryMode).toBe('six_ponds');
+    expect(outcome.primaryModeCatches).toBe(5);
+    expect(outcome.primaryModeCph).toBe(300);
+  });
+
   it('looks up fish prices from creatures handbook with OCR/traditional normalization', () => {
     const direct = lookupFishHandbookPrice('蓝带荷包鱼');
     expect(direct).toBeGreaterThan(0);

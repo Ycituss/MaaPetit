@@ -68,6 +68,7 @@ export function getTaskDocsPath(taskName?: string | null): DocsPagePath {
     name.startsWith('claim_') ||
     name === 'crop_market_check' ||
     name === 'npc_chat' ||
+    name === 'npc_visit' ||
     name === 'star_visit' ||
     name === 'redeem_codes' ||
     name === 'open_meteors' ||

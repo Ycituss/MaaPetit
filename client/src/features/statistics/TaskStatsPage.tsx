@@ -1,3 +1,4 @@
+import { NeighborReport } from './NeighborReport';
 import { useTabEntry } from '@/components/ui/useTabEntry';
 import { SortControl } from '@/components/ui/SortControl';
 import { PageFrame, PageHeader, PageHeaderTabs, PageToolbar } from '@/components/ui/PageFrame';
@@ -30,6 +31,7 @@ import {
   Sparkles,
   Trash2,
   User,
+  Users,
   UserX,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
@@ -66,7 +68,6 @@ import {
   formatDuration,
   MODE_META,
   RadiantBadge,
-  type FishingMode,
 } from '@/components/FishingReportPanel';
 import {
   countFishMapByRarity,
@@ -74,6 +75,7 @@ import {
   raritySortRank,
   type FishRarity,
 } from '@/utils/fishRarity';
+import { FISHING_MODES } from '@/utils/fishingStats';
 import {
   buildFishingStatsExportFilename,
   formatFishingAccountOption,
@@ -107,7 +109,6 @@ import {
   type StatsReportKind,
 } from '@/utils/harvestStats';
 
-const MODE_ORDER: readonly FishingMode[] = ['coastal', 'bazaar_bridge', 'inland_lake', 'spot', 'assist'];
 type SpeciesRarityFilter = 'all' | 'rare' | 'gold' | 'purple' | 'radiant';
 
 interface SpeciesFilters {
@@ -150,8 +151,12 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
   );
 
   const [activeTab, setActiveTab] = useStatsTab('view', ['daily', 'overview'], 'daily');
-  const [reportKind, setReportKind] = useStatsTab('report', ['fish', 'shore', 'insect'], 'fish');
-  const reportBody = useTabEntry(`${reportKind}:${activeTab}`);
+  const [selectedKind, setReportKind] = useStatsTab('report', ['fish', 'shore', 'insect', 'neighbor'], 'fish');
+  const showNeighbor = activeTab === 'daily' && selectedKind === 'neighbor';
+  const reportKind = selectedKind === 'neighbor' ? 'fish' : selectedKind;
+  const visibleKind = showNeighbor ? 'neighbor' : reportKind;
+  const reportBody = useTabEntry(`${visibleKind}:${activeTab}`);
+  const [neighborRefresh, refreshNeighbor] = useState(0);
   const {
     todayKey, data, harvestData, error, harvestError, loading, clearing, removingUid,
     sortedAccounts, activeAccountKey, activeAccount, liveActive, reportRun,
@@ -366,7 +371,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
 
   const modeRows = useMemo(() => {
     const map = totals?.by_mode ?? {};
-    return MODE_ORDER.filter((mode) => mode !== 'spot' || map.spot?.sessions || modeRarityTotals.spot).map((mode) => {
+    return FISHING_MODES.filter((mode) => mode !== 'spot' || map.spot?.sessions || modeRarityTotals.spot).map((mode) => {
       const rec = map[mode] ?? {
         sessions: 0,
         completed: 0,
@@ -447,6 +452,11 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
     const [y, m] = base.split('-').map(Number);
     const d = new Date(Date.UTC(y, (m || 1) - 1 + delta, 1));
     return d.toISOString().slice(0, 7);
+  };
+  const changeMonth = (delta: number) => {
+    const next = shiftMonth(monthKey, delta);
+    setMonthKey(next);
+    if (showNeighbor) setSelectedDay(next === todayKey.slice(0, 7) ? todayKey : next + '-01');
   };
   const formatMonth = (base: string) => {
     const [y, m] = base.split('-').map(Number);
@@ -529,6 +539,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
       {/* 报告类型切换条：渔获报告 / 赶海报告 / 捕虫报告 */}
       <PageToolbar className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-[1_1_620px] flex-col items-start gap-2 sm:flex-row sm:items-center">
+          {!showNeighbor && <>
           <div className={`flex min-w-0 flex-nowrap items-center gap-2 max-w-full ${
             sortedAccounts.length > 1 || activeAccount?.uid ? '' : 'max-lg:hidden empty:hidden'
           }`}>
@@ -580,28 +591,30 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               sortedAccounts.length > 1 || activeAccount?.uid ? 'sm:inline-block' : 'lg:inline-block'
             }`} />
           )}
+          </>}
           <div className="w-full min-w-0 sm:w-auto sm:min-w-[140px] sm:flex-1">
-            <TabRail<StatsReportKind>
+            <TabRail<StatsReportKind | 'neighbor'>
               className="mp-rail-sm"
               overflowMode="menu"
               overflowLabel={t('stats.page.reportKinds.label')}
               ariaLabel={t('stats.page.reportKinds.label')}
-              activeId={reportKind}
+              activeId={visibleKind}
               onSelect={setReportKind}
-              layoutKey={`${lang}:${reportBadges.fish}:${reportBadges.shore}:${reportBadges.insect}`}
+              layoutKey={`${activeTab}:${lang}:${reportBadges.fish}:${reportBadges.shore}:${reportBadges.insect}`}
               testId="stats-report-tab-rail"
               items={([
                 { id: 'fish', icon: Fish },
                 { id: 'shore', icon: Shell },
                 { id: 'insect', icon: Bug },
+                ...(activeTab === 'daily' ? [{ id: 'neighbor' as const, icon: Users }] : []),
               ] as const).map(({ id, icon: Icon }) => {
-                const count = reportBadges[id];
+                const count = id === 'neighbor' ? 0 : reportBadges[id];
                 return {
                   id,
                   content: (
                     <>
                       <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span>{t(`stats.page.reportKinds.${id}`)}</span>
+                      <span>{id === 'neighbor' ? t('stats.page.neighbor.title') : t(`stats.page.reportKinds.${id}`)}</span>
                       {count > 0 && (
                         <span className="text-xs font-medium tabular-nums text-text-muted">
                           {count.toLocaleString(lang)}
@@ -613,7 +626,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               })}
             />
           </div>
-          {!isMobile && reportKind !== 'fish' && (
+          {!showNeighbor && !isMobile && reportKind !== 'fish' && (
             <span className="hidden shrink-0 lg:inline-flex">
               <HelpTip alwaysVisible content={t('stats.page.reportKinds.harvestHint')} />
             </span>
@@ -624,7 +637,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             <div className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1 shadow-[var(--mp-shadow-ctrl)]">
               <button
                 type="button"
-                onClick={() => setMonthKey((prev) => shiftMonth(prev, -1))}
+                onClick={() => changeMonth(-1)}
                 aria-label={t('stats.page.header.prevMonth')}
                 className="w-6 h-6 rounded-xs inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
               >
@@ -636,7 +649,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               </span>
               <button
                 type="button"
-                onClick={() => setMonthKey((prev) => shiftMonth(prev, 1))}
+                onClick={() => changeMonth(1)}
                 aria-label={t('stats.page.header.nextMonth')}
                 className="w-6 h-6 rounded-xs inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
               >
@@ -660,6 +673,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 >
                   {t('stats.page.header.today')}
                 </Button>
+                {!showNeighbor && <>
                 {latestRecordedDay && latestRecordedDay !== selectedDay && (
                   <Button
                     variant="quiet"
@@ -684,19 +698,20 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 >
                   {t('stats.page.header.export')}
                 </Button>
+                </>}
               </>
             )}
             <Button
               variant="quiet"
               size="sm"
               iconOnly
-              icon={<RefreshCw className={clsx('h-3.5 w-3.5', loading && 'animate-spin')} />}
+              icon={<RefreshCw className={clsx('h-3.5 w-3.5', !showNeighbor && loading && 'animate-spin')} />}
               ariaLabel={t('stats.page.header.refresh')}
               tooltip={t('stats.page.header.refresh')}
-              disabled={loading}
-              onClick={() => void loadStats()}
+              disabled={!showNeighbor && loading}
+              onClick={() => showNeighbor ? refreshNeighbor(n => n + 1) : void loadStats()}
             />
-            <ActionMenu label={t('common.more', '更多')} size="sm" items={headerMenuItems} />
+            {!showNeighbor && <ActionMenu label={t('common.more', '更多')} size="sm" items={headerMenuItems} />}
           </div>
         </div>
       </PageToolbar>
@@ -705,7 +720,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <PageFrame scrollKey={`${reportKind}:${activeTab}`} className="mp-stats-layout">
+    <PageFrame scrollKey={`${visibleKind}:${activeTab}`} className="mp-stats-layout">
       <PageHeader
         title={t('redesign.nav.statistics')}
         leading={
@@ -738,7 +753,11 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
 
       {/* 主滚动区域 */}
       <div ref={reportBody} className="mp-stats-scroll grow shrink-0 px-3 py-3 md:px-6 md:py-5 flex flex-col">
-        {activeTab === 'daily' ? (
+        {showNeighbor ? <NeighborReport
+          today={todayKey} monthKey={monthKey} day={selectedDay}
+          onDayChange={setSelectedDay} refresh={neighborRefresh}
+          onToday={() => { setMonthKey(todayKey.slice(0, 7)); setSelectedDay(todayKey); }}
+        /> : activeTab === 'daily' ? (
           reportKind === 'fish' ? (
             <FishingReportPanel
               key={activeAccountKey}

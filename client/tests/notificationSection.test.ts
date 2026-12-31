@@ -67,6 +67,10 @@ vi.mock('@/stores/appStore', async () => {
             BazaarFishing_IntervalNotify: { type: 'switch', value: true },
             BazaarFishing_IntervalMinutes: { type: 'input', values: { minutes: '45' } },
           } },
+          { taskName: 'six_fishing', id: 'six', optionValues: {
+            SixFishing_IntervalNotify: { type: 'switch', value: true },
+            SixFishing_IntervalMinutes: { type: 'input', values: { minutes: '15' } },
+          } },
         ] },
       ] : [],
       lockedSecrets: settings.locked ? [{
@@ -329,6 +333,9 @@ it('lists each interval in the current profile, including disabled and invalid v
     const lake = i18n.t('notification.inland_lake');
     const tree = i18n.t('notification.tree_chopping');
     const bazaar = i18n.t('notification.bazaar_bridge');
+    const six = i18n.t('notification.six_ponds');
+    expect(six).not.toBe('notification.six_ponds');
+    expect(markup).toMatch(new RegExp(`${six} #1.*${every(15)}`, 's'));
     const invalid = i18n.t('notification.invalid').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const off = i18n.t('notification.off');
     expect(markup).toMatch(new RegExp(
@@ -600,6 +607,14 @@ it('renders the current history, including empty, pending and omitted states', (
   expect(html).toContain(`${i18n.t('notification.channelServerChanMax')} scmsamp1`);
   expect(html).toContain(`${i18n.t('notification.channelWeixin')} wxsample`);
   expect(html).toContain(`${i18n.t('notification.historyOtherChannel')} fallback`);
+});
+
+it('keeps six-pond progress off for legacy queues and route tests', () => {
+  const spec = taskProgressSpec('six_fishing')!;
+  expect(taskInterval({}, spec)).toBe('off');
+  const toggle = { type: 'switch', value: true };
+  expect(taskInterval({ SixFishing_IntervalNotify: toggle, SixFishing_RouteOnly: toggle }, spec)).toBe('off');
+  expect(taskProgressSpec('six_calibration')).toBeUndefined();
 });
 
 it('uses the Bazaar task default and rejects invalid progress intervals', () => {

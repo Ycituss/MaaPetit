@@ -1,1 +1,0 @@
-- (消息通知) 队列旧版 Webhook GET 接入 SSRF 校验：仅直连公网最终地址、禁用代理与重定向并要求 2xx；内网请改用 Custom Webhook 渠道授权。 @CoffeeRong

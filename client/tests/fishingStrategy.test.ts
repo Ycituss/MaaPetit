@@ -17,6 +17,20 @@ function scopes(...sessions: ReturnType<typeof sample>[]) {
 const pond = (...sessions: ReturnType<typeof sample>[]) => scopes(...sessions).get('鱼塘 · 全部鱼影')!;
 
 describe('island strategy comparisons', () => {
+  it('keeps historical six-pond routes in their original mode and new sessions separate', () => {
+    const legacy = sample('six_ponds');
+    const current = { ...sample('six_ponds'), mode: 'six_ponds' };
+    const grouped = scopes(legacy, current);
+    expect(grouped.get('鱼塘 · 全部鱼影')?.samples).toHaveLength(1);
+    const six = grouped.get('双排六池 · 全部鱼影')!;
+    expect(six.samples).toHaveLength(1);
+    expect(compareStrategies(six, 'speed').pair[0].name).toBe('双排六池塘 × 直推快瞄');
+    expect(sessionStrategies(current.mode, current.meta)).toContainEqual(
+      expect.objectContaining({ field: 'route', key: 'six_ponds' }),
+    );
+    expect(zhCN.stats.fishing.modes.six_ponds.shortLabel).toBe('双排六池');
+  });
+
   it('keeps fish targets and venues separate and ignores running or short sessions', () => {
     const gold = sample();
     gold.meta.target_quality = 'gold_only';

@@ -63,7 +63,7 @@ ROOT = app_root()
 SCHEMA_VERSION = 1
 MAX_DAYS = 400
 MAX_SESSIONS_PER_DAY = 200
-VALID_MODES = ("spot", "coastal", "bazaar_bridge", "inland_lake", "assist")
+VALID_MODES = ("spot", "coastal", "bazaar_bridge", "inland_lake", "six_ponds", "assist")
 # One-time cleanup for v0.2.6-beta.1 issue #268 (`FishingSessionTracker.sync()`
 # shadowing `new_catches` with total `catches`).
 POLLUTED_NEW_CATCHES_MIGRATION_ID = "cleanup_v026_beta1_new_catches"

@@ -1822,13 +1822,14 @@ fn draw_versions(
         false,
     )?;
     let mode_labels: Vec<&str> = if versions.modes.is_empty() {
-        vec!["全部", "海岸", "街市", "鱼塘", "定点", "常驻"]
+        crate::data::FISHING_FILTERS.iter().map(|entry| entry.1).collect()
     } else {
         versions.modes.iter().map(String::as_str).collect()
     };
-    let mode_start = 469. - 35. * mode_labels.len() as f32;
+    let step = crate::mode_chip_step(mode_labels.len() as i32) as f32;
+    let mode_start = 469. - step * mode_labels.len() as f32;
     for (i, name) in mode_labels.iter().enumerate() {
-        let area = rect(mode_start + 35. * i as f32, y + 45., 33., 18.);
+        let area = rect(mode_start + step * i as f32, y + 45., step - 2., 18.);
         if drawer.mode == i {
             panel(area, 7., color(sky, 0.12), color(sky, 0.18));
         }
@@ -2004,13 +2005,14 @@ fn draw_history(
         )?;
     }
     let mode_labels: Vec<&str> = if history.modes.is_empty() {
-        vec!["全部", "海岸", "街市", "鱼塘", "定点", "常驻"]
+        crate::data::FISHING_FILTERS.iter().map(|entry| entry.1).collect()
     } else {
         history.modes.iter().map(String::as_str).collect()
     };
-    let mode_start = 469. - 35. * mode_labels.len() as f32;
+    let step = crate::mode_chip_step(mode_labels.len() as i32) as f32;
+    let mode_start = 469. - step * mode_labels.len() as f32;
     for (i, name) in mode_labels.iter().enumerate() {
-        let area = rect(mode_start + 35. * i as f32, y + 45., 33., 18.);
+        let area = rect(mode_start + step * i as f32, y + 45., step - 2., 18.);
         if history.mode == i {
             tint(area, sky);
         }

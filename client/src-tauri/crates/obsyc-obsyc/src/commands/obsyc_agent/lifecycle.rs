@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+use super::super::run::SubmissionError;
 use super::*;
 
 pub(in super::super) struct Jobs {
@@ -11,10 +12,21 @@ pub(in super::super) struct Jobs {
     pub(in super::super) regular: bool,
     #[cfg(windows)]
     pub(in super::super) power: Option<super::super::task_power::TaskPower>,
-    pub(in super::super) ids: Box<[i64]>,
+    pub(in super::super) segment: super::super::types::SegmentTasks,
     pub(in super::super) tasker: BoundTasker,
     pub(in super::super) _resource: Resource,
     pub(in super::super) expected: usize,
+}
+
+// Called while holding the instance lock immediately before posting the segment.
+fn check_before_post(stopped: bool, same_generation: bool) -> Result<(), SubmissionError> {
+    if stopped {
+        return Err(SubmissionError::CancelledBeforePost);
+    }
+    if !same_generation {
+        return Err(SubmissionError::Failed("MXU_PRE_ACTION_CANCELLED".into()));
+    }
+    Ok(())
 }
 
 /// 启动任务的核心实现（Tauri invoke 和 HTTP handler 共享）
@@ -23,7 +35,7 @@ pub(in super::super) async fn start_tasks(
     obsyc_state: &Arc<ObsycState>,
     harvest: std::sync::Weak<crate::harvest_events::Run>,
     start: TaskStart,
-) -> Result<Jobs, String> {
+) -> Result<Jobs, SubmissionError> {
     #[cfg(windows)]
     let mut regular = false;
     let TaskStart {
@@ -74,7 +86,7 @@ pub(in super::super) async fn start_tasks(
         debug!("[start_tasks] Controller acquired");
 
         if obsyc_state.runs.is_closed() || instance.stop.requested() {
-            return Err("MXU_PRE_ACTION_CANCELLED".into());
+            return Err(SubmissionError::CancelledBeforePost);
         }
         instance.start_generation = instance.start_generation.wrapping_add(1);
         let start_generation = instance.start_generation;
@@ -162,7 +174,7 @@ pub(in super::super) async fn start_tasks(
     // 检查 Tasker 初始化状态
     if !tasker.inited() {
         error!("[start_tasks] Tasker not properly initialized");
-        return Err("Tasker not properly initialized".to_string());
+        return Err("Tasker not properly initialized".into());
     }
 
     // Keep the new agents local until all handshakes have succeeded. On any early
@@ -174,7 +186,7 @@ pub(in super::super) async fn start_tasks(
     let pi_envs = Arc::new(pi_envs.unwrap_or_default());
     for (agent_index, agent) in configs.into_iter().enumerate() {
         if stop.requested() || obsyc_state.runs.is_closed() {
-            return Err("MXU_PRE_ACTION_CANCELLED".into());
+            return Err(SubmissionError::CancelledBeforePost);
         }
         let started = start_single_agent(AgentLaunch {
             harvest: harvest.clone(),
@@ -194,10 +206,10 @@ pub(in super::super) async fn start_tasks(
         })
         .await
         .map_err(|error| {
-            if stop.requested() {
-                "MXU_PRE_ACTION_CANCELLED".to_string()
+            if stop.requested() && error == "MXU_PRE_ACTION_CANCELLED" {
+                SubmissionError::CancelledBeforePost
             } else {
-                format!("Agent start failed: {error}")
+                SubmissionError::Failed(format!("Agent start failed: {error}"))
             }
         })?;
         agents.push(started);
@@ -212,7 +224,7 @@ pub(in super::super) async fn start_tasks(
         })
     });
     debug!("[start_tasks] Submitting {} tasks...", tasks.len());
-    let task_ids_ret;
+    let segment;
     let mut submitted = crate::SubmittedJobs::default();
     {
         // 初始化/追加后端 TaskRunState（单一真相来源）并缓存 task_ids
@@ -224,15 +236,13 @@ pub(in super::super) async fn start_tasks(
         let instance = instances
             .get_mut(&instance_id)
             .ok_or("Instance not found")?;
-        if instance.start_generation != start_generation
-            || stop.requested()
-            || obsyc_state.runs.is_closed()
-        {
-            return Err("MXU_PRE_ACTION_CANCELLED".into());
-        }
+        check_before_post(
+            stop.requested() || obsyc_state.runs.is_closed(),
+            instance.start_generation == start_generation,
+        )?;
         instance.agents.append(&mut agents);
         instance.remaining_segments = remaining_segments;
-        instance.segment_task_ids.clear();
+        instance.segment_tasks = Default::default();
         instance.privileged_task_ids.clear();
         instance.runtime_privileged_nodes.clear();
         // A stop cannot slip between validating the generation and starting telemetry.
@@ -278,7 +288,6 @@ pub(in super::super) async fn start_tasks(
                         regular |= task.entry != "Obsyc_Exploration";
                     }
                     submitted.accepted(job.id, idx + 1, &task.entry, task.task_name.as_deref());
-                    instance.segment_task_ids.push(job.id);
                     instance.record_submitted_task(job.id, &task.entry, &pipeline_override);
                     instance
                         .task_run_state
@@ -309,19 +318,21 @@ pub(in super::super) async fn start_tasks(
                 }
             }
         }
-        if instance.segment_task_ids.is_empty() {
+        if instance.segment_tasks.ids.is_empty() {
             drop(telemetry_posting);
             instance.remaining_segments = 0;
             if reset_state {
                 instance.task_run_state.overall_status = Some("Failed".into());
                 obsyc_telemetry::on_run_start_failed(&instance_id);
             }
-            return Err("没有任务成功提交".into());
+            // Native posts failed. A stop observed during cleanup must not
+            // retroactively classify this as cancellation before posting.
+            return Err(SubmissionError::Failed("没有任务成功提交".into()));
         }
-        task_ids_ret = instance.segment_task_ids.clone();
+        segment = instance.segment_tasks.clone();
         debug!(
             "[start_tasks] All tasks submitted, total: {} task_ids",
-            task_ids_ret.len()
+            segment.ids.len()
         );
         drop(telemetry_posting);
     }
@@ -331,7 +342,7 @@ pub(in super::super) async fn start_tasks(
 
     info!(
         "[start_tasks] start_tasks completed successfully, returning {} task_ids",
-        task_ids_ret.len()
+        segment.ids.len()
     );
 
     Ok(Jobs {
@@ -342,7 +353,7 @@ pub(in super::super) async fn start_tasks(
         regular,
         #[cfg(windows)]
         power: None,
-        ids: task_ids_ret.into_boxed_slice(),
+        segment,
         tasker,
         _resource: resource,
         expected: tasks.len(),
@@ -380,4 +391,22 @@ pub fn terminate_agent_processes(
         agent.kill_process();
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod submission_tests {
+    use super::*;
+
+    #[test]
+    fn stop_at_the_locked_pre_post_check_prevents_any_native_submission() {
+        // User stop also bumps the generation, so it must take precedence.
+        for same_generation in [true, false] {
+            assert!(matches!(
+                check_before_post(true, same_generation),
+                Err(SubmissionError::CancelledBeforePost)
+            ));
+        }
+        assert!(matches!(check_before_post(false, false), Err(SubmissionError::Failed(_))));
+        assert!(check_before_post(false, true).is_ok());
+    }
 }

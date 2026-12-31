@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "ingredients": {
+      "items": {
+        "41002": [
+          0,
+          0,
+          0
+        ]
+      },
+      "source": "scan",
+      "updated_at": "2026-12-01T08:00:00Z",
+      "unresolved": [
+        {
+          "rank": 0,
+          "stars": 0,
+          "count": null,
+          "material": "30161"
+        },
+        {
+          "rank": 0,
+          "stars": 2,
+          "count": null,
+          "material": "41002"
+        }
+      ],
+      "given": {
+        "30161": {
+          "tika": {
+            "counts": [],
+            "unread": 1
+          }
+        },
+        "41002": {
+          "tika": {
+            "counts": [
+              5,
+              0,
+              0
+            ],
+            "unread": 1
+          }
+        }
+      },
+      "used": {
+        "30161": 1,
+        "41002": 1
+      }
+    }
+  },
+  "updated_at": "2026-12-01T08:00:00Z"
+}

@@ -6,16 +6,18 @@ pub enum FishingScene {
     Coast,
     Pond,
     Bazaar,
+    SixPond,
 }
 
 impl FishingScene {
-    pub const ALL: [Self; 3] = [Self::Coast, Self::Pond, Self::Bazaar];
+    pub const ALL: [Self; 4] = [Self::Coast, Self::Pond, Self::Bazaar, Self::SixPond];
 
     pub const fn task_name(self) -> &'static str {
         match self {
             Self::Coast => "fishing_coastal",
             Self::Pond => "fishing_inland_lake",
             Self::Bazaar => "fishing_bazaar_bridge",
+            Self::SixPond => "six_fishing",
         }
     }
 
@@ -24,6 +26,7 @@ impl FishingScene {
             Self::Coast => "Obsyc_CoastalFishing",
             Self::Pond => "Obsyc_InlandLakeFishing",
             Self::Bazaar => "Obsyc_BazaarBridgeFishing",
+            Self::SixPond => "Obsyc_SixFishing",
         }
     }
 
@@ -31,6 +34,7 @@ impl FishingScene {
         match self {
             Self::Coast => "coastal",
             Self::Pond => "inland_lake",
+            Self::SixPond => "six_ponds",
             Self::Bazaar => "bazaar_bridge",
         }
     }
@@ -67,6 +71,7 @@ fn options(task: &Value) -> Option<(ProgressKind, &Value, Option<&Value>)> {
                 .find(|scene| scene.task_name() == name)?,
         )
     };
+    let values = &task["optionValues"];
     let (toggle, input) = match kind {
         Tree => (
             "TreeChopping_IntervalNotify",
@@ -84,8 +89,10 @@ fn options(task: &Value) -> Option<(ProgressKind, &Value, Option<&Value>)> {
             "BazaarFishing_IntervalNotify",
             "BazaarFishing_IntervalMinutes",
         ),
+        // Accepted route_only is enforced against live SegmentTasks at runtime;
+        // saved config edits that native override rejected must not kill an active timer.
+        Fishing(SixPond) => ("SixFishing_IntervalNotify", "SixFishing_IntervalMinutes"),
     };
-    let values = &task["optionValues"];
     Some((kind, &values[toggle], values.get(input)))
 }
 
@@ -113,6 +120,32 @@ pub fn progress_interval(task: &Value) -> Option<(ProgressKind, Duration)> {
     (1..=9999)
         .contains(&minutes)
         .then(|| (kind, Duration::from_secs(60 * minutes)))
+}
+
+#[test]
+fn six_pond_intervals_require_an_enabled_fishing_run() {
+    use serde_json::json;
+    assert_eq!(FishingScene::Pond.journal(), "inland_lake");
+    assert_eq!(FishingScene::SixPond.journal(), "six_ponds");
+    let mut task = json!({"taskName":"six_fishing","optionValues":{}});
+    assert_eq!(progress_interval(&task), None);
+    task["optionValues"]["SixFishing_IntervalNotify"] = json!({"value":true});
+    assert_eq!(
+        progress_interval(&task),
+        Some((
+            ProgressKind::Fishing(FishingScene::SixPond),
+            Duration::from_secs(1800)
+        ))
+    );
+    // Saved route_only applies to future submissions; live runs gate on SegmentTasks.
+    task["optionValues"]["SixFishing_RouteOnly"] = json!({"value":true});
+    assert_eq!(
+        progress_interval(&task),
+        Some((
+            ProgressKind::Fishing(FishingScene::SixPond),
+            Duration::from_secs(1800)
+        ))
+    );
 }
 
 #[test]

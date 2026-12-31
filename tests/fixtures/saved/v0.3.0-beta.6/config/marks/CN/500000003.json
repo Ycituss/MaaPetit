@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "marks": {
+    "creature": {
+      "41002": "2026-12-25T00:00:00Z",
+      "41006": "2026-12-25T00:00:00Z",
+      "41009": "2026-12-25T00:00:00Z"
+    },
+    "crop": {
+      "30214": "2026-12-25T00:00:00Z"
+    },
+    "flower": {
+      "daisy:white": "2026-12-25T00:00:00Z"
+    },
+    "furniture": {
+      "1128": "2026-12-25T00:00:00Z"
+    },
+    "islet": {
+      "heartsea": "2026-12-25T00:00:00Z"
+    }
+  },
+  "whole": {
+    "creature": true,
+    "creature/fish": false,
+    "crop": true,
+    "flower": true,
+    "furniture": false,
+    "islet": false
+  },
+  "old_lists": {
+    "creature": "2026-12-25T00:00:00Z",
+    "crop": "2026-12-25T00:00:00Z",
+    "flower": "2026-12-25T00:00:00Z",
+    "islet": "2026-12-25T00:00:00Z"
+  },
+  "touched": {
+    "marks": {
+      "flower": {
+        "daisy:yellow": "2026-12-25T00:00:00Z"
+      }
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

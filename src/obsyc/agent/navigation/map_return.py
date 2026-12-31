@@ -541,16 +541,16 @@ def _close_map_safely(runtime: Runtime) -> bool:
             return False
         cur = runtime.capture()
         if not _bn._is_map_open(runtime, cur):
-            return True
+            return not _bn.is_map_overlay_frame(cur) or _bn._recover_unreadable_map(runtime, cur)
         runtime.press_key(_bn.VK_M, post_delay=0.38)
         if runtime.stopped:
             return False
         after_m = runtime.capture()
         if not _bn._is_map_open(runtime, after_m):
-            return True
+            return not _bn.is_map_overlay_frame(after_m)
         click_hud(runtime, _bn.MAP_CLOSE_PT[0], _bn.MAP_CLOSE_PT[1], post_delay=0.32)
     final_f = runtime.capture()
-    return not _bn._is_map_open(runtime, final_f)
+    return not (_bn._is_map_open(runtime, final_f) or _bn.is_map_overlay_frame(final_f))
 
 
 @dataclass(frozen=True)
@@ -615,6 +615,7 @@ class _MapSpiralScanner:
         if len(self.swipes) >= self.limit:
             return _StepBlocked()
         if not _bn._is_map_open(self.runtime, self.cur):
+            _bn._recover_unreadable_map(self.runtime, self.cur)
             self.map_still_open = False
             return _StepAborted("map_closed")
 
@@ -626,6 +627,7 @@ class _MapSpiralScanner:
 
         nxt = self.runtime.capture()
         if not _bn._is_map_open(self.runtime, nxt):
+            _bn._recover_unreadable_map(self.runtime, nxt)
             self.map_still_open = False
             return _StepAborted("map_closed")
 
@@ -735,6 +737,7 @@ def locate_player_on_map_4way(
     try:
         cur = pre if already_open else runtime.capture()
         if not _bn._is_map_open(runtime, cur):
+            _bn._recover_unreadable_map(runtime, cur)
             map_still_open = False
             return _res(False, "map_open_failed", None, None, name, [])
         xy, mode, name = _scan_map_player(

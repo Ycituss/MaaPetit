@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "ingredients": {
+      "items": {
+        "30161": [
+          2
+        ]
+      },
+      "source": "scan",
+      "updated_at": "2026-12-03T08:00:00Z",
+      "coverage": "partial",
+      "carried": {
+        "41002": [
+          5,
+          4,
+          1
+        ],
+        "50195": [
+          3
+        ]
+      },
+      "carried_at": "2026-12-01T08:00:00Z",
+      "read_at": {
+        "41002": [
+          null,
+          "2026-12-02T08:00:00Z",
+          null
+        ]
+      }
+    }
+  },
+  "updated_at": "2026-12-03T08:00:00Z"
+}

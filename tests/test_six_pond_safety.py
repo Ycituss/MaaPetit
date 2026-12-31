@@ -80,10 +80,12 @@ def test_recovery_can_wait_for_idle_without_transit_checks(tmp_path, monkeypatch
     patrol = six.SixPatrol(rt, tmp_path, {})
     patrol.recovery = Mock(seeking=False)
     patrol.recovery.watch.side_effect = route.Lost("blocked")
+    patrol.recovery.clear_view.side_effect = [False] * 7 + [True, True]
+    patrol.recovery.water_on_right.return_value = False
+    rt.capture.side_effect = object
     patrol.fishing_vision = Mock()
     patrol.hold_generation = patrol.adapter.generation
     monkeypatch.setattr(patrol, "keep_running", Mock())
-    monkeypatch.setattr(six.fv, "is_idle_hud", Mock(side_effect=[False] * 7 + [True, True]))
     monkeypatch.setattr(six, "pair_grid", lambda frame: 0)
     assert patrol.recover_crossing(rt.capture(), six.ROUTE[1])
     patrol.recovery.watch.assert_not_called()

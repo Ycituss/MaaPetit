@@ -88,6 +88,7 @@ export const SAVED_AS_IS = {
   publicOrigin: { check: (saved) => (typeof saved === 'string' ? saved : '') },
   minimizeToTray: { fallback: false },
   releaseWindowWhenIdle: { fallback: true },
+  win32CaptureCompatibility: { fallback: false },
   autoStartInstanceId: { fallback: undefined },
   autoRunOnLaunch: { fallback: false },
   autoStartRemovedInstanceName: { fallback: undefined },

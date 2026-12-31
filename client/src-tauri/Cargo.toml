@@ -70,7 +70,7 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-obsyc.36-yc-20261231-163812"
+version = "2.7.1-obsyc.37-yc-20270101-021028"
 
 [package]
 name = "mxu"

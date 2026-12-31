@@ -5,7 +5,7 @@ export type GameLanguageEvidence = 'required' | 'chinese-text';
 
 const chineseRecognitionTasks = new Set([
   'claim_mail', 'claim_events', 'claim_footprints', 'claim_encyclopedia', 'claim_bazaar_daily',
-  'redeem_codes', 'open_meteors', 'npc_chat', 'auto_navigate', 'auto_recovery',
+  'redeem_codes', 'open_meteors', 'npc_chat', 'npc_visit', 'auto_navigate', 'auto_recovery',
   'cooking_recipe_scan_next', 'cooking_inventory_scan_next',
   'glen_auto_select_daily_fish', 'shop_item_scan', 'daily_routine',
 ]);

@@ -1,6 +1,11 @@
 import i18n from '@/i18n';
 
-export type FishingMode = 'spot' | 'coastal' | 'bazaar_bridge' | 'inland_lake' | 'assist';
+export const FISHING_MODES = ['coastal', 'bazaar_bridge', 'inland_lake', 'six_ponds', 'spot', 'assist'] as const;
+export type FishingMode = typeof FISHING_MODES[number];
+
+export function isFishingMode(raw: unknown): raw is FishingMode {
+  return FISHING_MODES.some(mode => mode === raw);
+}
 
 export interface FishingModeBucket {
   sessions: number;

@@ -167,6 +167,7 @@ export default {
     inland_lake: 'Tự động câu cá ở ao',
     coastal: 'Tuần tra bờ biển',
     bazaar_bridge: 'Tự động câu cá vòng cầu Chợ Ngân hà',
+    six_ponds: 'Câu cá ở hai hàng sáu ao',
     tree_chopping: 'Tự động chặt cây',
     botRemoteCardTitle: 'Điều khiển từ xa qua Chatbot',
     botRemoteBindLink: 'Cấu hình kênh QQ / WeChat',

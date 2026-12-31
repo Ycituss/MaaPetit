@@ -24,7 +24,7 @@ const groupRows: Record<string, string[]> = {
   'settings.cards.cacheCleanup': [
     'debug.storageCache', 'debug.clearCache',
   ],
-  'settings.cards.displayAndCapture': ['settings.hdrCapture', 'settings.hdrBrightness', 'settings.releaseWindowWhenIdle'],
+  'settings.cards.displayAndCapture': ['settings.hdrCapture', 'settings.hdrBrightness', 'settings.win32CaptureCompatibility', 'settings.releaseWindowWhenIdle'],
   'settings.cards.downloadAcceleration': ['mirrorChyan.cdk', 'mirrorChyan.githubToken', 'extraSettings.customMirrorsTitle'],
   'settings.hotkeys': ['settings.hotkeysGlobal', 'settings.hotkeysStartTasks', 'settings.hotkeysStopTasks'],
   'settings.helpImproveSoftware': [

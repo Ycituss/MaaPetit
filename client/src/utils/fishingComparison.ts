@@ -4,7 +4,7 @@ import type {
   FishingSessionEntry,
   FishingStatsResponse,
 } from '@/utils/fishingStats';
-import { calcCatchesPerHour, calculateCatchRatePct, isHourlyCatchSample } from '@/utils/fishingStats';
+import { isFishingMode, calcCatchesPerHour, calculateCatchRatePct, isHourlyCatchSample } from '@/utils/fishingStats';
 import { getFishRarity } from '@/utils/fishRarity';
 import {
   ESTIMATED_PRICE_FACTOR,
@@ -12,15 +12,6 @@ import {
 } from '@/utils/fishingOverlayStats';
 
 export const LEGACY_VERSION_KEY = '__legacy__';
-
-const VALID_MODES = new Set<FishingMode>([
-  'coastal',
-  'bazaar_bridge',
-  'inland_lake',
-  'spot',
-  'assist',
-]);
-
 
 export function normalizeAppVersionTag(raw?: string | null): string | null {
   if (typeof raw !== 'string') return null;
@@ -97,7 +88,7 @@ export function compareAppVersionDesc(a: string, b: string): number {
 }
 
 function normalizeFishingMode(raw: string): FishingMode {
-  return VALID_MODES.has(raw as FishingMode) ? (raw as FishingMode) : 'spot';
+  return isFishingMode(raw) ? raw : 'spot';
 }
 
 function formatSessionStamp(startedAt: string, dayKey: string, server?: GameServer): {

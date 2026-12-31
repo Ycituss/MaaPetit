@@ -15,6 +15,8 @@ impl TaskPreference {
         let Some(task) = obsyc_config::notification_task(data, &self.instance, &self.key) else {
             return false;
         };
+        // Live route_only is checked against SegmentTasks via the reservation guard,
+        // so an unaccepted saved config toggle does not drop an active fishing alert.
         task["taskName"] == self.scene.task_name()
             && task["optionValues"]["SharedFishing_NoCatchNotify"]["value"] == true
     }
@@ -69,7 +71,12 @@ fn message(scene: FishingScene, language: Option<&str>) -> (String, &'static str
     let minutes = NO_CATCH_MINUTES.trim();
     let (names, suffix, body) = match language {
         Some("en-US") => (
-            ["Coastal fishing", "Pond fishing", "Bazaar bridge fishing"],
+            [
+                "Coastal fishing",
+                "Pond fishing",
+                "Bazaar bridge fishing",
+                "Six-Pond Fishing",
+            ],
             format!(" · No catch for {minutes} minutes"),
             "Fishing is still running. Check your fishing spot and rod.",
         ),
@@ -78,27 +85,33 @@ fn message(scene: FishingScene, language: Option<&str>) -> (String, &'static str
                 "Câu cá bờ biển",
                 "Câu cá ở ao",
                 "Câu cá vòng cầu Chợ Ngân hà",
+                "Câu cá ở hai hàng sáu ao",
             ],
             format!(" · Không câu được cá trong {minutes} phút"),
             "Tác vụ vẫn đang chạy. Hãy kiểm tra vị trí câu và cần câu.",
         ),
         Some("zh-TW") => (
-            ["海岸釣魚", "魚塘釣魚", "星空街市繞橋釣魚"],
+            ["海岸釣魚", "魚塘釣魚", "星空街市繞橋釣魚", "雙排六池釣魚"],
             format!("連續 {minutes} 分鐘無漁獲"),
             "任務仍在執行，請檢查釣魚位置和釣竿。",
         ),
         Some("ja-JP") => (
-            ["海岸釣り", "池釣り", "星空市場の橋釣り"],
+            ["海岸釣り", "池釣り", "星空市場の橋釣り", "2列6池の自動釣り"],
             format!("で{minutes}分間釣果なし"),
             "タスクは継続中です。釣り場と釣り竿を確認してください。",
         ),
         Some("ko-KR") => (
-            ["해안 낚시", "연못 낚시", "별빛 시장 다리 낚시"],
+            [
+                "해안 낚시",
+                "연못 낚시",
+                "별빛 시장 다리 낚시",
+                "두 줄 연못 6개 자동 낚시",
+            ],
             format!(" {minutes}분간 어획 없음"),
             "작업이 계속 진행 중입니다. 낚시 위치와 낚싯대를 확인하세요.",
         ),
         _ => (
-            ["海岸钓鱼", "鱼塘钓鱼", "星空街市绕桥钓鱼"],
+            ["海岸钓鱼", "鱼塘钓鱼", "星空街市绕桥钓鱼", "双排六池钓鱼"],
             format!("连续 {minutes} 分钟无渔获"),
             "任务仍在运行，请检查钓鱼位置和鱼竿。",
         ),
@@ -107,6 +120,7 @@ fn message(scene: FishingScene, language: Option<&str>) -> (String, &'static str
         FishingScene::Coast => names[0],
         FishingScene::Pond => names[1],
         FishingScene::Bazaar => names[2],
+        FishingScene::SixPond => names[3],
     };
     (format!("{label}{suffix}"), body)
 }
@@ -171,7 +185,7 @@ mod tests {
     fn alerts_identify_the_native_scene_in_every_language() {
         use FishingScene::*;
         for lang in ["zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR", "vi-VN"] {
-            let titles = [Coast, Pond, Bazaar].map(|scene| message(scene, Some(lang)).0);
+            let titles = FishingScene::ALL.map(|scene| message(scene, Some(lang)).0);
             if lang != "zh-CN" {
                 assert_ne!(message(Coast, Some(lang)), message(Coast, None));
             }
@@ -183,9 +197,30 @@ mod tests {
                     .into_iter()
                     .collect::<std::collections::HashSet<_>>()
                     .len(),
-                3
+                FishingScene::ALL.len()
             );
         }
+    }
+
+    #[test]
+    fn six_pond_alerts_require_opt_in_and_an_active_fishing_task() {
+        let pref = TaskPreference {
+            instance: "i".into(),
+            key: "a".into(),
+            scene: FishingScene::SixPond,
+        };
+        let mut data = json!({"instances":[{"id":"i","tasks":[{
+            "id":"a", "taskName":"six_fishing", "optionValues":{}
+        }]}]});
+        assert!(!pref.enabled(&data));
+        data["instances"][0]["tasks"][0]["optionValues"]["SharedFishing_NoCatchNotify"] =
+            json!({"value":true});
+        assert!(pref.enabled(&data));
+        // Saved route_only does not disable an opted-in preference by itself;
+        // live SegmentTasks ownership gates actual delivery.
+        data["instances"][0]["tasks"][0]["optionValues"]["SixFishing_RouteOnly"] =
+            json!({"value":true});
+        assert!(pref.enabled(&data));
     }
 
     #[test]
@@ -250,14 +285,9 @@ mod tests {
         .into_iter()
         .enumerate()
         {
-            let tasks = [
-                ("Coast", "fishing_coastal"),
-                ("Pond", "fishing_inland_lake"),
-                ("Bazaar", "fishing_bazaar_bridge"),
-            ]
-            .map(|(id, name)| {
+            let tasks = FishingScene::ALL.map(|scene| {
                 json!({
-                    "id":id, "taskName":name,
+                    "id":format!("{scene:?}"), "taskName":scene.task_name(),
                     "optionValues":{"SharedFishing_NoCatchNotify":{"type":"switch","value":revision>0}}
                 })
             });
@@ -296,6 +326,7 @@ mod tests {
             (FishingScene::Coast, "海岸钓鱼连续 5 分钟无渔获"),
             (FishingScene::Pond, "鱼塘钓鱼连续 5 分钟无渔获"),
             (FishingScene::Bazaar, "星空街市绕桥钓鱼连续 5 分钟无渔获"),
+            (FishingScene::SixPond, "双排六池钓鱼连续 5 分钟无渔获"),
         ] {
             if scene != FishingScene::Coast {
                 prepare(config.clone(), run, preference(scene), || true)
@@ -311,14 +342,7 @@ mod tests {
         }
         assert!(rx.try_recv().is_err());
         // A rapid opt-out and opt-in must not resurrect an already queued dry spell.
-        for (index, scene) in [
-            FishingScene::Coast,
-            FishingScene::Pond,
-            FishingScene::Bazaar,
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        for (index, scene) in FishingScene::ALL.into_iter().enumerate() {
             let stale = prepare(config.clone(), run, preference(scene), || true).unwrap();
             opt_out_and_back_in(&config, index);
             stale.await;
@@ -329,7 +353,7 @@ mod tests {
         ))
         .unwrap();
         let entries = history["automatic"].as_array().unwrap();
-        assert_eq!(entries.len(), 3);
+        assert_eq!(entries.len(), FishingScene::ALL.len());
         assert_eq!(entries[0]["source"], "fishingNoCatch");
         assert_eq!(entries[0]["runId"], run.to_string());
         assert_eq!(entries[0]["channels"].as_array().unwrap().len(), 2);

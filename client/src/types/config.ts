@@ -667,6 +667,8 @@ export interface AppSettings {
   minimizeToTray?: boolean; // 关闭时最小化到托盘（默认 false）
   /** 没有任务时断开游戏窗口，开始任务时再连接（默认 true）：一直捕获画面会让游戏在显示鼠标的界面掉帧 */
   releaseWindowWhenIdle?: boolean;
+  /** Windows 连接时跳过 FramePool，规避部分设备的鼠标残影。 */
+  win32CaptureCompatibility?: boolean;
   autoStartInstanceId?: string; // 启动后自动执行的实例 ID（为空或 undefined 表示不自动执行）
   autoRunOnLaunch?: boolean; // 非开机自启动的手动启动场景下，是否也自动执行选定的实例（默认 false）
   autoStartRemovedInstanceName?: string; // 被删除的自动执行配置名称（用于提示用户）

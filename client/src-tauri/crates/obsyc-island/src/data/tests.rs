@@ -108,6 +108,48 @@ fn strategy_selection_follows_the_pond_when_sessions_reorder() {
 }
 
 #[test]
+fn six_pond_scope_survives_reordering_with_an_identical_pond_target() {
+    for (quality, label, id) in [
+        ("all", "全部鱼影", 1),
+        ("gold_priority", "金边优先", 2),
+        ("gold_only", "仅金边", 3),
+    ] {
+        let mut doc = fixture();
+        let days = &mut doc["stats"]["days"];
+        let rows = &mut days["2026-12-20"]["sessions"];
+        for row in rows.as_array_mut().unwrap() {
+            row["meta"]["target_quality"] = json!(quality);
+        }
+        rows[0]["mode"] = json!("coastal");
+        rows[1]["mode"] = json!("six_ponds");
+        rows[1]["meta"]["patrol_strategy"] = json!("six_ponds");
+        rows[3]["mode"] = json!("six_ponds");
+        rows[3]["meta"]["patrol_strategy"] = json!("six_ponds");
+        rows[3]["status"] = json!("running");
+
+        let mut sel = Selection { tab: 3, view: 3, ..Default::default() };
+        let first = analysis::panel(days, &json!({}), sel);
+        assert_eq!(first["strategy"]["scope_ids"], json!([id + 3, id + 6, id]));
+        sel.scope = first["strategy"]["scope_ids"][1].as_u64().unwrap() as u32;
+        days["2026-12-20"]["sessions"][3]["status"] = json!("completed");
+
+        let six = analysis::panel(days, &json!({}), sel);
+        assert_eq!(six["strategy"]["scope_ids"], json!([id + 6, id + 3, id]));
+        assert_eq!(six["filters"][0], format!("双排六池 · {label}"));
+        assert_eq!(six["strategy"]["scope"], 0);
+        assert_eq!(six["strategy"]["count"], 2);
+        assert_eq!(six["strategy"]["rows"][0][1], "双排六池塘 × 甩狙 2.0");
+
+        sel.scope = first["strategy"]["scope_ids"][0].as_u64().unwrap() as u32;
+        let pond = analysis::panel(days, &json!({}), sel);
+        assert_eq!(pond["filters"][0], format!("鱼塘 · {label}"));
+        assert_eq!(pond["strategy"]["scope"], 1);
+        assert_eq!(pond["strategy"]["count"], 1);
+        assert_eq!(pond["strategy"]["rows"][0][1], "分段环塘内岸 × 甩狙 2.0");
+    }
+}
+
+#[test]
 fn beach_rates_exclude_untracked_attempts_and_prices_follow_radiant_policy() {
     let days = json!({"2026-12-21":{"sessions":[
         {"mode":"assist","catches":10,"duration_secs":600},
@@ -178,6 +220,26 @@ fn strategy_chooses_observed_pairs_only() {
         assert!(crate::strategy::recommend(s, &mut 0).is_some());
     }
 }
+#[test]
+fn six_ponds_filter_separates_new_sessions_from_legacy_pond_rows() {
+    let mut stats = fixture();
+    let days = &mut stats["stats"]["days"];
+    let sessions = &mut days["2026-12-20"]["sessions"];
+    sessions[2]["meta"]["patrol_strategy"] = json!("six_ponds");
+    sessions[3]["mode"] = json!("six_ponds");
+    sessions[3]["meta"]["patrol_strategy"] = json!("six_ponds");
+    let mut sel = Selection { tab: 1, mode: 5, ..Default::default() };
+    sel.change(4);
+    let panel = analysis::panel(days, &json!({}), sel);
+    assert_eq!(panel["filters"][0], "六池");
+    assert_eq!(panel["history"]["count"], 1);
+    sel.change(4);
+    assert_eq!(sel.mode, 0);
+    sel.mode = 3;
+    let pond = analysis::panel(days, &json!({}), sel);
+    assert_eq!(pond["history"]["count"], 3);
+}
+
 #[test]
 fn six_ponds_is_grouped_by_route_and_observed_pair() {
     let mut stats = fixture();

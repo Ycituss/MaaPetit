@@ -83,6 +83,123 @@ class TestFishingPreEatRecovery(unittest.TestCase):
                                        side_effect=lambda f: "好友完成星标" if f == "popup" else None))
         self.dismiss = self.enterContext(patch.object(overlays, "dismiss_blocking_popup", return_value=(True, "full")))
 
+    def test_optional_precheck_is_bounded_without_pressing_food(self):
+        from obsyc.agent.stamina.models import ToolIdlePolicy
+        from obsyc.agent.stamina.recovery import recover_stamina
+
+        self.rt._frames = ["hidden"]
+        ok, eaten, _, _ = recover_stamina(
+            self.rt, self.food, "hidden", ToolIdlePolicy(), self.metrics,
+            lambda frame: True, optional=True,
+        )
+        self.assertFalse(ok)
+        self.assertEqual(eaten, 0)
+        self.assertEqual(self.rt.keys, [])
+        self.assertLessEqual(self.rt.now, 1.01)
+        self.assertEqual(self.metrics.counts["precheck_retry_count"], 0)
+        self.assertEqual(self.records, [])
+
+    def test_straight_crossing_holds_through_animation_and_arrival(self):
+        from obsyc.agent.stamina.models import ToolIdlePolicy
+        from obsyc.agent.stamina.recovery import recover_stamina
+
+        self.food.mapping["low"] = (True, False, True)
+        # The normal eating animation hides the HUD beyond the earliest
+        # arrival time. The pond edge stops the character without a key-up.
+        self.rt.capture = lambda: "low" if not self.rt.keys else ("hidden" if self.rt.now < 2.5 else "full")
+        policy = ToolIdlePolicy(
+            is_idle=lambda frame: frame != "hidden",
+            continue_moving=lambda frame: True,
+            release_controls=lambda: self.fail("released during a straight crossing"),
+        )
+        pressed_at = []
+        original = self.rt.press_key
+
+        def press(*args, **kwargs):
+            pressed_at.append(self.rt.now)
+            return original(*args, **kwargs)
+
+        self.rt.press_key = press
+        with patch.object(food_mod, "is_food_bag", return_value=False):
+            ok, eaten, _, _ = recover_stamina(
+                self.rt, self.food, "low", policy, self.metrics, lambda frame: frame != "full", optional=True,
+            )
+        self.assertTrue(ok)
+        self.assertGreaterEqual(self.rt.now, 2.5)
+        self.assertEqual(pressed_at, [0.045])
+        self.assertEqual(eaten, 1)
+        self.assertEqual(self.rt.keys, [VK_Z])
+
+    def test_crossing_uses_only_the_first_food_press_in_motion(self):
+        from obsyc.agent.stamina.models import ToolIdlePolicy
+        from obsyc.agent.stamina.recovery import recover_stamina
+
+        self.food.mapping["blocked"] = (True, False, True)
+        self.food.mapping["low"] = (True, False, True)
+        released_at = []
+        poll_after_release = []
+        self.rt.passive_frame_poll = lambda frame: poll_after_release.append(bool(released_at))
+        policy = ToolIdlePolicy(
+            continue_moving=lambda frame: True,
+            release_controls=lambda: released_at.append(len(self.rt.keys)),
+        )
+
+        def capture():
+            if len(self.rt.keys) > 1:
+                return "full"
+            return "blocked" if self.rt.keys and self.rt.now < 1.8 else "low"
+
+        self.rt.capture = capture
+        ok, eaten, _, _ = recover_stamina(
+            self.rt, self.food, "low", policy, self.metrics, lambda frame: frame != "full", optional=True,
+        )
+        self.assertTrue(ok)
+        self.assertEqual(eaten, 1)
+        self.assertEqual(self.rt.keys, [VK_Z, VK_Z])
+        self.assertEqual(released_at, [1])
+        self.assertTrue(poll_after_release)
+        self.assertTrue(all(poll_after_release))
+        self.assertEqual(self.metrics.counts["press_rejections"], 1)
+
+    def test_crossing_releases_before_popup_or_lost_heading(self):
+        from obsyc.agent.stamina.models import ToolIdlePolicy
+
+        for frame in ("hidden", "popup", "map", "drift"):
+            with self.subTest(frame=frame):
+                releases = []
+                policy = ToolIdlePolicy(
+                    continue_moving=lambda f: f != "drift",
+                    release_controls=lambda: releases.append(True),
+                )
+                guard = RecoveryGuard(self.rt, self.food, policy)
+                guard.check_movement("zero")
+                self.assertFalse(releases)
+                guard.check_movement(frame)
+                guard.check_movement("hidden")
+                self.assertEqual(releases, [True])
+
+    def test_optional_meal_rejection_uses_normal_retry_window(self):
+        from obsyc.agent.stamina.models import ToolIdlePolicy
+        from obsyc.agent.stamina.recovery import recover_stamina
+
+        self.food.mapping["blocked"] = (True, False, True)
+        self.food.mapping["low"] = (True, False, True)
+
+        def capture():
+            if len(self.rt.keys) > 1:
+                return "full"
+            return "blocked" if self.rt.keys and self.rt.now < 1.8 else "low"
+
+        self.rt.capture = capture
+        ok, eaten, _, _ = recover_stamina(
+            self.rt, self.food, "low", ToolIdlePolicy(), self.metrics,
+            lambda frame: frame != "full", optional=True,
+        )
+        self.assertTrue(ok)
+        self.assertEqual(eaten, 1)
+        self.assertEqual(self.rt.keys, [VK_Z, VK_Z])
+        self.assertEqual(self.metrics.counts["press_rejections"], 1)
+
     def eat(self, *, toast=False):
         return fs_mod._perform_fishing_eat(
             self.rt, self.food, "busy", self.fish, None, adapter=self.adapter,

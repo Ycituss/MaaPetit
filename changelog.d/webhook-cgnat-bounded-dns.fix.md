@@ -1,1 +1,0 @@
-- Custom Webhook 内网授权支持 CGNAT/Tailscale 网段（`100.64.0.0/10`），仍硬拒云元数据与链路本地地址，并为域名 DNS 解析增加有界并发与超时约束 @CoffeeRong

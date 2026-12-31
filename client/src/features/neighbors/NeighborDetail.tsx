@@ -95,6 +95,7 @@ export function NeighborDetail({
           opener={openGift}
           {...controls}
         />
+        <p className="text-xs text-text-secondary" data-gift-rule>{t('handbook.giftRuleOrder')}</p>
       </HandbookSection>
 
       <HandbookSection title={t('handbook.signatureRecipe')}>
@@ -212,7 +213,7 @@ export function NeighborDetail({
           {detailContent}
         </DialogFrame>
       ) : detailContent}
-      {tagPeek(living, itemLabel, openGift, Boolean(onSearchAggregator))}
+      {tagPeek(living, itemLabel, openGift, Boolean(onSearchAggregator), nt)}
       {peeks}
     </>
   );

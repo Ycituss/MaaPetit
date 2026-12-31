@@ -17,6 +17,8 @@ fn only_fishing_tasks_can_raise_alerts() {
         ("Obsyc_CoastalFishing", Some(Coast)),
         ("Obsyc_InlandLakeFishing", Some(Pond)),
         ("Obsyc_BazaarBridgeFishing", Some(Bazaar)),
+        ("Obsyc_SixFishing", Some(SixPond)),
+        ("Obsyc_SixCalibration", None),
         ("Obsyc_CoastalPatrolTest", None),
         ("Obsyc_Exploration", None),
         ("", None),

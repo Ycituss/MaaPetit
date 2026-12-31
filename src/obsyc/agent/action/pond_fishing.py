@@ -1,8 +1,10 @@
 """Stationary fishing with the inland engine. No stock line navigation."""
 
+import math
 import time
 from abc import ABC, abstractmethod
 from collections import Counter
+from dataclasses import replace
 
 import cv2
 import numpy as np
@@ -12,8 +14,55 @@ from obsyc.agent.action.pond_aim import aim_options
 from obsyc.agent.action.pond_route import Lost, PondAborted
 from obsyc.agent.action.pond_scan import marginal, shadow
 from obsyc.agent.coastal_samples import CoastalSampleCollector
+from obsyc.agent.fishing_audio import KNOCK_SILENCE_SECONDS, KnockGate
+from obsyc.agent.fishing_stop import (
+    FishingStopController,
+    FishingStopPolicy,
+    is_timed_stop_reason,
+    parse_fishing_stop_policy,
+)
+from obsyc.agent.img_types import Frame
 from obsyc.agent.inland_ai import DEFAULT_INLAND_LINE_MODEL
+from obsyc.agent.passive_poll import poll_passive_frame
 from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.visit_request import has_visit_whitelist
+
+
+def pond_stop_policy(params: dict[str, object]) -> FishingStopPolicy:
+    """Keep the existing catch limit and disable both timers for old queues."""
+    policy = parse_fishing_stop_policy(
+        {
+            "max_catches": params.get("max_catches", 0),
+            "custom_stop": True,
+            "custom_max_duration_minutes": params.get("custom_max_duration_minutes", 0),
+            "no_catch_stop_minutes": params.get("no_catch_stop_minutes", 0),
+        },
+        mode="inland_lake",
+    )
+    # Custom duration switches the controller to its separate target field.
+    return replace(
+        policy,
+        custom_enabled=policy.max_duration_minutes > 0,
+        target_catches=policy.legacy_max_catches or 0,
+    )
+
+
+def pond_stop_reason(stop: FishingStopController, catches: int) -> str | None:
+    """Preserve the typed reason for the fishing journal, including on empty visits."""
+    if stop.timed_stop() == "no_catch_reached":
+        return stop.no_catch_reason_label()
+    return stop.check(catches)
+
+
+def pond_limit_reached(session: "PondFishing") -> bool:
+    """Settle any expired limit after a helper has used the HUD or released inputs."""
+    if session.rt.stopped:
+        raise TaskStopped("手动停止")
+    reason = pond_stop_reason(session.stop, session.count.catches)
+    if reason is None:
+        return False
+    session.count.stop_reason = reason
+    return True
 
 
 class HookVision(lake.FishingVision):
@@ -30,6 +79,7 @@ class HookVision(lake.FishingVision):
 
 
 class PondFishing(ABC):
+    stats_mode = "inland_lake"
     patrol_name = "six_ponds"
     sample_mode = "inland_lake"
     label = "双排六池钓鱼"
@@ -66,6 +116,18 @@ class PondFishing(ABC):
         self.task_id = task_id
         self.per_visit = max(0, int(params.get("per_visit", 0)))
         self.auto_eat = bool(params.get("auto_eat", True))
+        self.knock_sound_requested = params.get("knock_sound_gate") is True
+        self.knock_gate: KnockGate | None = None
+        try:
+            wait = float(params.get("knock_silence_seconds", KNOCK_SILENCE_SECONDS))
+        except (TypeError, ValueError, OverflowError):
+            wait = KNOCK_SILENCE_SECONDS
+        self.knock_silence_seconds = (
+            max(4.0, min(20.0, wait)) if math.isfinite(wait) else KNOCK_SILENCE_SECONDS
+        )
+        self.auto_accept_visit = params.get("auto_accept_visit") is True
+        names = params.get("visit_whitelist")
+        self.visit_whitelist = names if isinstance(names, str) else ""
         self.record_harvest = bool(params.get("record_harvest", True))
         self.quality = lake.normalize_fish_target_quality(
             params.get("target_quality", "all")
@@ -115,15 +177,16 @@ class PondFishing(ABC):
         # Only for the stock popup, reconnect and food handler. Never call startup/step.
         self.idle = lake._ContinuousLinePatrol()
         self.popup = lake._PatrolPopupState()
-        self.footprints = lake.HudFootprintsClaimState.from_params({})
-        self.stop = lake.FishingStopController(
-            lake.parse_fishing_stop_policy(
-                dict(max_catches=params.get("max_catches", 0), no_catch_stop_minutes=0),
-                mode="inland_lake",
-            )
+        self.footprints = lake.HudFootprintsClaimState.from_params(params)
+        self.footprints_vision = (
+            lake.CollectionAssistVision() if params.get("auto_claim_footprints", False) else None
         )
+        if self.footprints_vision is not None:
+            lake.warn_if_invalid_scheduled_footprints_time(rt, self.footprints)
+        self.stop = FishingStopController(pond_stop_policy(params))
+        self._timer_started = False
         self.stats = lake.FishingSessionTracker(
-            "inland_lake",
+            self.stats_mode,
             record_harvest=self.record_harvest,
             meta=dict(
                 obsyc_task_id=task_id,
@@ -131,6 +194,7 @@ class PondFishing(ABC):
                 line_model=DEFAULT_INLAND_LINE_MODEL,
                 cast_strategy=self.strategy.key,
                 target_quality=self.quality,
+                **self.stop.stats_meta(),
             ),
             clock=lake.active_clock(),
         )
@@ -297,6 +361,10 @@ class PondFishing(ABC):
         water = self.observed_water
         if second is None or frame.shape != second.shape:
             return None
+        if self.auto_accept_visit and poll_passive_frame(self.rt, second):
+            # A click and its settle delay invalidate both target observations.
+            self.forget_target()
+            return None
         if water is not None:
             delta = cv2.absdiff(
                 frame[90:630:8, 140:1140:8], second[90:630:8, 140:1140:8]
@@ -315,6 +383,56 @@ class PondFishing(ABC):
         )
         return (target, second) if target else None
 
+    def forget_target(self):
+        self.cached = self.observed_frame = self.observed_water = self.observed_generation = None
+        self.confirmed_at = 0.0
+
+    def _after_footprints(self) -> None:
+        # The claim menu releases movement and can outlive a landing preview.
+        self.forget_target()
+        if pond_limit_reached(self):
+            return
+        fresh = self.route.capture()
+        if fresh is None or not lake.is_idle_hud(self.fv, fresh) or lake.has_fishing_blocking_popup_cue(fresh):
+            raise Lost("领取络米足迹后未确认空闲钓鱼界面")
+
+    def _claim_footprints(self, frame, *, startup: bool = False) -> bool:
+        vision = self.footprints_vision
+        if vision is None or not vision.ready or pond_limit_reached(self):
+            return False
+        if not startup and self.route.hold_generation is None:
+            return False  # Recovery has not confirmed a bank yet.
+        account = getattr(self.stats, "account_key", None)
+        key = account if isinstance(account, str) and account and account != "default" else None
+        if not startup and not lake.is_scheduled_footprints_claim_due(
+            self.footprints, now_fn=lake.task_time.monotonic, account_key=key
+        ):
+            return False
+        if frame is None or self.adapter.buttons or not lake.is_idle_hud(self.fv, frame):
+            return False
+        result = lake.maybe_claim_hud_footprints(
+            self.rt, frame, vision, self.footprints,
+            adapter=self.adapter, now_fn=lake.task_time.monotonic, account_key=key,
+        )
+        if self.rt.stopped or result.reason == "stopped":
+            raise TaskStopped("手动停止")
+        if result.triggered:
+            self._after_footprints()
+        return result.triggered and not pond_limit_reached(self)
+
+    def _poll_visit_request(self, frame: Frame) -> bool:
+        # Shared cast phases call this only at safe points between mouse holds.
+        # Recovery may have replaced the popup state since the previous poll.
+        if self.rt.stopped or self.adapter.buttons:
+            return False
+        status = lake._handle_visit_request(
+            self.rt, frame, self.popup,
+            auto_accept_visit=self.auto_accept_visit,
+            visit_whitelist=self.visit_whitelist,
+            before_click=self.adapter.release,
+        )
+        return status == "clicked"
+
     def check_hud(self):
         # Includes the proactive hunger check and Z food recovery.
         for _ in range(18):
@@ -332,8 +450,12 @@ class PondFishing(ABC):
                 auto_eat=self.auto_eat,
                 popup_state=self.popup,
                 cast_strategy_key=self.strategy.key,
+                auto_accept_visit=self.auto_accept_visit,
+                visit_whitelist=self.visit_whitelist,
             )
             if status == "ok":
+                if self._claim_footprints(frame):
+                    continue  # Re-run the guard on a frame taken after closing the menu.
                 return frame
             if status != "continue":
                 if status == "stopped" or self.rt.stopped:
@@ -351,7 +473,8 @@ class PondFishing(ABC):
     def cast(self, target, frame, *, chained=False):
         # Includes escape detection, one retry, reactive eating, and catch statistics.
         adapter, options = self.cast_setup(frame)
-        return lake._fish_confirmed_target(
+        attempts = self.footprints.attempts
+        result = lake._fish_confirmed_target(
             self.rt,
             adapter,
             self.cv,
@@ -386,14 +509,18 @@ class PondFishing(ABC):
             reel_timeout=45.0,
             auto_eat=self.auto_eat,
             record_harvest=self.record_harvest,
-            footprints_vision=None,
+            footprints_vision=self.footprints_vision,
             footprints_state=self.footprints,
             sampler=self.sampler,
+            knock_gate=self.knock_gate,
             cast_strategy_key=self.strategy.key,
             screenshot_dir=self.screenshot_dir,
             mask_screenshot_uid=self.mask_screenshot_uid,
             radiant_route=self.patrol_name,
         )
+        if result.status == "caught" and self.footprints.attempts != attempts:
+            self._after_footprints()
+        return result
 
     def visit(self, pond):
         """Return True only for a successful session-wide stop."""
@@ -402,12 +529,18 @@ class PondFishing(ABC):
         self.remaining = 0
         initial = self.count.catches
         while not self.rt.stopped:
+            if pond_limit_reached(self):
+                return True
             self.stop.patrol()
             frame = self.check_hud()
+            if pond_limit_reached(self):
+                return True
             if not self.view_ok(frame):
                 self.route.top()
                 self.route.stand(pond)
                 frame = self.check_hud()
+                if pond_limit_reached(self):
+                    return True
                 if not self.view_ok(frame):
                     raise self.water_error("恢复钓鱼界面后未能确认水面")
             if failures >= 3 or (
@@ -426,6 +559,8 @@ class PondFishing(ABC):
             )
             previous_empty = self.empty_preview(pond)
             confirmed = self.confirm(pond, frame)
+            if pond_limit_reached(self):
+                return True
             if not confirmed:
                 empty_pair = (
                     previous_empty
@@ -452,6 +587,8 @@ class PondFishing(ABC):
             )
             if result.status == "stopped" or self.rt.stopped:
                 raise TaskStopped("手动停止")
+            if result.status == "stop" and is_timed_stop_reason(self.count.stop_reason):
+                return True
             if result.status in ("stop", "network_failed"):
                 raise PondAborted(self.count.stop_reason or "钓鱼已停止")
             if result.status == "network_recovered":
@@ -472,13 +609,11 @@ class PondFishing(ABC):
                         )
                     )
                 self.rt.sleep(0.19)
+            if pond_limit_reached(self):
+                return True
             handoff = result.status == "caught" and self.leave_after_catch(pond)
             if not handoff and (result.status != "caught" or not self.cached):
                 self.route.top()
-            reason = self.stop.check(self.count.catches)
-            if reason:
-                self.count.stop_reason = reason
-                return True
             if result.status == "caught":
                 if handoff:
                     break
@@ -490,15 +625,32 @@ class PondFishing(ABC):
 
     def start_session(self):
         self.equip()
-        self.stop.start(self.task_id)
-        self.stats.try_detect_account(self.rt, frame=self.route.capture())
+        # Startup may retry after a Footprints menu fails to close.
+        if not self._timer_started:
+            self.stop.start(self.task_id)
+            self._timer_started = True
+        frame = self.route.capture()
+        self.stats.try_detect_account(self.rt, frame=frame)
+        self._claim_footprints(frame, startup=True)
         self.rt.log(
             f"{self.label}，{self.strategy.label_zh}，自动进食{'开' if self.auto_eat else '关'}。"
         )
 
     def run(self):
         completed = False
+        knock_monitor = None
+        visit_poll = (
+            self._poll_visit_request
+            if self.auto_accept_visit is True and has_visit_whitelist(self.visit_whitelist)
+            else None
+        )
+        self.rt.passive_frame_poll = visit_poll
         try:
+            # Recovery can retry startup and individual casts within this session.
+            if self.knock_sound_requested is True:
+                self.knock_gate, knock_monitor = lake._setup_knock_gate(
+                    self.rt, self.knock_silence_seconds
+                )
             self.route.food_watch = self.food_watch
             completed = self.run_session()
             return completed
@@ -509,11 +661,18 @@ class PondFishing(ABC):
             self.count.stop_reason = self.count.stop_reason or str(exc)
             raise
         finally:
+            if self.rt.passive_frame_poll is visit_poll:
+                self.rt.passive_frame_poll = None
             self.route.food_watch = None
+            self.knock_gate = None
             try:
-                self.idle.close(self.adapter)
+                try:
+                    self.idle.close(self.adapter)
+                finally:
+                    self.adapter.release()
             finally:
-                self.adapter.release()
+                if knock_monitor is not None:
+                    knock_monitor.stop()
             if self.rt.stopped:
                 self.count.stop_reason = "手动停止"
             lake._finish_inland_tracker(

@@ -423,7 +423,9 @@ impl<'a> Saved<'a> {
                 .is_none_or(|current| !same_run_config(self.instance, current))
                 || latest.value["globalOptionValues"] != *self.options.global
                 || latest.value["settings"]["tcpCompatMode"]
-                    != self.snapshot.value["settings"]["tcpCompatMode"])
+                    != self.snapshot.value["settings"]["tcpCompatMode"]
+                || latest.value["settings"]["win32CaptureCompatibility"]
+                    != self.snapshot.value["settings"]["win32CaptureCompatibility"])
         {
             return Err("加载期间配置已变化".into());
         }
@@ -497,7 +499,8 @@ impl<'a> Saved<'a> {
             obsyc,
             self.options.controller,
             &self.instance["savedDevice"],
-            reconnect.then_some(&self.snapshot.value["settings"]),
+            &self.snapshot.value["settings"],
+            reconnect,
             &stop,
         )
         .await?;
@@ -562,7 +565,8 @@ impl ReconnectContext {
             obsyc,
             &self.controller,
             &self.saved_device,
-            Some(&self.settings),
+            &self.settings,
+            true,
             stop,
         )
         .await?;

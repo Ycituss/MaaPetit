@@ -82,6 +82,58 @@ class ReleaseCardTests(unittest.TestCase):
         shown = sum(len(c.items) for c in parsed.categories)
         self.assertEqual(shown, 2)
         self.assertEqual(parsed.omitted_items, 2)
+        self.assertEqual([(s.label, s.total_count) for s in parsed.category_totals], [
+            ("新功能", 2),
+            ("优化", 1),
+            ("Bug 修复", 1),
+        ])
+
+    def test_large_release_preserves_category_balance_module_diversity_and_folds_refactor(self):
+        lines = ["# 更新日志", "", "## [0.9.0] - 2026-12-31", "", "### ✨ 新功能", ""]
+        for i in range(12):
+            lines.append(f"- (自动做菜) 新增做菜特性 {i}。 @cook")
+        for mod in ("聚合站", "双排六池", "友邻拜访", "花朵杂交", "图鉴"):
+            lines.append(f"- ({mod}) 新增 {mod} 核心能力（#100）。(@dev-a)")
+        lines.extend(["", "### 🚀 优化", ""])
+        for mod in ("灵动岛", "自动砍树", "客户端", "设置", "消息通知", "相册", "海岸巡逻", "料理"):
+            lines.append(f"- ({mod}) 优化 {mod} 交互细节与响应速度。@opt_user" if mod == "料理" else f"- ({mod}) 优化 {mod} 交互细节。@bob")
+        lines.extend(["", "### 🐛 Bug 修复", ""])
+        for i in range(20):
+            lines.append(f"- (自动做菜) 修复做菜边界问题 {i}。 @cook")
+        for mod in ("双排六池", "花朵杂交", "聚合站", "远程指令", "自动流", "常驻辅助"):
+            lines.append(f"- ({mod}) 修复 {mod} 异常报错。")
+        lines.extend(["", "### ♻️ 重构", "", "- (内核) 拆分任务调度层。 @arch", "", "### 📚 文档", "", "- 更新开发手册。"])
+
+        parsed = card.parse_changelog_section("\n".join(lines), "0.9.0", max_items=20)
+        by_key = {c.key: c for c in parsed.categories}
+        # All 3 user-facing categories are represented; refactor & docs fold into footer metadata.
+        self.assertEqual(set(by_key), {"feature", "improve", "fix"})
+        self.assertGreaterEqual(len(by_key["feature"].items), 4)
+        self.assertGreaterEqual(len(by_key["improve"].items), 4)
+        self.assertGreaterEqual(len(by_key["fix"].items), 4)
+        self.assertEqual(sum(len(c.items) for c in parsed.categories), 20)
+        self.assertEqual(parsed.folded_categories, [("重构", 1), ("文档", 1)])
+        self.assertEqual(
+            [(s.key, s.total_count) for s in parsed.category_totals],
+            [("feature", 17), ("improve", 8), ("fix", 26), ("refactor", 1), ("docs", 1)],
+        )
+        # Round-robin prevents the 12 '自动做菜' features from starving the other 5 distinct feature modules.
+        feat_mods = {it.module for it in by_key["feature"].items}
+        for expected_mod in ("聚合站", "双排六池", "友邻拜访", "花朵杂交", "图鉴"):
+            self.assertIn(expected_mod, feat_mods)
+        self.assertIn("@dev-a", parsed.contributors)
+        self.assertIn("@bob", parsed.contributors)
+        for c in parsed.categories:
+            for it in c.items:
+                self.assertNotIn("#100", it.text)
+                self.assertNotIn("@dev-a", it.text)
+                self.assertNotIn("@bob", it.text)
+
+        if importlib.util.find_spec("PIL") is not None:
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "large-card.png"
+                card.render_release_card(parsed, out)
+                self.assertTrue(out.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_parse_real_changelog_latest_published(self):
         text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8-sig")

@@ -5,6 +5,8 @@ import numpy as np
 
 from obsyc.agent.img_types import Frame
 
+PORTABLE_LOW_THRESHOLD = 7
+
 # Normalized 12 x 16 silhouettes from the recorded HUD. Include 7/8/9
 # to confirm recovery without confusing a low 6 with an 8.
 _DIGITS = (
@@ -94,7 +96,7 @@ class PortableGauge:
 
     def confirmed(self, frame: Frame, digit: int | None, now: float) -> bool:
         previous, self.sample = self.sample, None
-        if digit is None or digit > 6:
+        if digit is None or digit >= PORTABLE_LOW_THRESHOLD:
             return False
         self.sample = (digit, now, frame)
         return (previous is not None and previous[0] == digit
@@ -139,7 +141,7 @@ class PortableGauge:
         )
         # A single pale shape might be the gauge. Require the same
         # recognized high digit in two distinct, closely spaced frames.
-        if len(glyphs) != 1 or digit not in (7, 8, 9):
+        if len(glyphs) != 1 or digit is None or digit < PORTABLE_LOW_THRESHOLD:
             return pair and digit is None
         self.sample = (digit, now, frame)
         return (previous is not None and previous[0] == digit

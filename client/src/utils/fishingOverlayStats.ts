@@ -15,7 +15,7 @@ import {
   type FishRarity,
 } from '@/utils/fishRarity';
 import i18n from '@/i18n';
-import { calcCatchesPerHour, calculateCatchRatePct } from '@/utils/fishingStats';
+import { FISHING_MODES, isFishingMode, calcCatchesPerHour, calculateCatchRatePct } from '@/utils/fishingStats';
 import { runSession } from './harvestSnapshot';
 import { estimateFishingProfit, loadFishingProfitSettings } from './fishingProfit';
 
@@ -235,6 +235,7 @@ const MODE_SHORT_KEYS: Record<FishingMode, string> = {
   coastal: 'fishingIsland.modeShortCoastal',
   bazaar_bridge: 'fishingIsland.modeShortBridge',
   inland_lake: 'fishingIsland.modeShortLake',
+  six_ponds: 'fishingIsland.modeShortSixPonds',
   spot: 'fishingIsland.modeShortSpot',
   assist: 'fishingIsland.modeShortAssist',
 };
@@ -515,13 +516,12 @@ function pickPrimaryMode(dayDoc?: FishingDayDoc): {
   catches: number;
   durationSecs: number;
 } {
-  const validModes: FishingMode[] = ['coastal', 'bazaar_bridge', 'inland_lake', 'spot', 'assist'];
   const sessions = dayDoc?.sessions ?? [];
   const runningSession = [...sessions].reverse().find((s) => s.status === 'running');
   const byMode = dayDoc?.summary?.by_mode ?? {};
 
-  if (runningSession && validModes.includes(runningSession.mode as FishingMode)) {
-    const mode = runningSession.mode as FishingMode;
+  if (runningSession && isFishingMode(runningSession.mode)) {
+    const mode = runningSession.mode;
     const bucket = byMode[mode];
     if (bucket) {
       return { mode, catches: bucket.catches ?? 0, durationSecs: bucket.duration_secs ?? 0 };
@@ -536,7 +536,7 @@ function pickPrimaryMode(dayDoc?: FishingDayDoc): {
   let bestMode: FishingMode = 'coastal';
   let bestCatches = -1;
   let bestDuration = 0;
-  for (const mode of validModes) {
+  for (const mode of FISHING_MODES) {
     const bucket = byMode[mode];
     if (!bucket) continue;
     if ((bucket.catches ?? 0) > bestCatches) {
@@ -707,16 +707,7 @@ export function buildFishingOverlayViewModel(
 }
 
 function normalizeOverlayMode(raw?: string | null): FishingMode {
-  if (
-    raw === 'coastal' ||
-    raw === 'bazaar_bridge' ||
-    raw === 'inland_lake' ||
-    raw === 'spot' ||
-    raw === 'assist'
-  ) {
-    return raw;
-  }
-  return 'spot';
+  return isFishingMode(raw) ? raw : 'spot';
 }
 
 function normalizeSessionVersion(raw?: string | null): string | null {

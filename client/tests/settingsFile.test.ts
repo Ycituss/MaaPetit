@@ -65,7 +65,7 @@ const CHANGED = {
     starOrderMuted: true, starOrderOptions: { fishing: false, minimum: 600, quiet: false, from: 23, until: 8 },
   },
   allowLanHttp: true, webServerEnabled: true, webServerPort: 18080, autoStartInstanceId: 'first', autoRunOnLaunch: true, autoStartRemovedInstanceName: '周末', minimizeToTray: true,
-  releaseWindowWhenIdle: false, multiAccountStats: false, hdrCaptureMode: 'force', hdrBrightness: 120,
+  win32CaptureCompatibility: true, releaseWindowWhenIdle: false, multiAccountStats: false, hdrCaptureMode: 'force', hdrBrightness: 120,
   fishingOverlay: {
     enabled: true, showMode: 'always', placementMode: 'desktop', position: 'custom', customX: 10, customY: 20, desktopCustomX: 30, desktopCustomY: 40, collapsed: true, clickThroughLocked: true, antiCapture: false,
     opacity: 70, uiMode: 'classic', islandScene: 'shore', islandTheme: 'aurora', islandCollapseMode: 'never', islandAutoCollapseSec: 30, islandAutoExpandOnFishing: true, islandRareCatchToast: false,

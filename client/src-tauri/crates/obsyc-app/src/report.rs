@@ -46,6 +46,7 @@ pub enum ReportOutcome {
     Coastal,
     InlandLake,
     BazaarBridge,
+    SixPond,
     TreeChopping(u64, Option<obsyc_obsyc::TreeCount>),
 }
 
@@ -58,7 +59,7 @@ impl ReportOutcome {
             Self::Failed => "❌",
             Self::Stopped => "⏹️",
             Self::Rejected => "⚠️",
-            Self::Coastal | Self::InlandLake | Self::BazaarBridge => "🎣",
+            Self::Coastal | Self::InlandLake | Self::BazaarBridge | Self::SixPond => "🎣",
         }
     }
 }
@@ -201,6 +202,7 @@ impl RunReport {
             ReportOutcome::Rejected => text.get("启动未完成", "Start failed"),
             ReportOutcome::Coastal => text.get("海岸巡逻进度", "Coastal fishing progress"),
             ReportOutcome::InlandLake => text.get("鱼塘钓鱼进度", "Inland lake fishing progress"),
+            ReportOutcome::SixPond => text.get("双排六池钓鱼进度", "Six-Pond Fishing progress"),
             ReportOutcome::BazaarBridge => text.get(
                 "星空街市绕桥钓鱼进度",
                 "Galactic Bazaar Bridge fishing progress",
@@ -255,7 +257,10 @@ impl RunReport {
         let has_jobs = self.jobs(text, detailed, lines);
         let progress = matches!(
             self.outcome,
-            ReportOutcome::Coastal | ReportOutcome::InlandLake | ReportOutcome::BazaarBridge
+            ReportOutcome::Coastal
+                | ReportOutcome::InlandLake
+                | ReportOutcome::BazaarBridge
+                | ReportOutcome::SixPond
         );
         if include_fishing && !matches!(self.outcome, ReportOutcome::Rejected) {
             match fishing {
@@ -1254,6 +1259,7 @@ mod tests {
             (ReportOutcome::Completed, "Completed"),
             (ReportOutcome::Stopped, "Stopped"),
             (ReportOutcome::InlandLake, "Inland lake fishing progress"),
+            (ReportOutcome::SixPond, "Six-Pond Fishing progress"),
         ] {
             let (heading, body) = RunReport::new(outcome, Trigger::Manual, start, end).render(
                 &Utc,
@@ -1266,7 +1272,7 @@ mod tests {
             assert!(body.starts_with("23:55–12-17 00:05 · about 10 min"));
             assert_eq!(
                 body.contains("temporarily unavailable"),
-                matches!(outcome, ReportOutcome::InlandLake)
+                matches!(outcome, ReportOutcome::InlandLake | ReportOutcome::SixPond)
             );
         }
         let (title, body) = RunReport::new(

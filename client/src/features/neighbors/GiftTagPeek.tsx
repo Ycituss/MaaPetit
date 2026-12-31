@@ -39,6 +39,8 @@ interface Props {
   neighborId: string;
   /** 把中文名转成当前界面语言 */
   label: (zhText: string) => string;
+  /** 标签名的翻译；不传时与物品名共用 label */
+  tagLabel?: (zhText: string) => string;
   onClose: () => void;
   /** 家具和服饰的资料，按中文名 */
   living: LivingEntries;
@@ -51,7 +53,7 @@ interface Props {
   onToggleFound: (() => void) | undefined;
 }
 
-export function GiftTagPeek({ tag, suggested, neighborId, label, onClose, living, opener, market = false, found, onToggleFound }: Props) {
+export function GiftTagPeek({ tag, suggested, neighborId, label, tagLabel = label, onClose, living, opener, market = false, found, onToggleFound }: Props) {
   const { t, i18n } = useTranslation();
   const neighbor = neighborById.get(neighborId);
   const hints = useMemo(() => {
@@ -78,7 +80,7 @@ export function GiftTagPeek({ tag, suggested, neighborId, label, onClose, living
   // 格连商店有售的家具和服饰，点开后能去聚合站搜；服饰买到的是普通款，不能直接送，小卡里写明
   const sold = list.items.some((name) => living.get(name)?.item.glenn !== undefined);
   const named = tag.kind !== 'tag';
-  const title = named ? `${t(`handbook.${tag.reaction}`)} · ${label(tag.name)}` : `#${label(tag.name.replace(/^#/, ''))}`;
+  const title = named ? `${t(`handbook.${tag.reaction}`)} · ${label(tag.name)}` : `#${tagLabel(tag.name.replace(/^#/, ''))}`;
   const marketTip = market && sold;
 
   return (
@@ -129,7 +131,7 @@ export function GiftTagPeek({ tag, suggested, neighborId, label, onClose, living
           )}
           <div className="min-h-0 space-y-2 overflow-y-auto pr-1">
             <ItemGrid items={hints ? [...list.items, ...list.inferred] : list.items}
-              label={label} opener={opener} stock={stock} hints={hints} suggested={suggested} />
+              label={label} tagLabel={tagLabel} opener={opener} stock={stock} hints={hints} suggested={suggested} />
             {list.inferred.length > 0 && (
               <>
                 <p className="text-xs font-semibold text-text-secondary" data-gift-tag-inferred>
@@ -158,29 +160,47 @@ export function GiftTagPeek({ tag, suggested, neighborId, label, onClose, living
   );
 }
 
-function UnlockHint({ hint, label }: { hint: GiftUnlockHint; label: Props['label'] }) {
+function UnlockHint({ hint, label, tagLabel }: {
+  hint: GiftUnlockHint;
+  label: Props['label'];
+  tagLabel: (zhText: string) => string;
+}) {
   const { t } = useTranslation();
+  const byName = (name: string) => {
+    const translated = tagLabel(name);
+    return translated !== name ? translated : label(name);
+  };
   if (hint.kind === 'possible' && hint.observed) {
     const hit = hint.observed === 'hit';
     return (
       <span className={`mt-0.5 block break-words text-xs ${hit ? 'text-success' : 'text-error'}`}
         data-gift-unlock={hint.kind} data-gift-observed={hint.observed}>
-        {hit ? t('handbook.giftObservedHere') : t('handbook.giftObservedOther', { name: label(hint.by) })}*
-        {hit && <span className="block text-text-secondary">{t('handbook.giftAlsoMatches', { name: label(hint.by) })}</span>}
+        {hit ? t('handbook.giftObservedHere') : t('handbook.giftObservedOther', { name: byName(hint.by) })}*
+        {hit && <span className="block text-text-secondary">{t('handbook.giftAlsoMatches', { name: byName(hint.by) })}</span>}
       </span>
     );
   }
   const color = hint.kind === 'blocked' ? 'text-error' : hint.kind === 'clear' ? 'text-success' : 'text-warning';
+  const text = hint.kind === 'clear'
+    ? t('handbook.giftCanUnlock')
+    : hint.kind === 'inferred'
+      ? t('handbook.giftMayUnlock')
+      : hint.kind === 'possible'
+        ? t('handbook.giftAlsoMatches', { name: byName(hint.by) })
+        : t(hint.reaction === 'dislike' ? 'handbook.giftBlockedByDislike' : 'handbook.giftBlockedBy', { name: byName(hint.by) });
   return (
-    <span className={`mt-0.5 block break-words text-xs ${color}`} data-gift-unlock={hint.kind}>
-      {hint.kind === 'clear' ? t('handbook.giftCanUnlock') : hint.kind === 'inferred' ? t('handbook.giftMayUnlock')
-        : t(hint.kind === 'possible' ? 'handbook.giftAlsoMatches' : 'handbook.giftBlockedBy', { name: label(hint.by) })}
+    <span
+      className={`mt-0.5 block break-words text-xs ${color}`}
+      data-gift-unlock={hint.kind}
+      data-gift-block-reaction={hint.kind === 'blocked' ? hint.reaction : undefined}
+    >
+      {text}
       {hint.kind === 'possible' && '*'}
     </span>
   );
 }
 
-function ItemGrid({ items, label, opener, stock, hints, suggested, faded = false }: Pick<Props, 'label' | 'opener' | 'suggested'> & {
+function ItemGrid({ items, label, tagLabel = label, opener, stock, hints, suggested, faded = false }: Pick<Props, 'label' | 'tagLabel' | 'opener' | 'suggested'> & {
   items: readonly string[];
   stock: PreferenceStock;
   hints?: ReadonlyMap<string, GiftUnlockHint>;
@@ -198,7 +218,7 @@ function ItemGrid({ items, label, opener, stock, hints, suggested, faded = false
             <HandbookItemIcon name={item} size={38} className={faded ? 'opacity-40' : undefined} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold" data-mp-tooltip={label(item)}>{label(item)}</span>
-              {hint && <UnlockHint hint={hint} label={label} />}
+              {hint && <UnlockHint hint={hint} label={label} tagLabel={tagLabel} />}
             </span>
             <BackpackCount entry={entry} compact />
           </>

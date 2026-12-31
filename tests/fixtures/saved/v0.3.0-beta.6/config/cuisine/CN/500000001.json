@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "cooking_level": 13,
+  "recipes": {
+    "和煦花果茶": {
+      "state": "unlocked",
+      "proficiency": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "时鱼汤": {
+      "state": "unlocked",
+      "proficiency": 1,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "菌菇汤": {
+      "state": "unlocked",
+      "proficiency": 3,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "海鲜大铺面": {
+      "state": "unlocked",
+      "proficiency": 4,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "绵绵麦奶": {
+      "state": "unlocked",
+      "proficiency": 3,
+      "source": "manual",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "烤米布丁": {
+      "state": "locked",
+      "proficiency": null,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    }
+  },
+  "collected": {
+    "items": [
+      "30220",
+      "41002",
+      "43073",
+      "50195"
+    ],
+    "categories": [
+      "aquatic",
+      "coastal",
+      "crop",
+      "flower"
+    ],
+    "source": "album",
+    "updated_at": "2026-12-25T00:00:00Z"
+  },
+  "collected_recipes": {
+    "items": [
+      "时鱼汤",
+      "菌菇汤"
+    ],
+    "since": {
+      "时鱼汤": "2026-12-25T00:00:00Z",
+      "菌菇汤": "2026-12-25T00:00:00Z"
+    },
+    "updated_at": "2026-12-25T00:00:00Z"
+  },
+  "touched": {
+    "cooking_level": "2026-12-25T00:00:00Z",
+    "recipes": {
+      "绵绵麦奶": "2026-12-25T00:00:00Z",
+      "天然沙拉": "2026-12-25T00:00:00Z"
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

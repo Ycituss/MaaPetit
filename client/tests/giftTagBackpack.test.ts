@@ -117,7 +117,7 @@ describe('the item list of a gift tag', () => {
     const row = (name: string) => rows().find(text => text.startsWith(name));
     expect(row('青白条纹木沙发')).toContain('handbook.giftCanUnlock');
     expect(row('听丰年竹椅')).toContain('handbook.giftAlsoMatches(name=竹制)*');
-    expect(row('小菇草地灯')).toContain('handbook.giftBlockedBy(name=塑料)');
+    expect(row('小菇草地灯')).toContain('handbook.giftBlockedByDislike(name=塑料)');
     expect(row('小菇草地灯')).not.toContain('*');
     expect(attribute('data-gift-unlock-note')).toBeDefined();
     const list = giftTagItems('绿色', living, 'yunguo')!;

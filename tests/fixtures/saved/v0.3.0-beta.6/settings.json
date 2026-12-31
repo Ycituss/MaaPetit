@@ -1,0 +1,4 @@
+{
+  "exploration": {"AssistAutoBug": true, "AssistAutoCatch": false, "AssistAutoEat": true, "AssistAutoJump": true, "AssistAutoSprint": false, "AssistCooking": true, "AssistCrafting": false, "AssistDialogue": true, "AssistEncyclopedia": false, "AssistFertilizerReminder": true, "AssistFishing": false, "AssistFlowerPairs": false, "AssistFootprints": true, "AssistHarvestStats": true, "AssistItemLabels": false, "AssistPickup": true, "AssistPlanetGift": true, "AssistRhythm": true, "AssistStarOrder": true, "starOrderMuted": true, "starOrderOptions": {"fishing": false, "from": 23, "minimum": 600, "quiet": false, "until": 8}},
+  "win32CaptureCompatibility": true
+}

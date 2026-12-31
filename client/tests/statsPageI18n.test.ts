@@ -6,7 +6,7 @@ import type { SelectDropdownProps } from '@/components/ui/SelectDropdown';
 import { localizedCreatureName } from '@/catalog/handbookCreatures';
 import { getSelectedFishingAccountKey, rememberSelectedFishingAccountKey } from '@/utils/fishingAccounts';
 import { setLanguage } from '@/i18n';
-import { makeWorkbenchDom } from './stubs/workbenchDom';
+import { makeWorkbenchDom, WorkbenchEvent } from './stubs/workbenchDom';
 
 const fixture = vi.hoisted(() => ({
   fish: {} as Record<string, unknown>,
@@ -25,6 +25,8 @@ const fixture = vi.hoisted(() => ({
 const trace = vi.hoisted(() => ({ tracing: true, useIslandTrace: vi.fn(), mark: vi.fn() }));
 vi.mock('@/utils/islandTrace', () => trace);
 const invokeMock = vi.hoisted(() => vi.fn());
+const runWorkbenchTask = vi.hoisted(() => vi.fn());
+vi.mock('@/runs/workbenchTask', () => ({ runWorkbenchTask }));
 const journalHandlers = vi.hoisted(() => new Map<string, () => void>());
 
 vi.mock('@tauri-apps/api/core', () => ({
@@ -195,7 +197,14 @@ beforeEach(() => {
     { key: 'default', uid: null, label: '默认记录', days_count: 5, updated_at: '2026-12-01T12:00:00+08:00' },
   ];
   invokeMock.mockReset();
-  invokeMock.mockImplementation(async (command: string, args?: { accountKey?: string | null }) => {
+  let gift = { status: '待核实', reason: '未找到礼物' };
+  invokeMock.mockImplementation(async (command: string, args?: { accountKey?: string | null; edit?: { status: string } }) => {
+    if (command === '/neighbor-stats' || command === '/neighbor-stats/update') {
+      if (args?.edit) gift = { status: args.edit.status, reason: '' };
+      return { revision: '1', days: { '2026-12-07': {
+        云果: {}, 鹤玉: { special: { status: '完成' } }, 伊佐奇: {}, 蛮蛮: {},
+      }, '2026-12-08': { 热贝尔: { chat: { status: '完成' } } }, '2026-12-10': { 云果: { gift, request: { status: '完成' } }, 缇卡: { request: { status: '跳过' } }, 热贝尔: { special: { status: '部分完成', stone_count: 2 } } } } };
+    }
     const requestedKey = args?.accountKey ?? (fixture.backendMultiAccountEnabled ? 'CN:100000001' : 'default');
     if (command === '/fishing-stats') {
       return {
@@ -496,6 +505,90 @@ describe('TaskStatsPage navigation', () => {
     const fish = dom.document.body.elements('button').find(el => el.getAttribute('data-selection-key') === 'fish');
     await React.act(async () => fish!.click());
     expect(dom.document.body.elements('input')[0].value).toBe(KNOWN_FISH);
+  });
+
+  it('runs the daily map sync separately from preference scanning and honors global stop', async () => {
+    const dom = await renderPage('zh-CN');
+    await React.act(async () => buttonByName(dom, '友邻日报')!.click());
+    runWorkbenchTask.mockImplementationOnce(({ signal }: { signal: AbortSignal }) =>
+      new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true })));
+    await React.act(async () => {
+      buttonByText(dom, '一键同步')!.click();
+      await vi.dynamicImportSettled();
+    });
+    expect(runWorkbenchTask).toHaveBeenCalledWith(expect.objectContaining({
+      instanceId: 'obsyc-neighbor-daily-sync', taskName: 'neighbor_daily_scan',
+      entry: 'Obsyc_NpcVisit', params: { target_mode: 'sync_daily' },
+    }));
+    expect(buttonByText(dom, '停止同步')).toBeTruthy();
+    await React.act(async () => { dom.document.dispatchEvent(new WorkbenchEvent('mxu-stop-tasks')); });
+    expect(buttonByText(dom, '一键同步')).toBeTruthy();
+  });
+
+  it('only offers ability edits to neighbors who have an ability in game', async () => {
+    const dom = await renderPage('zh-CN');
+    await React.act(async () => buttonByName(dom, '友邻日报')!.click());
+    await React.act(async () => buttonByName(dom, '2026-12-07')!.click());
+    const editors = dom.document.body.elements('button')
+      .filter(el => el.textContent === '— ▾' || el.textContent === '完成 ▾')
+      .map(el => el.getAttribute('aria-label')?.split(' · ')[0]);
+    expect(editors.sort()).toEqual(['伊佐奇', '蛮蛮'].sort());
+  });
+
+  it('lets a map-only row add a missing stone count', async () => {
+    const dom = await renderPage('zh-CN');
+    await React.act(async () => buttonByName(dom, '友邻日报')!.click());
+    await React.act(async () => buttonByName(dom, '2026-12-08')!.click());
+    const empty = buttonByText(dom, '— ▾');
+    await React.act(async () => empty!.click());
+    await React.act(async () => buttonByText(dom, '完成 1 次')!.click());
+    expect(invokeMock).toHaveBeenCalledWith('/neighbor-stats/update', {
+      edit: { name: '热贝尔', day: '2026-12-08', task: 'special', revision: '1', status: '完成1次' },
+    });
+  });
+
+  it('edits the daily stone count separately from other abilities', async () => {
+    const dom = await renderPage('zh-CN');
+    await React.act(async () => buttonByName(dom, '友邻日报')!.click());
+    await React.act(async () => buttonByText(dom, '完成 2 次 ▾')!.click());
+    for (const n of [0, 1, 2, 3]) expect(buttonByText(dom, `完成 ${n} 次`)).toBeTruthy();
+    await React.act(async () => buttonByText(dom, '完成 3 次')!.click());
+    expect(invokeMock).toHaveBeenCalledWith('/neighbor-stats/update', {
+      edit: { name: '热贝尔', day: '2026-12-10', task: 'special', revision: '1', status: '完成3次' },
+    });
+  });
+
+  it('shows daily neighbor results and reasons without harvest controls', async () => {
+    const dom = await renderPage('zh-CN');
+    await React.act(async () => buttonByName(dom, '友邻日报')!.click());
+    expect(buttonByName(dom, '日报')?.getAttribute('aria-selected')).toBe('true');
+    expect(buttonByName(dom, '捕虫报告')).toBeTruthy();
+    expect(dom.document.body.textContent).toContain('云果');
+    expect(buttonByName(dom, '一键同步')).toBeTruthy();
+    const dateCell = (day: string) => buttonByName(dom, day)!;
+    expect(dateCell('2026-12-10').getAttribute('aria-pressed')).toBe('true');
+    await React.act(async () => dateCell('2026-12-09').click());
+    expect(dom.document.body.textContent).toContain('暂无友邻记录');
+    expect(dom.document.body.textContent).not.toContain('云果');
+    await React.act(async () => dateCell('2026-12-10').click());
+    await React.act(async () => buttonByName(dom, '上个月')!.click());
+    expect(dateCell('2026-11-01').getAttribute('aria-pressed')).toBe('true');
+    expect(dom.document.body.textContent).not.toContain('云果');
+    await React.act(async () => buttonByName(dom, '下个月')!.click());
+    expect(dateCell('2026-12-10').getAttribute('aria-pressed')).toBe('true');
+    expect(buttonByText(dom, '已接受 ▾')).toBeTruthy();
+    await React.act(async () => buttonByText(dom, '未刷新 ▾')!.click());
+    expect(buttonByName(dom, '标记为已接受')).toBeTruthy();
+    expect(dom.document.body.textContent).toContain('未找到礼物');
+    await React.act(async () => buttonByText(dom, '待核实 ▾')!.click());
+    await React.act(async () => buttonByName(dom, '标记为完成')!.click());
+    expect(invokeMock).toHaveBeenCalledWith('/neighbor-stats/update', {
+      edit: { name: '云果', day: '2026-12-10', task: 'gift', revision: '1', status: '完成' },
+    });
+    await React.act(async () => buttonByText(dom, '完成 ▾')!.click());
+    await React.act(async () => buttonByName(dom, '重置为未执行')!.click());
+    expect(buttonByText(dom, '未执行 ▾')).toBeTruthy();
+    expect(dom.document.body.textContent).not.toContain('清空统计');
   });
 
   it('falls back on unknown values and remains usable when storage is blocked', async () => {

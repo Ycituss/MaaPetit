@@ -1,7 +1,7 @@
 {
   "name": "obsyc-client",
   "private": true,
-  "version": "2.7.1-obsyc.36-yc-20261231-163812",
+  "version": "2.7.1-obsyc.37-yc-20270101-021028",
   "type": "module",
   "scripts": {
     "dev": "vite",

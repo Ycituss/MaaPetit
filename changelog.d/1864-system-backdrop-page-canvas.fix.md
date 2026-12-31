@@ -1,1 +1,0 @@
-- (桌面界面) 修复开启系统窗口材质（Windows 11 Mica / macOS Vibrancy / Linux 透明模糊）且未设壁纸与冬季雪景时，桌面端右侧主区（`.mp-page` 与懒加载占位层）露出不透明纯色直角背景块的问题，并补全 macOS 反色、Linux 合成器与系统减弱透明度偏好下的整窗背景回退。 @XiYue-FireFly

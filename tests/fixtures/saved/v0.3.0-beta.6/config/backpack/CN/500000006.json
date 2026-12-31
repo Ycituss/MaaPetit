@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "ingredients": {
+      "items": {
+        "41002": [
+          6,
+          2,
+          1
+        ],
+        "50195": [
+          18
+        ]
+      },
+      "source": "scan",
+      "updated_at": "2026-12-02T08:00:00Z",
+      "looks": [
+        {
+          "place": "stove",
+          "at": "2026-12-01T08:00:00Z",
+          "whole": true
+        },
+        {
+          "place": "creatures",
+          "at": "2026-12-02T08:00:00Z",
+          "whole": true
+        }
+      ]
+    }
+  },
+  "updated_at": "2026-12-02T08:00:00Z"
+}

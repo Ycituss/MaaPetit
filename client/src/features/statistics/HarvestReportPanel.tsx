@@ -10,6 +10,7 @@ import {
   formatDuration,
   RadiantBadge,
 } from '@/components/FishingReportPanel';
+import { monthDaysList } from './ReportCalendarGrid';
 import { HarvestCalendarCard } from './HarvestCalendarCard';
 import { HarvestProfitCard } from './HarvestProfitCard';
 import { HarvestSessionList } from './HarvestSessionList';
@@ -41,15 +42,7 @@ const HOUR_ORDER = [
   '22', '23', '00', '01', '02', '03', '04', '05',
 ] as const;
 
-function monthDaysList(monthKey: string): string[] {
-  const [y, m] = monthKey.split('-').map(Number);
-  if (!y || !m) return [];
-  const total = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return Array.from(
-    { length: total },
-    (_, i) => `${y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
-  );
-}
+
 
 function formatDayHeading(dayKey: string): string {
   const [y, m, d] = dayKey.split('-').map(Number);
@@ -117,12 +110,6 @@ export function HarvestReportPanel({
   const [profitScope, setProfitScope] = useState<'day' | 'month'>('day');
 
   const monthDays = useMemo(() => monthDaysList(monthKey), [monthKey]);
-  const leadingEmptyCells = useMemo(() => {
-    if (!monthDays.length) return 0;
-    const [y, m] = monthKey.split('-').map(Number);
-    const weekday = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
-    return (weekday + 6) % 7;
-  }, [monthDays.length, monthKey]);
 
   const knownRarity = useMemo(() => {
     const map: Record<string, string> = {};
@@ -411,7 +398,6 @@ export function HarvestReportPanel({
           meta={meta}
           daysMap={daysMap}
           monthDays={monthDays}
-          leadingEmptyCells={leadingEmptyCells}
           selectedDay={selectedDay}
           todayKey={todayKey}
           speciesFilter={speciesFilter}

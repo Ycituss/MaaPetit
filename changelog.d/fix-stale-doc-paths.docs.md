@@ -1,1 +1,0 @@
-- (开发文档) 修正中英文开发与协议文档中已迁移的 Rust 模块路径及弃用 `ai/mcp_server.py` 入口引用，并在 `tests/test_docs_and_mcp.py` 补充行内源码路径存在性校验。 @6078HITHEDAY

@@ -930,6 +930,35 @@ class TestNpcChatConfigIntegration(unittest.TestCase):
         self.assertEqual(opts["NpcChat_NavMode"]["default"], "auto")
         self.assertEqual([c["name"] for c in opts["NpcChat_NavMode"]["cases"]], ["auto", "nearby_only"])
 
+    def test_neighbor_visit_mcp_options(self):
+        mcp = _load_mcp_server_module()
+        interface = mcp.load_interface()
+        self.assertIn("NpcVisit_Target", interface["options"])
+
+        tasks = mcp.list_tasks({})
+        self.assertNotIn("npc_gift", {item["name"] for item in tasks})
+        entry = next((item for item in tasks if item["name"] == "npc_visit"), None)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["label"], "友邻任务")
+        self.assertEqual(entry["group"], ["routine"])
+        self.assertFalse(entry["default_enabled"])
+        self.assertEqual(
+            entry["options"],
+            ["NpcVisit_Travel", "NpcVisit_AcceptRequests", "NpcVisit_Unknown", "NpcVisit_EditMatrix"],
+        )
+
+        opts = {item["key"]: item for item in mcp.get_task_options({"task": "npc_visit"})["options"]}
+        self.assertIn("NpcVisit_Gift_yunguo", opts)
+        self.assertEqual(opts["NpcVisit_Target"]["default"], "yunguo")
+        self.assertEqual(len(opts["NpcVisit_Target"]["cases"]), 10)
+        self.assertNotIn("NpcVisit_CustomName", opts)
+        self.assertEqual(opts["NpcVisit_Strategy_yunguo"]["default"], "budget")
+        self.assertEqual(opts["NpcVisit_Pick_yunguo"]["default"], "budget")
+        self.assertNotIn("NpcVisit_TableAction", opts)
+        self.assertNotIn("NpcVisit_RunAfterSave", opts)
+        self.assertEqual(opts["NpcVisit_Travel"]["default"], "auto")
+        self.assertEqual([c["name"] for c in opts["NpcVisit_Travel"]["cases"]], ["auto", "manual", "nearby_only"])
+
 
 if __name__ == "__main__":
     unittest.main()

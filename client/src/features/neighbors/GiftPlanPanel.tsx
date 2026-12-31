@@ -220,7 +220,7 @@ function PreferenceCard({ link, neighbor, living, neighborLabel, tagLabel, itemL
 }) {
   const { t } = useTranslation();
   const { controls, tagPeek } = useGiftPreferences(neighbor.id, { link, onClose });
-  const peek = tagPeek(living, itemLabel, opener, Boolean(onSearch));
+  const peek = tagPeek(living, itemLabel, opener, Boolean(onSearch), tagLabel);
   if (link) return peek;
   return (
     <>

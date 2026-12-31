@@ -196,6 +196,26 @@ pub(super) struct HarvestStatsQuery {
     kind: Option<String>,
 }
 
+#[derive(serde::Deserialize)]
+pub(super) struct NeighborUpdate {
+    edit: obsyc_account::NeighborEdit,
+}
+
+pub(super) async fn update_neighbor_stats(
+    Json(body): Json<NeighborUpdate>,
+) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
+    obsyc_account::update_neighbor_stats(body.edit)
+        .await
+        .map(Json)
+        .map_err(|e| (StatusCode::CONFLICT, e))
+}
+
+pub(super) async fn get_neighbor_stats() -> Result<Json<serde_json::Value>, (StatusCode, String)> {
+    obsyc_account::get_neighbor_stats()
+        .map(Json)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))
+}
+
 pub(super) async fn get_harvest_stats(
     Query(query): Query<HarvestStatsQuery>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, String)> {

@@ -1086,20 +1086,22 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
 class FishingCustomStopScheobsycndMcpTests(unittest.TestCase):
     def test_no_catch_alert_is_opt_in_for_each_fishing_task(self):
         manifest = json.loads((ROOT / "tasks/Fishing.json").read_text(encoding="utf-8"))
+        ponds = json.loads((ROOT / "tasks/PondRoute.json").read_text(encoding="utf-8"))
         key = "SharedFishing_NoCatchNotify"
         option = manifest["option"][key]
         self.assertTrue(option["advanced"])
-        tasks = {task["name"]: task.get("option", []) for task in manifest["task"]}
+        tasks = {task["name"]: task.get("option", []) for task in manifest["task"] + ponds["task"]}
         for name, interval in (
             ("fishing_coastal", "CoastalFishing_IntervalNotify"),
             ("fishing_inland_lake", "InlandLakeFishing_IntervalNotify"),
+            ("six_fishing", "SixFishing_IntervalNotify"),
         ):
             self.assertEqual(tasks[name].index(key), tasks[name].index(interval) + 1)
         self.assertEqual(option["type"], "switch")
         self.assertEqual(option["default_case"], "No")
         self.assertEqual(
             {name for name, options in tasks.items() if key in options},
-            {"fishing_coastal", "fishing_inland_lake", "fishing_bazaar_bridge"},
+            {"fishing_coastal", "fishing_inland_lake", "fishing_bazaar_bridge", "six_fishing"},
         )
         for path in (ROOT / "resource/i18n").glob("*.json"):
             labels = json.loads(path.read_text(encoding="utf-8"))

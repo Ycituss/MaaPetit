@@ -58,6 +58,11 @@ describe('gifts that are neither dishes nor furniture nor clothes', () => {
     expect(giftItem('竹子')).toMatchObject({ id: '30109', price: 5 });
   });
 
+  it('explains the tag settlement order under the gift preferences', async () => {
+    await show('heyu');
+    expect(marked('data-gift-rule')?.textContent).toBe(i18n.t('handbook.giftRuleOrder'));
+  });
+
   it('says how to get a material and looks for it among the consignments', async () => {
     const onSearchAggregator = vi.fn();
     await show('medowlyn', onSearchAggregator);

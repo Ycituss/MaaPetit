@@ -61,6 +61,7 @@ import {
   type FishingProfitSettings,
 } from '@/utils/fishingProfit';
 import {
+  FISHING_MODES,
   calcCatchesPerHour,
   formatDuration,
   type FishingDayDoc,
@@ -197,6 +198,17 @@ export const MODE_META: Record<
     },
     get desc() {
       return i18n.t('stats.fishing.modes.inland_lake.desc');
+    },
+  },
+  six_ponds: {
+    get label() {
+      return i18n.t('stats.fishing.modes.six_ponds.label');
+    },
+    get shortLabel() {
+      return i18n.t('stats.fishing.modes.six_ponds.shortLabel');
+    },
+    get desc() {
+      return i18n.t('stats.fishing.modes.six_ponds.desc');
     },
   },
   assist: {
@@ -1477,11 +1489,7 @@ export function FishingReportPanel({
                 {(
                   [
                     ['all', T('detail.allModes')],
-                    ['coastal', MODE_META.coastal.shortLabel],
-                    ['bazaar_bridge', MODE_META.bazaar_bridge.shortLabel],
-                    ['inland_lake', MODE_META.inland_lake.shortLabel],
-                    ['spot', MODE_META.spot.shortLabel],
-                    ['assist', MODE_META.assist.shortLabel],
+                    ...FISHING_MODES.map(mode => [mode, MODE_META[mode].shortLabel] as const),
                   ] as const
                 ).filter(([key]) => key !== 'spot' || hasSpotHistory).map(([key, label]) => (
                   <button
@@ -1813,7 +1821,7 @@ export function FishingReportPanel({
                               <span className="mp-pill mp-pill-neutral">{session.stop_reason}</span>
                             )}
                           </div>
-                          {(session.mode === 'inland_lake' || session.mode === 'coastal') && (
+                          {(session.mode === 'inland_lake' || session.mode === 'six_ponds' || session.mode === 'coastal') && (
                             <dl className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg bg-bg-subtle px-3 py-2 text-xs">
                               {sessionStrategies(session.mode, session.meta).map(({ field, key, model }) => (
                                 <div key={field} className="flex flex-wrap items-baseline gap-x-1.5">

@@ -170,6 +170,24 @@
     },
     "timeout": 150000
   },
+  "Obsyc_NpcVisit": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "obsyc.npc_visit",
+    "custom_action_param": {
+      "target_mode": "云果",
+      "custom_name": "",
+      "max_rounds": 1,
+      "nav_mode": "auto",
+      "nav_timeout_s": 65.0,
+      "round_timeout_s": 90.0,
+      "reacquire_wait_s": 2.5,
+      "visit_accept_requests": false,
+      "visit_chat": false,
+      "visit_gift": false
+    },
+    "timeout": 7200000
+  },
   "Obsyc_NpcChat": {
     "recognition": "DirectHit",
     "action": "Custom",

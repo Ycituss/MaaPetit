@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import {
+  FISHING_MODES,
   formatDuration,
   type FishingMode,
   type FishingStatsResponse,
@@ -185,11 +186,8 @@ export function FishingComparisonCard({
 
   const modeFilterOptions: SegmentedOption<ModeFilterKey>[] = [
     { value: 'all', label: TC('allModes') },
-    { value: 'coastal', label: modeShort('coastal') },
-    { value: 'bazaar_bridge', label: modeShort('bazaar_bridge') },
-    { value: 'inland_lake', label: modeShort('inland_lake') },
-    ...(hasSpot ? [{ value: 'spot' as const, label: modeShort('spot') }] : []),
-    { value: 'assist', label: modeShort('assist') },
+    ...FISHING_MODES.filter(mode => mode !== 'spot' || hasSpot)
+      .map(value => ({ value, label: modeShort(value) })),
   ];
 
   return (

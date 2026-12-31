@@ -31,6 +31,12 @@ const INTERVAL_NOTIFY_SPECS = [
     minutesKey: 'BazaarFishing_IntervalMinutes',
     mode: 'bazaar_bridge' as const,
   },
+  {
+    taskName: 'six_fishing',
+    toggleKey: 'SixFishing_IntervalNotify',
+    minutesKey: 'SixFishing_IntervalMinutes',
+    mode: 'six_ponds' as const,
+  },
 ] as const;
 
 type ProgressSpec = (typeof INTERVAL_NOTIFY_SPECS)[number];
@@ -41,6 +47,7 @@ export function taskProgressSpec(taskName: string) {
 
 // An invalid value pauses progress just like a disabled interval, but needs a different hint.
 export function taskInterval(options: Readonly<Record<string, IntervalOption>>, spec: ProgressSpec) {
+  if (spec.taskName === 'six_fishing' && options.SixFishing_RouteOnly?.value === true) return 'off';
   const toggle = options[spec.toggleKey];
   if (toggle?.value !== true) return 'off';
   const input = options[spec.minutesKey];

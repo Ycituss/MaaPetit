@@ -520,8 +520,16 @@ def _has_friendship_completion_cue(frame: Frame) -> bool:
         # edges of this ROI without the dense, flat top of a horizontal bank.
         # A horizontal bank can also end before reaching the center line.
         touches_side = left == 0 or left + width == w
-        if touches_side and (top == 0 or top + height == h or width <= w // 2):
+        clipped_vertically = top == 0 or top + height == h
+        if touches_side and (clipped_vertically or width <= w // 2):
             continue
+        # Sunlit scenery can enter from above/below with a thin strip crossing
+        # the center (#1756). A vertically clipped pair of stars still has a
+        # substantial share of its gold pixels on both sides of the center.
+        if clipped_vertically:
+            left_area = np.count_nonzero(comp_mask[:, :w // 2])
+            if min(left_area, area - left_area) < area / 4:
+                continue
         # A pond bank over dark water can look gold and dense like overlapping stars.
         # Unlike the star tips, its flat upper edge fills nearly the entire top fifth (#845).
         if area >= 0.75 * width * height:

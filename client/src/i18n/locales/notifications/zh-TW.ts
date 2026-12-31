@@ -131,6 +131,7 @@ export default {
     every: "每 {{minutes}} 分鐘",
     inland_lake: "魚塘自動釣魚",
     bazaar_bridge: "星空街市繞橋自動釣魚",
+    six_ponds: "雙排六池釣魚",
     coastal: "海岸巡邏",
     specialHint: "在海岸巡邏、魚塘自動釣魚或雙排六池釣到煥彩魚時即時提醒。獨立於進度間隔與結算統計，不影響截圖或視窗動畫。",
     special: "漁獲特殊通知",

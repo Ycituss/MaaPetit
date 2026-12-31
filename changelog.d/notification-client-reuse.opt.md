@@ -1,1 +1,0 @@
-- 复用 Telegram、Bark、Server酱 Max 与 QQ 固定端点共享 HTTP 客户端连接池，并将 QQ 机器人令牌缓存升级为按凭据分槽与并发请求合并（保留 15 秒总超时预算） @CoffeeRong

@@ -6824,7 +6824,7 @@ class InlandPipelineTests(unittest.TestCase):
                 patch.object(ilf, "maybe_claim_hud_footprints", side_effect=lambda *_a, **_kw: fp_claims.__setitem__(0, fp_claims[0] + 1)),
             ):
                 ilf._fish_confirmed_target(
-                    _rt(lambda: (fp_caps.__setitem__(0, fp_caps[0] + 1), f0)[1]), _PopupAdapterStub(), SimpleNamespace(reticle_ready=False), None, None, None, CoastalAdaptiveTracker(), SimpleNamespace(timed_stop=lambda: None, note_catch=lambda: None), None, stats_fp,  # type: ignore[arg-type]
+                    _rt(lambda: (fp_caps.__setitem__(0, fp_caps[0] + 1), f0)[1]), _PopupAdapterStub(), SimpleNamespace(reticle_ready=False), None, None, None, CoastalAdaptiveTracker(), SimpleNamespace(timed_stop=lambda: None, note_catch=lambda: None, check=lambda _: None), None, stats_fp,  # type: ignore[arg-type]
                     Counter(), ilf._SessionCounters(), [], target=target, target_frame=f0, detect_fish=lambda _f: [],
                     target_quality="all", verify_fish_before_release=True, predictive_lead=False, direct_first_move=True,
                     bite_timeout=20.0, reel_timeout=12.0, auto_eat=True, record_harvest=False,

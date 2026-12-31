@@ -5,8 +5,8 @@ import { loggers } from '@/utils/logger';
 interface HostRecordSource<View> {
   /** What the log calls it */
   name: string;
-  /** Sent by the host whenever a client or a task changed it */
-  event: Parameters<typeof watchJournal>[0];
+  /** Sent by the host on changes, or null for reports refreshed by the page alone. */
+  event: Parameters<typeof watchJournal>[0] | null;
   /** `again`: it was changed somewhere, or a change was not saved. Else a page was opened, or a task has ended */
   read: (again: boolean) => Promise<View>;
   /** Put it on the pages */
@@ -16,7 +16,7 @@ interface HostRecordSource<View> {
 }
 
 export interface HostRecord<View> {
-  /** Read it again. After the first time this also happens by itself whenever it was changed anywhere */
+  /** Read it again. If the host sends an event, subsequent changes trigger a refresh */
   load: (again?: boolean) => Promise<void>;
   /**
    * Send a change after all those made before it; rejects when it was not saved. Its answer is shown without waiting for
@@ -59,7 +59,7 @@ export function createHostRecord<View>({ name, event, read, show, loadFailed }: 
   };
 
   const load = async (again = false) => {
-    unwatch ??= watchJournal(event, () => void load(true));
+    if (event !== null) unwatch ??= watchJournal(event, () => void load(true));
     while (unsaved > 0) await queue;
     const request = ++requests;
     try {

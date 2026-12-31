@@ -1133,7 +1133,6 @@ pub fn run_task(
             return Err("无效任务编号".into());
         }
 
-        instance.segment_task_ids.push(task_id);
         instance.record_submitted_task(task_id, entry, &pipeline_override);
         instance.task_run_state.register(task_id, selected_task_id);
         if let Some(mut posting) = begin_posting(instance_id) {

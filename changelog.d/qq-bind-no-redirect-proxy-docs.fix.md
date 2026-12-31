@@ -1,1 +1,0 @@
-- 禁止 QQ 扫码绑定客户端跟随 HTTP 重定向与自动重试并强制 HTTPS，同时在文档中明确 Custom Webhook 直连与其他官方固定端点遵循系统代理的策略 @CoffeeRong

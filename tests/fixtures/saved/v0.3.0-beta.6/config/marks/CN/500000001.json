@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "marks": {
+    "creature": {
+      "41002": "2026-12-25T00:00:00Z",
+      "41006": "2026-12-25T00:00:00Z"
+    },
+    "crop": {
+      "30214": "2026-12-25T00:00:00Z"
+    },
+    "furniture": {
+      "1128": "2026-12-25T00:00:00Z"
+    }
+  },
+  "whole": {
+    "creature": true,
+    "crop": true,
+    "flower": true,
+    "furniture": false
+  },
+  "old_lists": {
+    "flower": [
+      "daisy:yellow"
+    ]
+  },
+  "touched": {
+    "marks": {
+      "flower": {
+        "daisy:yellow": "2026-12-25T00:00:00Z"
+      }
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

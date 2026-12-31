@@ -25,10 +25,11 @@ pub(super) async fn ready(
     obsyc: &Arc<ObsycState>,
     controller: &Value,
     device: &Value,
-    after_launch: Option<&Value>,
+    settings: &Value,
+    reconnect: bool,
     stop: &StopSignal,
 ) -> Result<ControllerConfig, String> {
-    let delay = after_launch.map(|settings| {
+    let delay = reconnect.then(|| {
         Duration::from_secs(
             settings["preActionConnectDelaySec"]
                 .as_u64()
@@ -36,10 +37,11 @@ pub(super) async fn ready(
                 .min(300),
         )
     });
+    let win32_compat = settings["win32CaptureCompatibility"] == true;
     wait_for_device(
         delay,
         || stop.requested() || obsyc.runs.is_closed(),
-        || discover(Arc::clone(obsyc), controller, device),
+        || discover(Arc::clone(obsyc), controller, device, win32_compat),
     )
     .await
 }
@@ -82,11 +84,32 @@ async fn wait_for_device<T, F: Future<Output = Result<Option<T>, String>>>(
     }
 }
 
+fn win32_screencap_order(win: &Value, compat: bool) -> Result<(u64, Vec<u64>), &'static str> {
+    if compat {
+        return Ok((8, vec![32, 16]));
+    }
+    let capture = |name: &Value| match name.as_str() {
+        Some("FramePool") => Ok(2),
+        Some("GDI") => Ok(1),
+        Some("DXGI_DesktopDup_Window") => Ok(8),
+        Some("PrintWindow") => Ok(16),
+        Some("ScreenDC") => Ok(32),
+        _ => Err("未知截图方式"),
+    };
+    let primary = capture(&win["screencap"])?;
+    let fallbacks = items(&win["screencap_fallbacks"])
+        .iter()
+        .map(capture)
+        .collect::<Result<_, _>>()?;
+    Ok((primary, fallbacks))
+}
+
 /// Discover fresh handles on every reconnect. Never persist an HWND or PipeWire node.
 async fn discover(
     obsyc: Arc<ObsycState>,
     definition: &Value,
     device: &Value,
+    win32_compat: bool,
 ) -> Result<Option<ControllerConfig>, String> {
     let side = definition["display_short_side"]
         .as_i64()
@@ -111,14 +134,8 @@ async fn discover(
             if candidates.next().is_some() {
                 return Err("多个窗口匹配，无法自动选择".into());
             }
-            let capture = |name: &Value| match name.as_str() {
-                Some("FramePool") => Ok(2),
-                Some("GDI") => Ok(1),
-                Some("DXGI_DesktopDup_Window") => Ok(8),
-                Some("PrintWindow") => Ok(16),
-                Some("ScreenDC") => Ok(32),
-                _ => Err("未知截图方式"),
-            };
+            let (screencap_method, screencap_fallbacks) =
+                win32_screencap_order(win, win32_compat)?;
             let input = |name: &Value| match name.as_str() {
                 Some("Seize") => Ok(1),
                 Some("SendMessage") => Ok(2),
@@ -127,11 +144,8 @@ async fn discover(
             };
             Ok(Some(ControllerConfig::Win32 {
                 handle: window.handle,
-                screencap_method: capture(&win["screencap"])?,
-                screencap_fallbacks: items(&win["screencap_fallbacks"])
-                    .iter()
-                    .map(capture)
-                    .collect::<Result<_, _>>()?,
+                screencap_method,
+                screencap_fallbacks,
                 mouse_method: input(&win["mouse"])?,
                 keyboard_method: input(&win["keyboard"])?,
                 display_short_side: side,
@@ -199,6 +213,16 @@ async fn discover(
 mod tests {
     use super::*;
     use std::{cell::Cell, future::ready};
+
+    #[test]
+    fn win32_compat_skips_frame_pool_and_preserves_configured_order_when_disabled() {
+        let win = json!({
+            "screencap": "FramePool",
+            "screencap_fallbacks": ["DXGI_DesktopDup_Window", "ScreenDC", "PrintWindow"]
+        });
+        assert_eq!(win32_screencap_order(&win, false), Ok((2, vec![8, 32, 16])));
+        assert_eq!(win32_screencap_order(&win, true), Ok((8, vec![32, 16])));
+    }
 
     #[test]
     fn locked_desktop_blocks_interactive_input_only() {

@@ -41,7 +41,7 @@ def test_python_and_rust_share_wire_fixture(lines, monkeypatch):
     assert len(lines) == 2  # old host: no unrecognized stdout lines
 
 
-@pytest.mark.parametrize('mode', ['coastal', 'bazaar_bridge', 'inland_lake', 'assist', 'spot', 'shore', 'insect'])
+@pytest.mark.parametrize('mode', ['coastal', 'bazaar_bridge', 'inland_lake', 'six_ponds', 'assist', 'spot', 'shore', 'insect'])
 def test_commit_after_failure_and_terminal_status(tmp_path, lines, mode):
     if mode in ('insect', 'shore'):
         tracker = harvest_stats.HarvestSessionTracker(mode, root=tmp_path)
@@ -60,6 +60,7 @@ def test_commit_after_failure_and_terminal_status(tmp_path, lines, mode):
     data = [msg['data'] for msg in lines]
     assert [item['reason'] for item in data] == ['catch', 'progress', 'upgrade', 'finish']
     assert [item['revision'] for item in data] == [1, 2, 3, 4]
+    assert all(item['session_id'].startswith(f'{mode}-') for item in data)
     assert all(item['scene'] == (mode if mode in ('shore', 'insect') else 'fish') for item in data)
     assert all(item['stats']['catches'] == 1 for item in data)
     assert data[-1]['stats']['new_catches'] == 1 and data[-1]['status'] == 'stopped'

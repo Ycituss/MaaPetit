@@ -1,4 +1,4 @@
-"""Read-only Windows recipe hint window."""
+"""Windows layered surface for recipe hints, progress and interactive visits."""
 
 import ctypes as win
 from ctypes import wintypes as t
@@ -22,12 +22,14 @@ set_text = api(u, "SetWindowTextW", t.BOOL, t.HWND, t.LPCWSTR)
 destroy = api(u, "DestroyWindow", t.BOOL, t.HWND)
 
 class Overlay:
-    def __init__(self):
+    def __init__(self, *, interactive=False):
         create = api(u, "CreateWindowExW", t.HWND, t.DWORD, t.LPCWSTR, t.LPCWSTR,
                      t.DWORD, win.c_int, win.c_int, win.c_int, win.c_int, t.HWND,
                      t.HMENU, t.HINSTANCE, t.LPVOID)
         # Layered + transparent + tool window + no activation; clicks pass through.
         styles = 0x00000008 | 0x00080000 | 0x00000020 | 0x00000080 | 0x08000000
+        if interactive:
+            styles &= ~0x00000020  # accept mouse hits while retaining WS_EX_NOACTIVATE
         self.hwnd = create(styles, "STATIC", "", 0x80000000, 0, 0, 1, 1,
                            None, None, None, None)
         if not self.hwnd:
@@ -52,7 +54,7 @@ class Overlay:
         # Raise the layer without resizing its backing surface or activating it.
         set_position(self.hwnd, t.HWND(-1), 0, 0, 0, 0, 0x0053)
 
-    def draw_surface(self, x, y, width, font_size, text):
+    def draw_surface(self, x, y, width, font_size, text, *, footer=None, footer_height=0, opacity=164):
         class Blend(win.Structure):
             _fields_ = [(key, win.c_ubyte) for key in ("operation", "flags", "opacity", "format")]
 
@@ -75,7 +77,8 @@ class Overlay:
             layout = t.RECT(padding, padding, width - padding, 0)
             options = 0x0010 | 0x0800  # word wrap, literal ampersands
             draw_text(canvas, text, -1, win.byref(layout), options | 0x0400)
-            height = layout.bottom + padding
+            text_bottom = layout.bottom
+            height = text_bottom + padding + footer_height
             bitmap = api(g, "CreateCompatibleBitmap", t.HBITMAP, t.HDC, win.c_int, win.c_int)(
                 screen, width, height)
             original_bitmap = select(canvas, bitmap)
@@ -85,14 +88,16 @@ class Overlay:
                 canvas, win.byref(bounds), brush)
             api(g, "SetBkMode", win.c_int, t.HDC, win.c_int)(canvas, 1)
             api(g, "SetTextColor", t.COLORREF, t.HDC, t.COLORREF)(canvas, 0xF5FAFF)
-            layout = t.RECT(padding, padding, width - padding, height - padding)
+            layout = t.RECT(padding, padding, width - padding, text_bottom)
             draw_text(canvas, text, -1, win.byref(layout), options)
+            if footer is not None:
+                footer(canvas, text_bottom + max(0, footer_height // 5))
             update = api(u, "UpdateLayeredWindow", t.BOOL, t.HWND, t.HDC,
                          win.POINTER(t.POINT), win.POINTER(t.SIZE), t.HDC,
                          win.POINTER(t.POINT), t.COLORREF, win.POINTER(Blend), t.DWORD)
             if not update(self.hwnd, screen, win.byref(t.POINT(x, y)),
                           win.byref(t.SIZE(width, height)), canvas, win.byref(t.POINT()),
-                          0, win.byref(Blend(0, 0, 164, 0)), 2):
+                          0, win.byref(Blend(0, 0, opacity, 0)), 2):
                 raise RuntimeError("无法提交菜谱遮罩画面。")
         finally:
             if original_bitmap:

@@ -45,6 +45,9 @@ from obsyc.agent.navigation.map_session import (
     MAP_TRACK_BTN_FALLBACK,
     MAP_TRACK_BTN_ROI,
     TargetSearchDiagnostic,
+    is_map_open as _is_map_open,
+    is_map_overlay_frame,
+    is_map_visible,
     japanese_tracking_start,
     select_map_target as _select_map_target_shared,
     switch_map_category_tab as _switch_map_category_tab,
@@ -154,11 +157,21 @@ def is_in_bazaar(runtime: Runtime, frame: Frame) -> bool:
     return runtime.find_text("街市导览", roi=BAZAAR_HUD_ROI, frame=frame) is not None
 
 
-def _is_map_open(runtime: RuntimeProtocol, frame: Frame) -> bool:
-    if runtime.find_text(("区域负荷显示", "区域负荷", "Display Area Load", "エリア負荷表示"), roi=MAP_HEADER_ROI, frame=frame) is not None:
-        return True
-    tabs = ("友邻", "设施", "房屋", "Neighbors", "Facilities", "Houses", "ご近所さん", "建築・インフラ")
-    return runtime.find_text(tabs, roi=MAP_TABS_ROI, frame=frame) is not None
+def _recover_unreadable_map(runtime: Runtime, frame: Frame) -> bool:
+    """已开图或尝试开图后，连续两帧确认底栏才收尾，避免在主界面误按 M。"""
+    if runtime.stopped or not is_map_overlay_frame(frame):
+        return False
+    retry = runtime.capture()
+    if runtime.stopped or _is_dialogue_open_for_runtime(runtime, retry):
+        return False
+    if not (is_map_overlay_frame(retry) or _is_map_open(runtime, retry)):
+        return False
+    # 识别不稳定时只尝试一次 M，关闭后仍有底栏就不能开始行走。
+    runtime.press_key(VK_M, post_delay=0.38)
+    if runtime.stopped:
+        return False
+    after = runtime.capture()
+    return after is not None and not is_map_visible(runtime, after, is_map_open_fn=_is_map_open)
 
 
 def _slot_has_portrait(
@@ -234,6 +247,9 @@ def open_map(runtime: Runtime) -> bool:
             return False
         if _is_map_open(runtime, frame):
             return True
+        if is_map_overlay_frame(frame):
+            # 底栏比文字先出现时，再读一帧，避免第二次 M 把刚打开的地图关掉。
+            break
         if attempt < 2:
             runtime.press_key(VK_M, post_delay=0.9)
         else:
@@ -252,6 +268,8 @@ def open_map(runtime: Runtime) -> bool:
     if _is_dialogue_open_for_runtime(runtime, final_frame):
         _LAST_OPEN_MAP_FAILURE_VAR.set("dialogue_open")
         return False
+    if attempt > 0:
+        _recover_unreadable_map(runtime, final_frame)
     _LAST_OPEN_MAP_FAILURE_VAR.set("map_open_failed")
     return False
 
@@ -744,7 +762,7 @@ class BeaconNavigator:
             scale_x=hs,
         )
 
-    def detect_target_interact(self, frame: Frame, target_name: str) -> bool:
+    def detect_target_interact(self, frame: Frame, target_name: str, *, exact: bool = False) -> bool:
         """True when `[F] <target_name>` interaction capsule is visible."""
         if self._f_tpl is None:
             return False
@@ -767,6 +785,10 @@ class BeaconNavigator:
             return True
         # Match full name or 2-char slice for mild OCR noise tolerance (e.g. 艾莎莎尼 -> 莎莎尼).
         keywords: list[str] = list(resident_name_candidates(target_name))
+        if exact:
+            return self.runtime.find_text(
+                tuple(keywords), roi=pill_roi, frame=frame, anchor="world", exact=True,
+            ) is not None
         if len(target_name) >= 3:
             keywords.append(target_name[:2])
             keywords.append(target_name[-2:])

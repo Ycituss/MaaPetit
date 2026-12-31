@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "last_scan": "0123456789abcdef0123456789abcdef",
+  "cooking_level": 12,
+  "recipes": {
+    "和煦花果茶": {
+      "state": "unlocked",
+      "proficiency": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "时鱼汤": {
+      "state": "unlocked",
+      "proficiency": 1,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "天然沙拉": {
+      "state": "unlocked",
+      "proficiency": 2,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "菌菇汤": {
+      "state": "unlocked",
+      "proficiency": 3,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "海鲜大铺面": {
+      "state": "unlocked",
+      "proficiency": 4,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "绵绵麦奶": {
+      "state": "unlocked",
+      "proficiency": null,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "烤米布丁": {
+      "state": "locked",
+      "proficiency": null,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    }
+  },
+  "collected": null,
+  "collected_recipes": null,
+  "updated_at": "2026-12-25T00:00:00Z"
+}

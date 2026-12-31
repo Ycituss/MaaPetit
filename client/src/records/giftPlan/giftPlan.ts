@@ -187,7 +187,7 @@ export type GiftUnlockHint =
   | { kind: 'clear' }
   | { kind: 'inferred' }
   | { kind: 'possible'; by: string; observed?: 'hit' | 'miss' }
-  | { kind: 'blocked'; by: string };
+  | { kind: 'blocked'; by: string; reaction?: 'dislike' };
 
 /** 对照打开的这一条看。每次只计一条，另一条解没解锁都可能计到它。反感会退回，点名的最喜爱优先。 */
 export function giftUnlockHints(receiver: Receiver, reaction: GiftReaction, key: GiftKey): ReadonlyMap<string, GiftUnlockHint> {
@@ -198,7 +198,7 @@ export function giftUnlockHints(receiver: Receiver, reaction: GiftReaction, key:
   for (const item of [...target.items, ...target.inferred]) {
     if (!worthGiving(opinions.get(item) ?? 'unknown')) {
       const refused = receiver.dislikes.find(entry => entry.items.has(item));
-      if (refused) hints.set(item, { kind: 'blocked', by: refused.name });
+      if (refused) hints.set(item, { kind: 'blocked', by: refused.name, reaction: 'dislike' });
       continue;
     }
     const possible = possibleLikes(receiver.likes, item);

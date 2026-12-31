@@ -848,6 +848,8 @@ protected_routes! {
     post "/fishing-stats/clear" => account::clear_fishing_stats,
     post "/fishing/flick-calibration/reset" => account::reset_flick_calibration,
     post "/fishing/cast-aim-calibration/reset" => account::reset_cast_aim_calibration,
+    post "/neighbor-stats/update" => account::update_neighbor_stats,
+    get "/neighbor-stats" => account::get_neighbor_stats,
     get "/harvest-stats" => account::get_harvest_stats,
     post "/harvest-stats/clear" => account::clear_harvest_stats,
     post "/stats-accounts/delete" => account::delete_stats_account,

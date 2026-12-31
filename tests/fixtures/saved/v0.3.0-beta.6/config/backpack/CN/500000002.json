@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "sections": {
+    "planting": {
+      "items": {
+        "30109": 2
+      },
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

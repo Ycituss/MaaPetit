@@ -510,6 +510,7 @@ fn version_cards_ignore_clicks_but_footer_opens_menu() {
         f.width = (484 * scale + 50) / 100;
         f.height = (520 * scale + 50) / 100;
         assert_eq!(hit(&f, 300, 170), Action::Mode(1));
+        assert_eq!(hit(&f, 452, 170), Action::Mode(6));
         assert_eq!(hit(&f, 410, 263), Action::Ignore);
         assert_eq!(hit(&f, 430, 498), Action::More);
         assert_eq!(hit(&f, 398, 498), Action::Ignore);
@@ -541,6 +542,7 @@ fn comparison_hit_targets_and_render_at_multiple_scales() {
         f.width = (484 * scale + 50) / 100;
         f.height = (520 * scale + 50) / 100;
         assert_eq!(hit(&f, 300, 170), Action::Mode(1));
+        assert_eq!(hit(&f, 452, 170), Action::Mode(6));
         assert_eq!(hit(&f, 65, 263), Action::Compare(10));
         assert_eq!(hit(&f, 410, 263), Action::Ignore);
         assert_eq!(hit(&f, 420, 339), Action::Compare(33));

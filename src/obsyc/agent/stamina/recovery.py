@@ -52,6 +52,37 @@ class RecoveryGuard:
     samples: Counter[EatFailure] = field(default_factory=Counter)
     last_blocker: EatFailure = EatFailure.TIMEOUT
     popup_cleared: bool = False
+    optional: bool = False
+    movement_released: bool = False
+
+    @property
+    def moving(self) -> bool:
+        return self.policy.continue_moving is not None and not self.movement_released
+
+    def stop_moving(self) -> None:
+        if self.moving:
+            self.movement_released = True
+            self.policy.release_controls()
+
+    def check_movement(self, img: Frame, *, allowed: bool = True, after_press: bool = False) -> None:
+        check = self.policy.continue_moving
+        if check is None or self.movement_released:
+            return
+        if not allowed or self.runtime.stopped or not check(img):
+            self.stop_moving()
+        elif after_press:
+            # A normal meal can hide both tool and food slots. The route
+            # still checks heading, and a real overlay always takes priority.
+            if self.has_overlay(img):
+                self.stop_moving()
+        elif not self.food_vision.is_hud_visible(img) or not self.ready(img):
+            self.stop_moving()
+
+    def has_overlay(self, img: Frame) -> bool:
+        return bool(
+            overlays.is_map_overlay_frame(img) or overlays.detect_incoming_call_popup(img) is not None
+            or overlays.has_blocking_popup_cue(img) or self.policy.dialogue and self.policy.dialogue(img)
+        )
 
     def observe(self, code: EatFailure) -> None:
         self.samples[code] += 1
@@ -60,8 +91,7 @@ class RecoveryGuard:
         if (self.policy.is_idle and not self.policy.is_idle(img)) or (self.policy.active and self.policy.active(img)):
             self.observe(EatFailure.TOOL)
             return False
-        if (overlays.is_map_overlay_frame(img) or overlays.detect_incoming_call_popup(img) is not None
-                or overlays.has_blocking_popup_cue(img) or self.policy.dialogue and self.policy.dialogue(img)):
+        if self.has_overlay(img):
             self.observe(EatFailure.OVERLAY)
             return False
         return True
@@ -154,6 +184,7 @@ class RecoveryGuard:
             event.trigger_source,
             "力气不足提示" if event.from_toast else "体力归零",
         )
+        defer = self.optional and event.attempt == 1 and not event.sent and not event.failure
         if not checks["hud_visible"]:
             slot = "快捷栏不可见，食物和零值未知"
         else:
@@ -171,10 +202,13 @@ class RecoveryGuard:
             primary = self.samples.most_common(1)[0][0] if self.samples else self.last_blocker
             self.timeouts["timeout_" + primary.value.removeprefix("eat_")] += 1
             self.samples.clear()
-            action = "安全停止" if event.final else f"准备重试 {event.retries + 1}/2"
+            if defer:
+                action = "跳过本次提前进食"
+            else:
+                action = "安全停止" if event.final else f"准备重试 {event.retries + 1}/2"
             summary = f"进食前置检测超时：{reason}。{context}，{action}。"
         self.runtime.log(summary)
-        if (not event.retries or event.final) and not self.runtime.stopped:
+        if not defer and (not event.retries or event.final) and not self.runtime.stopped:
             self.save_evidence(img, event, summary, checks)
         if not event.final and not self.runtime.stopped and engine.task_time.monotonic() < event.deadline:
             self.recover(event, checks)
@@ -188,8 +222,10 @@ def recover_stamina(
     policy: ToolIdlePolicy,
     eat_metrics: EatMetrics,
     toast_check: Callable[[Frame], bool] | None,
+    *,
+    optional: bool = False,
 ) -> tuple[bool, int, Frame, str]:
-    guard = RecoveryGuard(runtime, food_vision, policy)
+    guard = RecoveryGuard(runtime, food_vision, policy, optional=optional)
     diagnostics = EatDiagnostics()
     ok, eaten, latest = engine.perform_safe_eat(
         runtime, food_vision, frame,
@@ -199,7 +235,7 @@ def recover_stamina(
         idle_hud_ready_fn=policy.is_idle,
         pre_eat_ready_fn=guard.ready,
         pre_eat_timeout_s=5.2,
-        pre_eat_settle_s=0.35,
+        pre_eat_settle_s=0.15 if optional else 0.35,
         diagnostics=diagnostics,
         recovery=guard,
     )

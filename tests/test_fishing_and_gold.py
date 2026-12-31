@@ -2496,6 +2496,57 @@ class TestReelLoopOptimalStrategy(unittest.TestCase):
         self.assertTrue(res.toast_detected)
         self.assertNotIn(0, adapter.buttons)
 
+    def test_reel_popup_cue_rechecks_state_before_pressing_again(self) -> None:
+        # #1756: the first idle frame may coincide with the cue, or arrive
+        # while the popup handler is checking text with the mouse released.
+        for scenario in ("idle_at_cue", "idle_during_ocr", "stopped_during_ocr", "still_reeling"):
+            with self.subTest(scenario=scenario):
+                adapter = self._FakeClockAdapter()
+                checks = []
+                frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+                def sleep(_seconds):
+                    # Align the 1 s visual probe with the first idle frame.
+                    adapter.now += 0.5
+                    return True
+
+                def dismiss(_frame):
+                    self.assertNotIn(0, adapter.buttons)
+                    checks.append(adapter.now)
+                    adapter.now += 0.25
+                    return False
+
+                def idle(_frame):
+                    if scenario == "idle_at_cue":
+                        return adapter.now >= 3.0
+                    if scenario == "idle_during_ocr":
+                        return bool(checks)
+                    return adapter.now >= 4.0
+
+                vision = SimpleNamespace(
+                    tool_tab_ready=True,
+                    rod_action_ready=False,
+                    is_tool_visible=idle,
+                    detect_red_line=lambda *_a, **_kw: None,
+                )
+                with (
+                    patch.object(fv_mod, "has_fishing_blocking_popup_cue", side_effect=lambda _f: adapter.now >= 3.0),
+                    patch.object(
+                        fv_mod, "score_catch_toast_frame",
+                        side_effect=lambda *_a, **_kw: 100.0 if adapter.now >= 1.5 else 0.0,
+                    ),
+                ):
+                    res = fv_mod.run_reel_loop(
+                        adapter, vision, capture_frame=lambda: frame, sleep_fn=sleep,
+                        is_stopped=lambda: scenario == "stopped_during_ocr" and bool(checks),
+                        now_fn=lambda: adapter.now, reel_timeout=10,
+                        hdr_guard=False, dismiss_blocking_popup=dismiss, require_catch_evidence=True,
+                    )
+                self.assertEqual(res.outcome, "stopped" if scenario == "stopped_during_ocr" else "caught")
+                expected = ["down", "up"] * (2 if scenario == "still_reeling" else 1)
+                self.assertEqual([event for _, event in adapter.events], expected)
+                self.assertEqual(len(checks), 0 if scenario == "idle_at_cue" else 1)
+
     def test_pond_reel_accepts_a_delayed_catch_toast_during_idle_grace(self) -> None:
         adapter = self._FakeClockAdapter()
 

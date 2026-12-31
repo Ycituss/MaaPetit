@@ -131,6 +131,7 @@ export default {
     every: "{{minutes}} 分ごと",
     inland_lake: "池の自動釣り",
     bazaar_bridge: "星海マーケット橋巡回自動釣り",
+    six_ponds: "2列6池の自動釣り",
     coastal: "海岸巡回",
     specialHint: "海岸巡回、池の自動釣り、2列6池で輝く魚を釣ったときに即時通知します。進捗間隔や集計とは独立し、スクリーンショットや演出に影響しません。",
     special: "特別な釣果の通知",

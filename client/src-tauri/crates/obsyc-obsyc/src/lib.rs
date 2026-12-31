@@ -53,7 +53,7 @@ pub use commands::obsyc_library::{check_vcredist_missing, configure_logging};
 pub use commands::run::{
     end_update_install, is_update_installing, reset_cast_aim_calibration,
     reset_flick_calibration, try_begin_update_install, verify_update_restart, AdmissionError,
-    Reservation, TaskGroup,
+    Reservation, SubmissionError, TaskGroup,
 };
 pub use commands::state::{acquire_window_hold, release_window_hold};
 pub use commands::state::{

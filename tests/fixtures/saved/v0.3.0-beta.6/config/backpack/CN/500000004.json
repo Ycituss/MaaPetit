@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "last_scan": "0123456789abcdef0123456789abcdef",
+  "sections": {
+    "consumables": {
+      "items": {},
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "planting": {
+      "items": {},
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "creatures": {
+      "items": {
+        "44062": 2
+      },
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "clothing": {
+      "items": {},
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "furniture": {
+      "items": {
+        "1128": 26
+      },
+      "unknown": 0,
+      "whole": false,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "others": {
+      "items": {},
+      "unknown": 0,
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    },
+    "ingredients": {
+      "items": {},
+      "looks": [
+        {
+          "place": "creatures",
+          "at": "2026-12-25T00:00:00Z",
+          "whole": true
+        },
+        {
+          "place": "planting",
+          "at": "2026-12-25T00:00:00Z",
+          "whole": true
+        }
+      ],
+      "source": "scan",
+      "updated_at": "2026-12-25T00:00:00Z"
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

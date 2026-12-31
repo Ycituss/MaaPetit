@@ -23,7 +23,7 @@ describe('what can unlock one preference', () => {
     const item = '沐芒浴缸';
     const likes = [like('浴缸', [item]), like('白色', [item])];
     const missed = person('heyu', likes, { dislikes: [{ key: '#荤菜', name: '荤菜', items: new Set([item]), found: false }] });
-    expect(giftUnlockHints(missed, 'like', '#浴缸').get(item)).toEqual({ kind: 'blocked', by: '荤菜' });
+    expect(giftUnlockHints(missed, 'like', '#浴缸').get(item)).toEqual({ kind: 'blocked', by: '荤菜', reaction: 'dislike' });
     expect(giftUnlockHints(person('a', likes), 'like', '#浴缸').get(item)).toEqual({ kind: 'possible', by: '白色' });
     expect(giftUnlockHints(person('heyu', [likes[0]]), 'like', '#浴缸').get(item)).toEqual({ kind: 'clear' });
   });
@@ -36,7 +36,7 @@ describe('what can unlock one preference', () => {
       dislikes: [{ key: '#塑料', name: '塑料', items: new Set(['台灯']), found: false }],
     });
     expect(Object.fromEntries(giftUnlockHints(receiver, 'like', '#绿色'))).toEqual({
-      椅子: { kind: 'clear' }, 竹椅: { kind: 'possible', by: '竹制' }, 台灯: { kind: 'blocked', by: '塑料' },
+      椅子: { kind: 'clear' }, 竹椅: { kind: 'possible', by: '竹制' }, 台灯: { kind: 'blocked', by: '塑料', reaction: 'dislike' },
       牛油果: { kind: 'blocked', by: '牛油果' }, 绿花: { kind: 'inferred' },
     });
     expect(giftUnlockHints(receiver, 'dislike', '#塑料').size).toBe(0);

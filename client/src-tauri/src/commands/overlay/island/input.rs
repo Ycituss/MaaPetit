@@ -257,7 +257,11 @@ impl Input {
                 self.auto = false;
             }
             Action::Analysis(i) => {
-                let modes = if self.scene == "beachcombing" { 3 } else { 6 };
+                let modes = if self.scene == "beachcombing" {
+                    3
+                } else {
+                    obsyc_island::data::FISHING_FILTERS.len() as u8
+                };
                 self.analysis.change_for(i, modes);
                 self.offset = 0;
                 self.auto = false;
@@ -609,7 +613,7 @@ fn analysis_coalesces_clicks_without_losing_window_actions() {
     assert_eq!(input.pending, Some(Action::Lock));
     assert!(input.analysis.today);
     assert_eq!(input.analysis.b, 2);
-    for _ in 0..6 {
+    for _ in obsyc_island::data::FISHING_FILTERS {
         input.update(Action::Analysis(4));
     }
     assert_eq!((input.analysis.mode, input.analysis.b), (0, 0));

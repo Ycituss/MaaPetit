@@ -1,1 +1,0 @@
-- 抽取 Bark、Server酱 Max 与 Telegram 共享的有界回执流读取辅助函数 `read_bounded`，并清理六语通知文案中已不再引用的旧预览键 @CoffeeRong

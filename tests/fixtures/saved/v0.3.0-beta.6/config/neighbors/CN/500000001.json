@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "found": {
+    "heyu": {
+      "love": {
+        "2010075": false
+      },
+      "like": {
+        "#白色": true
+      }
+    },
+    "yunguo": {
+      "love": {
+        "30109": true
+      }
+    }
+  },
+  "settled": {
+    "heyu": true,
+    "harpeno": false
+  },
+  "sent": {
+    "yunguo": {
+      "day": "2026-12-25",
+      "gift": "30109",
+      "learned": {
+        "kind": "love",
+        "key": "30109"
+      },
+      "bought": true,
+      "taken": {
+        "from": "CN:500000001"
+      }
+    }
+  },
+  "touched": {
+    "found": {
+      "heyu": {
+        "love": {
+          "2010075": "2026-12-25T00:00:00Z"
+        },
+        "like": {
+          "#白色": "2026-12-25T00:00:00Z"
+        }
+      },
+      "yunguo": {
+        "love": {
+          "30109": "2026-12-25T00:00:00Z"
+        }
+      }
+    },
+    "settled": {
+      "heyu": "2026-12-25T00:00:00Z",
+      "harpeno": "2026-12-25T00:00:00Z"
+    }
+  },
+  "updated_at": "2026-12-25T00:00:00Z"
+}

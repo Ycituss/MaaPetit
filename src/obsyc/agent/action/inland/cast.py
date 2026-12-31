@@ -68,10 +68,15 @@ def _claim_after_catch(
     stats_tracker: FishingSessionTracker,
     footprints_vision: CollectionAssistVision | None,
     footprints_state: HudFootprintsClaimState,
+    stop_ctrl: FishingStopController,
+    catches: int,
 ) -> None:
     from .. import inland_lake_fishing as action
 
-    if footprints_vision is None or not footprints_vision.ready or runtime.stopped:
+    def should_stop() -> bool:
+        return runtime.stopped or stop_ctrl.check(catches) is not None or stop_ctrl.timed_stop() is not None
+
+    if footprints_vision is None or not footprints_vision.ready or should_stop():
         return
     acct: object = getattr(stats_tracker, "account_key", None)
     fp_account = acct if (isinstance(acct, str) and acct and acct != "default") else None
@@ -84,8 +89,12 @@ def _claim_after_catch(
     elif action.task_time.monotonic() < footprints_state.cooldown_until:
         return
     cap = runtime.capture()
-    if cap is not None:
-        poll_passive_frame(runtime, cap)
+    if cap is None or should_stop():
+        return
+    if poll_passive_frame(runtime, cap):
+        # Accepting a visit invalidates the pre-click gift badge.
+        cap = None if should_stop() else runtime.capture()
+    if cap is not None and not should_stop():
         action.maybe_claim_hud_footprints(
             runtime,
             cap,
@@ -517,7 +526,9 @@ def _fish_confirmed_target(
             if loop_outcome.stopped or runtime.stopped:
                 counters.stop_reason = "手动停止"
                 return _FishAttemptOutcome("stopped")
-            _claim_after_catch(runtime, adapter, stats_tracker, footprints_vision, footprints_state)
+            _claim_after_catch(
+                runtime, adapter, stats_tracker, footprints_vision, footprints_state, stop_ctrl, counters.catches
+            )
             return _FishAttemptOutcome("caught")
 
         if isinstance(loop_outcome, CastEscaped):

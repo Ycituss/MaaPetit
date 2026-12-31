@@ -30,7 +30,7 @@ impl Message {
             return false;
         };
         let scene = match mode {
-            "spot" | "assist" | "coastal" | "inland_lake" | "bazaar_bridge" => "fish",
+            "spot" | "assist" | "coastal" | "inland_lake" | "bazaar_bridge" | "six_ponds" => "fish",
             "insect" | "shore" => mode,
             _ => return false,
         };
@@ -250,6 +250,38 @@ mod tests {
             }
             true
         }
+    }
+
+    #[test]
+    fn six_pond_commits_emit_the_fish_snapshot_and_refresh_hint() {
+        let run = Arc::new(Run::new("instance", "run"));
+        let pipe = Arc::downgrade(&run);
+        let bus = EventBus::new(8);
+        let mut rx = bus.subscribe();
+        let mut msg = fixture();
+        msg["data"]["session_id"] = json!("six_ponds-0123456789");
+
+        // A mismatched scene must not publish or advance the revision cursor.
+        msg["data"]["scene"] = json!("shore");
+        consume(&line(msg.clone(), 1), &pipe, &bus);
+        assert!(rx.try_recv().is_err());
+        msg["data"]["scene"] = json!("fish");
+        let first = line(msg, 1);
+        consume(&first, &pipe, &bus);
+        let Ok(CoreEvent::HarvestSessionCommitted(event)) = rx.try_recv() else {
+            panic!("missing six-pond harvest snapshot")
+        };
+        assert_eq!(event.data.session_id, "six_ponds-0123456789");
+        assert_eq!(event.data.scene, "fish");
+        assert_eq!(event.data.revision, 1);
+        assert!(!event.gap);
+        let Ok(CoreEvent::FishingCommitHint { scope }) = rx.try_recv() else {
+            panic!("missing six-pond journal refresh")
+        };
+        assert_eq!(scope, format!("run:{}:{}:{}", event.data.account_ref, event.data.day_key, event.data.session_id));
+
+        consume(&first, &pipe, &bus);
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]

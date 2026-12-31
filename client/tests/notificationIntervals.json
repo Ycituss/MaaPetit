@@ -22,5 +22,11 @@
   {"taskName":"fishing_bazaar_bridge","prefix":"BazaarFishing","minutes":"1","expected":1},
   {"taskName":"fishing_bazaar_bridge","prefix":"BazaarFishing","minutes":"9999","expected":9999},
   {"taskName":"fishing_bazaar_bridge","prefix":"BazaarFishing","minutes":"10000","expected":null},
-  {"taskName":"fishing_bazaar_bridge","prefix":"BazaarFishing","minutes":"","expected":null}
+  {"taskName":"fishing_bazaar_bridge","prefix":"BazaarFishing","minutes":"","expected":null},
+  {"taskName":"six_fishing","prefix":"SixFishing","expected":30},
+  {"taskName":"six_fishing","prefix":"SixFishing","minutes":"1","expected":1},
+  {"taskName":"six_fishing","prefix":"SixFishing","minutes":"9999","expected":9999},
+  {"taskName":"six_fishing","prefix":"SixFishing","minutes":"10000","expected":null},
+  {"taskName":"six_fishing","prefix":"SixFishing","minutes":"0","expected":null},
+  {"taskName":"six_fishing","prefix":"SixFishing","minutes":"","expected":null}
 ]

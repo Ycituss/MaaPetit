@@ -1,22 +1,14 @@
-import clsx from 'clsx';
+import { ReportCalendarGrid } from './ReportCalendarGrid';
 import { useTranslation } from 'react-i18next';
-import { uiLanguage } from '@/i18n';
 import { localizedCreatureName } from '@/catalog/handbookCreatures';
 import { CalendarDays } from 'lucide-react';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { type HarvestDayDoc, type HarvestKindMeta } from '@/utils/harvestStats';
 
-/** 周一起始的星期表头；2024-01-01 为周一。 */
-function weekdayHeaders(language: string): string[] {
-  const formatter = new Intl.DateTimeFormat(uiLanguage(language), { weekday: 'narrow', timeZone: 'UTC' });
-  return Array.from({ length: 7 }, (_, i) => formatter.format(new Date(Date.UTC(2024, 0, 1 + i))));
-}
-
 export interface HarvestCalendarCardProps {
   meta: HarvestKindMeta;
   daysMap: Record<string, HarvestDayDoc>;
   monthDays: string[];
-  leadingEmptyCells: number;
   selectedDay: string;
   todayKey: string;
   speciesFilter: string;
@@ -33,7 +25,6 @@ export function HarvestCalendarCard({
   meta,
   daysMap,
   monthDays,
-  leadingEmptyCells,
   selectedDay,
   todayKey,
   speciesFilter,
@@ -74,67 +65,21 @@ export function HarvestCalendarCard({
         )}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-caption font-medium text-text-muted">
-        {weekdayHeaders(i18n.language).map((wd, idx) => (
-          <div key={idx} className="py-1">
-            {wd}
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 gap-1.5">
-        {Array.from({ length: leadingEmptyCells }, (_, idx) => (
-          <div key={`pad-${idx}`} className="h-11" />
-        ))}
-        {monthDays.map((day) => {
-          const doc = daysMap[day];
-          const count =
-            speciesFilter === 'all' ? doc?.summary?.catches ?? 0 : doc?.species?.[speciesFilter] ?? 0;
-          const hasRare =
-            (doc?.summary?.gold_rarity_catches ?? 0) > 0 || (doc?.summary?.radiant_catches ?? 0) > 0;
-          const isSelected = day === selectedDay;
-          const isToday = day === todayKey;
-          const ratio = maxDayValue > 0 ? count / maxDayValue : 0;
-          const heatClass =
-            count <= 0
-              ? 'bg-bg-canvas/60 text-text-muted'
-              : ratio >= 0.7
-                ? 'bg-accent/22 text-text-primary font-semibold'
-                : ratio >= 0.35
-                  ? 'bg-accent/12 text-text-primary'
-                  : 'bg-accent/6 text-text-primary';
-
-          return (
-            <button
-              key={day}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => onSelectedDayChange(day)}
-              className={clsx(
-                'relative h-11 rounded-md border flex flex-col items-center justify-center transition-colors tabular-nums',
-                !isSelected && heatClass,
-                isSelected
-                  ? 'mp-btn-selected'
-                  : isToday
-                    ? 'border-border-strong'
-                    : 'border-transparent hover:border-border-strong',
-              )}
-              data-mp-tooltip={t('stats.harvest.calendar.cellTitle', { day, n: count, unit: meta.unit })}
-            >
-              <span className="text-xs leading-tight">{Number(day.slice(-2))}</span>
-              <span className="text-micro leading-tight text-text-secondary">
-                {count > 0 ? t('stats.harvest.calendar.cell', { n: count, unit: meta.unit }) : '·'}
-              </span>
-              {hasRare && count > 0 && (
-                <span
-                  className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-500"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <ReportCalendarGrid
+        monthDays={monthDays}
+        selectedDay={selectedDay}
+        todayKey={todayKey}
+        maxDayValue={maxDayValue}
+        unit={meta.unit}
+        onSelectedDayChange={onSelectedDayChange}
+        countForDay={day => speciesFilter === 'all'
+          ? daysMap[day]?.summary?.catches ?? 0
+          : daysMap[day]?.species?.[speciesFilter] ?? 0}
+        marked={day => {
+          const summary = daysMap[day]?.summary;
+          return (summary?.gold_rarity_catches ?? 0) > 0 || (summary?.radiant_catches ?? 0) > 0;
+        }}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border text-caption text-text-muted tabular-nums">
         <span>{t('stats.harvest.calendar.footer')}</span>

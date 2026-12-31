@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "last_scan": "0123456789abcdef0123456789abcdef",
+  "marks": {
+    "creature": {
+      "41001": "2026-12-25T00:00:00Z",
+      "44062": "2026-12-25T00:00:00Z"
+    },
+    "clothing": {
+      "60313": "2026-12-25T00:00:00Z"
+    },
+    "furniture": {
+      "1128": "2026-12-25T00:00:00Z"
+    }
+  },
+  "whole": {
+    "creature": false,
+    "clothing": false,
+    "furniture": false
+  },
+  "old_lists": {},
+  "updated_at": "2026-12-25T00:00:00Z"
+}

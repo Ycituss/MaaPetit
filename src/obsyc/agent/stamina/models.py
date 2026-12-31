@@ -184,3 +184,6 @@ class ToolIdlePolicy:
     active: Callable[[Frame], bool] | None = None
     label: str = ""
     strategy: str = ""
+    # Opt in only for a bounded, visually tracked crossing. No new movement
+    # may be started by the food engine.
+    continue_moving: Callable[[Frame], bool] | None = None

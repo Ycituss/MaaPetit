@@ -13,6 +13,7 @@ const codes: Record<string, string> = {
   'mode.coastal': 'modeCoastal',
   'mode.bazaar_bridge': 'modeBridge',
   'mode.inland_lake': 'modeLake',
+  'mode.six_ponds': 'modeSixPonds',
   'mode.assist': 'modeAssist',
   'mode.spot': 'modeSpot',
   'shadow.searching': 'shadowSearching',

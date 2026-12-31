@@ -1,4 +1,4 @@
-use super::{n, prices, rate, s, stamp, Selection};
+use super::{n, prices, rate, s, stamp, Selection, FISHING_FILTERS};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 
@@ -85,22 +85,15 @@ pub(super) fn panel(days: &Value, c: &Value, sel: Selection) -> Value {
     let mode = if tab == 3 {
         0
     } else {
-        usize::from(sel.mode.min(5))
+        usize::from(sel.mode).min(FISHING_FILTERS.len() - 1)
     };
-    let filter = [
-        "",
-        "coastal",
-        "bazaar_bridge",
-        "inland_lake",
-        "spot",
-        "assist",
-    ][mode];
-    let filters = [["全部", "海岸", "街市", "鱼塘", "定点", "常驻"][mode]];
+    let (filter, label) = FISHING_FILTERS[mode];
+    let filters = [label];
     let mut items = vec![];
     for (day, doc) in days.as_object().into_iter().flatten() {
         for row in doc["sessions"].as_array().into_iter().flatten() {
             let m = match s(row, "mode") {
-                m @ ("coastal" | "bazaar_bridge" | "inland_lake" | "assist") => m,
+                m if FISHING_FILTERS[1..].iter().any(|(key, _)| *key == m) => m,
                 _ => "spot",
             };
             let catches = n(row, "catches");
@@ -221,12 +214,14 @@ fn strategy(items: &[Sample], sel: Selection) -> Value {
     let mut scope_ids = Vec::new();
     let mut samples = vec![];
     for i in items {
-        let pond = i.mode == "inland_lake";
-        if (!pond && i.mode != "coastal")
-            || s(i.row, "status") == "running"
-            || i.seconds < 30.
-            || i.casts < 1.
-        {
+        // Keep the original coastal (1–3) and pond (4–6) IDs stable.
+        let (scene, offset) = match i.mode {
+            "coastal" => ("海岸", 0),
+            "inland_lake" => ("鱼塘", 3),
+            "six_ponds" => ("双排六池", 6),
+            _ => continue,
+        };
+        if s(i.row, "status") == "running" || i.seconds < 30. || i.casts < 1. {
             continue;
         }
         let m = &i.row["meta"];
@@ -238,7 +233,7 @@ fn strategy(items: &[Sample], sel: Selection) -> Value {
             "gold_only" => (3, "仅金边"),
             _ => continue,
         };
-        let route = if pond {
+        let route = if i.mode != "coastal" {
             match s(m, "patrol_strategy") {
                 "white_line" => "白线寻路",
                 "white_line_legacy" => "白线寻路（旧版）",
@@ -261,19 +256,21 @@ fn strategy(items: &[Sample], sel: Selection) -> Value {
         if route.is_empty() && cast.is_empty() {
             continue;
         }
-        let name = format!("{} · {target}", if pond { "鱼塘" } else { "海岸" });
-        let index = scopes.iter().position(|v| v == &name).unwrap_or_else(|| {
-            scope_ids.push(quality + if pond { 3 } else { 0 });
-            scopes.push(name);
+        let id = offset + quality;
+        let index = scope_ids.iter().position(|&v| v == id).unwrap_or_else(|| {
+            scope_ids.push(id);
+            scopes.push(format!("{scene} · {target}"));
             scopes.len() - 1
         });
         samples.push((index, i, route, cast));
     }
     if scopes.is_empty() {
-        return json!({"tab":3,"filters":[],"rows":["还没有可分析的策略记录","在鱼塘或海岸完成至少 30 秒的抛竿钓鱼后查看。"]});
+        return json!({"tab":3,"filters":[],"rows":["还没有可分析的策略记录","在鱼塘、六池或海岸完成至少 30 秒的抛竿钓鱼后查看。"]});
     }
     let scope = scope_ids.iter().position(|&id| id == sel.scope).unwrap_or(0);
-    let pond = scopes[scope].starts_with("鱼塘");
+    let pond = samples.iter().any(|(index, item, _, _)| {
+        *index == scope && matches!(item.mode, "inland_lake" | "six_ponds")
+    });
     let goal = sel.goal != 0;
     let mut groups: [Vec<Group>; 5] = Default::default();
     let mut overall = Group::default();

@@ -1,16 +1,14 @@
 import { GameLanguageNotice } from '@/components/ui/GameLanguageNotice';
-import { SearchInput } from '@/components/ui/SearchInput';
+import { NeighborGiftSelect, NeighborVisitEditor } from './NeighborVisitEditor';
+import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { DisclosureChevron } from '@/components/ui/Disclosure';
 import {
   Suspense,
   useState,
   useMemo,
   useEffect,
-  useLayoutEffect,
-  useCallback,
   useRef,
   useId,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -50,20 +48,15 @@ import {
   Loader2,
   FileText,
   Link,
-  ChevronDown,
   Check,
 } from 'lucide-react';
 import i18n, { getInterfaceLangKey } from '@/i18n';
 import { screenshotDirectories } from '@/utils/screenshotFolder';
 import { stripInlineRichText } from '@/utils/richText';
-import { matchesPinyinQuery } from '@/utils/pinyinSearch';
 import { SwitchButton, TextInput, FileInput, TimeInput, HotkeyInput, ColorInput } from '@/components/ui/FormControls';
 import { GameKeyInput } from './GameKeyInput';
 import { CHOICE_CONTROLS, FIELD_CONTROLS } from './specialControls';
-import {
-  SelectDropdown,
-  useDropdownPosition,
-} from '@/components/ui/SelectDropdown';
+import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { RichLabel } from './RichLabel';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { HelpTip } from '@/components/ui/HelpTip';
@@ -644,7 +637,16 @@ export function OptionEditor({
 
   const langKey = getInterfaceLangKey(language);
   // 对于 MXU 内置选项，使用 t() 翻译
-  const optionLabel = labelOverride ?? (isMxuOption
+  const target = allOptionValues.NpcVisit_Target;
+  const matrix = allOptionValues.NpcVisit_EditMatrix;
+  const row = optionKey === 'NpcVisit_Special' && !(matrix?.type === 'switch' && matrix.value)
+    ? projectInterface?.option?.['NpcVisit_Row_' + (target?.type === 'select' ? target.caseName : 'yunguo')]
+    : undefined;
+  const ability = row?.type === 'checkbox' ? row.cases.find(c => c.name === 'special')?.label : undefined;
+  const abilityLabel = ability && optionDef.label
+    ? resolveI18nText(optionDef.label, langKey) + ' · ' + resolveI18nText(ability, langKey)
+    : undefined;
+  const optionLabel = labelOverride ?? abilityLabel ?? (isMxuOption
     ? t(optionDef.label || optionKey)
     : resolveI18nText(optionDef.label, langKey) || optionKey);
   const optionDescription = isMxuOption
@@ -675,12 +677,13 @@ export function OptionEditor({
       : incompatibleReasonType === 'resource'
         ? t('optionEditor.incompatibleResource')
         : undefined;
-  const effectiveDisabled = disabled || isOptionIncompatible;
+  const unavailableAbility = optionKey === 'NpcVisit_NoAbility';
+  const effectiveDisabled = disabled || isOptionIncompatible || unavailableAbility;
 
   // 获取当前选中的 case（用于渲染嵌套选项）
   const getSelectedCase = (): CaseItem | undefined => {
     if (optionDef.type === 'switch') {
-      const isChecked = effectiveValue?.type === 'switch' ? effectiveValue.value : false;
+      const isChecked = !unavailableAbility && effectiveValue?.type === 'switch' ? effectiveValue.value : false;
       return findSwitchCase(optionDef.cases, isChecked);
     }
     if (optionDef.type === 'select' || !optionDef.type) {
@@ -707,9 +710,22 @@ export function OptionEditor({
     }
   };
 
+  if (!globalScope && optionKey === 'NpcVisit_EditMatrix' && projectInterface?.option?.NpcVisit_Row_yunguo) {
+    return <NeighborVisitEditor
+      options={projectInterface.option}
+      values={allOptionValues}
+      put={(key, next) => setTaskOptionValue(instanceId, taskId, key, next)}
+      text={key => resolveI18nText(key, langKey) || key}
+      disabled={effectiveDisabled}
+      basePath={basePath || ''}
+      single={<OptionEditor instanceId={instanceId} taskId={taskId}
+        optionKey="NpcVisit_Target" value={allOptionValues.NpcVisit_Target} disabled={effectiveDisabled}/>}
+    />;
+  }
+
   // Switch 类型
   if (optionDef.type === 'switch') {
-    const isChecked = effectiveValue?.type === 'switch' ? effectiveValue.value : false;
+    const isChecked = !unavailableAbility && effectiveValue?.type === 'switch' ? effectiveValue.value : false;
     const handleToggleSwitch = () => {
       if (effectiveDisabled) return;
       commitOptionValue({
@@ -724,6 +740,7 @@ export function OptionEditor({
             'group/option flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 -mx-2 transition-colors',
             !effectiveDisabled && 'cursor-pointer hover:bg-bg-hover',
             effectiveDisabled && 'cursor-not-allowed',
+            unavailableAbility && 'opacity-40',
             isOptionIncompatible && 'opacity-60',
           )}
           onClick={(e) => {
@@ -1047,10 +1064,9 @@ export function OptionEditor({
       ? effectiveValue.caseName
       : optionDef.default_case || optionDef.cases[0]?.name;
 
-  // 选项超过 4 个时使用 ComboBox（带搜索功能）
-  const useComboBox = optionDef.cases.length > 4;
+  const giftMenu = optionKey.startsWith('NpcVisit_Strategy_');
   const beside = CHOICE_CONTROLS.find(({ fits }) => fits({ key: optionKey, selected: selectedCaseName }));
-  const SelectComponent = useComboBox ? OptionSelectComboBox : OptionSelectDropdown;
+  const SelectComponent = giftMenu ? NeighborGiftSelect : OptionSelectDropdown;
   const annotateRoute = i18n.language !== 'zh-CN' && optionKey === 'TreeChopping_Route';
   // 选中项自带的说明（cases[].description）显示在下拉框下面；标了 caution 的是风险提醒，用红字
   const selectedCaseNote = selectedCase?.description
@@ -1196,8 +1212,9 @@ function OptionSelectDropdown({
     [options, basePath],
   );
 
+  const Dropdown = options.length > 4 ? SearchableSelect : SelectDropdown;
   return (
-    <SelectDropdown
+    <Dropdown
       value={value}
       options={selectOptions}
       disabled={disabled}
@@ -1206,314 +1223,6 @@ function OptionSelectDropdown({
       minMenuWidth={220}
       onChange={onChange}
     />
-  );
-}
-
-/** 带搜索功能的 ComboBox 组件（用于选项数量较多时） */
-function OptionSelectComboBox({
-  value,
-  options,
-  disabled = false,
-  className,
-  ariaLabel,
-  basePath,
-  onChange,
-}: OptionSelectDropdownProps) {
-  const { t } = useTranslation();
-  const triggerId = useId();
-  const listboxId = useId();
-  const [open, setOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const activeOptionRef = useRef<HTMLButtonElement | null>(null);
-
-  const selectedOption = options.find((opt) => opt.value === value);
-
-  // 过滤选项：label 可能含行内 Markdown（图标等），按去掉标记的纯文本与拼音匹配
-  const filteredOptions = useMemo(() => {
-    if (!searchQuery.trim()) return options;
-    return options.filter((opt) =>
-      matchesPinyinQuery(searchQuery, stripInlineRichText(opt.label), opt.value),
-    );
-  }, [options, searchQuery]);
-
-  const [requestedIndex, setRequestedIndex] = useState(0);
-  const activeIndex = open ? Math.min(requestedIndex, filteredOptions.length - 1) : -1;
-  const activeOption = filteredOptions[activeIndex];
-
-  const closeDropdown = useCallback(() => {
-    setOpen(false);
-  }, []);
-
-  const closeAndFocusTrigger = useCallback(() => {
-    setOpen(false);
-    triggerRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  const { position: dropdownPos, hasWallpaper, portalZClass } = useDropdownPosition({
-    open,
-    triggerRef,
-    menuRef,
-    onClose: closeDropdown,
-    minWidth: 220,
-  });
-
-  const openDropdown = () => {
-    // Keep the filtered list stable throughout the previous exit animation.
-    setSearchQuery('');
-    const idx = options.findIndex((opt) => opt.value === value);
-    setRequestedIndex(Math.max(0, idx));
-    setOpen(true);
-  };
-
-  // 当控件禁用或选项清空时立即关闭菜单
-  useEffect(() => {
-    if (open && (disabled || options.length === 0)) {
-      closeDropdown();
-    }
-  }, [open, disabled, options.length, closeDropdown]);
-
-  // 搜索初始化在打开动作中进行，避免父组件重渲染时清空输入。
-  useEffect(() => {
-    if (open && !disabled) {
-      const timeout = setTimeout(() => {
-        inputRef.current?.focus({ preventScroll: true });
-      }, 0);
-      return () => clearTimeout(timeout);
-    }
-  }, [open, disabled]);
-
-  // 用户编辑搜索词时从首项开始，重新打开时则由 openDropdown 定位到已选项。
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    setRequestedIndex(0);
-  };
-
-  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (disabled) return;
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
-      if (open) closeDropdown();
-      else openDropdown();
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      if (!open) openDropdown();
-    } else if (event.key === 'Escape') {
-      if (open) {
-        event.preventDefault();
-        event.stopPropagation();
-        closeAndFocusTrigger();
-      }
-    }
-  };
-
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    // 尊重中文/日文等 IME 组字状态，避免候选上屏时误触发提交或关闭
-    if (event.nativeEvent.isComposing || event.keyCode === 229) {
-      return;
-    }
-    if (event.key === 'Tab') {
-      closeAndFocusTrigger();
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      closeAndFocusTrigger();
-      return;
-    }
-    if (filteredOptions.length === 0) return;
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      setRequestedIndex(Math.min(filteredOptions.length - 1, activeIndex + 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setRequestedIndex(Math.max(0, activeIndex - 1));
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      setRequestedIndex(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      setRequestedIndex(filteredOptions.length - 1);
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      if (activeOption) {
-        onChange(activeOption.value);
-        closeAndFocusTrigger();
-      }
-    }
-  };
-
-  // 菜单定位后才挂载；搜索也可能在同一索引换成另一项。
-  useLayoutEffect(() => {
-    activeOptionRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [dropdownPos, activeIndex, activeOption?.value, searchQuery]);
-
-  const isDisabled = disabled || options.length === 0;
-  const activeOptionId = activeOption ? `${listboxId}-option-${activeIndex}` : undefined;
-  const selectedPlainLabel = selectedOption ? stripInlineRichText(selectedOption.label) : '';
-  const triggerAriaLabel = ariaLabel
-    ? selectedPlainLabel
-      ? `${ariaLabel}: ${selectedPlainLabel}`
-      : ariaLabel
-    : undefined;
-
-  const menuNode =
-    !isDisabled && dropdownPos ? (
-      <div
-        ref={menuRef}
-        inert={!open}
-        aria-hidden={!open}
-        data-mp-select-menu="true"
-        className={clsx(
-          'mxu-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
-          portalZClass,
-        )}
-        style={{
-          top: dropdownPos.top,
-          bottom: dropdownPos.bottom,
-          left: dropdownPos.left,
-          width: dropdownPos.width,
-          maxHeight: dropdownPos.maxHeight,
-          transformOrigin: dropdownPos.bottom != null ? 'bottom' : 'top',
-        }}
-      >
-        {/* 搜索输入框 */}
-        <div className="p-1.5 border-b border-border flex-shrink-0">
-          <SearchInput
-            ref={inputRef}
-            type="text"
-            value={searchQuery}
-            onChange={handleSearchChange}
-            onKeyDown={handleInputKeyDown}
-            placeholder={t('optionEditor.searchPlaceholder')}
-            aria-label={ariaLabel ? `${ariaLabel} - ${t('optionEditor.searchPlaceholder')}` : t('optionEditor.searchPlaceholder')}
-            aria-controls={listboxId}
-            aria-activedescendant={activeOptionId}
-          />
-        </div>
-
-        {/* 选项列表 */}
-        <div
-          id={listboxId}
-          className="overflow-y-auto outline-none flex-1 min-h-0 p-1 space-y-0.5"
-          role="listbox"
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabel ? undefined : triggerId}
-        >
-          {filteredOptions.length === 0 ? (
-            <div className="px-3 py-2 text-reading text-text-muted text-center">
-              {t('optionEditor.noMatchingOptions')}
-            </div>
-          ) : (
-            filteredOptions.map((opt, index) => {
-              const isSelected = opt.value === value;
-              const isActive = index === activeIndex;
-              const optionId = `${listboxId}-option-${index}`;
-              return (
-                <button
-                  key={`${opt.value}-${index}`}
-                  ref={isActive ? activeOptionRef : undefined}
-                  id={optionId}
-                  type="button"
-                  data-index={index}
-                  style={{ animationDelay: Math.min(5, dropdownPos.bottom != null ? filteredOptions.length - index - 1 : index) * 22 + 'ms' }}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    onChange(opt.value);
-                    closeAndFocusTrigger();
-                  }}
-                  onMouseMove={() => {
-                    // 与普通下拉框一致，打开或滚动时静止的鼠标不应改变键盘高亮。
-                    if (!isActive) setRequestedIndex(index);
-                  }}
-                  className={clsx(
-                    'w-full px-2.5 py-1.5 rounded-md text-left text-reading flex items-center justify-between gap-2 transition-colors',
-                    isSelected
-                      ? 'mp-btn-selected'
-                      : isActive
-                        ? 'bg-bg-hover text-text-primary'
-                        : 'text-text-primary',
-                  )}
-                  role="option"
-                  aria-selected={isSelected}
-                  data-mp-tooltip={stripInlineRichText(opt.label)}
-                >
-                  <span className="flex items-center gap-2 min-w-0 flex-1">
-                    {opt.icon && (
-                      <AsyncIcon
-                        icon={opt.icon}
-                        basePath={basePath}
-                        className="w-4 h-4 object-contain flex-shrink-0"
-                      />
-                    )}
-                    <span className="min-w-0 flex-1 truncate">
-                      <RichLabel text={opt.label} />
-                    </span>
-                  </span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-accent flex-shrink-0" />}
-                </button>
-              );
-            })
-          )}
-        </div>
-      </div>
-    ) : null;
-
-  return (
-    <div ref={containerRef} className={clsx('relative', className)}>
-      <button
-        type="button"
-        id={triggerId}
-        ref={triggerRef}
-        disabled={isDisabled}
-        className={clsx(
-          'mp-select-trigger w-full min-w-0 flex items-center justify-between gap-2 text-left transition-colors',
-          isDisabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer',
-        )}
-        onClick={() => {
-          if (isDisabled) return;
-          if (open) closeDropdown();
-          else openDropdown();
-        }}
-        onKeyDown={handleTriggerKeyDown}
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-label={triggerAriaLabel}
-        data-mp-tooltip={selectedPlainLabel || undefined}
-      >
-        <span className="flex items-center gap-2 min-w-0 flex-1">
-          {selectedOption?.icon && (
-            <AsyncIcon
-              icon={selectedOption.icon}
-              basePath={basePath}
-              className="w-4 h-4 object-contain flex-shrink-0"
-            />
-          )}
-          <span className="min-w-0 flex-1 truncate">
-            <RichLabel text={selectedOption?.label ?? value} />
-          </span>
-        </span>
-        <ChevronDown
-          className={clsx(
-            'w-3.5 h-3.5 text-text-secondary flex-shrink-0 transition-transform duration-150',
-            open && 'rotate-180',
-          )}
-        />
-      </button>
-
-      {menuNode &&
-        createPortal(
-          hasWallpaper ? <div className="has-background-image">{menuNode}</div> : menuNode,
-          document.body,
-        )}
-    </div>
   );
 }
 

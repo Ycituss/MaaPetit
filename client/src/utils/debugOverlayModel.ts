@@ -125,6 +125,7 @@ const FISHING_MODE_LABELS: Record<string, string> = {
   coastal: 'chrome.debugHud.modeCoastal',
   bazaar_bridge: 'chrome.debugHud.modeBridge',
   inland_lake: 'chrome.debugHud.modeLake',
+  six_ponds: 'chrome.debugHud.modeSixPonds',
   assist: 'chrome.debugHud.modeAssist',
   spot: 'chrome.debugHud.modeSpot',
 };

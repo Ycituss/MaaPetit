@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 from obsyc.agent import ui_overlays
@@ -15,7 +15,7 @@ from .models import (
     EatFailure, EatMetrics, StaminaBlocked, StaminaDepleted, StaminaOutcome,
     StaminaReady, StaminaStopped, StaminaTrigger, ToolIdlePolicy,
 )
-from .portable import PortableGauge, read_digit
+from .portable import PORTABLE_LOW_THRESHOLD, PortableGauge, read_digit
 from .recovery import recover_stamina
 from .vision import FoodVision
 from .resident import ResidentState, ResidentTick
@@ -40,7 +40,7 @@ class StaminaService:
         self.runtime = runtime
         self.vision = vision if vision is not None else FoodVision(runtime=runtime)
         self.auto_eat = auto_eat
-        self.metrics = metrics or getattr(self.vision, "metrics", None) or EatMetrics()
+        self.metrics: EatMetrics = metrics or getattr(self.vision, "metrics", None) or EatMetrics()
 
     @cached_property
     def resident(self) -> ResidentState:
@@ -53,10 +53,38 @@ class StaminaService:
     def portable(self) -> PortableGauge:
         return PortableGauge()
 
+    def discard_portable_sample(self) -> None:
+        """A new crossing or a blocked frame invalidates the low-reading streak."""
+        self.portable.sample = None
+
+    def precheck_counts(self) -> tuple[int, int]:
+        return self.metrics.counts["precheck_timeouts"], self.metrics.counts["press_attempts"]
+
+    def may_recheck_hidden_slot(self, checkpoint: tuple[int, int]) -> bool:
+        """Only a new, pre-input hidden-slot timeout may be rechecked at rest."""
+        timeouts, presses = self.precheck_counts()
+        return (
+            self.auto_eat and not self.runtime.stopped
+            and self.metrics.timed_out and self.metrics.failure == EatFailure.HIDDEN
+            and timeouts > checkpoint[0] and presses == checkpoint[1]
+            and isinstance(self.vision, FoodVision) and not self.vision.bag_backoff.paused
+        )
+
+    def can_recheck_tool(self, frame: Frame) -> bool:
+        """A passive tool retry never certifies that food was consumed."""
+        return (
+            not self.runtime.stopped
+            and not self.vision.eat_rejected(frame)
+            and not ui_overlays.is_map_overlay_frame(frame)
+            and ui_overlays.detect_incoming_call_popup(frame) is None
+            and not ui_overlays.has_blocking_popup_cue(frame)
+            and not self._toast(frame)
+        )
+
     def try_portable_food(
         self, frame: Frame, *, policy: ToolIdlePolicy, allow_eat: bool = True,
     ) -> StaminaOutcome | None:
-        """Sample while moving. Release controls before the shared recovery loop."""
+        """Sample in transit. Only a tracked crossing can retain movement."""
         now = task_time.monotonic()
         vision = self.vision
         if (not self.auto_eat or self.runtime.stopped or not isinstance(vision, FoodVision)
@@ -68,10 +96,63 @@ class StaminaService:
             self.portable.sample = None
             return None
         digit = read_digit(frame, key, vision.horizontal_scale(), status.hunger_zero)
+        # The digit outline can disappear against textured water. On a
+        # crossing the zero template still supplies an independent low reading.
+        if policy.continue_moving is not None and digit is None and status.hunger_zero:
+            digit = 0
         if not self.portable.confirmed(frame, digit, now) or not allow_eat:
             return None
         self.portable.sample = None
-        policy.release_controls()
+        moving = policy.continue_moving
+        released = moving is None
+        if moving is None:
+            policy.release_controls()
+        else:
+            release = policy.release_controls
+
+            def release_once() -> None:
+                nonlocal released
+                if not released:
+                    released = True
+                    release()
+
+            policy = replace(policy, release_controls=release_once)
+        # A flickering HUD can hide the digit for a frame. Retry only the
+        # observation. On a tracked crossing a skipped meal must not stop travel.
+        fresh = frame
+        optional = False
+        for delay in (0.0 if moving is not None else 0.08, 0.09, 0.10):
+            if delay:
+                self.runtime.sleep(delay)
+            if self.runtime.stopped:
+                return StaminaStopped(fresh)
+            previous, fresh = fresh, self.runtime.capture()
+            if self.runtime.stopped:
+                return StaminaStopped(fresh)
+            if fresh is frame or fresh is previous:
+                continue
+            if moving is not None and not moving(fresh):
+                # A lost heading invalidates the crossing, even when no food
+                # was sent. Let the caller recheck the HUD before resuming.
+                policy.release_controls()
+                return StaminaReady(fresh, released=True)
+            current, anchor = vision._inspect_with_key(fresh)
+            if anchor is None or not current.hud_visible or not current.food_configured:
+                continue
+            fresh_digit = read_digit(fresh, anchor, vision.horizontal_scale(), current.hunger_zero)
+            if fresh_digit is None and current.hunger_zero:
+                fresh_digit = 0
+            if fresh_digit is not None:
+                if fresh_digit >= PORTABLE_LOW_THRESHOLD:
+                    return None if moving else StaminaReady(fresh, released=True)
+                optional = fresh_digit > 0 and not current.hunger_zero and not current.low_stamina_toast
+                break
+        else:
+            if moving is not None:
+                return None
+            if vision.is_hud_visible(fresh):
+                return StaminaReady(fresh, released=True)
+            # At rest, keep the shared hidden-slot recovery and HUD diagnostics.
 
         def still_low(img: Frame) -> bool:
             current, anchor = vision._inspect_with_key(img)
@@ -84,12 +165,14 @@ class StaminaService:
             return not self.portable.restored(img, anchor, vision.horizontal_scale(), task_time.monotonic())
 
         try:
-            return self._eat(
-                frame,
-                policy,
-                True,
+            result = self._eat(
+                fresh, policy, True,
                 recovery_pending=_TaggedPendingCheck(still_low, StaminaTrigger.PORTABLE.value),
+                optional=optional,
             )
+            if isinstance(result, StaminaReady):
+                return replace(result, released=released)
+            return result
         finally:
             self.portable.sample = None
 
@@ -142,16 +225,19 @@ class StaminaService:
         return ui_overlays.has_no_stamina_toast(self.runtime, frame)
 
     def _eat(self, frame: Frame, policy: ToolIdlePolicy, forced: bool, *,
-             recovery_pending: Callable[[Frame], bool] | None = None) -> StaminaOutcome:
+             recovery_pending: Callable[[Frame], bool] | None = None,
+             optional: bool = False) -> StaminaOutcome:
         self.metrics.recovered_frames = 0
         if not self.auto_eat:
             self.metrics.record_stop(EatFailure.DISABLED)
             self.runtime.log(f"未开启自动吃食物，{policy.label}安全停止。")
             return StaminaDepleted(frame, "未开启自动吃食物")
+        presses = self.metrics.counts["press_attempts"]
         with timed("eat"):
             ok, eaten, latest, reason = recover_stamina(
                 self.runtime, self.vision, frame, policy, self.metrics,
                 recovery_pending or (self._toast if forced else None),
+                optional=optional,
             )
         if self.runtime.stopped:
             return StaminaStopped(latest)
@@ -162,6 +248,12 @@ class StaminaService:
             if eaten:
                 self.runtime.log("已自动按 Z 补充食物。", detail=True)
             return StaminaReady(latest, eaten, released=True)
+        if optional and self.metrics.counts["press_attempts"] == presses and (
+            self.metrics.timed_out or self.metrics.failure == EatFailure.EMPTY
+        ):
+            self.metrics.failure = None
+            self.metrics.timed_out = False
+            return StaminaReady(latest, released=True)
         self.runtime.log(f"{reason}，{policy.label}安全停止。")
         if self.metrics.failure == EatFailure.EMPTY:
             return StaminaDepleted(latest, reason)

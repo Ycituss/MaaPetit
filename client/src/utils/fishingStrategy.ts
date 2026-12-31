@@ -28,14 +28,15 @@ export type Goal = 'speed' | 'rate';
 export function strategyScopes(stats: FishingStatsResponse | null) {
   const scopes = new Map<string, { pond: boolean; samples: Sample[] }>();
   for (const s of extractComparableSessions(stats)) {
-    const pond = s.mode === 'inland_lake';
+    const pond = s.mode === 'inland_lake' || s.mode === 'six_ponds';
     if (!pond && s.mode !== 'coastal') continue;
     if (s.status === 'running' || !(s.durationSecs >= 30 && s.casts > 0)) continue;
     const target = label(targets, s.meta?.target_quality);
     const route = pond ? label(routes, s.meta?.patrol_strategy) : '';
     const cast = label(casts, s.meta?.cast_strategy);
     if (!target || (!route && !cast)) continue;
-    const key = (pond ? '鱼塘' : '海岸') + ' · ' + target;
+    const scene = s.mode === 'six_ponds' ? '双排六池' : pond ? '鱼塘' : '海岸';
+    const key = scene + ' · ' + target;
     const scope = scopes.get(key) ?? { pond, samples: [] };
     scope.samples.push({ ...s, route, cast });
     scopes.set(key, scope);
@@ -107,7 +108,7 @@ export function compareStrategies(scope: { pond: boolean; samples: Sample[] }, g
 const models = { v4: 'v4', v6: 'v6', v7: 'v7', cv: 'CV', v4_fallback_v7: 'v4 → v7', v6_fallback_v7: 'v6 → v7' };
 
 export function sessionStrategies(mode: string, meta?: Record<string, unknown>) {
-  if (mode !== 'inland_lake' && mode !== 'coastal') return [];
+  if (mode !== 'inland_lake' && mode !== 'six_ponds' && mode !== 'coastal') return [];
   const fields = [
     ['target', meta?.target_quality, targets],
     ['route', meta?.patrol_strategy, routes],

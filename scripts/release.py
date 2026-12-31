@@ -136,7 +136,7 @@ def locked_obsycfw_version() -> str:
 
 
 def install_obsyc_binding_pack(site_packages: Path) -> None:
-    """Install the zero-maa Python binding pack hosted on ObsycAssets."""
+    """Install the ObsycFramework Python binding pack hosted on ObsycAssets."""
     artifact = {
         "name": "obsycfw-python-5.14.2-winx64.zip",
         "url": "https://github.com/Ycituss/ObsycAssets/releases/download/resource-packs/obsycfw-python-5.14.2-winx64.zip",
