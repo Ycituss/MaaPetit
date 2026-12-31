@@ -8,7 +8,8 @@
     "DirectMLAcceleration",
     "NetworkReconnect",
     "PlayerPositionCalibration",
-    "MapCheckpointDensity"
+    "MapCheckpointDensity",
+    "FishingWaterSurface"
   ],
   "setting": [
     {
@@ -18,7 +19,8 @@
         "GameDisplayProfile",
         "DirectMLAcceleration",
         "PlayerPositionCalibration",
-        "MapCheckpointDensity"
+        "MapCheckpointDensity",
+        "FishingWaterSurface"
       ],
       "default_expand": true
     },
@@ -404,6 +406,36 @@
             "MaaPetit_MapCheckpointDensity": {
               "custom_action_param": {
                 "density": "high"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FishingWaterSurface": {
+      "type": "select",
+      "label": "$option.FishingWaterSurface.label",
+      "description": "$option.FishingWaterSurface.description",
+      "default_case": "Default",
+      "cases": [
+        {
+          "name": "Default",
+          "label": "$option.FishingWaterSurface.case.Default",
+          "pipeline_override": {
+            "MaaPetit_WaterSurface": {
+              "custom_action_param": {
+                "surface": "default"
+              }
+            }
+          }
+        },
+        {
+          "name": "Sakura",
+          "label": "$option.FishingWaterSurface.case.Sakura",
+          "pipeline_override": {
+            "MaaPetit_WaterSurface": {
+              "custom_action_param": {
+                "surface": "sakura"
               }
             }
           }

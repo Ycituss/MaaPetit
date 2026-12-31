@@ -57,5 +57,13 @@
     "custom_action_param": {
       "density": "medium"
     }
+  },
+  "MaaPetit_WaterSurface": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "maapetit.feature_settings",
+    "custom_action_param": {
+      "surface": "default"
+    }
   }
 }
