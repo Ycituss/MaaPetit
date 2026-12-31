@@ -10,8 +10,8 @@ import unittest
 import cv2
 import numpy as np
 
-from maapetit.agent.action.assist.harvest_vision import ResidentHarvestWatcher, extract_creature_dialogue_info
-from maapetit.agent.creature_catalog import (
+from obsyc.agent.action.assist.harvest_vision import ResidentHarvestWatcher, extract_creature_dialogue_info
+from obsyc.agent.creature_catalog import (
     ALL_KNOWN_CREATURE_NAMES,
     FISH_CREATURE_NAMES,
     INSECT_CREATURE_NAMES,
@@ -21,7 +21,7 @@ from maapetit.agent.creature_catalog import (
     resolve_creature_rarity,
     resolve_truncated_creature_name,
 )
-from maapetit.agent.harvest_stats import (
+from obsyc.agent.harvest_stats import (
     HarvestSessionTracker,
     harvest_stats_path,
     upsert_harvest_session,
@@ -424,7 +424,7 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
 
     def test_retired_toast_retries_once_even_if_the_dialogue_stays_visible(self) -> None:
         from unittest.mock import patch
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -434,7 +434,7 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
             rt = _FakeOcrRuntime()
             first = "CN:100000001"
             second = "CN:100000002"
-            with patch("maapetit.agent.debug_hud._send_packet"), patch.object(
+            with patch("obsyc.agent.debug_hud._send_packet"), patch.object(
                 coord, "resolve_account_key", return_value=first
             ) as resolve:
                 rt.set_next([_FakeHit("独角仙", 0.95, (70, 398, 110, 26))])
@@ -446,7 +446,7 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
                     _FakeHit("抓到了难得一见的独角仙的焕彩个体！", 0.95, (400, 596, 360, 28)),
                 ]
                 rt.set_next(hits)
-                with patch("maapetit.agent.harvest_stats.write_json", side_effect=OSError):
+                with patch("obsyc.agent.harvest_stats.write_json", side_effect=OSError):
                     coord.observe_dialogue(rt, frame, 1.5)
                 now += 1.0
                 coord.retry_activity(now)
@@ -495,7 +495,7 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
         self.assertEqual([(o.kind, o.name) for o in obs], [("fish", "小丑鱼")])
 
     def test_generic_gain_fish_toasts_ignored_while_preserving_catches_and_other_kinds(self) -> None:
-        from maapetit.agent.action.assist.harvest_vision import extract_creature_toast_rows
+        from obsyc.agent.action.assist.harvest_vision import extract_creature_toast_rows
 
         # Issue #1688: returning from a friend's island transfers spare-backpack items
         # with `获得了 <fish>` toasts, which must not create duplicate assist fishing counts.
@@ -543,8 +543,8 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
         self.assertIsNotNone(mixed_bot)
 
     def test_coop_friend_toast_ignored_by_pixels_and_ocr_while_preserving_host_stack(self) -> None:
-        from maapetit.agent.fishing_vision import is_friend_catch_toast
-        from maapetit.agent.action.assist.harvest_vision import extract_creature_toast_rows
+        from obsyc.agent.fishing_vision import is_friend_catch_toast
+        from obsyc.agent.action.assist.harvest_vision import extract_creature_toast_rows
 
         # 1. Pixel detector distinguishes friend two-line layout from self layout & upward slide animation.
         self_frame = _make_toast_frame(text_variant=0, upper_row=False)
@@ -612,8 +612,8 @@ class ResidentHarvestWatcherTests(unittest.TestCase):
         self.assertEqual([(o.kind, o.name) for o in obs3], [("shore", "草莓蟹")])
 
     def test_crop_and_non_creature_toasts_never_emit_creature_observations(self) -> None:
-        from maapetit.agent.fishing_vision import extract_catch_info
-        from maapetit.agent.action.assist.harvest_vision import extract_creature_toast_rows
+        from obsyc.agent.fishing_vision import extract_catch_info
+        from obsyc.agent.action.assist.harvest_vision import extract_creature_toast_rows
 
         watcher = ResidentHarvestWatcher()
         rt = _FakeOcrRuntime()
@@ -722,13 +722,13 @@ class HarvestLedgerTests(unittest.TestCase):
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as tmp, patch(
-            "maapetit.agent.harvest_stats.run_plan_id", return_value="queue"
+            "obsyc.agent.harvest_stats.run_plan_id", return_value="queue"
         ):
             root = Path(tmp)
             start = datetime(2026, 12, 13, 5, 59, 59, tzinfo=timezone(timedelta(hours=8)))
             elapsed = 0.0
             tracker = HarvestSessionTracker(
-                "shore", mode="beachcombing", root=root, meta={"maa_task_id": 42},
+                "shore", mode="beachcombing", root=root, meta={"obsyc_task_id": 42},
                 clock=lambda: elapsed, now_dt=lambda: start + timedelta(seconds=elapsed),
             )
             _, first_sid = tracker.record_clamp_attempt()
@@ -737,7 +737,7 @@ class HarvestLedgerTests(unittest.TestCase):
             tracker.record_clamp_unconfirmed(session_id=unconfirmed_sid)
             elapsed = 2.0
             _, second_sid = tracker.record_clamp_attempt()
-            with patch("maapetit.agent.harvest_stats.try_upsert_harvest_session", return_value=False):
+            with patch("obsyc.agent.harvest_stats.try_upsert_harvest_session", return_value=False):
                 second = tracker.record_catch("海胆", session_id=second_sid)
             self.assertNotEqual(first[1], second[1])
             self.assertTrue(tracker.finish())
@@ -754,8 +754,8 @@ class HarvestLedgerTests(unittest.TestCase):
                 self.assertEqual(row["duration_secs"], 1)
                 self.assertEqual(row["status"], "completed")
                 self.assertEqual(row["hourly"][hour]["catches"], 1)
-                self.assertEqual(row["meta"]["maa_run_id"], "queue")
-                self.assertEqual(row["meta"]["maa_task_id"], 42)
+                self.assertEqual(row["meta"]["obsyc_run_id"], "queue")
+                self.assertEqual(row["meta"]["obsyc_task_id"], 42)
 
     def test_beachcombing_cross_day_clamp_conservation(self) -> None:
         from unittest.mock import patch
@@ -764,7 +764,7 @@ class HarvestLedgerTests(unittest.TestCase):
 
         # 1. Cross-day success + showcase upgrade stays on the origin day.
         with tempfile.TemporaryDirectory() as tmp, patch(
-            "maapetit.agent.harvest_stats.run_plan_id", return_value="queue"
+            "obsyc.agent.harvest_stats.run_plan_id", return_value="queue"
         ):
             root = Path(tmp)
             elapsed = 0.0
@@ -789,7 +789,7 @@ class HarvestLedgerTests(unittest.TestCase):
 
         # 2. Cross-day timeout attributes unconfirmed to the origin day.
         with tempfile.TemporaryDirectory() as tmp, patch(
-            "maapetit.agent.harvest_stats.run_plan_id", return_value="queue"
+            "obsyc.agent.harvest_stats.run_plan_id", return_value="queue"
         ):
             root = Path(tmp)
             elapsed = 0.0
@@ -810,7 +810,7 @@ class HarvestLedgerTests(unittest.TestCase):
 
         # 3. Cross-day late dialogue recovery reopens origin unconfirmed and keeps the new day running.
         with tempfile.TemporaryDirectory() as tmp, patch(
-            "maapetit.agent.harvest_stats.run_plan_id", return_value="queue"
+            "obsyc.agent.harvest_stats.run_plan_id", return_value="queue"
         ):
             root = Path(tmp)
             elapsed = 0.0
@@ -841,8 +841,8 @@ class HarvestLedgerTests(unittest.TestCase):
     def test_assist_fishing_catch_flushes_after_reel_is_counted_in_memory(self) -> None:
         from unittest.mock import patch
 
-        from maapetit.agent.fishing_stats import FishingSessionTracker, stats_path
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.fishing_stats import FishingSessionTracker, stats_path
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -874,8 +874,8 @@ class HarvestLedgerTests(unittest.TestCase):
             self.assertEqual(session["catches"], 2)
 
     def test_assist_fishing_progress_is_flushed_without_another_catch(self) -> None:
-        from maapetit.agent.fishing_stats import FishingSessionTracker, stats_path
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.fishing_stats import FishingSessionTracker, stats_path
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -904,8 +904,8 @@ class HarvestLedgerTests(unittest.TestCase):
     def test_uncaught_reel_rolls_over_account_and_day_with_current_cast(self) -> None:
         from unittest.mock import patch
 
-        from maapetit.agent.fishing_stats import FishingSessionTracker, stats_path
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.fishing_stats import FishingSessionTracker, stats_path
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -920,7 +920,7 @@ class HarvestLedgerTests(unittest.TestCase):
 
             coord.record_assist_fishing_reel(used_background=False)
             with (
-                patch("maapetit.agent.action.assist.harvest_ledgers.server_day_key", return_value="2099-01-02"),
+                patch("obsyc.agent.action.assist.harvest_ledgers.server_day_key", return_value="2099-01-02"),
                 patch.object(coord, "resolve_account_key", return_value=new_key),
             ):
                 coord.record_assist_fishing_uncaught_reel(
@@ -1032,11 +1032,11 @@ class HarvestLedgerTests(unittest.TestCase):
         exp_pipe = json.loads((ROOT / "resource" / "pipeline" / "exploration.json").read_text(encoding="utf-8"))
         self.assertIn("AssistHarvestStats", exp_opts["option"])
         self.assertEqual(exp_opts["option"]["AssistHarvestStats"]["default_case"], "Yes")
-        self.assertIn("MaaPetit_Assist_HarvestStats", exp_pipe)
-        self.assertEqual(exp_pipe["MaaPetit_Assist_HarvestStats"]["custom_action_param"], {"value": True})
+        self.assertIn("Obsyc_Assist_HarvestStats", exp_pipe)
+        self.assertEqual(exp_pipe["Obsyc_Assist_HarvestStats"]["custom_action_param"], {"value": True})
 
     def test_try_detect_account_and_coordinator_use_uid_resolver(self) -> None:
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1072,12 +1072,12 @@ class HarvestLedgerTests(unittest.TestCase):
             coord.finish_all()
 
     def test_multi_account_disabled_forces_default_in_harvest_and_coordinator(self) -> None:
-        from maapetit.agent.fishing_stats import stats_path as fishing_stats_path
-        from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+        from obsyc.agent.fishing_stats import stats_path as fishing_stats_path
+        from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_path.write_text(json.dumps({"settings": {"multiAccountStats": False}}), encoding="utf-8")
 

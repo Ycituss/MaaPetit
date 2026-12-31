@@ -682,7 +682,7 @@ export function NotificationSection() {
                           ...config, group: event.target.value,
                         })}
                         disabled={channelLocked || hasLocked}
-                        placeholder={channelLocked || hasLocked ? t('config.lockedSecretPlaceholder') : 'MaaPetit'}
+                        placeholder={channelLocked || hasLocked ? t('config.lockedSecretPlaceholder') : 'Obsyc'}
                         className={inputClassName}
                       />
                     </label>

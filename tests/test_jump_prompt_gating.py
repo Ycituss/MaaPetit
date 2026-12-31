@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from maapetit.agent.action.minimap_goto import run_minimap_goto
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.motion import JumpThrottler, execute_timed_step_jump
-from maapetit.agent.navigation.odometry import LkMotionSample, MotionVerdict
-from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-from maapetit.agent.navigation.weighted_grid import (
+from obsyc.agent.action.minimap_goto import run_minimap_goto
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.motion import JumpThrottler, execute_timed_step_jump
+from obsyc.agent.navigation.odometry import LkMotionSample, MotionVerdict
+from obsyc.agent.navigation.terrain_cost import TERRAIN_FLAT
+from obsyc.agent.navigation.weighted_grid import (
     WeightedPath,
     WeightedTraversableGrid,
     WeightedWaypoint,
@@ -89,7 +89,7 @@ def test_minimap_goto_non_chord_stall_never_blind_jumps_without_prompt(
     monkeypatch,
 ) -> None:
     """非固定视角分支即使路线含 jump=True，画面无跳跃键时受阻绝不可盲按 Space。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -218,7 +218,7 @@ def test_minimap_goto_planned_jump_without_prompt_blocks_edge_and_detours(
     monkeypatch,
 ) -> None:
     """固定视角规划跨阶边始终未亮跳跃键且受阻时，应早退、封禁该不可跳边并改走平地绕行到达。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -305,7 +305,7 @@ def test_minimap_goto_planned_jump_without_prompt_blocks_edge_and_detours(
         ),
     )
     # 绕行平地直弦顺畅执行，不触发假撞墙
-    from maapetit.agent.action.minimap_goto import _ChordExecOutcome
+    from obsyc.agent.action.minimap_goto import _ChordExecOutcome
 
     monkeypatch.setattr(
         mg_mod,
@@ -450,8 +450,8 @@ def test_coastal_route_test_gates_all_jump_branches_on_prompt_visible(
     monkeypatch,
 ) -> None:
     """巡海路径中规划跳点、光流受阻和低纹理停滞分支均须由 `has_jump_prompt` 统一门控。"""
-    import maapetit.agent.action.coastal_route_test as crt_mod
-    from maapetit.agent.action.coastal_route_test import CoastalPatrolPlan, CoastalWaypoint, run_coastal_route_test
+    import obsyc.agent.action.coastal_route_test as crt_mod
+    from obsyc.agent.action.coastal_route_test import CoastalPatrolPlan, CoastalWaypoint, run_coastal_route_test
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -587,13 +587,13 @@ def test_real_weighted_astar_step_up_down_blocking_and_detour_in_minimap_goto(
     monkeypatch,
 ) -> None:
     """回归（第4轮项2）：保留真实 weighted_astar_plan 输出进入 run_minimap_goto，验证上下台阶语义统一与跳边封禁绕行。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.jump_edges import build_grid_terrain
-    from maapetit.agent.navigation.map_objects import MapObjectResult
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid, weighted_astar_plan
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
+    from obsyc.agent.navigation.island_cache import IslandCacheStore
+    from obsyc.agent.navigation.jump_edges import build_grid_terrain
+    from obsyc.agent.navigation.map_objects import MapObjectResult
+    from obsyc.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid, weighted_astar_plan
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -756,8 +756,8 @@ def test_real_non_1to1_16px_world_6px_nav_multi_cell_jump_blocking_and_detour(
     monkeypatch,
 ) -> None:
     """回归（第5轮项1）：默认 16px 世界格 / 6px 导航格下，真实地形跳边跨 2-3 个导航格，失败封边必须完整保留并成功绕行。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.jump_edges import build_grid_terrain
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.jump_edges import build_grid_terrain
 
     world_h, world_w, world_cell_px, nav_res_px = 14, 18, 16, 6
     pano_h, pano_w = world_h * world_cell_px, world_w * world_cell_px  # 224 x 288

@@ -74,8 +74,8 @@ const LazyRecentlyClosedPanel = lazy(async () => {
   return { default: module.RecentlyClosedPanel };
 });
 
-const QUEUE_WIDTH_STORAGE_KEY = 'maapetit-queue-width-v2';
-const LOGS_HEIGHT_STORAGE_KEY = 'maapetit-logs-height-v2';
+const QUEUE_WIDTH_STORAGE_KEY = 'obsyc-queue-width-v2';
+const LOGS_HEIGHT_STORAGE_KEY = 'obsyc-logs-height-v2';
 const DEFAULT_QUEUE_WIDTH = 320;
 const MIN_QUEUE_WIDTH = 260;
 const MAX_QUEUE_WIDTH = 440;

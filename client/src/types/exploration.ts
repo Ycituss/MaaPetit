@@ -78,7 +78,7 @@ const allAgentFeatures = [
     key: 'AssistFlowerPairs',
     category: 'activity' as ExplorationCategory,
     label: '花卉杂交助手',
-    description: '同时开启物品名浮窗，按 Ctrl+D 在 MaaPetit 查看配对。先翻看背包花种，再看岛建植物。',
+    description: '同时开启物品名浮窗，按 Ctrl+D 在 Obsyc 查看配对。先翻看背包花种，再看岛建植物。',
     defaultValue: false,
   },
   {
@@ -141,7 +141,7 @@ export const agentExplorationFeatures = allAgentFeatures.filter(
     && (canLabelItems || (feature.key !== 'AssistItemLabels' && feature.key !== 'AssistFlowerPairs')),
 );
 
-// Desktop-only preference. Do not send a timer or a mute flag to the MaaFramework pipeline.
+// Desktop-only preference. Do not send a timer or a mute flag to the ObsycFramework pipeline.
 export const canRemindStarOrder = typeof window !== 'undefined' && isTauri() && isWindowsOS();
 // All clients round-trip the same preferences. Only Windows desktop exposes the timer.
 const allExplorationFeatures = [
@@ -193,7 +193,7 @@ export type ExplorationSettings = Record<ExplorationFeature, boolean> & {
   starOrderMuted?: boolean;
   starOrderOptions?: StarOrderOptions;
 };
-export const EXPLORATION_INSTANCE_ID = 'maapetit-exploration';
+export const EXPLORATION_INSTANCE_ID = 'obsyc-exploration';
 
 export function hasAgentExploration(settings: ExplorationSettings): boolean {
   return agentExplorationFeatures.some(({ key }) => settings[key]);

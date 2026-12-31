@@ -1,6 +1,6 @@
 """What becomes of the ingredients on record when something is seen, typed in or used, and what is known then.
 
-The host reads the same cases (``maapetit-account/src/backpack/ingredients.rs``). What only the host does, for a scan or for what the player
+The host reads the same cases (``obsyc-account/src/backpack/ingredients.rs``). What only the host does, for a scan or for what the player
 types in, is taken from the case and read here all the same: either side reads what the other one wrote."""
 
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from maapetit.agent.shared.inventory import Inventory, InventoryError
+from obsyc.agent.shared.inventory import Inventory, InventoryError
 
 STORIES = json.loads((Path(__file__).parent / "fixtures/cooking/inventory_events.json").read_text(encoding="utf-8"))
 

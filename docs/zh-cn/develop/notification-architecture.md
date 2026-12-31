@@ -30,7 +30,7 @@ Bot 指令 → 回复发起私聊的会话
 | 配肥完成 | 常驻辅助确认鼠标点击及关页后上报 `fertilizer.started`。宿主按截止时间检查 `AssistFertilizerReminder` 和自动通知授权 | `fertilizerReady` |
 | 渠道测试 | 用户指定一个可用目标。自动开关关闭时也可以测试，使用固定样例 | `test` |
 
-配肥计时由 `maapetit-app/src/fertilizer.rs` 在 `unattended` 中维护。宿主只接收常驻实例的开工事件，按点击时间替换旧记录，原子保存到 `config/fertilizer-timer.json`。桌面和 Web 订阅 `fertilizer-timer-changed` 后重新查询，按宿主时间和处理状态显示进度。到期先持久化已处理状态，再按授权投递。客户端在切换配肥提醒或自动通知时立即请求保存。宿主将两者同时启用的时间与开关原子写入配置，重启后也会跳过关闭期间到期的提醒。取消或替换会使待发送的旧提醒失效。
+配肥计时由 `obsyc-app/src/fertilizer.rs` 在 `unattended` 中维护。宿主只接收常驻实例的开工事件，按点击时间替换旧记录，原子保存到 `config/fertilizer-timer.json`。桌面和 Web 订阅 `fertilizer-timer-changed` 后重新查询，按宿主时间和处理状态显示进度。到期先持久化已处理状态，再按授权投递。客户端在切换配肥提醒或自动通知时立即请求保存。宿主将两者同时启用的时间与开关原子写入配置，重启后也会跳过关闭期间到期的提醒。取消或替换会使待发送的旧提醒失效。
 
 > [!NOTE]
 > `EXPLORATION_INSTANCE_ID` 对应的常驻辅助保留运行历史，跳过常规整轮报告、任务进度和渔获提醒。星订单由独立的桌面时钟触发，静音只影响本地提示音。
@@ -39,12 +39,12 @@ Bot 指令 → 回复发起私聊的会话
 
 以下两类入口保持独立。
 
-- 队列中的 `系统通知` 和 `Webhook` 由 `maapetit-maa/src/mxu_actions.rs` 在指定位置执行。前者调用 `notify_rust`，后者通过 `maapetit-notification` 复用目标地址 SSRF 校验并发送 GET 请求：仅允许公网 `http://` 或 `https://` 地址，DNS 校验后固定目标地址直连，不使用系统代理，不跟随重定向且不自动重试，拒绝本机、内网与云元数据地址，且仅在收到 `2xx` 响应时视为成功。两者沿用队列动作的结果语义。
-- 「设置 → 通知与互联 → 远程与外部接入」中的 Bot 指令由 `maapetit-app/src/bot/` 处理。查询优先读取 `botCommands`，兼容旧键 `qqCommands`，远程启停还要求 `botControl`。缺省均关闭。私聊回复只回到原会话。启用自动推送不会授予控制权限。
+- 队列中的 `系统通知` 和 `Webhook` 由 `obsyc-obsyc/src/mxu_actions.rs` 在指定位置执行。前者调用 `notify_rust`，后者通过 `obsyc-notification` 复用目标地址 SSRF 校验并发送 GET 请求：仅允许公网 `http://` 或 `https://` 地址，DNS 校验后固定目标地址直连，不使用系统代理，不跟随重定向且不自动重试，拒绝本机、内网与云元数据地址，且仅在收到 `2xx` 响应时视为成功。两者沿用队列动作的结果语义。
+- 「设置 → 通知与互联 → 远程与外部接入」中的 Bot 指令由 `obsyc-app/src/bot/` 处理。查询优先读取 `botCommands`，兼容旧键 `qqCommands`，远程启停还要求 `botControl`。缺省均关闭。私聊回复只回到原会话。启用自动推送不会授予控制权限。
 
 ## QQ BotKey 绑定
 
-`maapetit-app/src/qq_botkey/` 使用新输入的凭据单独换取令牌，与指令网关按 AppID 互斥。临时网关收到 READY 后开始计时，仅接受内容精确匹配配对码的 `C2C_MESSAGE_CREATE` 事件，提取 `author.user_openid` 后释放连接。配对期间无需打开指令查询。
+`obsyc-app/src/qq_botkey/` 使用新输入的凭据单独换取令牌，与指令网关按 AppID 互斥。临时网关收到 READY 后开始计时，仅接受内容精确匹配配对码的 `C2C_MESSAGE_CREATE` 事件，提取 `author.user_openid` 后释放连接。配对期间无需打开指令查询。
 
 `settings/notification/qqBotKey/` 在提交前核对渠道对象、唯一 ID、位置和凭据锁。取消、收起或切换方式后丢弃迟到的配对结果。配置保存队列将三项凭据一起写入待提交的 `qqBot` 渠道快照。主机确认保存后，界面和手动测试才切换到新接收人。凭据存储、自动投递修订号和指令授权沿用现有规则。
 
@@ -54,11 +54,11 @@ Bot 指令 → 回复发起私聊的会话
 
 以下 Rust 模块位于 `client/src-tauri/crates/`，前端模块位于 `client/src/`。以一次到期的进度报告为例，可以沿下列顺序跟踪。
 
-1. **确定任务。** `maapetit-app/src/runner.rs` 中的 `Runner::progress_due` 读取当前实例的运行状态和任务选项。`ProgressTimer` 用单调时钟比较截止时间。任务键、原生任务 ID、模式或周期改变时重新计时。跨过多个周期只处理一次。已有进度请求在途时跳过本次发送。
+1. **确定任务。** `obsyc-app/src/runner.rs` 中的 `Runner::progress_due` 读取当前实例的运行状态和任务选项。`ProgressTimer` 用单调时钟比较截止时间。任务键、原生任务 ID、模式或周期改变时重新计时。跨过多个周期只处理一次。已有进度请求在途时跳过本次发送。
 2. **固定接收方。** `automatic_targets.rs` 的 `Plan::capture` 记录总开关、适用的事件偏好及其修订号，保存合格渠道的身份和版本。没有接收方时不创建计划。进度使用任务自己的间隔选项，不受整轮完成开关控制。
-3. **读取本场数据。** `maapetit-app/src/delivery.rs` 的 `Summary::send_using` 在 `delivery_history::track` 内异步读取统计。`maapetit_account::fishing_report_stats` 按运行 ID、原生任务和模式核对场次。街市绕桥进度必须先取得原生任务 ID。`includeFishingStats` 关闭或统计证据不足时仍保留主报告，不把未知数量填成零。
-4. **复核后发送。** 统计返回后及每次消息提交前，`ProgressInterval` 都会复核实例、任务键、模式、间隔与修订号。`maapetit-maa/src/commands/run.rs` 中的 `TaskGroup::progress_guard` 核对本轮、停止信号、唯一运行项和当前队列映射。读取原生详情时一次核对状态和入口，读取前后都检查归属。已知映射冲突或缺失时跳过。只有海岸和鱼塘可在原生队列与映射均为空、仍有唯一运行项时沿用无统计的提醒。街市必须有原生任务 ID。
-5. **生成正文并收集回执。** `report.rs` 的 `RunReport::render_delivery` 根据当前语言、详略和统计偏好生成标题、正文及可选 QQ Markdown。`delivery::dispatch` 调用 `maapetit-notification` 并发投递。`track` 将结果写回原请求。
+3. **读取本场数据。** `obsyc-app/src/delivery.rs` 的 `Summary::send_using` 在 `delivery_history::track` 内异步读取统计。`obsyc_account::fishing_report_stats` 按运行 ID、原生任务和模式核对场次。街市绕桥进度必须先取得原生任务 ID。`includeFishingStats` 关闭或统计证据不足时仍保留主报告，不把未知数量填成零。
+4. **复核后发送。** 统计返回后及每次消息提交前，`ProgressInterval` 都会复核实例、任务键、模式、间隔与修订号。`obsyc-obsyc/src/commands/run.rs` 中的 `TaskGroup::progress_guard` 核对本轮、停止信号、唯一运行项和当前队列映射。读取原生详情时一次核对状态和入口，读取前后都检查归属。已知映射冲突或缺失时跳过。只有海岸和鱼塘可在原生队列与映射均为空、仍有唯一运行项时沿用无统计的提醒。街市必须有原生任务 ID。
+5. **生成正文并收集回执。** `report.rs` 的 `RunReport::render_delivery` 根据当前语言、详略和统计偏好生成标题、正文及可选 QQ Markdown。`delivery::dispatch` 调用 `obsyc-notification` 并发投递。`track` 将结果写回原请求。
 
 混合投递用同一组业务事实，分别记录每个目标的结果。以一个有五个接收方的计划为例，统计读取期间若更换 QQ 密钥并关闭桌面通知，两个旧目标都不得提交。未变更的自定义 Webhook、微信和 Server酱 Max 仍可分别受理。用原请求 ID 查询历史，逐个核对渠道、阶段和已受理段数。测试通知写入独立记录。
 
@@ -69,12 +69,12 @@ Bot 指令 → 回复发起私聊的会话
 `notifications/taskInterval.ts` 供任务编辑器和通知设置页读取同一份间隔选项。宿主的 `Runner::progress_due` 按实际运行状态计时。运行中取消队列勾选不会重置计时。对 `tree_chopping`，还须确认只有一个任务在运行，且原生 ID 对应本轮提交的砍树任务。
 
 - **计时。** `ProgressInterval` 为砍树和三类钓鱼分别保存间隔修订号。修改周期或关闭再开启提醒后从头计时，任务累计数量保留。发送前再次核对修订号、当前间隔及 `TaskGroup::tree_progress_guard`。若本轮已结束、映射已变或任务已停止，丢弃待发进度。
-- **计数。** Agent 的 `report_tree_count` 上报带原生任务 ID 的累计快照。`maapetit-maa/src/tree_count.rs` 只保留本次启动的最新快照，读取时按 ID 匹配。重复收到同一快照时不能累加。
+- **计数。** Agent 的 `report_tree_count` 上报带原生任务 ID 的累计快照。`obsyc-obsyc/src/tree_count.rs` 只保留本次启动的最新快照，读取时按 ID 匹配。重复收到同一快照时不能累加。
 - **展示。** `Summary::tree_progress` 报告连续计时，含任务运行中的等待时间。白线和低俯角倒走用 `points` 表示完成点位，盲砍用 `actions` 表示已执行动作的点位，地图选树用 `confirmed` 表示已确认的树木棵数。没有匹配的快照时省略数量。这些数值不能换算为木材收益。
 
 ### 整轮报告如何确定任务名称
 
-整轮结束时，`history::Run::finish` 固定执行结果。`Summary::final_run` 通过 `maapetit-maa/src/submitted.rs` 的 `SubmittedJobs` 查找提交时的任务顺序和内置名称。两档报告最多列出 5 项失败和 10 项成功，失败在前，余项显示数量。无法确认名称时只显示序号，不能从当前队列猜测。`final_fishing` 按本轮提交的钓鱼任务收集统计依据。
+整轮结束时，`history::Run::finish` 固定执行结果。`Summary::final_run` 通过 `obsyc-obsyc/src/submitted.rs` 的 `SubmittedJobs` 查找提交时的任务顺序和内置名称。两档报告最多列出 5 项失败和 10 项成功，失败在前，余项显示数量。无法确认名称时只显示序号，不能从当前队列猜测。`final_fishing` 按本轮提交的钓鱼任务收集统计依据。
 
 `Runner::report` 先保存运行记录，再决定是否发送整轮报告。`Skipped` 不生成报告。任务要求退出程序或运行入口已经关闭时，保存了运行记录也可能没有投递记录。
 
@@ -82,7 +82,7 @@ Bot 指令 → 回复发起私聊的会话
 
 | 接收方 | 捕获时保存什么 | 发送前检查什么 |
 | --- | --- | --- |
-| QQ、Telegram、Bark、Server酱 Max 和自定义 Webhook | `settings.externalNotification.configs` 中唯一的渠道 ID、类型和修订号。无 ID 的旧配置按原下标兼容，重复 ID 排除 | `maapetit-config/src/notification_revisions.rs` 比较开关和渠道版本。打开凭据后再次复核，锁定或已停用的目标退出本批 |
+| QQ、Telegram、Bark、Server酱 Max 和自定义 Webhook | `settings.externalNotification.configs` 中唯一的渠道 ID、类型和修订号。无 ID 的旧配置按原下标兼容，重复 ID 排除 | `obsyc-config/src/notification_revisions.rs` 比较开关和渠道版本。打开凭据后再次复核，锁定或已停用的目标退出本批 |
 | 微信 ClawBot | `weixin::automatic_recipient` 提供的活动绑定和自动接收授权代次 | `weixin::prepare` 校验当前绑定与授权。手动测试仍须匹配有效绑定。首次绑定和换绑默认关闭自动接收 |
 | Windows 当前桌面 | `desktop::automatic` 只为已开启且可用的当前桌面生成授权代次。偏好按 Windows 用户和数据目录保存 | `desktop::current` 复核原许可，显示前再检查授权与截止时间。关闭再开不会恢复旧请求，Web 与守护进程不能创建许可 |
 
@@ -97,12 +97,12 @@ Bot 指令 → 回复发起私聊的会话
 
 ## 各类提醒如何防止重复
 
-- **渔获特殊通知。** `src/maapetit/agent/client_events.py` 发送事件。`maapetit-app/src/delivery.rs` 的 `Catches` 按实例 ID 和事件 ID 保存最近 128 个组合。同名鱼可以来自不同收竿，鱼名不能作为去重键。特殊通知、间隔计时和本地动效彼此独立。 `components/RadiantCatchAurora.tsx` 读取 `delivery.radiantWhale` 选择本地样式。自动投递读取 `delivery.sendOnRadiantCatch`，不能用动效是否播放来判断送达。
-- **连续无渔获。** `maapetit-app/src/no_catch.rs` 的 `Episodes` 按原生任务和周期去重。确认收鱼后才开始新周期。外发前再次检查实例、任务选项和当前状态，停止条件优先。
+- **渔获特殊通知。** `src/obsyc/agent/client_events.py` 发送事件。`obsyc-app/src/delivery.rs` 的 `Catches` 按实例 ID 和事件 ID 保存最近 128 个组合。同名鱼可以来自不同收竿，鱼名不能作为去重键。特殊通知、间隔计时和本地动效彼此独立。 `components/RadiantCatchAurora.tsx` 读取 `delivery.radiantWhale` 选择本地样式。自动投递读取 `delivery.sendOnRadiantCatch`，不能用动效是否播放来判断送达。
+- **连续无渔获。** `obsyc-app/src/no_catch.rs` 的 `Episodes` 按原生任务和周期去重。确认收鱼后才开始新周期。外发前再次检查实例、任务选项和当前状态，停止条件优先。
 - **购物和菜价。** `flows/subscriptionChecks.ts` 替 `flows/shoppingReminders.ts` 和 `flows/priceAlerts.ts` 在查询前申请一次性计划。要发的内容先在本机记下已发，再发出去，结果回来以后再改。星订单也通过 `services/subscriptionNotification.ts` 申请和提交计划。`notifications/receipts.ts` 按渠道 ID 和类型匹配回执。任一渠道受理时整批为 `accepted`。否则只要有 `partial` 或 `unknown` 就返回 `unconfirmed`，防止同一提醒被自动重发。其余情况返回 `notAccepted`，由相应订阅逻辑决定后续检查。
-- **Telegram。** `maapetit-notification/src/telegram.rs` 只向固定的官方 API 发送纯文本。每段最多 4096 个 UTF-16 码元，每次提交前复核授权，沿用请求和批次截止时间。每段回执上限 64 KiB。全部受理后才报告成功。换令牌、聊天或话题会使旧计划失效。禁止重定向和自动重试。
-- **Bark。** `maapetit-notification/src/bark.rs` 只向固定官方地址 `https://api.day.app/push` 以 JSON POST 推送纯文本，将 `device_key` 放在请求体内。按 JSON 转义后的字节预算拆分长消息以避开 APNs 4096 字节上限，每段提交前复核授权并沿用请求和批次截止时间，每段回执上限 16 KiB。修改设备密钥、分组或级别会使旧计划失效。禁止重定向和自动重试。
-- **Server酱 Max。** `maapetit-notification/src/serverchan_max.rs` 按 UTF-8 预算拆分正文，每段提交前复核授权。每段须有 HTTP 200 和相同的十进制字符串 `pushid`、`message_id` 才能继续。后续拒绝或撤权保留先前受理的段数。丢失响应时保留未知状态，具体规则见[投递 IPC](notification-delivery-ipc.md)。
+- **Telegram。** `obsyc-notification/src/telegram.rs` 只向固定的官方 API 发送纯文本。每段最多 4096 个 UTF-16 码元，每次提交前复核授权，沿用请求和批次截止时间。每段回执上限 64 KiB。全部受理后才报告成功。换令牌、聊天或话题会使旧计划失效。禁止重定向和自动重试。
+- **Bark。** `obsyc-notification/src/bark.rs` 只向固定官方地址 `https://api.day.app/push` 以 JSON POST 推送纯文本，将 `device_key` 放在请求体内。按 JSON 转义后的字节预算拆分长消息以避开 APNs 4096 字节上限，每段提交前复核授权并沿用请求和批次截止时间，每段回执上限 16 KiB。修改设备密钥、分组或级别会使旧计划失效。禁止重定向和自动重试。
+- **Server酱 Max。** `obsyc-notification/src/serverchan_max.rs` 按 UTF-8 预算拆分正文，每段提交前复核授权。每段须有 HTTP 200 和相同的十进制字符串 `pushid`、`message_id` 才能继续。后续拒绝或撤权保留先前受理的段数。丢失响应时保留未知状态，具体规则见[投递 IPC](notification-delivery-ipc.md)。
 - **星订单。** `client/src-tauri/src/commands/overlay/star_order/mod.rs` 记录已处理的小时，跨整点后只在首分钟发出 `star-order-hour`。`hooks/app/useStarOrderReminder.ts` 在申请计划前后检查时间与开关。超过窗口不补发。该事件复用订阅投递接口，无需读取游戏画面。
 
 ## 新增事件或渠道
@@ -116,8 +116,8 @@ Bot 指令 → 回复发起私聊的会话
 ### 新增渠道
 
 1. 先确定接收方身份和撤销条件。普通配置核对 `notifications/channel.ts`、`NotificationConfig` 与 `valid_automatic_destination`。活动会话还需要在准备请求时验证授权版本。不要让未知类型落入 Webhook 分支。
-2. 凭据字段同时覆盖 `maapetit-config/src/config_secrets.rs`、`redact.rs` 和 `web.rs`。验证锁定时保留原密文，分享、备份、Web 查询、日志和历史不泄露密钥。界面展示配置状态，不依赖协议实现。
-3. 在 `maapetit-notification/src/executor.rs` 注册目标并共享批次截止时间。通过 `submission.rs` 逐段复核许可，协议模块负责编码、分段和平台受理判断，参见 `webhook.rs`、`maapetit-notification/src/qq.rs`、`weixin/delivery.rs`。同步更新 `ChannelKind`、`HistoryChannel`、错误码和单渠道测试权限。新渠道的受理结果会影响购物与菜价的整批判断。
+2. 凭据字段同时覆盖 `obsyc-config/src/config_secrets.rs`、`redact.rs` 和 `web.rs`。验证锁定时保留原密文，分享、备份、Web 查询、日志和历史不泄露密钥。界面展示配置状态，不依赖协议实现。
+3. 在 `obsyc-notification/src/executor.rs` 注册目标并共享批次截止时间。通过 `submission.rs` 逐段复核许可，协议模块负责编码、分段和平台受理判断，参见 `webhook.rs`、`obsyc-notification/src/qq.rs`、`weixin/delivery.rs`。同步更新 `ChannelKind`、`HistoryChannel`、错误码和单渠道测试权限。新渠道的受理结果会影响购物与菜价的整批判断。
 4. 在 `features/settings/NotificationSection.tsx` 核对自动接收列表、测试和历史。预览使用 `notifications/reportExamples.json` 和 `notifications/reportPreview.ts`。将可复用的格式和配置判断放在不依赖界面或全局状态的模块，避免 `notifications` 和 `utils` 互相导入。
 
 ## 冲突与回归验证
@@ -134,7 +134,7 @@ Bot 指令 → 回复发起私聊的会话
 在仓库根目录按改动范围运行以下检查。网络测试使用本机模拟端点。等待具体回执或任务状态，避免按固定秒数推测异步操作已经完成。
 
 ```bash
-cargo test --manifest-path client/src-tauri/Cargo.toml --locked -p maapetit-app -p maapetit-notification --lib
+cargo test --manifest-path client/src-tauri/Cargo.toml --locked -p obsyc-app -p obsyc-notification --lib
 pnpm --dir client test
 uv run --frozen pytest tests/test_docs_and_mcp.py -v
 ```

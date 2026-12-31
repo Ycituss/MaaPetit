@@ -1,6 +1,6 @@
 {
-  "MaaPetit_FlowerPlacement": {
+  "Obsyc_FlowerPlacement": {
     "action": "Custom",
-    "custom_action": "maapetit.flower_placement"
+    "custom_action": "obsyc.flower_placement"
   }
 }

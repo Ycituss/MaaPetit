@@ -4,7 +4,7 @@ import { savedText, saveText } from '@/records/device';
 export type AggregatorViewMode = 'card' | 'list';
 
 /** Kept as a plain word, not as JSON */
-const KEY = 'maapetit.aggregator.viewMode';
+const KEY = 'obsyc.aggregator.viewMode';
 
 export const savedViewMode = (): AggregatorViewMode => (savedText(KEY) === 'list' ? 'list' : 'card');
 

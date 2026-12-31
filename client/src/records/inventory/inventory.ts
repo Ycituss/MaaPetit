@@ -1,7 +1,7 @@
 /**
  * What an account has, and how sure that is: how to ask for it.
  *
- * The host decides what a scan, a typed number and a use make of the numbers (`maapetit-account/src/backpack/inventory.rs`) and tells
+ * The host decides what a scan, a typed number and a use make of the numbers (`obsyc-account/src/backpack/inventory.rs`) and tells
  * the result as `HostInventory`. The pages have it as `Inventory`, which does not show the numbers: a page that adds them up
  * itself takes what nobody saw for none, and says something else than the page beside it. They ask the functions here.
  *
@@ -100,7 +100,7 @@ export function starSlots(id: string): number {
   return material?.cookingTags?.length && material.sellPrices.length === 3 ? 3 : 1;
 }
 
-/** Something to cook with. The host goes by the same table (`is_ingredient` in `maapetit-account/src/materials.rs`) */
+/** Something to cook with. The host goes by the same table (`is_ingredient` in `obsyc-account/src/materials.rs`) */
 const isIngredient = (id: string): boolean => id in cookingItems || Boolean(getMaterialById(Number(id))?.cookingTags?.length);
 
 /** To type in that there is none of a thing */

@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from maapetit.agent import coastal_vision as cv
-from maapetit.agent.flick_calibration import (
+from obsyc.agent import coastal_vision as cv
+from obsyc.agent.flick_calibration import (
     FlickCalibration, FlickModel, FlickObservation, MotionContext, PondMotion, Sample, plan_z,
 )
-from maapetit.agent.game_view import GameViewport
+from obsyc.agent.game_view import GameViewport
 
 
 def learn(model, response, z=0.0, sign=1, axis=1, noise=0, success=True):
@@ -318,7 +318,7 @@ class CacheTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        local = patch("maapetit.agent.flick_calibration.app_root", return_value=Path(tmp.name))
+        local = patch("obsyc.agent.flick_calibration.app_root", return_value=Path(tmp.name))
         local.start()
         self.addCleanup(local.stop)
         self.rt = SimpleNamespace(frame_viewport=GameViewport((1920, 1200), 0, 1200), log=Mock(), stopped=False)
@@ -385,7 +385,7 @@ class CacheTests(unittest.TestCase):
         self.assertTrue(self.cache.save(model))
         original = self.cache.path.read_bytes()
         learn(model, 0.25, -0.1)
-        with patch("maapetit.agent.flick_calibration.os.replace", side_effect=PermissionError):
+        with patch("obsyc.agent.flick_calibration.os.replace", side_effect=PermissionError):
             self.assertFalse(self.cache.save(model))
         self.assertEqual(self.cache.path.read_bytes(), original)
         self.assertEqual(list(self.cache.path.parent.iterdir()), [self.cache.path])

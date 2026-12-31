@@ -15,7 +15,7 @@ const host = vi.hoisted(() => ({ config: {} as unknown, initTelemetry: vi.fn() }
 vi.mock('@/services/telemetryService', async (original) => ({ ...(await original<object>()), initTelemetry: host.initTelemetry }));
 vi.mock('@/services/interfaceLoader', () => ({
   autoLoadInterface: async () => ({
-    interface: { interface_version: 2, name: 'MaaPetit', version: '1.0.0', controller: [], resource: [], task: [], telemetry: { sentry: { dsn: 'https://example.com/1' } } },
+    interface: { interface_version: 2, name: 'Obsyc', version: '1.0.0', controller: [], resource: [], task: [], telemetry: { sentry: { dsn: 'https://example.com/1' } } },
     translations: {}, basePath: '.', dataPath: 'data',
   }),
 }));

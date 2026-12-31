@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
   stopInstanceTasks: vi.fn(async () => true),
 }));
 
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
     getAllStates: mocks.getAllStates,
     init: mocks.init,
     createInstance: mocks.createInstance,
@@ -89,7 +89,7 @@ import { EXPLORATION_INSTANCE_ID } from '../src/types/exploration';
 function makeInterface(): ProjectInterface {
   return {
     interface_version: 2,
-    name: 'MaaPetit',
+    name: 'Obsyc',
     version: '0.3.0-beta.4',
     controller: [
       {
@@ -112,21 +112,21 @@ function makeInterface(): ProjectInterface {
             name: 'Windowed16x9',
             label: '16:9 窗口',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
             },
           },
           {
             name: 'Fullscreen16x10',
             label: '16:10 全屏',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
             },
           },
           {
             name: 'Ultrawide',
             label: '21:9 超宽屏',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
             },
           },
         ],
@@ -140,14 +140,14 @@ function makeInterface(): ProjectInterface {
             name: 'Pause',
             label: '暂停',
             pipeline_override: {
-              MaaPetit_FocusLost: { custom_action_param: { mode: 'pause' } },
+              Obsyc_FocusLost: { custom_action_param: { mode: 'pause' } },
             },
           },
           {
             name: 'Return',
             label: '切回',
             pipeline_override: {
-              MaaPetit_FocusLost: { custom_action_param: { mode: 'return' } },
+              Obsyc_FocusLost: { custom_action_param: { mode: 'return' } },
             },
           },
         ],
@@ -160,14 +160,14 @@ function makeInterface(): ProjectInterface {
             name: 'Yes',
             label: '开',
             pipeline_override: {
-              MaaPetit_Exploration: { custom_action_param: { dialogue: true } },
+              Obsyc_Exploration: { custom_action_param: { dialogue: true } },
             },
           },
           {
             name: 'No',
             label: '关',
             pipeline_override: {
-              MaaPetit_Exploration: { custom_action_param: { dialogue: false } },
+              Obsyc_Exploration: { custom_action_param: { dialogue: false } },
             },
           },
         ],
@@ -192,7 +192,7 @@ describe('explorationService post-sync display profile handling', () => {
       instances: { [EXPLORATION_INSTANCE_ID]: { isRunning: true } },
     });
     mocks.init.mockImplementation(async () => {
-      useAppStore.getState().setMaaInitialized(true, '5.2.0');
+      useAppStore.getState().setObsycInitialized(true, '5.2.0');
       return '5.2.0';
     });
     mocks.createInstance.mockResolvedValue(undefined);
@@ -206,9 +206,9 @@ describe('explorationService post-sync display profile handling', () => {
 
     useAppStore.setState({
       backendOS: 'windows',
-      maaInitialized: false,
-      maaVersion: null,
-      basePath: 'C:/MaaPetit',
+      obsycInitialized: false,
+      obsycVersion: null,
+      basePath: 'C:/Obsyc',
       language: 'zh-CN',
       interfaceTranslations: {},
       tcpCompatMode: false,
@@ -270,10 +270,10 @@ describe('explorationService post-sync display profile handling', () => {
       ];
       const overrides = JSON.parse(tasks[0].pipeline_override) as Record<string, unknown>[];
       expect(overrides).toContainEqual({
-        MaaPetit_DisplayProfile: { custom_action_param: { profile: expectedProfile } },
+        Obsyc_DisplayProfile: { custom_action_param: { profile: expectedProfile } },
       });
       expect(tasks[0].pipeline_override).not.toContain('Windowed16x9');
-      expect(envs.PI_CLIENT_MAAFW_VERSION).toBe('v5.2.0');
+      expect(envs.PI_CLIENT_OBSYCFW_VERSION).toBe('v5.2.0');
 
       // The 1-second monitor watcher must match the post-sync signature and stay running without restarting.
       stopMonitor = monitorExploration();
@@ -299,7 +299,7 @@ describe('explorationService post-sync display profile handling', () => {
       Array<{ pipeline_override: string }>,
     ];
     expect(JSON.parse(tasks[0].pipeline_override)).toContainEqual({
-      MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+      Obsyc_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
     });
 
     stopMonitor = monitorExploration();
@@ -344,10 +344,10 @@ describe('explorationService post-sync display profile handling', () => {
     ];
     const secondOverrides = JSON.parse(secondTasks[0].pipeline_override) as Record<string, unknown>[];
     expect(secondOverrides).toContainEqual({
-      MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+      Obsyc_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
     });
     expect(secondOverrides).toContainEqual({
-      MaaPetit_FocusLost: { custom_action_param: { mode: 'return' } },
+      Obsyc_FocusLost: { custom_action_param: { mode: 'return' } },
     });
 
     // Next watcher pass stays stable with no additional restart.

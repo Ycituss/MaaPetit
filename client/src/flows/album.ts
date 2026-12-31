@@ -367,14 +367,14 @@ export async function retryAlbum(): Promise<void> {
 }
 
 const sync = createReportRun<AlbumSyncReport>({
-  instanceId: 'maapetit-album-sync',
+  instanceId: 'obsyc-album-sync',
   taskName: 'album_sync',
-  entry: 'MaaPetit_AlbumScanNext',
+  entry: 'Obsyc_AlbumScanNext',
   texts: 'album',
   store: useAlbum,
   read: readAlbumReport,
   readLast: readFinalReport,
-  lastKey: 'maapetit-album-session-v1',
+  lastKey: 'obsyc-album-session-v1',
   foundFor: (report) => {
     const { savesTo: account } = albumRights(report);
     return account === null ? null : { account };

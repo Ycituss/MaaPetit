@@ -18,7 +18,7 @@ vi.mock('@/utils/hostClient', async () => (await import('./stubs/marksHost')).wi
 
 useShoppingReminderChecks();
 const policy = caught.policy as Reminders;
-const KEY = 'maapetit.aggregator.itemSubscriptions';
+const KEY = 'obsyc.aggregator.itemSubscriptions';
 const NOW = Date.parse('2026-12-14T09:00:00+08:00');
 let saved = '[]';
 /** What the player does while the site is being asked */

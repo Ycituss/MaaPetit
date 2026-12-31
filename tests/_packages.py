@@ -9,7 +9,7 @@ from typing import Any
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENT = ROOT / "src" / "maapetit" / "agent"
+AGENT = ROOT / "src" / "obsyc" / "agent"
 FEATURES = tuple(sorted(path.parent.name for path in AGENT.glob("*/wiring")))  # a feature assembles its tasks there
 PACKAGES = ("layers", "shared", *FEATURES)
 
@@ -24,7 +24,7 @@ def modules(*layers: str) -> list[Path]:
 def registered_tasks() -> dict[str, Any]:
     """The tasks of the features, by the name of the action that starts each: what is registered, wherever that stands and
     whatever its functions are called."""
-    from maapetit.agent.registration import _ACTION_TYPES
+    from obsyc.agent.registration import _ACTION_TYPES
 
     for path in modules():
         importlib.import_module(".".join(path.relative_to(ROOT / "src").with_suffix("").parts).removesuffix(".__init__"))
@@ -37,7 +37,7 @@ NO_SETTING = "a setting that no task has"  # to see whether a task refuses what 
 def start(action: Any, params: Mapping[str, Any], ops: Any) -> tuple[Any, int]:
     """Run a registered task over a stand-in for L1, as its callback does, without the session around it. Returns what the task
     answers, and how many adapters it made."""
-    from maapetit.agent.layers.l1 import runtime_adapter
+    from obsyc.agent.layers.l1 import runtime_adapter
 
     with patch.object(runtime_adapter, "runtime_ops", return_value=ops) as adapter:
         answer = action.run.__wrapped__(action(), object(), SimpleNamespace(custom_action_param=params))

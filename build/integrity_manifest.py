@@ -3,15 +3,15 @@
 Stdlib-only by design so it runs cleanly inside all three platform packaging scripts.
 Implements full-package (Option B) manifest coverage:
 - Tier 1 (hashed on every Fast startup/pre-task check): core configs, tasks, options,
-  pipelines, platforms, `maapetit` package, shell launchers, `ai/mcp_server.py`, and
+  pipelines, platforms, `obsyc` package, shell launchers, `ai/mcp_server.py`, and
   Python startup/path hooks (`python*._pth`, top-level `site-packages/*.pth` / `*customize.py`).
 - Tier 2 (size-checked on Fast, full SHA-256 hashed on startup Stage 2, explicit recheck, and log export): every other
-  regular shipped file in the release root (including the full embedded `python/`, `maafw/`,
+  regular shipped file in the release root (including the full embedded `python/`, `obsycfw/`,
   `resource/`, `ai/`, `docs/`, `licenses/`, and root binaries/notices).
 - Blacklist: strictly separated into top-level runtime-mutable directories (`config`, `cache`,
   `logs`, `debug`, `debug_exports`, `assets`, `exports`, `screenshots`) and arbitrary-depth runtime artifacts
   (`__pycache__`, `.pdb`; bare `.pyc`/`.pyo` outside `__pycache__` stay tracked), so user/runtime data never triggers false positives
-  while subdirectories like `maapetit/config/` cannot hide injected files.
+  while subdirectories like `obsyc/config/` cannot hide injected files.
 """
 
 from __future__ import annotations
@@ -32,14 +32,14 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 HASH_ALG = "sha256"
-DOMAIN_PREFIX = b"maapetit-integrity-manifest-v1\n"
+DOMAIN_PREFIX = b"obsyc-integrity-manifest-v1\n"
 MANIFEST_FILENAME = "integrity-manifest.json"
 SIGNATURE_FILENAME = "integrity-manifest.sig"
 MAX_MANIFEST_BYTES = 16 * 1024 * 1024
 
 # Runtime-mutable directories at the release root (depth 0 ONLY).
-# Verified against storage/src/lib.rs, maapetit-update, maapetit-assets, photoAlbumService,
-# and build/installer/maapetit.nsi.
+# Verified against storage/src/lib.rs, obsyc-update, obsyc-assets, photoAlbumService,
+# and build/installer/obsyc.nsi.
 TOP_LEVEL_IGNORED_DIRS = frozenset({
     "config",
     "cache",
@@ -70,9 +70,9 @@ IGNORED_SUFFIXES = frozenset({".pdb"})
 ROOT_TIER1_FILES = (
     "interface.json",
     "runtime-manifest.json",
-    "maafw/integrity.json",
-    "MaaPetit.sh",
-    "maapetitd.sh",
+    "obsycfw/integrity.json",
+    "Obsyc.sh",
+    "obsycd.sh",
     "ai/mcp_server.py",
 )
 
@@ -226,17 +226,17 @@ def _validate_strict_manifest(
     missing_reasons: list[str] = []
     if "interface.json" not in tier1:
         missing_reasons.append("missing required Tier 1 file 'interface.json'")
-    maapetit_prefix = f"{site_packages}/maapetit/"
-    if not any(rel.startswith(maapetit_prefix) for rel in tier1):
-        missing_reasons.append(f"no files found under '{maapetit_prefix}'")
+    obsyc_prefix = f"{site_packages}/obsyc/"
+    if not any(rel.startswith(obsyc_prefix) for rel in tier1):
+        missing_reasons.append(f"no files found under '{obsyc_prefix}'")
     for req_dir in ("tasks/", "options/", "resource/pipeline/"):
         if not any(rel.startswith(req_dir) for rel in tier1):
             missing_reasons.append(f"no files found under '{req_dir}'")
-    if platform.startswith("windows") and "MaaPetit.exe" not in tier2:
-        missing_reasons.append("missing required Windows executable 'MaaPetit.exe' in tier2")
-    elif platform.startswith("linux") and "MaaPetit" not in tier2:
-        missing_reasons.append("missing required Linux executable 'MaaPetit' in tier2")
-    # Note: on macOS, Contents/MacOS/MaaPetit sits outside Contents/Resources/runtime
+    if platform.startswith("windows") and "Obsyc.exe" not in tier2:
+        missing_reasons.append("missing required Windows executable 'Obsyc.exe' in tier2")
+    elif platform.startswith("linux") and "Obsyc" not in tier2:
+        missing_reasons.append("missing required Linux executable 'Obsyc' in tier2")
+    # Note: on macOS, Contents/MacOS/Obsyc sits outside Contents/Resources/runtime
     # and is sealed by Apple bundle codesign + notarization instead of this manifest.
     if missing_reasons:
         raise ValueError(
@@ -281,14 +281,14 @@ def build_manifest(
 ) -> dict[str, Any]:
     root = root.resolve()
     site_packages = _detect_site_packages_dir(root, platform)
-    maapetit_pkg = f"{site_packages}/maapetit"
+    obsyc_pkg = f"{site_packages}/obsyc"
 
     tier1_dirs = (
         "tasks",
         "options",
         "resource/pipeline",
         "resource/platforms",
-        maapetit_pkg,
+        obsyc_pkg,
     )
 
     watched_dirs = [
@@ -297,7 +297,7 @@ def build_manifest(
         {"dir": "resource/pipeline", "extensions": ["json", "jsonc"], "recursive": True},
         {"dir": "resource/platforms", "extensions": ["json", "jsonc"], "recursive": True},
         {
-            "dir": maapetit_pkg,
+            "dir": obsyc_pkg,
             "extensions": ["py", "pyc", "pyo", "json", "pyd", "so", "dylib"],
             "recursive": True,
         },
@@ -310,7 +310,7 @@ def build_manifest(
         {
             "dir": "python",
             "extensions": ["py", "pyc", "pyo", "pyd", "so", "dylib", "pth", "_pth"],
-            "filenames": sorted(SITE_PACKAGES_HOOK_FILES | {"maapetit"}),
+            "filenames": sorted(SITE_PACKAGES_HOOK_FILES | {"obsyc"}),
             "recursive": False,
         },
         {
@@ -504,7 +504,7 @@ def sign_manifest_bytes(
             "Install OpenSSL 3 or set OPENSSL_BIN."
         )
 
-    with _temp_pem_key(key_pem, prefix="maapetit-sign-") as (tmp, key_path):
+    with _temp_pem_key(key_pem, prefix="obsyc-sign-") as (tmp, key_path):
         payload_path = tmp / "payload.bin"
         sig_path = tmp / "manifest.sig"
         payload_path.write_bytes(DOMAIN_PREFIX + manifest_bytes)
@@ -542,7 +542,7 @@ DEFAULT_INTEGRITY_RS = (
     / "client"
     / "src-tauri"
     / "crates"
-    / "maapetit-core"
+    / "obsyc-core"
     / "src"
     / "integrity.rs"
 )
@@ -592,7 +592,7 @@ def derive_ed25519_public_key(
             "OpenSSL 3.x is required to derive the Ed25519 public key. "
             "Install OpenSSL 3 or set OPENSSL_BIN."
         )
-    with _temp_pem_key(key_pem, prefix="maapetit-pub-") as (tmp, key_path):
+    with _temp_pem_key(key_pem, prefix="obsyc-pub-") as (tmp, key_path):
         pub_path = tmp / "pub.der"
         proc = subprocess.run(
             [binary, "pkey", "-in", str(key_path), "-pubout", "-outform", "DER", "-out", str(pub_path)],
@@ -714,7 +714,7 @@ def generate_and_sign(
     must_sign = (
         require_signature
         if require_signature is not None
-        else os.environ.get("MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE", "").strip().lower() in ("1", "true", "yes")
+        else os.environ.get("OBSYC_REQUIRE_INTEGRITY_SIGNATURE", "").strip().lower() in ("1", "true", "yes")
     )
     sig_path = root / SIGNATURE_FILENAME
     if key and key.strip():
@@ -740,7 +740,7 @@ def generate_and_sign(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate and sign MaaPetit integrity manifest")
+    parser = argparse.ArgumentParser(description="Generate and sign Obsyc integrity manifest")
     parser.add_argument("--root", type=Path, required=True, help="Release runtime root directory")
     parser.add_argument("--platform", required=True, help="Target platform (e.g. windows-x86_64)")
     parser.add_argument("--version", required=True, help="Project version")

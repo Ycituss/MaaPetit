@@ -16,19 +16,19 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.after_start import SAFE_CONTINUE_CLICK, CookingSkipController
-from maapetit.agent.cooking.vision import normalize_cook_max_quality
-from maapetit.agent.cooking.vision.slots import (
+from obsyc.agent.cooking.after_start import SAFE_CONTINUE_CLICK, CookingSkipController
+from obsyc.agent.cooking.vision import normalize_cook_max_quality
+from obsyc.agent.cooking.vision.slots import (
     SLOT_SWATCH_BLUE_BGR,
     SLOT_SWATCH_GOLD_BGR,
     SLOT_SWATCH_NORMAL_BGR,
     SLOT_SWATCH_PURPLE_BGR,
 )
-from maapetit.agent.cooking.stove.l3.cook import CookRules
-from maapetit.agent.cooking.stove.l3.cook_policy import slot_block_message
-from maapetit.agent.cooking.stove.l3.cook_round import _FeastPicture
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.stove.l3.cook import CookRules
+from obsyc.agent.cooking.stove.l3.cook_policy import slot_block_message
+from obsyc.agent.cooking.stove.l3.cook_round import _FeastPicture
+from obsyc.agent.layers.l1 import Observation
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
 from tests.cooking_stove_screens import (
     FakeStoveRuntime,
     StallScreens,
@@ -58,7 +58,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
         self.assertIsNotNone(self.vision.detect_reward(reward))
         rt = FakeStoveRuntime([menu, menu, menu, self._make_skip_screen(), reward, blocked, blocked])
         tick = iter(i / 2 for i in range(100))
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: next(tick)):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: next(tick)):
             result = cook_loop(rt, self.vision, max_rounds=2)
         self.assertEqual((result.rounds, result.stop_reason), (1, "purple_slot"))
         self.assertEqual(rt.clicks, [(1154, 668), (590, 660)])
@@ -137,7 +137,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
                 directory = Path(tmp) / "nested"
                 tick = iter(i / 5 for i in range(100))
                 mask_override = {} if mask_uid is None else {"miracle_feast_screenshot_mask_uid": mask_uid}
-                with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=tick):
+                with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=tick):
                     result = cook_loop(rt, self.vision, max_rounds=1,
                         miracle_feast_screenshot_dir=directory if enabled else None,
                         settle_sec=0.0, double_check_sec=0.0, poll_sec=0.0, **mask_override)
@@ -169,7 +169,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
                 runtime = FakeStoveRuntime([blank])
                 runtime.sleep = Mock()
                 look = self._showcase(runtime, Path(tmp))
-                with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=[0.0, 1.2, 2.0]):
+                with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=[0.0, 1.2, 2.0]):
                     self.assertTrue(look(blank))
                     self.assertEqual(look(self._make_feast() if title_comes else blank), title_comes)
                     self.assertFalse(look(blank))
@@ -207,7 +207,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
         picture = self._make_feast()
         runtime = FakeStoveRuntime([picture])
         look = self._showcase(runtime, Path("unused"))
-        with patch("maapetit.agent.diagnostics.save_image", side_effect=OSError("disk full")) as save:
+        with patch("obsyc.agent.diagnostics.save_image", side_effect=OSError("disk full")) as save:
             self.assertTrue(look(picture))
             self.assertFalse(look(picture))
         save.assert_called_once()
@@ -525,7 +525,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
             rt.clock += 0.25
             return rt.clock
 
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
             res = cook_loop(
                 rt,
                 self.vision,
@@ -660,7 +660,7 @@ class StoveReplayTest(StoveScreens, unittest.TestCase):
             return clock["t"]
 
         rt_dim = FakeStoveRuntime([f_purple, f_purple, f_purple, f_scrim])
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_tick):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_tick):
             res_dim = cook_loop(
                 rt_dim,
                 self.vision,
@@ -913,7 +913,7 @@ class StallReplayTest(StallScreens, unittest.TestCase):
             rt.clock += 1.0
             return rt.clock
 
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
             res = cook_loop(
                 rt,
                 self.vision_16x9,
@@ -945,7 +945,7 @@ class StallReplayTest(StallScreens, unittest.TestCase):
             rt.clock += 1.0
             return rt.clock
 
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_fake_monotonic):
             res = cook_loop(
                 rt,
                 self.vision_16x9,
@@ -980,7 +980,7 @@ class StallReplayTest(StallScreens, unittest.TestCase):
             rt_round.clock += 1.0
             return rt_round.clock
 
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_tick_round):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_tick_round):
             res_round = cook_loop(
                 rt_round,
                 self.vision_16x9,
@@ -1004,7 +1004,7 @@ class StallReplayTest(StallScreens, unittest.TestCase):
             rt_preflight.clock += 1.0
             return rt_preflight.clock
 
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=_tick_preflight):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=_tick_preflight):
             res_preflight = cook_loop(
                 rt_preflight,
                 self.vision_16x9,

@@ -30,10 +30,10 @@ afterEach(() => vi.unstubAllGlobals());
 it('saves debug images as the switch says after two quick clicks', async () => {
   const clicks = [true, false].map((enabled) => useAppStore.getState().setSaveDraw(enabled));
   await settled();
-  expect(whatWasAsked()).toEqual(['POST /maa/save-draw {"enabled":true}']);
+  expect(whatWasAsked()).toEqual(['POST /obsyc/save-draw {"enabled":true}']);
   await asked[0].answer(true);
   await settled();
-  expect(whatWasAsked().slice(1)).toEqual(['POST /maa/save-draw {"enabled":false}']);
+  expect(whatWasAsked().slice(1)).toEqual(['POST /obsyc/save-draw {"enabled":false}']);
   await asked[1].answer(true);
   await Promise.all(clicks);
 });
@@ -64,9 +64,9 @@ it('lists a backup made while the page was still looking which there are', async
   await asked[0].answer([]);
   await settled();
   expect(whatWasAsked().slice(1)).toEqual(['POST /config/backups']);
-  await asked[1].answer('mxu-MaaPetit.20261227-120000.json');
+  await asked[1].answer('mxu-Obsyc.20261227-120000.json');
   await settled();
-  await asked[2].answer(['mxu-MaaPetit.20261227-120000.json']);
+  await asked[2].answer(['mxu-Obsyc.20261227-120000.json']);
   await settled();
   expect(button('transfer.restore')).toBeDefined();
   await act(async () => root.unmount());

@@ -6,14 +6,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent.log_rotation import AgentLogRotator
+from obsyc.agent.log_rotation import AgentLogRotator
 
 
 class TestAgentLogRotation(unittest.TestCase):
     def test_skips_when_under_threshold_and_respects_check_interval(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
-            active = log_dir / "maafw.log"
+            active = log_dir / "obsycfw.log"
             active.write_bytes(b"x" * 100)
 
             calls: list[str] = []
@@ -41,16 +41,16 @@ class TestAgentLogRotation(unittest.TestCase):
             self.assertTrue(Path(calls[0]).name == ".rotate_staging")
             self.assertEqual(Path(calls[1]), log_dir)
 
-    def test_rotates_oversized_log_and_rescues_non_maafw_entries(self) -> None:
+    def test_rotates_oversized_log_and_rescues_non_obsycfw_entries(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
-            active = log_dir / "maafw.log"
+            active = log_dir / "obsycfw.log"
             active.write_bytes(b"a" * 2048)
 
             def fake_set_log_dir(target: str) -> None:
                 target_dir = Path(target)
                 target_dir.mkdir(parents=True, exist_ok=True)
-                (target_dir / "maafw.log").write_bytes(b"fresh")
+                (target_dir / "obsycfw.log").write_bytes(b"fresh")
                 if target_dir.name == ".rotate_staging":
                     err_dir = target_dir / "on_error"
                     err_dir.mkdir(parents=True, exist_ok=True)
@@ -65,8 +65,8 @@ class TestAgentLogRotation(unittest.TestCase):
             )
 
             self.assertTrue(rotator.maybe_rotate())
-            self.assertEqual((log_dir / "maafw.log").read_bytes(), b"fresh")
-            backup = log_dir / "maafw.bak.2026.12.12-01.02.03.456.log"
+            self.assertEqual((log_dir / "obsycfw.log").read_bytes(), b"fresh")
+            backup = log_dir / "obsycfw.bak.2026.12.12-01.02.03.456.log"
             self.assertTrue(backup.is_file())
             self.assertEqual(backup.stat().st_size, 2048)
             self.assertFalse((log_dir / ".rotate_staging").exists())
@@ -75,7 +75,7 @@ class TestAgentLogRotation(unittest.TestCase):
     def test_aborts_when_initial_set_log_dir_raises_or_returns_false(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
-            active = log_dir / "maafw.log"
+            active = log_dir / "obsycfw.log"
             active.write_bytes(b"b" * 2048)
 
             def raising_set_log_dir(_target: str) -> None:
@@ -111,7 +111,7 @@ class TestAgentLogRotation(unittest.TestCase):
     def test_restores_log_dir_if_rename_fails_without_raising(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
-            active = log_dir / "maafw.log"
+            active = log_dir / "obsycfw.log"
             active.write_bytes(b"b" * 2048)
             calls: list[str] = []
 
@@ -135,7 +135,7 @@ class TestAgentLogRotation(unittest.TestCase):
     def test_preserves_staging_dir_if_restore_returns_false(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             log_dir = Path(tmp)
-            active = log_dir / "maafw.log"
+            active = log_dir / "obsycfw.log"
             active.write_bytes(b"c" * 2048)
             calls: list[str] = []
 

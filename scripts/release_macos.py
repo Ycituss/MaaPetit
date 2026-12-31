@@ -32,7 +32,7 @@ def read_lock():
     lock = release.read_json(LOCK)
     if lock["platform"] != "macos-aarch64" or lock["schema_version"] != 1:
         raise ValueError("Unsupported macOS runtime lock")
-    for artifact in (lock["python"], lock["maafw"], *lock["wheels"]):
+    for artifact in (lock["python"], lock["obsycfw"], *lock["wheels"]):
         if len(artifact["sha256"]) != 64 or any(c not in "0123456789abcdef" for c in artifact["sha256"]):
             raise ValueError(f"Invalid SHA-256: {artifact['name']}")
     expected = {f"{wheel['package']}=={wheel['version']}" for wheel in lock["wheels"]}
@@ -63,7 +63,7 @@ def sign(path, identity="-", *, executable=False, self_signed=False):
 def patch_opencv(path):
     """Namespace the pinned wheel's Objective-C capture class, preserving offsets.
 
-    MaaFramework and cv2 both register CaptureDelegate. The class name and its
+    ObsycFramework and cv2 both register CaptureDelegate. The class name and its
     symbol spellings have equal byte lengths after replacement; no instructions
     or Mach-O layout change. The original wheel stays hash-verified in cache.
     """
@@ -111,20 +111,20 @@ def prepare(output):
         archive.extractall(output, filter="data")
     site = output/"python/lib/python3.12/site-packages"
     site.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(release.download(lock["maafw"])) as archive:
+    with zipfile.ZipFile(release.download(lock["obsycfw"])) as archive:
         for member in archive.infolist():
             name = member.filename
             if name.startswith("bin/") and name.endswith(".dylib"):
-                release.extract_member(archive, member, output/"maafw", name[4:])
-            elif name.startswith("share/MaaAgentBinary/") and not member.is_dir():
-                release.extract_member(archive, member, output/"maafw/MaaAgentBinary", name[len("share/MaaAgentBinary/"):])
+                release.extract_member(archive, member, output/"obsycfw", name[4:])
+            elif name.startswith("share/ObsycAgentBinary/") and not member.is_dir():
+                release.extract_member(archive, member, output/"obsycfw/ObsycAgentBinary", name[len("share/ObsycAgentBinary/"):])
             elif name == "LICENSE.md":
-                release.extract_member(archive, member, output/"licenses", "MaaFramework-LGPL-3.0.md")
+                release.extract_member(archive, member, output/"licenses", "ObsycFramework-LGPL-3.0.md")
     for wheel in lock["wheels"]:
         with zipfile.ZipFile(release.download(wheel)) as archive:
             for member in archive.infolist():
                 name = member.filename
-                if name.startswith("maa/bin/"):
+                if name.startswith("obsyc/bin/"):
                     continue  # one authoritative SDK shared by Python and Rust
                 parts = name.split("/")
                 if parts[0].endswith(".data"):
@@ -132,7 +132,7 @@ def prepare(output):
                         raise ValueError(f"Unsupported wheel data path: {name}")
                     name = "/".join(parts[2:])
                 release.extract_member(archive, member, site, name)
-    shutil.copytree(ROOT/"src/maapetit", site/"maapetit", ignore=release.runtime_ignored)
+    shutil.copytree(ROOT/"src/obsyc", site/"obsyc", ignore=release.runtime_ignored)
     for name in release.RUNTIME_DIRS:
         shutil.copytree(ROOT/name, output/name, ignore=release.runtime_ignored)
     release.write_cooking_names(output)
@@ -159,9 +159,9 @@ def prepare(output):
 
 def integrity(runtime):
     files = {p.name: {"size": p.stat().st_size, "sha256": release.sha256(p)}
-             for p in sorted((runtime/"maafw").glob("*.dylib"))}
-    (runtime/"maafw/integrity.json").write_text(json.dumps({
-        "schema_version": 1, "maafw_version": read_lock()["maafw_version"], "files": files}, indent=2)+"\n")
+             for p in sorted((runtime/"obsycfw").glob("*.dylib"))}
+    (runtime/"obsycfw/integrity.json").write_text(json.dumps({
+        "schema_version": 1, "obsycfw_version": read_lock()["obsycfw_version"], "files": files}, indent=2)+"\n")
 
 
 def verify_runtime(runtime):
@@ -171,28 +171,28 @@ def verify_runtime(runtime):
     checks = ["""
 import importlib.metadata, json, os, platform, sys
 import cv2, numpy, scipy, strenum, Quartz, AppKit, ApplicationServices
-from maa.library import Library
-from maa.resource import Resource
-from maa.tasker import Tasker
+from obsyc.library import Library
+from obsyc.resource import Resource
+from obsyc.tasker import Tasker
 expected = json.loads(sys.argv[1])
 assert platform.machine() == 'arm64'
 assert '.'.join(map(str, sys.version_info[:3])) == expected['python_version']
 for wheel in expected['wheels']:
     assert importlib.metadata.version(wheel['package']).lstrip('v') == wheel['version'], wheel['package']
-assert Library.version().lstrip('v') == expected['maafw_version']
-Tasker.set_log_dir(os.path.join(os.environ['MAAPETIT_DATA_DIR'], 'debug'))
+assert Library.version().lstrip('v') == expected['obsycfw_version']
+Tasker.set_log_dir(os.path.join(os.environ['OBSYC_DATA_DIR'], 'debug'))
 resource = Resource()
 resource.use_cpu()
 assert resource.post_bundle('resource').wait().succeeded
 assert resource.post_bundle('resource/platforms/macos').wait().succeeded
 print('Native SDK, OCR resources and pinned dependencies verified.')
 """, """
-import maapetit.agent.main, maapetit.mcp
+import obsyc.agent.main, obsyc.mcp
 print('Native Agent registrations verified; no game operations submitted.')
 """, """
 from pathlib import Path
 import numpy as np
-from maapetit.agent.ort_ctypes import create_ort_session
+from obsyc.agent.ort_ctypes import create_ort_session
 session = create_ort_session(Path('resource/model/fish/fish_det.onnx').read_bytes())
 assert session is not None
 result = session.run(np.zeros((1,3,384,640), dtype=np.float32))
@@ -200,8 +200,8 @@ assert result.shape == (1,6,5040), result.shape
 session.close()
 print('Bundled ONNX Runtime CPU inference verified.')
 """]
-    with tempfile.TemporaryDirectory(prefix="maapetit-runtime-check-") as data:
-        env = dict(os.environ, MAAFW_BINARY_PATH=str(runtime/"maafw"), MAAPETIT_DATA_DIR=data,
+    with tempfile.TemporaryDirectory(prefix="obsyc-runtime-check-") as data:
+        env = dict(os.environ, OBSYCFW_BINARY_PATH=str(runtime/"obsycfw"), OBSYC_DATA_DIR=data,
                    PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
         for code in checks:
             result = subprocess.run([str(python), "-B", "-c", code, json.dumps(lock)],
@@ -237,36 +237,36 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
         raise ValueError("Build the native release client before packaging")
     verify_runtime(runtime)
     output = release.build_output(output)
-    app = output/"MaaPetit.app"
+    app = output/"Obsyc.app"
     resources = app/"Contents/Resources"
     resources.mkdir(parents=True)
     shutil.copytree(runtime, resources/"runtime", symlinks=True, ignore=release.runtime_ignored)
     (app/"Contents/MacOS").mkdir()
-    shutil.copy2(executable, app/"Contents/MacOS/MaaPetit")
+    shutil.copy2(executable, app/"Contents/MacOS/Obsyc")
     config = release.read_json(ROOT/"client/src-tauri/tauri.conf.json")
     bundle_version = release.expected_client_version(ROOT).split("-")[0]
-    info = {"CFBundleName": "MaaPetit", "CFBundleDisplayName": "MaaPetit",
-            "CFBundleIdentifier": config["identifier"], "CFBundleExecutable": "MaaPetit",
+    info = {"CFBundleName": "Obsyc", "CFBundleDisplayName": "Obsyc",
+            "CFBundleIdentifier": config["identifier"], "CFBundleExecutable": "Obsyc",
             "CFBundlePackageType": "APPL", "CFBundleShortVersionString": bundle_version,
-            "CFBundleVersion": bundle_version, "CFBundleIconFile": "MaaPetit.icns",
+            "CFBundleVersion": bundle_version, "CFBundleIconFile": "Obsyc.icns",
             "LSMinimumSystemVersion": "14.0", "NSHighResolutionCapable": True,
             "NSPrincipalClass": "NSApplication", "NSSupportsAutomaticGraphicsSwitching": True}
     info.update(plistlib.loads((ROOT/"client/src-tauri/Info.macos.plist").read_bytes()))
     (app/"Contents/Info.plist").write_bytes(plistlib.dumps(info))
-    iconset = output/"MaaPetit.iconset"
+    iconset = output/"Obsyc.iconset"
     iconset.mkdir()
     icon = ROOT/"client/src-tauri/icons/icon.png"
     for size in (16, 32, 128, 256, 512):
         for scale in (1, 2):
             name = f"icon_{size}x{size}{'@2x' if scale == 2 else ''}.png"
             subprocess.run(["sips", "-z", str(size*scale), str(size*scale), str(icon), "--out", str(iconset/name)], check=True, capture_output=True)
-    subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(resources/"MaaPetit.icns")], check=True)
+    subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(resources/"Obsyc.icns")], check=True)
     shutil.rmtree(iconset)
     release.collect_dependency_licenses(resources/"runtime")
     # Sign libraries and Python before sealing the outer bundle. No --deep signing.
     for path in sorted(app.rglob("*"), key=lambda p: len(p.parts), reverse=True):
         if is_macho(path):
-            sign(path, identity, executable=path.name in {"MaaPetit", "python3.12"}, self_signed=self_signed)
+            sign(path, identity, executable=path.name in {"Obsyc", "python3.12"}, self_signed=self_signed)
     installed = resources/"runtime"
     update_records(installed/"python/lib/python3.12/site-packages")
     manifest_path = installed/"runtime-manifest.json"
@@ -275,7 +275,7 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
         patch["sha256"] = release.sha256(installed/patch["file"])
     manifest_path.write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
     integrity(resources/"runtime")
-    # Contents/MacOS/MaaPetit sits outside Contents/Resources/runtime and is sealed
+    # Contents/MacOS/Obsyc sits outside Contents/Resources/runtime and is sealed
     # by Apple bundle codesign + notarization right after manifest signing.
     _build_dir = str(ROOT / "build")
     if _build_dir not in sys.path:
@@ -292,7 +292,7 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
     verify_runtime(resources/"runtime")
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     version = release.read_json(ROOT/"interface.json")["version"]
-    stem = f"MaaPetit-v{version}-macos-aarch64"
+    stem = f"Obsyc-v{version}-macos-aarch64"
     archive = output/(stem+".zip")
     subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(app), str(archive)], check=True)
     if notary_profile:
@@ -307,7 +307,7 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
     shutil.copytree(app, dmg_source/app.name, symlinks=True)
     (dmg_source/"Applications").symlink_to("/Applications")
     dmg = output/(stem+".dmg")
-    subprocess.run(["hdiutil", "create", "-volname", "MaaPetit", "-srcfolder", str(dmg_source), "-format", "UDZO", str(dmg)], check=True)
+    subprocess.run(["hdiutil", "create", "-volname", "Obsyc", "-srcfolder", str(dmg_source), "-format", "UDZO", str(dmg)], check=True)
     if identity != "-":
         sign(dmg, identity, self_signed=self_signed)
     if notary_profile:
@@ -333,12 +333,12 @@ def main():
     pack.add_argument("--runtime", type=Path, default=ROOT/".build/macos/runtime")
     pack.add_argument("--executable", type=Path, default=ROOT/"client/src-tauri/target/release/mxu")
     pack.add_argument("--output", type=Path, default=ROOT/"artifacts/macos")
-    pack.add_argument("--identity", default=os.environ.get("MAAPETIT_SIGNING_IDENTITY") or "-")
-    pack.add_argument("--notary-profile", default=os.environ.get("MAAPETIT_NOTARY_PROFILE"))
+    pack.add_argument("--identity", default=os.environ.get("OBSYC_SIGNING_IDENTITY") or "-")
+    pack.add_argument("--notary-profile", default=os.environ.get("OBSYC_NOTARY_PROFILE"))
     pack.add_argument(
         "--self-signed",
         action="store_true",
-        default=os.environ.get("MAAPETIT_SIGNING_SELF_SIGNED", "").strip().lower() in {"1", "true", "yes"},
+        default=os.environ.get("OBSYC_SIGNING_SELF_SIGNED", "").strip().lower() in {"1", "true", "yes"},
         help="Sign with a fixed self-signed certificate (omits --timestamp and hardened runtime flags).",
     )
     args = parser.parse_args()

@@ -1,4 +1,4 @@
-# MaaPetit 用户手册（兼容索引）
+# Obsyc 用户手册（兼容索引）
 
 **简体中文** · [English](manual.en.md) · [文档中心](zh-cn/README.md) · [返回首页](../README.md)
 

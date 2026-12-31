@@ -10,15 +10,15 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from maapetit.agent import registration as reg_mod
-from maapetit.agent.action import daily_tasks
-from maapetit.agent.daily import modules as daily_modules
-from maapetit.agent.daily import t1_modules
-from maapetit.agent.daily.catalog import ModuleResult
-from maapetit.agent.daily.runtime import OCRHit, Runtime
-from maapetit.agent.daily.ui import GameUI, ensure_main_hud_on_exit
-from maapetit.agent.navigation.models import GameWindowClosed, NavigationError
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent import registration as reg_mod
+from obsyc.agent.action import daily_tasks
+from obsyc.agent.daily import modules as daily_modules
+from obsyc.agent.daily import t1_modules
+from obsyc.agent.daily.catalog import ModuleResult
+from obsyc.agent.daily.runtime import OCRHit, Runtime
+from obsyc.agent.daily.ui import GameUI, ensure_main_hud_on_exit
+from obsyc.agent.navigation.models import GameWindowClosed, NavigationError
+from obsyc.agent.task_control import TaskStopped
 
 
 class _FakeTasker:
@@ -43,7 +43,7 @@ def _make_context(*, stopping: bool = False) -> SimpleNamespace:
     )
 
 
-def _make_argv(params: dict[str, object], node_name: str = "MaaPetit_DailyRoutine") -> SimpleNamespace:
+def _make_argv(params: dict[str, object], node_name: str = "Obsyc_DailyRoutine") -> SimpleNamespace:
     return SimpleNamespace(
         custom_action_param=json.dumps(params, ensure_ascii=False),
         node_name=node_name,
@@ -156,7 +156,7 @@ class TestDailyRoutineStopHandling(unittest.TestCase):
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
             patch.object(reg_mod.traceback, "print_exc"),
-            patch("maapetit.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("obsyc.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyRoutineAction().run(cast(Any, context), cast(Any, argv))
 
@@ -414,7 +414,7 @@ class TestDailyRoutineStopHandling(unittest.TestCase):
 
         registry = {"crop_market": ("今日菜市查价/出货", mod_early_done)}
         context = _make_context()
-        argv = _make_argv({"module": "crop_market"}, node_name="MaaPetit_CropMarket")
+        argv = _make_argv({"module": "crop_market"}, node_name="Obsyc_CropMarket")
         with (
             patch.object(daily_tasks, "Executors", return_value=runtime),
             patch.object(daily_tasks, "MODULE_REGISTRY", registry),
@@ -422,7 +422,7 @@ class TestDailyRoutineStopHandling(unittest.TestCase):
             patch.object(daily_tasks, "server_day_key", return_value="2026-12-21"),
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
-            patch("maapetit.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("obsyc.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyModuleAction().run(cast(Any, context), cast(Any, argv))
 
@@ -725,7 +725,7 @@ class TestDailyModulesStopBehavior(unittest.TestCase):
             patch.object(daily_tasks, "server_day_key", return_value="2026-12-21"),
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
-            patch("maapetit.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("obsyc.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyRoutineAction().run(cast(Any, context), cast(Any, argv))
 

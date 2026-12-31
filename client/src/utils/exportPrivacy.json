@@ -1,6 +1,6 @@
 {
   "fields": {
-    "[REDACTED]": "(?:[a-z0-9_]*(?:token|secret|password|passwd|credentials?|api[_-]?key|private[_-]?key|star[_-]?code)|pwd|chat[_-]?id|message[_-]?thread[_-]?id|send[_-]?key|device[_-]?key|session(?:[._-]?(?:id|key))?|maapetit_session|github[_-]?pat(?:encrypted|last4)?|cdk(?:encrypted|last4)?|authorization|(?:set-)?cookie|webhook(?:url)?|encryptedvalues|secretref|bearer|(?:目标)?星[空旅]码)",
+    "[REDACTED]": "(?:[a-z0-9_]*(?:token|secret|password|passwd|credentials?|api[_-]?key|private[_-]?key|star[_-]?code)|pwd|chat[_-]?id|message[_-]?thread[_-]?id|send[_-]?key|device[_-]?key|session(?:[._-]?(?:id|key))?|obsyc_session|github[_-]?pat(?:encrypted|last4)?|cdk(?:encrypted|last4)?|authorization|(?:set-)?cookie|webhook(?:url)?|encryptedvalues|secretref|bearer|(?:目标)?星[空旅]码)",
     "[UID]": "(?:(?:current[._-]?|player[._-]?|user[._-]?|author[._-]?|publish[._-]?author[._-]?|game[._-]?)?uid|account[._-]?(?:key|id)|玩家(?:编号|ID))",
     "[MACHINE_ID]": "(?:(?:匿名)?(?:机器|设备)\\s*(?:ID|标识)|(?:machine|device)[._ -]?(?:id|uid)|sentry[. _-]*user[. _-]*id)",
     "[NETWORK]": "(?:server(?:[._-]?(?:addr|address|host|port))?|host(?:name)?|port|ip(?:[._-]?addr(?:ess)?)?|address|endpoint|bind|(?:remote|local)[._-]?addr|dns server|(?:system|http|https|socks)?proxy(?:url|scheme|server|port|enabled)?|代理(?:地址|端口)?|端口)",
@@ -24,7 +24,7 @@
       "[REDACTED]"
     ],
     [
-      "(^|[^a-z0-9_])(?:[a-z0-9_]*(?:token|secret|password|passwd|credentials?|api[_-]?key|private[_-]?key|star[_-]?code)|pwd|chat[_-]?id|message[_-]?thread[_-]?id|send[_-]?key|device[_-]?key|session(?:[._-]?(?:id|key))?|maapetit_session|github[_-]?pat(?:encrypted|last4)?|cdk(?:encrypted|last4)?|authorization|(?:set-)?cookie|webhook(?:url)?|encryptedvalues|secretref|bearer)[\"']?\\s*[:=：]\\s*(?:\"(?:\\\\.|[^\"\\\\])*(?:\"|$)|'[^']*(?:'|$)|[^\\s,;，；\"']+)",
+      "(^|[^a-z0-9_])(?:[a-z0-9_]*(?:token|secret|password|passwd|credentials?|api[_-]?key|private[_-]?key|star[_-]?code)|pwd|chat[_-]?id|message[_-]?thread[_-]?id|send[_-]?key|device[_-]?key|session(?:[._-]?(?:id|key))?|obsyc_session|github[_-]?pat(?:encrypted|last4)?|cdk(?:encrypted|last4)?|authorization|(?:set-)?cookie|webhook(?:url)?|encryptedvalues|secretref|bearer)[\"']?\\s*[:=：]\\s*(?:\"(?:\\\\.|[^\"\\\\])*(?:\"|$)|'[^']*(?:'|$)|[^\\s,;，；\"']+)",
       "$1[REDACTED]"
     ],
     [

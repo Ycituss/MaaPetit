@@ -31,9 +31,9 @@ export const useCraftRun = create<CraftRun>(() => ({ busy: false, stopping: fals
 const { begin, take, finish } = useCraftQueueStore.getState();
 
 const run = createChecklistRun<CraftReport, readonly CraftEntry[]>({
-  instanceId: 'maapetit-craft-queue',
+  instanceId: 'obsyc-craft-queue',
   taskName: 'craft_queue',
-  entry: 'MaaPetit_CraftQueue',
+  entry: 'Obsyc_CraftQueue',
   texts: 'craftQueue',
   store: useCraftRun,
   clear: () => useCraftRun.setState(NOTHING),

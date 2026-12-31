@@ -5,7 +5,7 @@ import { checkTransport } from './credentialTransport';
 /**
  * 按地址向主机端要数据、让它做事，桌面端和浏览器写法一样。
  *
- * 浏览器走 axum HTTP 服务器 API；桌面端在同一个进程里问同一个地址（`api` 命令，见 maapetit-web 的 `inside.rs`）。
+ * 浏览器走 axum HTTP 服务器 API；桌面端在同一个进程里问同一个地址（`api` 命令，见 obsyc-web 的 `inside.rs`）。
  * 只给浏览器的地址（`protected_routes!` 里 `for WebState` 的）桌面端问不到，那些事桌面端另有命令，见 `hostClient`。
  *
  * 浏览器默认走 Vite proxy（`/api`），调用 setBackendPort 后切换为直连后端。

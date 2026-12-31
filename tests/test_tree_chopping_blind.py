@@ -2,8 +2,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from maapetit.agent.action import tree_chopping as tc
-from maapetit.agent.action.tree_chopping_blind import BlindLayout, Step, run_blind_tree_route
+from obsyc.agent.action import tree_chopping as tc
+from obsyc.agent.action.tree_chopping_blind import BlindLayout, Step, run_blind_tree_route
 
 
 @pytest.mark.parametrize('side,sign', [('right', 1), ('left', -1)])
@@ -73,14 +73,14 @@ def test_blind_chop_and_stop(auto_pickup):
     with patch.object(tc, 'ensure_axe_equipped', return_value=True), patch.object(tc, '_ensure_walk_mode'), \
             patch.object(tc, '_hold_binding_timed') as pulse, patch.object(tc, '_has_vitality_exhausted_toast', return_value=False), \
             patch.object(tc, '_execute_chop_and_pickup', side_effect=[('ok', 0, 'east'), ('no_stamina', 0, 'west')]) as chop:
-        from maapetit.agent.client_events import tree_task, report_tree_count
+        from obsyc.agent.client_events import tree_task, report_tree_count
         import json
-        with patch("maapetit.agent.client_events._write_event_line") as emit:
+        with patch("obsyc.agent.client_events._write_event_line") as emit:
             with tree_task(42):
                 assert run_blind_tree_route(rt, BlindLayout(rows=1, columns=3, chop_hold_s=3.2, auto_pickup=auto_pickup))
             report_tree_count(99)
             emit.assert_called_once()
-            prefix = "__MAAPETIT_TREE_COUNT_V1__"
+            prefix = "__OBSYC_TREE_COUNT_V1__"
             assert emit.call_args.args[0].startswith(prefix)
             assert json.loads(emit.call_args.args[0][len(prefix):]) == {"task": 42, "unit": "actions", "count": 1}
         assert [c.kwargs['forced_tree_dir'] for c in chop.call_args_list] == ['east', 'west']
@@ -181,7 +181,7 @@ def test_blind_waits_after_facing_before_swing():
 @pytest.mark.parametrize('dy', [-118, 0, 142])
 def test_measure_translation_excludes_player(dy):
     import numpy as np
-    from maapetit.agent.action.tree_chopping_blind import _background_shift
+    from obsyc.agent.action.tree_chopping_blind import _background_shift
 
     frame = np.random.default_rng(42).integers(0, 256, (720, 1280, 3), dtype=np.uint8)
     moved = np.roll(frame, dy, axis=0)
@@ -286,7 +286,7 @@ def test_blind_task_defaults_match_runtime():
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / 'tasks/TreeChopping.json').read_bytes())
     options = config['option']
-    node = json.loads((root / 'resource/pipeline/common.json').read_bytes())['MaaPetit_TreeChopping']
+    node = json.loads((root / 'resource/pipeline/common.json').read_bytes())['Obsyc_TreeChopping']
     params = node['custom_action_param'].copy()
     assert params['route_style'] == options['TreeChopping_Route']['default_case'] == tc.DEFAULT_ROUTE_STYLE == 'line'
     assert params['chop_hold_s'] == float(options['TreeChopping_ChopHold']['inputs'][0]['default']) == 3.5
@@ -294,7 +294,7 @@ def test_blind_task_defaults_match_runtime():
     switch = options['TreeChopping_AutoPickup']
     assert switch['type'] == 'switch' and switch['default_case'] == 'Yes'
     assert params['auto_pickup'] is BlindLayout.parse({}).auto_pickup is True
-    assert {c['name']: c['pipeline_override']['MaaPetit_TreeChopping']['custom_action_param']
+    assert {c['name']: c['pipeline_override']['Obsyc_TreeChopping']['custom_action_param']
             for c in switch['cases']} == {'Yes': {'auto_pickup': True}, 'No': {'auto_pickup': False}}
     assert {c['name']: c.get('option', []) for c in switch['cases']} == {
         'Yes': ['TreeChopping_PickupOnMove'], 'No': [],
@@ -302,7 +302,7 @@ def test_blind_task_defaults_match_runtime():
     on_move = options['TreeChopping_PickupOnMove']
     assert on_move['type'] == 'switch' and on_move['default_case'] == 'No'
     assert params['pickup_on_move'] is BlindLayout.parse({}).pickup_on_move is False
-    assert {c['name']: c['pipeline_override']['MaaPetit_TreeChopping']['custom_action_param']
+    assert {c['name']: c['pipeline_override']['Obsyc_TreeChopping']['custom_action_param']
             for c in on_move['cases']} == {'Yes': {'pickup_on_move': True}, 'No': {'pickup_on_move': False}}
     assert not {'TreeChopping_BlindEntry', 'TreeChopping_BlindTaps', 'TreeChopping_BlindAutoEat'}.intersection(options)
     for case in options['TreeChopping_Route']['cases']:
@@ -312,7 +312,7 @@ def test_blind_task_defaults_match_runtime():
         assert ('TreeChopping_ChopHold' in children) == (case['name'] in ('line', 'low_angle_backward'))
         assert ('TreeChopping_BlindChopHold' in children) == (case['name'] == 'blind')
     assert options['TreeChopping_BlindChopHold']['inputs'][0]['default'] == '1.5'
-    assert options['TreeChopping_BlindChopHold']['pipeline_override']['MaaPetit_TreeChopping']['custom_action_param'] == {'blind_chop_hold_s': '{seconds}'}
+    assert options['TreeChopping_BlindChopHold']['pipeline_override']['Obsyc_TreeChopping']['custom_action_param'] == {'blind_chop_hold_s': '{seconds}'}
     for name, option in options.items():
         if not name.startswith('TreeChopping_Blind'):
             continue
@@ -320,7 +320,7 @@ def test_blind_task_defaults_match_runtime():
             params.update({field['name']: field['default'] for field in option['inputs']})
         else:
             case = next(c for c in option['cases'] if c['name'] == option['default_case'])
-            params.update(case['pipeline_override']['MaaPetit_TreeChopping']['custom_action_param'])
+            params.update(case['pipeline_override']['Obsyc_TreeChopping']['custom_action_param'])
     layout = BlindLayout.parse(params)
     assert layout == BlindLayout()
     assert (layout.rows, layout.columns, layout.spacing, layout.across, layout.bridge) == (4, 4, 1, 5, 2)
@@ -335,11 +335,11 @@ def test_blind_task_defaults_match_runtime():
     ({'blind_chop_hold_s': 'nan', 'auto_eat': True}, 1.5, True)])
 def test_blind_action_uses_shared_auto_eat_and_ignores_legacy_hold(extra, hold, eat):
     import json
-    from maapetit.agent.telemetry import telemetry_scope
+    from obsyc.agent.telemetry import telemetry_scope
     params = {'route_style': 'blind', 'chop_hold_s': 6.0, 'auto_eat': False, 'pickup_hold_s': 3.0, **extra}
     with (telemetry_scope() as metrics,
           patch.object(tc, 'Runtime'),
-          patch('maapetit.agent.action.tree_chopping_blind.run_blind_tree_route', return_value=True) as run):
+          patch('obsyc.agent.action.tree_chopping_blind.run_blind_tree_route', return_value=True) as run):
         assert tc.TreeChoppingAction.run.__wrapped__(tc.TreeChoppingAction(), Mock(),
                                                    Mock(custom_action_param=json.dumps(params)))
     layout = run.call_args.args[1]
@@ -349,12 +349,12 @@ def test_blind_action_uses_shared_auto_eat_and_ignores_legacy_hold(extra, hold, 
 
 def test_orchard_action_records_route_style_telemetry():
     import json
-    from maapetit.agent.telemetry import telemetry_scope
+    from obsyc.agent.telemetry import telemetry_scope
 
     params = dict(route_style='orchard_select', orchard_code='', orchard_heading='north', auto_eat=True)
     with (telemetry_scope() as metrics,
           patch.object(tc, 'Runtime'),
-          patch('maapetit.agent.action.tree_chopping_orchard.run_orchard', return_value=True) as run):
+          patch('obsyc.agent.action.tree_chopping_orchard.run_orchard', return_value=True) as run):
         assert tc.TreeChoppingAction.run.__wrapped__(tc.TreeChoppingAction(), Mock(),
                                                    Mock(custom_action_param=json.dumps(params)))
     run.assert_called_once()
@@ -394,9 +394,9 @@ def test_windowed_profile_recognizes_borderless_16x9_scaled_and_dim_axe_icon():
     import cv2
     import numpy as np
 
-    from maapetit.agent.fishing_vision import TOOL_TAB_ROI
-    from maapetit.agent.game_view import DisplayProfile
-    from maapetit.agent.tree_chopping.vision import TreeChoppingVision
+    from obsyc.agent.fishing_vision import TOOL_TAB_ROI
+    from obsyc.agent.game_view import DisplayProfile
+    from obsyc.agent.tree_chopping.vision import TreeChoppingVision
 
     vision = TreeChoppingVision(profile=DisplayProfile.WINDOWED)
     assert vision.axe_action_ready and vision.wheel_axe_ready and vision.tool_tab_ready
@@ -451,7 +451,7 @@ def test_windowed_profile_recognizes_borderless_16x9_scaled_and_dim_axe_icon():
 
 
 def test_ensure_axe_equipped_rechecks_fresh_frames_before_opening_wheel():
-    from maapetit.agent.tree_chopping.vision import ensure_axe_equipped
+    from obsyc.agent.tree_chopping.vision import ensure_axe_equipped
 
     stale_frame = object()
     miss_frame = object()
@@ -474,7 +474,7 @@ def test_ensure_axe_equipped_rechecks_fresh_frames_before_opening_wheel():
 
 
 def test_ensure_axe_equipped_still_switches_when_axe_truly_missing():
-    from maapetit.agent.tree_chopping.vision import VK_TAB, ensure_axe_equipped
+    from obsyc.agent.tree_chopping.vision import VK_TAB, ensure_axe_equipped
 
     missing = object()
     wheel_open = object()
@@ -498,7 +498,7 @@ def test_ensure_axe_equipped_still_switches_when_axe_truly_missing():
         is_wheel_slot_highlighted=Mock(side_effect=lambda frame, _xy: frame is wheel_sel),
     )
 
-    with patch('maapetit.agent.navigation.controller.relative_camera'):
+    with patch('obsyc.agent.navigation.controller.relative_camera'):
         assert ensure_axe_equipped(rt, adapter, vision, frame=missing, confirm_rechecks=2, confirm_delay_s=0.0) is True  # type: ignore[arg-type]
 
     adapter.controller.post_key_down.assert_called_once_with(VK_TAB)

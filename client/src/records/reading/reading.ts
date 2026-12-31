@@ -1,7 +1,7 @@
 /**
  * What a task has read in the game, as the pages hear of it: whose it is, and what became of it. The same for every task, whatever it
  * read. Whose it is the agent says (`shared/l4/reading.py`), what became of it the host, which puts it into the record of that account
- * (`maapetit-account/src/reading.rs`).
+ * (`obsyc-account/src/reading.rs`).
  *
  * It uses no other record, so that whoever has to do with a reading can ask it: the service that runs a scan, the flows and the pages.
  */

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PAGES } from '@/components/shell/pages';
 import { GAME_ICONS } from '@/assets/gameIcons';
 
-const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/obsyc.css', import.meta.url), 'utf8');
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const shell = readFileSync(
   new URL('../src/components/shell/ShellContext.tsx', import.meta.url),

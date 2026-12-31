@@ -2,30 +2,30 @@
   "schema_version": 1,
   "platform": "macos-aarch64",
   "python_version": "3.12.10",
-  "maafw_version": "5.14.2",
+  "obsycfw_version": "5.14.2",
   "python": {
     "name": "cpython-3.12.10+20250409-aarch64-apple-darwin-install_only.tar.gz",
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20250409/cpython-3.12.10%2B20250409-aarch64-apple-darwin-install_only.tar.gz",
     "sha256": "2d6477ecd10191675b7e7979e4b9e811fef36833ef3a7f3aa445eec305ce59a2"
   },
-  "maafw": {
-    "name": "MAA-macos-aarch64-v5.14.2.zip",
-    "url": "https://github.com/MaaXYZ/MaaFramework/releases/download/v5.14.2/MAA-macos-aarch64-v5.14.2.zip",
+  "obsycfw": {
+    "name": "OBSYC-macos-aarch64-v5.14.2.zip",
+    "url": "https://github.com/Ycituss/ObsycFramework/releases/download/v5.14.2/OBSYC-macos-aarch64-v5.14.2.zip",
     "sha256": "6f0e452c68d9a47fde1d7db78005a41f3b84c53b6dd65ade6e005e8203a74083"
   },
   "wheels": [
     {
-      "package": "maafw",
+      "package": "obsycfw",
       "version": "5.14.2",
-      "name": "maafw-5.14.2-py3-none-macosx_13_0_arm64.whl",
-      "url": "https://files.pythonhosted.org/packages/da/ca/0c0531703ddcdf9b9dab4f922dab11321676b154336891e55e8bc1659813/maafw-5.14.2-py3-none-macosx_13_0_arm64.whl",
+      "name": "obsycfw-5.14.2-py3-none-macosx_13_0_arm64.whl",
+      "url": "https://files.pythonhosted.org/packages/da/ca/0c0531703ddcdf9b9dab4f922dab11321676b154336891e55e8bc1659813/obsycfw-5.14.2-py3-none-macosx_13_0_arm64.whl",
       "sha256": "ca3a25a579a792b8bfab54c08d748cdcaee378466ada8bc8929ae4c9c369722b"
     },
     {
-      "package": "MaaAgentBinary",
+      "package": "ObsycAgentBinary",
       "version": "1.0.1",
-      "name": "MaaAgentBinary-1.0.1-py3-none-any.whl",
-      "url": "https://files.pythonhosted.org/packages/b9/89/6b173d2e151517a8a24c3194bc8783643f49186547ae53c8b635be19d310/MaaAgentBinary-1.0.1-py3-none-any.whl",
+      "name": "ObsycAgentBinary-1.0.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/b9/89/6b173d2e151517a8a24c3194bc8783643f49186547ae53c8b635be19d310/ObsycAgentBinary-1.0.1-py3-none-any.whl",
       "sha256": "d97bcc9f35b52add199b287932511ecfcddcb83930c6b532d1c7010b432ec8bf"
     },
     {

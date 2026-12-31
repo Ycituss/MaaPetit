@@ -41,7 +41,7 @@ def _long(what: str, seconds: float) -> Generator[None]:
 
 # ── what there is to see ────────────────────────────────────────────────
 def a_dialogue():
-    from maapetit.agent.shared import dialogue
+    from obsyc.agent.shared import dialogue
 
     class DialogueDetector(dialogue.DialogueDetector):
         ready = _there("dialogue")
@@ -71,7 +71,7 @@ def a_dialogue():
 
 def a_prompt():
     """The one beside [F], for what can be picked up."""
-    from maapetit.agent.action.assist import pickup_prompt
+    from obsyc.agent.action.assist import pickup_prompt
 
     class PickupDetector(pickup_prompt.PickupDetector):
         ready = _there("pickup")
@@ -87,8 +87,8 @@ def a_prompt():
 
 
 def running_and_jumping():
-    from maapetit.agent import jump_vision
-    from maapetit.agent.navigation import beacon_nav
+    from obsyc.agent import jump_vision
+    from obsyc.agent.navigation import beacon_nav
 
     def sprint_button_state(frame, *, vertical_scale=1.0, horizontal_scale=1.0):
         return playing().on(frame, "running", wide=horizontal_scale, high=vertical_scale).running
@@ -100,7 +100,7 @@ def running_and_jumping():
 
 
 def tongs_and_net():
-    from maapetit.agent import tongs_vision
+    from obsyc.agent import tongs_vision
 
     def extract_yellow_catch_candidates(frame):
         return [(100, 100, 20, 20)] if playing().on(frame, "yellow").yellow else []
@@ -122,7 +122,7 @@ def tongs_and_net():
 
 
 def fishing():
-    from maapetit.agent import coastal_vision, fishing_vision
+    from obsyc.agent import coastal_vision, fishing_vision
 
     class FishingVision:
         bite_ready, tool_tab_ready, rod_action_ready = _there("bite"), _there("tab"), _there("rod")
@@ -187,8 +187,8 @@ def fishing():
 
 
 def eating():
-    from maapetit.agent import ui_overlays
-    from maapetit.agent.stamina import engine, models, vision as food_vision
+    from obsyc.agent import ui_overlays
+    from obsyc.agent.stamina import engine, models, vision as food_vision
 
     class FoodVision:
         ready, toast_ready = _there("food"), True
@@ -228,7 +228,7 @@ def eating():
 
 
 def the_rhythm_challenge():
-    from maapetit.agent import rhythm_audio_runtime, rhythm_charts, rhythm_song_card, rhythm_vision
+    from obsyc.agent import rhythm_audio_runtime, rhythm_charts, rhythm_song_card, rhythm_vision
 
     class RhythmVision:
         ready = _there("rhythm")
@@ -317,10 +317,10 @@ def the_rhythm_challenge():
 
 def stove_and_workbench():
     """The pages. What follows from them their controllers know."""
-    from maapetit.agent.action.assist import crafting_vision
-    from maapetit.agent.cooking import vision as cooking_vision
-    from maapetit.agent.shared import cutscene
-    from maapetit.agent.template_detector import TemplateHit
+    from obsyc.agent.action.assist import crafting_vision
+    from obsyc.agent.cooking import vision as cooking_vision
+    from obsyc.agent.shared import cutscene
+    from obsyc.agent.template_detector import TemplateHit
 
     def seen(kind, where=(10, 10)):
         return TemplateHit(kind, where, 0.91, 0.92)
@@ -378,7 +378,7 @@ def stove_and_workbench():
 
 
 def footprints_and_album():
-    from maapetit.agent import claim_assist
+    from obsyc.agent import claim_assist
 
     class CollectionAssistVision:
         ready, badge_template = _there("badge"), "badge"
@@ -442,7 +442,7 @@ def footprints_and_album():
 
 
 def the_fertilizer_page():
-    from maapetit.agent.action.assist.kinds import fertilizer
+    from obsyc.agent.action.assist.kinds import fertilizer
 
     class FertilizerWatcher:
         """The real one lets a thread watch the mouse as long as the page is open (``sampler``)."""
@@ -471,7 +471,7 @@ def the_fertilizer_page():
 
 # ── where it writes to ──────────────────────────────────────────────────
 def the_ledgers():
-    from maapetit.agent.action.assist import harvest_ledgers
+    from obsyc.agent.action.assist import harvest_ledgers
 
     class ResidentHarvestCoordinator:
         def __init__(self, *, harvest_stats_on, log_fn=None):
@@ -531,8 +531,8 @@ def the_ledgers():
 
 
 def log_and_statistics():
-    from maapetit.agent import telemetry
-    from maapetit.agent.daily import runtime
+    from obsyc.agent import telemetry
+    from obsyc.agent.daily import runtime
 
     def write_message(text, display):
         world = playing()
@@ -553,7 +553,7 @@ def log_and_statistics():
 
 
 def label_window():
-    from maapetit.agent.action.assist.kinds import labels
+    from obsyc.agent.action.assist.kinds import labels
 
     class Window:
         interval = 0.20
@@ -578,8 +578,8 @@ def label_window():
 
 
 def window_and_keyboard():
-    from maapetit.agent import mouse_guard
-    from maapetit.agent.daily import runtime
+    from obsyc.agent import mouse_guard
+    from obsyc.agent.daily import runtime
 
     player = SimpleNamespace(GetAsyncKeyState=lambda code: 0x8000 if code in playing().story.holds(playing().time) else 0)
     return {
@@ -595,7 +595,7 @@ ALL = (
 
 
 def _ocr(self, *, roi=(0, 0, 1280, 720), frame=None, anchor="auto", unfiltered=False):
-    from maapetit.agent.img_types import OCRHit
+    from obsyc.agent.img_types import OCRHit
 
     world = playing()
     screen = world.on(frame, "ocr")
@@ -610,7 +610,7 @@ def _exchange(these: Iterable[tuple[object, object]]) -> None:
     """Put one thing in the place of another in every module of the program, under whatever name it has it."""
     instead = {id(old): new for old, new in these}
     for name, module in list(sys.modules.items()):
-        if name.startswith("maapetit."):
+        if name.startswith("obsyc."):
             for key, value in list(vars(module).items()):
                 if id(value) in instead:
                     setattr(module, key, instead[id(value)])
@@ -618,8 +618,8 @@ def _exchange(these: Iterable[tuple[object, object]]) -> None:
 
 @contextmanager
 def stand_ins() -> Generator[None]:
-    import maapetit.agent.action.exploration  # noqa: F401  what the program has loaded gets them
-    from maapetit.agent.daily.runtime import Runtime
+    import obsyc.agent.action.exploration  # noqa: F401  what the program has loaded gets them
+    from obsyc.agent.daily.runtime import Runtime
 
     pairs = [pair for of_one_thing in ALL for pair in of_one_thing().items()]
     _exchange(pairs)

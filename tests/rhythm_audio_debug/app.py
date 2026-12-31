@@ -40,7 +40,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from maapetit.agent import rhythm_audio as ra
+from obsyc.agent import rhythm_audio as ra
 
 from . import charts
 from .analysis import Recording, chart_hint, find_charts, load_recording, match_charts
@@ -61,7 +61,7 @@ WARN = "#ffd43b"
 FONT = ("Microsoft YaHei UI", 9)
 FONT_B = ("Microsoft YaHei UI", 9, "bold")
 MONO = ("Consolas", 9)
-TITLE = "MaaPetit · 节奏挑战调试"
+TITLE = "Obsyc · 节奏挑战调试"
 AUTO = "自动识别"
 # faster or slower playback plays the same samples at another rate, so the pitch follows
 SPEEDS = {"0.5×": 0.5, "0.75×": 0.75, "1×": 1.0, "1.5×": 1.5, "2×": 2.0}

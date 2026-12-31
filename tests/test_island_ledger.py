@@ -4,15 +4,15 @@ from unittest.mock import patch
 
 import pytest
 
-from maapetit.agent import fishing_stats, harvest_stats
-from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
-from maapetit.agent.action.assist.harvest_vision import CreatureCatchObservation
+from obsyc.agent import fishing_stats, harvest_stats
+from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+from obsyc.agent.action.assist.harvest_vision import CreatureCatchObservation
 
 
 @pytest.fixture(autouse=True)
 def isolated_run(monkeypatch):
-    monkeypatch.delenv('PI_MAAPETIT_RUN_PLAN', raising=False)
-    monkeypatch.setenv('PI_MAAPETIT_FISHING_STATS', '1')
+    monkeypatch.delenv('PI_OBSYC_RUN_PLAN', raising=False)
+    monkeypatch.setenv('PI_OBSYC_FISHING_STATS', '1')
 
 
 def sessions(root, scene, account='default'):
@@ -27,7 +27,7 @@ def test_island_only_publishes_successful_writes(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = CreatureCatchObservation('蝴蝶', 'insect', 'purple')
     upgrade = CreatureCatchObservation('蝴蝶', 'insect', 'purple', is_new=True)
-    with patch('maapetit.agent.debug_hud._send_packet') as send:
+    with patch('obsyc.agent.debug_hud._send_packet') as send:
         with patch.object(harvest_stats, 'write_json', side_effect=OSError):
             coord._apply_observation(None, obs, None)
         assert send.call_args.args[0]['sessionId'] == 'empty'
@@ -55,16 +55,16 @@ def test_island_only_publishes_successful_writes(tmp_path):
 def test_commits_are_scoped_to_host_run(tmp_path, monkeypatch, scene):
     trackers = []
     for run in ('a', 'b'):
-        monkeypatch.setenv('PI_MAAPETIT_RUN_PLAN', json.dumps({'schema_version': 1, 'id': run}))
+        monkeypatch.setenv('PI_OBSYC_RUN_PLAN', json.dumps({'schema_version': 1, 'id': run}))
         coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
         tracker = (coord._ensure_fishing_tracker(None) if scene == 'fish'
                    else coord._ensure_harvest_tracker(scene, None))
         tracker.record_catch('test')
         trackers.append(tracker)
     assert [s['status'] for s in sessions(tmp_path, scene)] == ['running', 'running']
-    assert trackers[0].finish(meta={' maa_run_id ': 'forged'})
+    assert trackers[0].finish(meta={' obsyc_run_id ': 'forged'})
     entries = sessions(tmp_path, scene)
-    assert [(e['meta']['maa_run_id'], e['status'], e['revision']) for e in entries] == [
+    assert [(e['meta']['obsyc_run_id'], e['status'], e['revision']) for e in entries] == [
         ('a', 'completed', 2), ('b', 'running', 1),
     ]
 
@@ -92,7 +92,7 @@ def test_idle_follows_final_writes(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     coord._ensure_harvest_tracker('shore', None).record_catch('椰子螺')
     at_idle = []
-    with patch('maapetit.agent.debug_hud._send_packet', side_effect=lambda packet, **kw:
+    with patch('obsyc.agent.debug_hud._send_packet', side_effect=lambda packet, **kw:
                at_idle.append(sessions(tmp_path, 'shore')[0]['status'])):
         coord.finish_all()
     assert at_idle and set(at_idle) == {'completed'}
@@ -102,13 +102,13 @@ def test_idle_follows_final_writes(tmp_path):
 def test_upgrade_does_not_open_session_after_account_or_day_change(tmp_path, kind):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = CreatureCatchObservation('test', kind, 'normal', is_new=True)
-    with patch('maapetit.agent.debug_hud._send_packet') as send, patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet') as send, patch.object(
         coord, 'resolve_account_key', side_effect=['CN:100000001', 'CN:100000002', 'CN:100000001']
     ):
         coord._apply_observation(None, obs, None)
         send.reset_mock()
         coord._apply_observation(None, obs, None, mode='upgrade')
-        with patch('maapetit.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
+        with patch('obsyc.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
             coord._apply_observation(None, obs, None, mode='upgrade')
         send.assert_not_called()
     assert sessions(tmp_path, kind, 'CN:100000001')[0]['status'] == 'running'
@@ -118,12 +118,12 @@ def test_upgrade_does_not_open_session_after_account_or_day_change(tmp_path, kin
 @pytest.mark.parametrize('kind', ['fish', 'insect', 'shore'])
 def test_late_dialogue_amends_only_the_bound_closed_session(tmp_path, kind):
     from dataclasses import replace
-    from maapetit.agent.action.assist.harvest_vision import _RecentCatchRecord
+    from obsyc.agent.action.assist.harvest_vision import _RecentCatchRecord
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     first, second = 'CN:100000001', 'CN:100000002'
     old = CreatureCatchObservation('test', kind, 'normal', origin=_RecentCatchRecord(1, kind, 'test'))
-    with patch('maapetit.agent.debug_hud._send_packet') as send, patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet') as send, patch.object(
         coord, 'resolve_account_key', side_effect=[first, second, second, second]
     ):
         coord._apply_observation(None, old, None)
@@ -172,7 +172,7 @@ def test_existing_session_without_revision_starts_at_one(tmp_path, scene):
 def test_change_seen_in_another_scene_retires_old_tracker(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = CreatureCatchObservation('蝴蝶', 'insect', 'purple')
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(
         coord, 'resolve_account_key', side_effect=['CN:100000001', 'CN:100000002', None]
     ):
         coord._apply_observation(None, obs, None)
@@ -190,7 +190,7 @@ def test_stop_reports_failed_write_and_still_settles_other_scenes(tmp_path):
     shore.record_catch('椰子螺')
     coord._ensure_harvest_tracker('insect', None).record_catch('蝴蝶')
     with patch.object(shore, 'finish', return_value=False) as failed, patch(
-        'maapetit.agent.debug_hud._send_packet'
+        'obsyc.agent.debug_hud._send_packet'
     ) as send:
         coord.finish_all()
         failed.assert_called_once()
@@ -202,7 +202,7 @@ def test_stop_reports_failed_write_and_still_settles_other_scenes(tmp_path):
 
 def test_retry_drops_superseded_commit(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
-    with patch('maapetit.agent.debug_hud._send_packet') as send:
+    with patch('obsyc.agent.debug_hud._send_packet') as send:
         tracker = coord._ensure_harvest_tracker('shore', None)
         tracker.record_catch('椰子螺')
         coord.activity('shore')
@@ -214,7 +214,7 @@ def test_retry_drops_superseded_commit(tmp_path):
 
 
 def bound_toast(kind):
-    from maapetit.agent.action.assist.harvest_vision import _RecentCatchRecord
+    from obsyc.agent.action.assist.harvest_vision import _RecentCatchRecord
 
     return CreatureCatchObservation('test', kind, 'normal', origin=_RecentCatchRecord(1, kind, 'test'))
 
@@ -226,7 +226,7 @@ def test_bound_upgrade_follows_migration_of_default(tmp_path, kind):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = bound_toast(kind)
     account = 'CN:100000003'
-    with patch('maapetit.agent.debug_hud._send_packet') as send, patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet') as send, patch.object(
         coord, 'resolve_account_key', side_effect=[None, account, account]
     ):
         coord._apply_observation(None, old, None)
@@ -250,8 +250,8 @@ def test_fish_upgrade_across_six_targets_the_actual_catch_day(tmp_path, rotate_d
     before, after = reset - timedelta(seconds=1), reset + timedelta(seconds=1)
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = bound_toast('fish')
-    day = 'maapetit.agent.action.assist.harvest_ledgers.server_day_key'
-    with patch(day, return_value='2026-12-14'), patch('maapetit.agent.debug_hud._send_packet'), patch.object(
+    day = 'obsyc.agent.action.assist.harvest_ledgers.server_day_key'
+    with patch(day, return_value='2026-12-14'), patch('obsyc.agent.debug_hud._send_packet'), patch.object(
         fishing_stats.FishingSessionTracker, '_now_dt', return_value=before
     ):
         tracker = coord._ensure_fishing_tracker(None)
@@ -271,13 +271,13 @@ def test_fish_upgrade_across_six_targets_the_actual_catch_day(tmp_path, rotate_d
 def test_closed_upgrade_retries_without_another_dialogue(tmp_path):
     from dataclasses import replace
     from time import monotonic
-    from maapetit.agent.action.assist.harvest_vision import DialogueHarvestEvent
+    from obsyc.agent.action.assist.harvest_vision import DialogueHarvestEvent
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=True, root=tmp_path)
     old = bound_toast('insect')
     first, second = 'CN:100000001', 'CN:100000002'
     event = DialogueHarvestEvent('upgrade', replace(old, is_radiant=True))
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(
         coord, 'resolve_account_key', side_effect=[first, second, second]
     ):
         coord._apply_observation(None, old, None)
@@ -298,7 +298,7 @@ def test_closed_upgrade_retries_without_another_dialogue(tmp_path):
 def test_failed_empty_reel_settlement_is_reported(tmp_path):
     messages = []
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path, log_fn=messages.append)
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(fishing_stats, 'write_json', side_effect=OSError):
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(fishing_stats, 'write_json', side_effect=OSError):
         coord.record_assist_fishing_reel(used_background=False)
         coord.record_assist_fishing_uncaught_reel(None, probe_frame=None, used_background=False, timed_out=True)
         coord.finish_all()
@@ -311,7 +311,7 @@ def test_retry_does_not_recreate_cleared_history(tmp_path):
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = bound_toast('shore')
-    with patch('maapetit.agent.debug_hud._send_packet'):
+    with patch('obsyc.agent.debug_hud._send_packet'):
         coord._apply_observation(None, old, None)
         coord.finish_all()
         with patch.object(harvest_stats, 'write_json', side_effect=OSError):
@@ -329,10 +329,10 @@ def test_rollover_settlement_failure_retries_bound_dialogue(tmp_path):
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = bound_toast('insect')
-    with patch('maapetit.agent.debug_hud._send_packet') as send:
+    with patch('obsyc.agent.debug_hud._send_packet') as send:
         coord._apply_observation(None, old, None)
         send.reset_mock()
-        with patch('maapetit.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
+        with patch('obsyc.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
             with patch.object(harvest_stats, 'write_json', side_effect=OSError):
                 coord._apply_observation(None, replace(old, is_radiant=True), None, mode='upgrade')
             assert sessions(tmp_path, 'insect')[0]['status'] == 'running'
@@ -394,7 +394,7 @@ def test_stop_attempts_all_queued_closes_and_upgrades_once(tmp_path):
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = [bound_toast('insect'), bound_toast('shore')]
-    with patch('maapetit.agent.debug_hud._send_packet'):
+    with patch('obsyc.agent.debug_hud._send_packet'):
         for obs in old:
             coord._apply_observation(None, obs, None)
         with patch.object(harvest_stats, 'write_json', side_effect=OSError):
@@ -418,7 +418,7 @@ def test_pending_close_blocks_late_upgrade_until_success(tmp_path, scene):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = bound_toast(scene)
     first, second = 'CN:100000002', 'CN:100000003'
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(coord, 'resolve_account_key', return_value=first):
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(coord, 'resolve_account_key', return_value=first):
         coord._apply_observation(None, obs, None)
     old = coord._tracker_for(scene)
     with patch.object(old, 'finish', return_value=False) as failed:
@@ -464,7 +464,7 @@ def test_first_failed_default_write_then_direct_binding_keeps_dialogue_owner(tmp
     coord.watcher._recent_catches.append(obs.origin)
     account = 'CN:100000003'
     module = fishing_stats if scene == 'fish' else harvest_stats
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(
         coord, 'resolve_account_key', side_effect=[None, account]
     ):
         with patch.object(module, 'write_json', side_effect=OSError):
@@ -482,11 +482,11 @@ def test_dialogue_retires_fishing_once_with_latest_reel_progress(tmp_path):
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     old = bound_toast('fish')
-    with patch('maapetit.agent.debug_hud._send_packet'):
+    with patch('obsyc.agent.debug_hud._send_packet'):
         coord._apply_observation(None, old, None)
         coord.record_assist_fishing_reel(used_background=True)
         coord.fishing_timeouts = 1
-        with patch('maapetit.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
+        with patch('obsyc.agent.action.assist.harvest_ledgers.server_day_key', return_value='2099-01-01'):
             coord._apply_upgrade(replace(old, is_new=True), None)
         assert coord.fishing_tracker is None and coord.session_reels == coord.bg_reels == 0
         coord.finish_all()
@@ -499,14 +499,14 @@ def test_dialogue_retires_fishing_once_with_latest_reel_progress(tmp_path):
 def test_delayed_upgrade_survives_interrupted_old_day_and_stop(tmp_path):
     from dataclasses import replace
     from datetime import datetime, timedelta
-    from maapetit.agent.daily.clock import SERVER_TIMEZONE
+    from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = bound_toast('fish')
     before = datetime(2026, 12, 20, 5, 59, 59, tzinfo=SERVER_TIMEZONE)
-    with patch('maapetit.agent.debug_hud._send_packet'), patch.object(
+    with patch('obsyc.agent.debug_hud._send_packet'), patch.object(
         fishing_stats.FishingSessionTracker, '_now_dt', return_value=before
-    ) as clock, patch('maapetit.agent.action.assist.harvest_ledgers.server_day_key', return_value='2026-12-19') as day:
+    ) as clock, patch('obsyc.agent.action.assist.harvest_ledgers.server_day_key', return_value='2026-12-19') as day:
         coord._apply_observation(None, obs, None)
         clock.return_value = before + timedelta(seconds=2)
         day.return_value = '2026-12-20'

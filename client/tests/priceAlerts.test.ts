@@ -19,7 +19,7 @@ vi.mock('@/utils/hostClient', async () => (await import('./stubs/marksHost')).wi
 
 usePriceAlertChecks();
 const policy = caught.policy as SubscriptionCheck<readonly PriceAlert[]>;
-const KEY = 'maapetit.aggregator.vegetablePriceSubscriptions';
+const KEY = 'obsyc.aggregator.vegetablePriceSubscriptions';
 const NOW = Date.parse('2026-12-14T13:00:00+08:00');
 const WINDOW = aggregatorWindowKey('vegetable_prices', NOW);
 let saved = '[]';

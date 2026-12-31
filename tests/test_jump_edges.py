@@ -17,10 +17,10 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.jump_edges import (  # noqa: E402
+from obsyc.agent.navigation.jump_edges import (  # noqa: E402
     JUMP_DOWN_MAX, JUMP_UP_MAX, WALK_STEP_TOL, HeightTerrain, build_grid_terrain, build_jump_edges,
 )
-from maapetit.agent.navigation.weighted_grid import (  # noqa: E402
+from obsyc.agent.navigation.weighted_grid import (  # noqa: E402
     TERRAIN_FLAT, WeightedTraversableGrid, weighted_astar_plan,
 )
 
@@ -195,7 +195,7 @@ class JumpEdgeTests(unittest.TestCase):
 
     def test_simplify_respects_blocked_diagonal_edges(self) -> None:
         """封禁对角边时，simplify=True 的视线抽稀不得把绕行路径重新拉直穿回被封禁斜边。"""
-        from maapetit.agent.navigation.weighted_grid import _has_flat_los
+        from obsyc.agent.navigation.weighted_grid import _has_flat_los
 
         grid, _ = _two_level_grid(0.0, gh=8, gw=8)
         blocked_diag = {((2, 2), (3, 3))}
@@ -216,8 +216,8 @@ class JumpEdgeTests(unittest.TestCase):
 
     def test_terrain_jump_expansion_rechecks_dynamic_barrier_landing_walkability(self) -> None:
         """动态封墙将跳边落点标为 inf 后，weighted_astar_plan 不得展开落到不可走格的跳边。"""
-        from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment, stamp_barriers_onto_grid
-        from maapetit.agent.navigation.game_cache import WorldGrid
+        from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment, stamp_barriers_onto_grid
+        from obsyc.agent.navigation.game_cache import WorldGrid
 
         grid, height = _two_level_grid(0.6, gh=9, gw=16)
         _attach(grid, height)
@@ -261,7 +261,7 @@ class JumpEdgeTests(unittest.TestCase):
         """旧版 grid.npz 与 jump_edges.npz 缺规则版本（仅含上跳无单层下跳）加载时须自动重建新版跳边。"""
         import tempfile
         from pathlib import Path
-        from maapetit.agent.navigation.jump_edges import (
+        from obsyc.agent.navigation.jump_edges import (
             JUMP_RULES_VERSION,
             WorldJumpEdges,
             load_or_build_jump_edges,
@@ -327,7 +327,7 @@ class JumpEdgeTests(unittest.TestCase):
 
             # 非 1:1 (16px 世界格 / 6px 导航格, cell_m=0.225m) 旧版 grid.npz 且台阶沿夹 1 导航格不可走缝隙：
             # rebuild_terrain_jumps 须先降采样回 0.6m 世界格再映射，完整恢复上下跳边且双向可达！
-            from maapetit.agent.navigation.jump_edges import build_grid_terrain
+            from obsyc.agent.navigation.jump_edges import build_grid_terrain
 
             world_h = np.zeros((24, 24), dtype=np.float32)
             world_h[:, 12:] = 0.60

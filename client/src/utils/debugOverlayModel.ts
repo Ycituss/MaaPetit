@@ -343,7 +343,7 @@ export function buildDiagnosticCopyText(
   state: DebugTelemetryState | null,
   logs: DebugLogItem[],
 ): string {
-  const lines: string[] = ['=== MaaPetit Debug HUD Snapshot ==='];
+  const lines: string[] = ['=== Obsyc Debug HUD Snapshot ==='];
   if (state) {
     lines.push(
       `Action: ${state.action || '-'} (${formatFishingModeLabel(state.mode)}) | Running: ${state.running ? 'YES' : 'NO'}${state.outcome ? ` (${state.outcome})` : ''}`,

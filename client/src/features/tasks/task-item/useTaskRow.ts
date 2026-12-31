@@ -32,7 +32,7 @@ import {
   isPasswordInput,
 } from '@/tasks';
 import { useShallow } from 'zustand/react/shallow';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { useResolvedContent } from '@/services/contentResolver';
 import { cookingOptionKind, cookingOptionSummary, nestedCookingSummaries } from '@/records/cookingOption';
 import { useContextMenu } from '@/components/ui/ContextMenu';
@@ -143,7 +143,7 @@ export function useTaskRow({
     showOptionPreview,
     instanceTaskRunStatus,
     instances,
-    findMaaTaskIdBySelectedTaskId,
+    findObsycTaskIdBySelectedTaskId,
     hasNativeTaskId,
     basePath,
     interfaceTranslations,
@@ -170,8 +170,8 @@ export function useTaskRow({
       showOptionPreview: state.showOptionPreview,
       instanceTaskRunStatus: state.instanceTaskRunStatus,
       instances: state.instances,
-      findMaaTaskIdBySelectedTaskId: state.findMaaTaskIdBySelectedTaskId,
-      hasNativeTaskId: Object.values(state.maaTaskIdMapping[instanceId] ?? {}).includes(task.id),
+      findObsycTaskIdBySelectedTaskId: state.findObsycTaskIdBySelectedTaskId,
+      hasNativeTaskId: Object.values(state.obsycTaskIdMapping[instanceId] ?? {}).includes(task.id),
       basePath: state.basePath,
       interfaceTranslations: state.interfaceTranslations,
       animatingTaskIds: state.animatingTaskIds,
@@ -317,9 +317,9 @@ export function useTaskRow({
       return;
     }
 
-    // 获取对应的 maaTaskId
-    const maaTaskId = findMaaTaskIdBySelectedTaskId(instanceId, task.id);
-    if (maaTaskId === null) {
+    // 获取对应的 obsycTaskId
+    const obsycTaskId = findObsycTaskIdBySelectedTaskId(instanceId, task.id);
+    if (obsycTaskId === null) {
       return;
     }
 
@@ -343,7 +343,7 @@ export function useTaskRow({
       currentResourceName,
       useAppStore.getState().globalOptionValues,
     );
-    maaService.overridePipeline(instanceId, maaTaskId, pipelineOverride).catch((err) => {
+    obsycService.overridePipeline(instanceId, obsycTaskId, pipelineOverride).catch((err) => {
       loggers.task.error('Failed to override pipeline:', err);
     });
   }, [

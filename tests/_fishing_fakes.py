@@ -1,4 +1,4 @@
-"""Typed lightweight fakes conforming to `maapetit.agent.protocols` for fishing tests."""
+"""Typed lightweight fakes conforming to `obsyc.agent.protocols` for fishing tests."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from maapetit.agent.coastal_vision import CastReticle
-from maapetit.agent.shared.dialogue import DialogueHit
-from maapetit.agent.daily.runtime import OCRHit
-from maapetit.agent.fishing_vision import BiteHit
-from maapetit.agent.stamina.vision import FoodStatus
-from maapetit.agent.img_types import Frame
-from maapetit.agent.navigation.controller import ControllerProtocol
-from maapetit.agent.protocols import (
+from obsyc.agent.coastal_vision import CastReticle
+from obsyc.agent.shared.dialogue import DialogueHit
+from obsyc.agent.daily.runtime import OCRHit
+from obsyc.agent.fishing_vision import BiteHit
+from obsyc.agent.stamina.vision import FoodStatus
+from obsyc.agent.img_types import Frame
+from obsyc.agent.navigation.controller import ControllerProtocol
+from obsyc.agent.protocols import (
     CoastalVisionProtocol,
     DialogueDetectorProtocol,
     FishingVisionProtocol,
@@ -30,7 +30,7 @@ def make_blank_frame(height: int = 720, width: int = 1280) -> Frame:
 
 
 class FakeJob:
-    """Minimal Maa job stub satisfying `_JobLike`."""
+    """Minimal Obsyc job stub satisfying `_JobLike`."""
 
     def __init__(self, *, succeeded: bool = True) -> None:
         self._succeeded = succeeded
@@ -372,12 +372,12 @@ _FOOD_VISION_CONFORMS: FoodVisionProtocol = FakeFoodVision()
 _DIALOGUE_CONFORMS: DialogueDetectorProtocol = FakeDialogueDetector()
 
 if TYPE_CHECKING:
-    from maapetit.agent.coastal_vision import CoastalVision
-    from maapetit.agent.shared.dialogue import DialogueDetector
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.fishing_vision import FishingVision
-    from maapetit.agent.stamina.vision import FoodVision
-    from maapetit.agent.navigation.controller import ForegroundInput
+    from obsyc.agent.coastal_vision import CoastalVision
+    from obsyc.agent.shared.dialogue import DialogueDetector
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.fishing_vision import FishingVision
+    from obsyc.agent.stamina.vision import FoodVision
+    from obsyc.agent.navigation.controller import ForegroundInput
 
     def _assert_concrete_conformance(
         runtime: Runtime,

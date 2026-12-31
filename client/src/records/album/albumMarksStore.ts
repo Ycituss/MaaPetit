@@ -15,7 +15,7 @@ import { knownIds, type MarkId, type Marks } from '@/records/marks';
 /** 保留了哪些按账号分开记。标记还是几个账号共用一份的时候，几本图鉴的只写了是哪一本，那时答应过以后不再问 */
 const keptUnder = (group: AlbumGroup, account: string) => `${group} ${account}`;
 
-const kept = createDeviceRecord('maapetit-album-kept-v1', mapOf((ids): AlbumStale['ids'] | null => (Array.isArray(ids) ? ids : null)));
+const kept = createDeviceRecord('obsyc-album-kept-v1', mapOf((ids): AlbumStale['ids'] | null => (Array.isArray(ids) ? ids : null)));
 
 /** 记下玩家选了保留的，以后不再问；没记下的，下次同步会再问 */
 export function keepMarks(stale: readonly AlbumStale[], account: string): void {

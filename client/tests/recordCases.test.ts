@@ -1,7 +1,7 @@
 /**
  * A record that the host keeps and the pages change, from the change to what the pages show of the answer: one case for each
  * in `tests/fixtures/records`, and what the pages do in it in `cases/records`. The host is held to the same cases
- * (`maapetit-web/src/cases.rs`). Where the page is right and the case is not, change the case: the host's test then names
+ * (`obsyc-web/src/cases.rs`). Where the page is right and the case is not, change the case: the host's test then names
  * what has to follow there.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

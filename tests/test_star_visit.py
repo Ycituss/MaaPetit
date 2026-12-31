@@ -5,12 +5,12 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import local_ocr
-from maapetit.agent import star_visit as star
-from maapetit.agent.daily.runtime import OCRHit, Runtime
-from maapetit.agent.navigation.controller import Win32ForegroundInput
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent import local_ocr
+from obsyc.agent import star_visit as star
+from obsyc.agent.daily.runtime import OCRHit, Runtime
+from obsyc.agent.navigation.controller import Win32ForegroundInput
+from obsyc.agent.game_view import GameViewport
+from obsyc.agent.task_control import TaskStopped
 
 
 def screen(n=0, enabled=False):
@@ -158,10 +158,10 @@ def test_runtime_sends_only_literal_game_characters(char, foreground, stopped):
 
 def test_visit_focus_event_carries_kind_separately_from_display_text():
     rt = Mock(stopped=False)
-    with patch("maapetit.agent.daily.runtime.write_message", return_value=True):
+    with patch("obsyc.agent.daily.runtime.write_message", return_value=True):
         Runtime.log(rt, "arbitrary localized message", kind="failure")
     override = rt.context.run_task.call_args.args[1]
-    assert override["MaaPetit_Daily_Message"]["focus"]["Node.Action.Starting"] == {
+    assert override["Obsyc_Daily_Message"]["focus"]["Node.Action.Starting"] == {
         "content": "arbitrary localized message", "kind": "failure",
     }
 
@@ -382,7 +382,7 @@ def test_wrong_position_and_plain_orange_do_not_match():
 
 
 def test_macos_visit_restores_private_pasteboard_before_submit():
-    from maapetit.agent.mac.star_clipboard import AppKit, MacTextClipboard
+    from obsyc.agent.mac.star_clipboard import AppKit, MacTextClipboard
 
     if AppKit is None or star.MacTextClipboard is not MacTextClipboard:
         pytest.skip("requires macOS PyObjC")

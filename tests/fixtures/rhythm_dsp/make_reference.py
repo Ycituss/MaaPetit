@@ -1,7 +1,7 @@
 """Regenerate ``reference.npz`` for ``tests/test_rhythm_dsp.py`` with SciPy.
 
-SciPy is not a MaaPetit dependency. The rhythm-challenge audio detector was calibrated
-with the SciPy calls below; ``maapetit.agent.rhythm_dsp`` reimplements them in NumPy and
+SciPy is not a Obsyc dependency. The rhythm-challenge audio detector was calibrated
+with the SciPy calls below; ``obsyc.agent.rhythm_dsp`` reimplements them in NumPy and
 the test checks it against the outputs stored here. Run by hand from the repository root
 when a reference has to change:
 

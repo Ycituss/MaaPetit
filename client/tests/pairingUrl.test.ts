@@ -42,7 +42,7 @@ const lanInfo: WebServerInfo = {
 };
 
 describe('pairingUrl validation and target derivation', () => {
-  it('accepts only non-loopback IPv4 ranges supported by maapetit-web', () => {
+  it('accepts only non-loopback IPv4 ranges supported by obsyc-web', () => {
     for (const ok of ['10.0.0.1', '172.16.0.5', '172.31.255.254', '192.168.1.50', '169.254.1.2', '100.64.0.1', '100.127.255.1']) {
       expect(isSupportedLanIpv4(ok), ok).toBe(true);
     }

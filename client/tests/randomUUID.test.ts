@@ -8,7 +8,7 @@ const { apiGetMock, apiPostMock } = vi.hoisted(() => ({
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
 vi.mock('@/tasks/developerTasks', () => ({
-  ROUTE_TEST_ENTRY: 'MaaPetit_RouteTest',
+  ROUTE_TEST_ENTRY: 'Obsyc_RouteTest',
   isDeveloperTask: () => false,
 }));
 vi.mock('@/utils/backendApi', () => ({
@@ -19,7 +19,7 @@ vi.mock('@/utils/backendApi', () => ({
   getApiBase: () => '/api',
 }));
 vi.mock('@/services/wsService', () => ({
-  onMaaCallback: vi.fn(() => () => {}),
+  onObsycCallback: vi.fn(() => () => {}),
 }));
 vi.mock('@/stores/appStore', () => ({
   useAppStore: {
@@ -27,19 +27,19 @@ vi.mock('@/stores/appStore', () => ({
       devMode: false,
       projectInterface: {
         version: '0.2.2',
-        task: [{ name: 'fishing_coastal', entry: 'MaaPetit_CoastalFishing' }],
+        task: [{ name: 'fishing_coastal', entry: 'Obsyc_CoastalFishing' }],
       },
       helpImproveRouteTelemetry: false,
       helpImproveCoastalSamples: false,
       helpImproveBlessingStats: false,
-      setMaaInitialized: vi.fn(),
+      setObsycInitialized: vi.fn(),
     }),
   },
 }));
 
 import { formatUuidV4FromBytes, randomUUID } from '@/utils/randomUUID';
-// Import real maaService via relative path (bypassing vitest.config.ts `@/services/maaService` stub).
-import { maaService } from '../src/services/maaService';
+// Import real obsycService via relative path (bypassing vitest.config.ts `@/services/obsycService` stub).
+import { obsycService } from '../src/services/obsycService';
 
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -94,7 +94,7 @@ describe('randomUUID non-secure context compatibility', () => {
     expect(randomUUID(undefined)).toMatch(UUID_V4_RE);
   });
 
-  it('allows maaService.startTasks to submit HTTP task start when crypto.randomUUID is absent', async () => {
+  it('allows obsycService.startTasks to submit HTTP task start when crypto.randomUUID is absent', async () => {
     const realGetRandomValues = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
     Object.defineProperty(globalThis, 'crypto', {
       configurable: true,
@@ -129,21 +129,21 @@ describe('randomUUID non-secure context compatibility', () => {
     });
     apiPostMock.mockResolvedValue({ taskIds: [42] });
 
-    const taskIds = await maaService.startTasks(
+    const taskIds = await obsycService.startTasks(
       'inst-lan',
-      [{ entry: 'MaaPetit_CoastalFishing', pipeline_override: '{}' }],
-      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'maapetit.agent'] }],
-      'D:\\MaaPetit',
+      [{ entry: 'Obsyc_CoastalFishing', pipeline_override: '{}' }],
+      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'obsyc.agent'] }],
+      'D:\\Obsyc',
     );
 
     expect(taskIds).toEqual([42]);
-    expect(dataset.maapetitStarting).toBeUndefined();
+    expect(dataset.obsycStarting).toBeUndefined();
     expect(apiPostMock).toHaveBeenCalledTimes(1);
     const [endpoint, body] = apiPostMock.mock.calls[0] as [
       string,
       { pi_envs: Record<string, string> },
     ];
-    expect(endpoint).toBe('/maa/instances/inst-lan/tasks/start');
-    expect(body.pi_envs?.PI_MAAPETIT_RUN_PLAN).toBeUndefined();
+    expect(endpoint).toBe('/obsyc/instances/inst-lan/tasks/start');
+    expect(body.pi_envs?.PI_OBSYC_RUN_PLAN).toBeUndefined();
   });
 });

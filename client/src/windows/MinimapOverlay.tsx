@@ -28,7 +28,7 @@ import {
   type ViewportTransform,
 } from '@/types/minimap';
 
-const PREFS_STORAGE_KEY = 'maapetit:minimap_prefs';
+const PREFS_STORAGE_KEY = 'obsyc:minimap_prefs';
 type SyncedMinimapConfig = Partial<MinimapSettings> & { language?: string | null };
 
 function loadStoredPrefs(): Partial<MinimapSettings> {

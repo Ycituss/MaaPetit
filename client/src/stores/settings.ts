@@ -6,7 +6,7 @@
  *   in `AppSettings`     nightMode?: boolean; // 夜里把界面调暗，默认 false
  *   in `SAVED_AS_IS`     nightMode: { fallback: false },
  *   on the page          useAppStore((state) => state.nightMode) and changeSetting('nightMode', true)
- *   in the host          "nightMode" in `SETTINGS` of `maapetit-config/src/web.rs`, so that a browser has it as well
+ *   in the host          "nightMode" in `SETTINGS` of `obsyc-config/src/web.rs`, so that a browser has it as well
  *
  * If something else has to be done when it changes, such as telling the host, it gets a setter of its own in `stores/app/`, `setNightMode`. From then on
  * `changeSetting` does not take it, so nobody changes it and leaves the rest out.

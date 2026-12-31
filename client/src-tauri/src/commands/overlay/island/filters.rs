@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn combines_query_with_instance_and_source() {
         let e = Arc::new(
-            serde_json::json!({"instance":"test","source":"Maa","task_id":15,"node":"Cast"}),
+            serde_json::json!({"instance":"test","source":"Obsyc","task_id":15,"node":"Cast"}),
         );
         let mut f = Filters {
             query: "15 cast".into(),

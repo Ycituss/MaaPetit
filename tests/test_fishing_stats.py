@@ -12,11 +12,11 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from maapetit.agent import fish_rarity as fr_mod
-from maapetit.agent import fishing_stats as fs_mod
-from maapetit.agent import stats_accounts
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent import task_control as tc_mod
+from obsyc.agent import fish_rarity as fr_mod
+from obsyc.agent import fishing_stats as fs_mod
+from obsyc.agent import stats_accounts
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent import task_control as tc_mod
 
 
 @dataclass
@@ -289,7 +289,7 @@ def _recognize_radiant_dialogue(controller, evidence, directory):
 @pytest.mark.parametrize("stop_at", ["foreground", "capture"])
 def test_original_capture_propagates_stop_without_leaving_raw_mode_on(stop_at, tmp_path) -> None:
     controller = _CaptureController((1920, 1080), error=tc_mod.TaskStopped())
-    with patch("maapetit.agent.daily.runtime.active_session") as active:
+    with patch("obsyc.agent.daily.runtime.active_session") as active:
         if stop_at == "foreground":
             active.return_value.wait.side_effect = tc_mod.TaskStopped()
         with pytest.raises(tc_mod.TaskStopped):
@@ -1192,7 +1192,7 @@ class FishingStatsMultiAccountUidTests(unittest.TestCase):
             # Default (missing config or omitted field) keeps multi-account stats enabled.
             self.assertTrue(fs_mod.is_multi_account_stats_enabled(root))
 
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_path.write_text(json.dumps({"settings": {"multiAccountStats": True}}), encoding="utf-8")
             self.assertTrue(fs_mod.is_multi_account_stats_enabled(root))
@@ -1867,7 +1867,7 @@ class FishingSessionAppVersionTests(unittest.TestCase):
     def test_tracker_records_normalized_app_version_from_env_and_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.dict("os.environ", {"PI_MAAPETIT_APP_VERSION": " v0.2.6-beta.8 ", "PI_MAAPETIT_FISHING_STATS": "1"}):
+            with patch.dict("os.environ", {"PI_OBSYC_APP_VERSION": " v0.2.6-beta.8 ", "PI_OBSYC_FISHING_STATS": "1"}):
                 tracker = fs_mod.FishingSessionTracker("coastal", root=root, min_flush_interval_s=0.0)
                 tracker.record_catch("沙丁鱼", casts=1)
                 self.assertTrue(tracker.finish(status="completed", casts=1, catches=1))
@@ -1881,8 +1881,8 @@ class FishingSessionAppVersionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as missing_root, tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            env_without = {k: v for k, v in os.environ.items() if k != "PI_MAAPETIT_APP_VERSION"}
-            env_without["PI_MAAPETIT_FISHING_STATS"] = "1"
+            env_without = {k: v for k, v in os.environ.items() if k != "PI_OBSYC_APP_VERSION"}
+            env_without["PI_OBSYC_FISHING_STATS"] = "1"
             with patch.dict("os.environ", env_without, clear=True):
                 with patch.object(fs_mod, "ROOT", Path(missing_root)):
                     self.assertIsNone(fs_mod.resolve_session_app_version())
@@ -1898,12 +1898,12 @@ class FishingSessionAppVersionTests(unittest.TestCase):
     def test_historical_app_version_is_preserved_across_new_sessions_and_upserts(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with patch.dict("os.environ", {"PI_MAAPETIT_APP_VERSION": "0.2.6-beta.6", "PI_MAAPETIT_FISHING_STATS": "1"}):
+            with patch.dict("os.environ", {"PI_OBSYC_APP_VERSION": "0.2.6-beta.6", "PI_OBSYC_FISHING_STATS": "1"}):
                 t1 = fs_mod.FishingSessionTracker("coastal", root=root, min_flush_interval_s=0.0)
                 t1.record_catch("沙丁鱼", casts=2)
                 self.assertTrue(t1.finish(status="completed", casts=2, catches=1))
 
-            with patch.dict("os.environ", {"PI_MAAPETIT_APP_VERSION": "0.2.6-beta.8", "PI_MAAPETIT_FISHING_STATS": "1"}):
+            with patch.dict("os.environ", {"PI_OBSYC_APP_VERSION": "0.2.6-beta.8", "PI_OBSYC_FISHING_STATS": "1"}):
                 t2 = fs_mod.FishingSessionTracker("coastal", root=root, min_flush_interval_s=0.0)
                 t2.record_catch("青衣鱼", casts=1)
                 self.assertTrue(t2.finish(status="completed", casts=1, catches=1))

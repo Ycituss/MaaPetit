@@ -145,7 +145,7 @@ export function createFishingOverlayLoader(
         (old.revision ?? 0) > (entry.revision ?? 0)) return;
     // A poll can discover a new live session before its first notification.
     // Bind settlement to that row without overwriting a newer in-flight hint.
-    if (target === wanted && entry.status === 'running' && entry.meta?.maa_run_id === id && entry.revision) {
+    if (target === wanted && entry.status === 'running' && entry.meta?.obsyc_run_id === id && entry.revision) {
       target = { day_key: day, session_id: entry.session_id, revision: entry.revision };
     }
     return found === first ? found : { ...found, accounts: first.accounts };

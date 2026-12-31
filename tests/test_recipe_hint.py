@@ -9,23 +9,23 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from maapetit.agent.recipe_vision import selected_ingredients, verified_slots, verified_tray
-from maapetit.agent.recipe_result import finish_cooking, skip_cutscene, rejected_ingredient, RejectedIngredient
-from maapetit.agent.recipe_history import load_names, save_names, history_path
-from maapetit.agent.recipe_inventory import (
+from obsyc.agent.recipe_vision import selected_ingredients, verified_slots, verified_tray
+from obsyc.agent.recipe_result import finish_cooking, skip_cutscene, rejected_ingredient, RejectedIngredient
+from obsyc.agent.recipe_history import load_names, save_names, history_path
+from obsyc.agent.recipe_inventory import (
     INVENTORY_TABS, category_index, inventory_tabs, slot_ranks, stack_count, batch_candidates,
     matches_combination, plan_ingredients, single_portion, usable_stock, within_reserve,
 )
 
-from maapetit.agent.action.recipe_explore import (
+from obsyc.agent.action.recipe_explore import (
     _ExploreSession, automatic_quality, finish_batch, settled_catalog, portion_confirmed, confirm_selection, ingredient_missing, InventoryStalled, inventory_pages, inventory_thumb,
     back_to_catalog, clear_ingredients, scan_free_inventory, prepare_appliance,
     select_inventory_tab, tab_position,
     RecipeExploreAction, catalog_cards, category_locked, scan_catalog,
     shift_catalog, catalog_moved, catalog_walk, locked_rows, wait_for_cooking,
 )
-from maapetit.agent.cooking.vision import IngredientSlotInspection
-from maapetit.agent.action.recipe_hint import read_dish, recipe_card, recipe_key
+from obsyc.agent.cooking.vision import IngredientSlotInspection
+from obsyc.agent.action.recipe_hint import read_dish, recipe_card, recipe_key
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class JapaneseRecipeRegressionTests(unittest.TestCase):
     def test_names_and_first_craft_sentences(self):
-        from maapetit.agent.action.recipe_hint import JA_RECIPE_NAMES, JA_DISPLAY_NAMES, recipe_overlay_text
-        from maapetit.agent.recipe_result import result_page
+        from obsyc.agent.action.recipe_hint import JA_RECIPE_NAMES, JA_DISPLAY_NAMES, recipe_overlay_text
+        from obsyc.agent.recipe_result import result_page
         recipes = {r["name"] for r in json.loads((ROOT / "resource/data/cuisine_recipes.json").read_bytes())}
         self.assertEqual(len(JA_RECIPE_NAMES), 165)
         self.assertEqual(set(JA_RECIPE_NAMES.values()), recipes)
@@ -58,8 +58,8 @@ class JapaneseRecipeRegressionTests(unittest.TestCase):
                          ("初回制作", (640, 610), False))
 
     def test_normalized_japanese_aliases_are_collision_free(self):
-        from maapetit.agent.action.recipe_hint import JA_RECIPE_NAMES, JA_RECIPE_OCR_ALIASES, _recipe_text_key
-        from maapetit.agent.zh_text import normalize_zh_recipe_name
+        from obsyc.agent.action.recipe_hint import JA_RECIPE_NAMES, JA_RECIPE_OCR_ALIASES, _recipe_text_key
+        from obsyc.agent.zh_text import normalize_zh_recipe_name
         known = {}
         for title, canonical in (JA_RECIPE_NAMES | JA_RECIPE_OCR_ALIASES).items():
             for key in (_recipe_text_key(title), normalize_zh_recipe_name(_recipe_text_key(title))):
@@ -69,7 +69,7 @@ class JapaneseRecipeRegressionTests(unittest.TestCase):
             self.assertEqual(recipe_key(canonical), canonical)
 
     def test_split_normalized_japanese_title_in_selection_and_result(self):
-        from maapetit.agent.recipe_result import result_page
+        from obsyc.agent.recipe_result import result_page
         # OCR can emit simplified glyphs in both lines of a Japanese title.
         # Neither line alone is a recipe name.
         title = "魚介と野菜の大盛りラーメン"
@@ -81,7 +81,7 @@ class JapaneseRecipeRegressionTests(unittest.TestCase):
                 for i, line in enumerate(lines)]
         session = _ExploreSession(Mock(), {}, Mock())
         session.recipes = {canonical: {}}
-        with patch("maapetit.agent.action.recipe_explore.ocr_roi", return_value=hits):
+        with patch("obsyc.agent.action.recipe_explore.ocr_roi", return_value=hits):
             self.assertEqual(session.selected(None), canonical)
         vision = Mock()
         for method in ("detect_reward", "detect_cook_button", "detect_explore_button"):
@@ -93,9 +93,9 @@ class JapaneseRecipeRegressionTests(unittest.TestCase):
         self.assertEqual(result_page(vision, None, texts, canonical), ("料理成功", (970, 420), True))
         self.assertEqual(result_page(vision, None, texts, "其他菜"), ("料理成功", (970, 420), False))
 
-    @patch("maapetit.agent.action.recipe_explore.tray_remove_point", side_effect=lambda _f, center, _s: center)
+    @patch("obsyc.agent.action.recipe_explore.tray_remove_point", side_effect=lambda _f, center, _s: center)
     def test_single_portion_requires_exact_count_and_safe_quality(self, badge):
-        from maapetit.agent.action.recipe_explore import japanese_unmastered_single_portion
+        from obsyc.agent.action.recipe_explore import japanese_unmastered_single_portion
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         slots = [IngredientSlotInspection((1204, y), "blue") for y in (278, 372, 464)]
         button = SimpleNamespace(enabled=True, kind="start")
@@ -113,9 +113,9 @@ class JapaneseRecipeRegressionTests(unittest.TestCase):
         self.assertFalse(ready(3, slots, quantity_plus=(1, 2)))
         self.assertFalse(ready(3, slots, picker=False))
 
-    @patch("maapetit.agent.action.recipe_explore.tray_remove_point", side_effect=lambda _f, center, _s: center)
+    @patch("obsyc.agent.action.recipe_explore.tray_remove_point", side_effect=lambda _f, center, _s: center)
     def test_bare_context_checks_japanese_identity_start_quantity_and_quality(self, badge):
-        from maapetit.agent.action.recipe_explore import _JapaneseExploreVision
+        from obsyc.agent.action.recipe_explore import _JapaneseExploreVision
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         rt = Mock(stopped=False, frame_viewport=None)
         session = _ExploreSession(rt, {}, Mock())
@@ -173,10 +173,10 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual(set(plans), {"珍稀什锦烧烤"})
         self.assertFalse(batch_candidates(recipes, slots, stock, {"珍稀什锦烧烤"}, allowed.__contains__, 2))
 
-    @patch("maapetit.agent.action.recipe_explore.remove_button", return_value=(1228, 254))
+    @patch("obsyc.agent.action.recipe_explore.remove_button", return_value=(1228, 254))
     def test_hq_template_requires_consent_and_verified_rare_slot(self, badge):
         import cv2
-        from maapetit.agent.cooking.vision import CookingVision
+        from obsyc.agent.cooking.vision import CookingVision
         frame = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         path = ROOT / "resource/image/cooking/cook_start_btn_hq.png"
         button = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
@@ -195,7 +195,7 @@ class RecipeHintTests(unittest.TestCase):
         report.slots = [IngredientSlotInspection((1204, 278), "blue")]
         self.assertFalse(ready(True))
 
-    @patch("maapetit.agent.action.recipe_explore.selected_ingredients")
+    @patch("obsyc.agent.action.recipe_explore.selected_ingredients")
     def test_reserve_handles_both_display_conventions(self, selected):
         best = (1, "小麦", (272, 243))
         selected.return_value = [best]
@@ -211,8 +211,8 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(check(3, 2, 0, 1))
 
     def test_overlay_uses_fullscreen_profile_for_native_and_letterboxed_frames(self):
-        from maapetit.agent.action.recipe_hint import overlay_frame
-        from maapetit.agent.game_view import DisplayProfile
+        from obsyc.agent.action.recipe_hint import overlay_frame
+        from obsyc.agent.game_view import DisplayProfile
         frame = np.full((1200, 1920, 3), 180, dtype=np.uint8)
         self.assertEqual(overlay_frame(frame, DisplayProfile.FULLSCREEN).shape, (720, 1280, 3))
         frame[:60] = frame[-60:] = 0
@@ -220,8 +220,8 @@ class RecipeHintTests(unittest.TestCase):
         self.assertIsNone(overlay_frame(frame, DisplayProfile.WINDOWED))
 
     def test_overlay_normalizes_ultrawide_frames(self):
-        from maapetit.agent.action.recipe_hint import overlay_frame
-        from maapetit.agent.game_view import DisplayProfile
+        from obsyc.agent.action.recipe_hint import overlay_frame
+        from obsyc.agent.game_view import DisplayProfile
 
         frame = np.full((1440, 3440, 3), 180, dtype=np.uint8)
         for profile in (DisplayProfile.ULTRAWIDE, DisplayProfile.WINDOWED):
@@ -242,10 +242,10 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(within_reserve(0, [], key, 0))
         self.assertTrue(within_reserve(1, [], key, 0))
 
-    @patch("maapetit.agent.action.recipe_explore.selected_ingredients", return_value=[])
-    @patch("maapetit.agent.action.recipe_explore.verified_tray")
+    @patch("obsyc.agent.action.recipe_explore.selected_ingredients", return_value=[])
+    @patch("obsyc.agent.action.recipe_explore.verified_tray")
     def test_missing_badge_requires_consecutive_tray_matches_and_stock(self, tray, selected):
-        from maapetit.agent.action.recipe_explore import verify_placement
+        from obsyc.agent.action.recipe_explore import verify_placement
         best = (1, "平菇", (272, 243))
         for frames, count, reserve, ok in [
             ([True, True], "3", 1, True),
@@ -268,7 +268,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(confirm_selection(None, None, best, [], 1, Mock(return_value="4"),
                                            1, 4, stable_tray=True))
 
-    @patch("maapetit.agent.action.recipe_explore.selected_ingredients")
+    @patch("obsyc.agent.action.recipe_explore.selected_ingredients")
     def test_readback_requires_nearby_marker_and_consistent_stock(self, selected):
         best = (1, "小麦", (272, 243))
         selected.return_value = [best]
@@ -278,7 +278,7 @@ class RecipeHintTests(unittest.TestCase):
         selected.return_value = [(1, "小麦", (204, 243))]
         self.assertFalse(confirm_selection(None, None, best, [], 1, Mock(return_value="4"), 1, 4))
 
-    @patch("maapetit.agent.action.recipe_explore.remove_button")
+    @patch("obsyc.agent.action.recipe_explore.remove_button")
     def test_free_portion_requires_individual_verified_slots(self, badge):
         slots = [IngredientSlotInspection((1204, y), "normal") for y in (278, 372, 464)]
         report = SimpleNamespace(slots=slots, allowed=True)
@@ -309,7 +309,7 @@ class RecipeHintTests(unittest.TestCase):
         return frame, SimpleNamespace(kind="start", enabled=True, box=(1040, 640, 180, 50), click_point=(1130, 665))
 
     def test_each_batch_control_is_seen(self):
-        from maapetit.agent.action.recipe_explore import batch_controls_shown
+        from obsyc.agent.action.recipe_explore import batch_controls_shown
         frame, button = self.cook_screen()
         vision = Mock()
         vision.detect_quantity_plus_button.return_value = None
@@ -334,7 +334,7 @@ class RecipeHintTests(unittest.TestCase):
         session.vision.detect_cook_button.side_effect = buttons or (lambda _: button)
         shown = {"side_effect": controls} if isinstance(controls, list) else {"return_value": controls}
         with patch.object(session, "portions", side_effect=[list(lines) for lines in readings]) as self.portions, \
-                patch("maapetit.agent.action.recipe_explore.batch_controls_shown", **shown):
+                patch("obsyc.agent.action.recipe_explore.batch_controls_shown", **shown):
             checked = session.checked_portions(frame.copy, inspect or (lambda _: (button, object())), bare_context=bare_context)
         return None if checked is None else checked[2]
 
@@ -398,12 +398,12 @@ class RecipeHintTests(unittest.TestCase):
         for result in ([], [""], ["1"], ["可烹饪11份"], ["可烹饪1份", "2份"]):
             self.assertFalse(single_portion(result))
 
-    @patch("maapetit.agent.action.recipe_explore.selected_ingredients", return_value=[])
-    @patch("maapetit.agent.recipe_vision.selected_icon")
+    @patch("obsyc.agent.action.recipe_explore.selected_ingredients", return_value=[])
+    @patch("obsyc.agent.recipe_vision.selected_icon")
     def test_unknown_mushroom_needs_left_evidence_and_stable_tray(self, identify, selected):
         import numpy as np
-        from maapetit.agent.action.recipe_explore import verify_placement
-        from maapetit.agent.recipe_vision import icon_sample
+        from obsyc.agent.action.recipe_explore import verify_placement
+        from obsyc.agent.recipe_vision import icon_sample
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         frame[270:290, 1190:1210] = 200
         frame[235:255, 194:214] = 200
@@ -429,7 +429,7 @@ class RecipeHintTests(unittest.TestCase):
         report.allowed = True
         self.assertFalse(refs)
         selected.return_value = []
-        with patch("maapetit.agent.action.recipe_explore.minus_centers", return_value=[(217, 220)]):
+        with patch("obsyc.agent.action.recipe_explore.minus_centers", return_value=[(217, 220)]):
             self.assertIsNone(place())
         self.assertTrue(verified_tray(frame, None, report, [best[:2]], 1, references=refs))
         report.slots.append(IngredientSlotInspection((1200, 370), "blue"))
@@ -441,7 +441,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(verified_tray(frame, None, report, chosen, 1, references=refs))
         rt.click.assert_not_called()
 
-    @patch("maapetit.agent.recipe_vision.selected_icon")
+    @patch("obsyc.agent.recipe_vision.selected_icon")
     def test_same_quality_wrong_item_or_duplicate_is_blocked(self, identify):
         slot = IngredientSlotInspection((1204, 278), "blue")
         report = SimpleNamespace(allowed=True, slots=[slot, slot])
@@ -568,7 +568,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual([case["name"] for case in quality["cases"]], ["white","blue","purple","gold"])
         for case in quality["cases"]:
             self.assertEqual(case["pipeline_override"], {
-                "MaaPetit_RecipeExplore": {"attach": {"max_quality": case["name"]}}
+                "Obsyc_RecipeExplore": {"attach": {"max_quality": case["name"]}}
             })
         mode = cooking["option"]["RecipeExplore_Mode"]
         self.assertEqual(mode["default_case"], "hint")
@@ -576,7 +576,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(task["default_check"])
         self.assertEqual(task["controller"], ["petit_windows"])
         pipeline = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-        self.assertEqual(pipeline[task["entry"]]["custom_action"], "maapetit.recipe_explore")
+        self.assertEqual(pipeline[task["entry"]]["custom_action"], "obsyc.recipe_explore")
 
 
     def test_free_cooking_matches_alternate_slot_order(self):
@@ -627,8 +627,8 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual(stack_count(None, (136, 243), Mock(return_value="26")), 26)
         self.assertEqual(stack_count(None, (136, 243), Mock(return_value="")), 0)
 
-    @patch("maapetit.agent.action.recipe_explore.RecipeHintAction")
-    @patch("maapetit.agent.action.recipe_explore.Runtime")
+    @patch("obsyc.agent.action.recipe_explore.RecipeHintAction")
+    @patch("obsyc.agent.action.recipe_explore.Runtime")
     def test_hint_dispatch_never_starts_automation(self, runtime, hint):
         context, argv = object(), SimpleNamespace(custom_action_param='{"mode":"hint"}')
         RecipeExploreAction.run.__wrapped__(None, context, argv)
@@ -726,12 +726,12 @@ class RecipeHintTests(unittest.TestCase):
         self.assertTrue(finish_cooking(rt, vision, "汤", Mock(return_value=[]), Mock(), lambda f: f == "catalog", False))
         rt.click.assert_not_called()
 
-    @patch("maapetit.agent.action.recipe_explore.progress_overlay")
-    @patch("maapetit.agent.action.recipe_explore.Runtime")
+    @patch("obsyc.agent.action.recipe_explore.progress_overlay")
+    @patch("obsyc.agent.action.recipe_explore.Runtime")
     def test_quality_does_not_replace_mode(self, runtime, overlay):
         task, context = Mock(), Mock()
         context.get_node_data.return_value = {"attach": {"max_quality": "purple"}}
-        argv = SimpleNamespace(node_name="MaaPetit_RecipeExplore", custom_action_param='{"mode":"pending"}')
+        argv = SimpleNamespace(node_name="Obsyc_RecipeExplore", custom_action_param='{"mode":"pending"}')
         RecipeExploreAction.run.__wrapped__(task, context, argv)
         self.assertEqual(task.explore.call_args.args[1], {"mode":"pending", "max_quality":"purple"})
         settings = dict(max_quality="gold", max_runs=3, reserve=2, confirm_rare=False, rescan=True)
@@ -758,7 +758,7 @@ class RecipeHintTests(unittest.TestCase):
                                      ("white", "blue", "purple", "gold").index(cap))
             self.assertEqual(bool(plans), enabled)
 
-    @patch("maapetit.agent.action.recipe_explore.select_inventory_tab", return_value=None)
+    @patch("obsyc.agent.action.recipe_explore.select_inventory_tab", return_value=None)
     def test_lost_inventory_tab_stops_before_planning(self, select):
         with self.assertRaises(InventoryStalled):
             scan_free_inventory(Mock(stopped=False), Mock(), Mock(), SimpleNamespace(names=[]), Mock(), Mock(), 1)
@@ -854,9 +854,9 @@ class RecipeHintTests(unittest.TestCase):
         self.assertNotEqual(history_path("uid1234567"), history_path("uid1234568"))
         self.assertIsNone(history_path(""))
 
-    @patch("maapetit.agent.action.recipe_explore.inventory")
-    @patch("maapetit.agent.action.recipe_explore.inventory_pages")
-    @patch("maapetit.agent.action.recipe_explore.select_inventory_tab")
+    @patch("obsyc.agent.action.recipe_explore.inventory")
+    @patch("obsyc.agent.action.recipe_explore.inventory_pages")
+    @patch("obsyc.agent.action.recipe_explore.select_inventory_tab")
     def test_batch_can_use_large_stack_without_adding_overlapping_pages(self, select, pages, items):
         frame = object()
         pages.return_value = [frame, frame]
@@ -866,9 +866,9 @@ class RecipeHintTests(unittest.TestCase):
             lambda f, roi: "2" if roi[0] == 146 else "7", Mock(), 1)
         self.assertEqual(usable_stock(stock, 2), {(0, "珠贝"): 5})
 
-    @patch("maapetit.agent.action.recipe_explore.inventory")
-    @patch("maapetit.agent.action.recipe_explore.inventory_pages")
-    @patch("maapetit.agent.action.recipe_explore.select_inventory_tab")
+    @patch("obsyc.agent.action.recipe_explore.inventory")
+    @patch("obsyc.agent.action.recipe_explore.inventory_pages")
+    @patch("obsyc.agent.action.recipe_explore.select_inventory_tab")
     def test_scan_free_visits_each_category_once_and_deduplicates_pages(self, select, pages, items):
         frame = object()
         pages.return_value = [frame, frame]
@@ -894,8 +894,8 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_singleton_requires_a_visible_empty_quantity_area(self):
         import cv2
-        from maapetit.agent.recipe_vision import SWATCHES
-        from maapetit.agent.action.recipe_explore import visible_count
+        from obsyc.agent.recipe_vision import SWATCHES
+        from obsyc.agent.action.recipe_explore import visible_count
         frame = np.full((720, 1280, 3), (209, 234, 237), np.uint8)
         cv2.circle(frame, (136, 243), 29, SWATCHES[2], -1)
         read = Mock(return_value="")
@@ -904,12 +904,12 @@ class RecipeHintTests(unittest.TestCase):
         frame[256:262, 155:160] = (45, 50, 70)
         self.assertEqual(visible_count(frame, (136, 243), read), 0)
 
-    @patch("maapetit.agent.action.recipe_explore.inventory")
-    @patch("maapetit.agent.action.recipe_explore.inventory_pages")
-    @patch("maapetit.agent.action.recipe_explore.select_inventory_tab")
+    @patch("obsyc.agent.action.recipe_explore.inventory")
+    @patch("obsyc.agent.action.recipe_explore.inventory_pages")
+    @patch("obsyc.agent.action.recipe_explore.select_inventory_tab")
     def test_star_stacks_are_reserved_separately_and_counted_once(self, select, pages, items):
         import cv2
-        from maapetit.agent.recipe_vision import SWATCHES
+        from obsyc.agent.recipe_vision import SWATCHES
         frame = np.full((720, 1280, 3), (209, 234, 237), np.uint8)
         centers = [(136, 243), (204, 243), (272, 243)]
         offsets = [(-17, -23), (-23, -17), (-10, -26)]
@@ -927,8 +927,8 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_mushroom_quantity_ignores_bag_but_requires_consistent_digits(self):
         import cv2
-        from maapetit.agent.recipe_vision import SWATCHES
-        from maapetit.agent.action.recipe_explore import visible_count
+        from obsyc.agent.recipe_vision import SWATCHES
+        from obsyc.agent.action.recipe_explore import visible_count
         frame = np.full((720, 1280, 3), (209, 234, 237), np.uint8)
         center = (272, 382)
         cv2.circle(frame, center, 29, SWATCHES[0], -1)
@@ -939,14 +939,14 @@ class RecipeHintTests(unittest.TestCase):
                                  (("", "19", "9"), 0), (("", "9", ""), 0)]:
             self.assertEqual(visible_count(frame, center, Mock(side_effect=values)), expected)
 
-    @patch("maapetit.agent.action.recipe_explore.prepare_appliance", return_value=True)
-    @patch("maapetit.agent.action.recipe_explore.clear_ingredients", return_value=True)
-    @patch("maapetit.agent.action.recipe_explore.verify_placement", return_value=None)
-    @patch("maapetit.agent.action.recipe_explore.inventory")
-    @patch("maapetit.agent.action.recipe_explore.inventory_pages")
-    @patch("maapetit.agent.action.recipe_explore.select_inventory_tab")
+    @patch("obsyc.agent.action.recipe_explore.prepare_appliance", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.clear_ingredients", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.verify_placement", return_value=None)
+    @patch("obsyc.agent.action.recipe_explore.inventory")
+    @patch("obsyc.agent.action.recipe_explore.inventory_pages")
+    @patch("obsyc.agent.action.recipe_explore.select_inventory_tab")
     def test_banquet_normal_fish_checks_lower_stacks_before_rare(self, select, pages, items, verify, clear, prepare):
-        from maapetit.agent.action.recipe_explore import _ExploreSession
+        from obsyc.agent.action.recipe_explore import _ExploreSession
         name = "鲜风龙虾锅"
         recipes = {r["name"]: r for r in json.loads((ROOT / "resource/data/cuisine_recipes.json").read_bytes())}
         slots = json.loads((ROOT / "resource/data/cuisine_slot_items.json").read_bytes())
@@ -1003,10 +1003,10 @@ class RecipeHintTests(unittest.TestCase):
             self.assertNotIn("家常什锦饮", load_names(path))
             self.assertIn("家常什锦饮", load_names(path.with_suffix(".attempts.json")))
 
-    @patch("maapetit.agent.action.recipe_explore.clear_ingredients", return_value=True)
-    @patch("maapetit.agent.action.recipe_explore.scan_catalog")
-    @patch("maapetit.agent.action.recipe_explore.history_path")
-    @patch("maapetit.agent.action.recipe_explore.CookingVision")
+    @patch("obsyc.agent.action.recipe_explore.clear_ingredients", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.scan_catalog")
+    @patch("obsyc.agent.action.recipe_explore.history_path")
+    @patch("obsyc.agent.action.recipe_explore.CookingVision")
     def test_normal_batch_refreshes_then_free_reuses_account(self, vision, path, scan, clear):
         rt = Mock(stopped=False)
         rt.ocr.side_effect = lambda frame, roi: [SimpleNamespace(
@@ -1096,7 +1096,7 @@ class RecipeHintTests(unittest.TestCase):
         labels = {id(top): "全部", id(lower): "全部", id(veg): "蔬菜类", id(shore): "海岸生物"}
         rt = Mock(stopped=False)
         read = lambda f: labels[id(f)]
-        with patch("maapetit.agent.action.recipe_explore.native_inventory_input", return_value=False):
+        with patch("obsyc.agent.action.recipe_explore.native_inventory_input", return_value=False):
             self.assertIs(select_inventory_tab(rt, Mock(side_effect=[top, lower, veg]), read, 6, False), veg)
             self.assertIs(select_inventory_tab(rt, Mock(side_effect=[veg, shore]), read, 4, False), shore)
         self.assertEqual([c.args for c in rt.click.call_args_list], [(63, 546), (63, 416)])
@@ -1116,7 +1116,7 @@ class RecipeHintTests(unittest.TestCase):
         all_items = top.copy()
         labels = {id(top): "蔬菜类", id(bottom): "蔬菜类", id(other): "其他", id(all_items): "全部"}
         rt = Mock(stopped=False)
-        with patch("maapetit.agent.action.recipe_explore.native_inventory_input", return_value=False):
+        with patch("obsyc.agent.action.recipe_explore.native_inventory_input", return_value=False):
             for target, frames in [(7,[top,bottom,other]), (0,[other,top,all_items])]:
                 self.assertIs(select_inventory_tab(rt, Mock(side_effect=frames),
                               lambda f: labels[id(f)], target, True), frames[-1])
@@ -1148,10 +1148,10 @@ class RecipeHintTests(unittest.TestCase):
             else:
                 self.assertIn((97, 156), clicks)
 
-    @patch("maapetit.agent.action.recipe_explore.clear_ingredients", return_value=True)
-    @patch("maapetit.agent.action.recipe_explore.scan_catalog")
-    @patch("maapetit.agent.action.recipe_explore.history_path")
-    @patch("maapetit.agent.action.recipe_explore.CookingVision")
+    @patch("obsyc.agent.action.recipe_explore.clear_ingredients", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.scan_catalog")
+    @patch("obsyc.agent.action.recipe_explore.history_path")
+    @patch("obsyc.agent.action.recipe_explore.CookingVision")
     def test_reconcile_only_confirmed_pending_after_complete_scan(self, vision, path, scan, clear):
         rt = Mock(stopped=False)
         rt.ocr.side_effect = lambda frame, roi: [SimpleNamespace(
@@ -1190,9 +1190,9 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(prepare_appliance(rt, lambda: frame, lambda _: ["煮锅"], "oven"))
         rt.click.assert_called_once()
 
-    @patch("maapetit.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
-    @patch("maapetit.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
-    @patch("maapetit.agent.action.recipe_explore.catalog_walk")
+    @patch("obsyc.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
+    @patch("obsyc.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
+    @patch("obsyc.agent.action.recipe_explore.catalog_walk")
     def test_unlock_passes_mastered_page_and_rechecks_ribbon_before_click(self, walk, settle):
         learned = np.zeros((720, 1280, 3), dtype=np.uint8)
         learned[92:235, 37:157] = (224, 248, 254)
@@ -1208,8 +1208,8 @@ class RecipeHintTests(unittest.TestCase):
             self.assertEqual(names, expected)
             self.assertEqual(rt.click.call_count, 1 + len(expected))
 
-    @patch("maapetit.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
-    @patch("maapetit.agent.action.recipe_explore.catalog_walk")
+    @patch("obsyc.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
+    @patch("obsyc.agent.action.recipe_explore.catalog_walk")
     def test_catalog_overlap_does_not_bridge_skipped_pages(self, walk):
         def card(thumb, y, pending):
             frame = self.catalog_position(thumb)
@@ -1245,9 +1245,9 @@ class RecipeHintTests(unittest.TestCase):
                 self.assertEqual(names, ["甲", "乙"])
                 self.assertEqual([c.args for c in rt.click.call_args_list], [(80, 50), (97, 464), (97, 156)])
 
-    @patch("maapetit.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
-    @patch("maapetit.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
-    @patch("maapetit.agent.action.recipe_explore.catalog_walk")
+    @patch("obsyc.agent.action.recipe_explore.CATALOG_TABS", (("简单", "simple", 80),))
+    @patch("obsyc.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
+    @patch("obsyc.agent.action.recipe_explore.catalog_walk")
     def test_catalog_overlap_uses_selected_name_and_displacement(self, walk, settle):
         rt, vision = Mock(stopped=False), Mock()
         state = {"offset": 0, "selected": None}
@@ -1280,11 +1280,11 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual(names, ["0", "1", "2", "3"])
         self.assertEqual([c.args[1] for c in rt.click.call_args_list], [50, 156, 310, 464, 464])
 
-    @patch("maapetit.agent.action.recipe_explore.clear_ingredients", return_value=True)
-    @patch("maapetit.agent.action.recipe_explore.scan_free_inventory")
-    @patch("maapetit.agent.action.recipe_explore.batch_candidates")
+    @patch("obsyc.agent.action.recipe_explore.clear_ingredients", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.scan_free_inventory")
+    @patch("obsyc.agent.action.recipe_explore.batch_candidates")
     def test_reward_only_counts_stock_not_unlock_and_continues(self, candidates, inventory, clear):
-        from maapetit.agent.action.recipe_explore import _ExploreSession
+        from obsyc.agent.action.recipe_explore import _ExploreSession
         rt = Mock(stopped=False)
         session = _ExploreSession(rt, {"mode": "catalog"}, Mock())
         session.vision = session.atlas = Mock()
@@ -1308,7 +1308,7 @@ class RecipeHintTests(unittest.TestCase):
             self.assertEqual(candidates.call_args.args[2][key], 0)
 
     def test_missing_selection_tracks_overlap_using_scrollbar(self):
-        from maapetit.agent.action.recipe_explore import catalog_overlap
+        from obsyc.agent.action.recipe_explore import catalog_overlap
         # Same row positions on successive screens, despite scrolling by two rows.
         previous = {(x, 463): (str(x), False) for x in (97, 229, 360)}
         cards = [(x, y, False) for y in (155, 309, 462) for x in (97, 229, 360)]
@@ -1324,8 +1324,8 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual(known, {})
 
     def test_catalog_at_1152_by_720_reports_raw_frame_and_normalized_card(self):
-        from maapetit.agent.action.recipe_explore import catalog_diagnostics, display_scales
-        from maapetit.agent.game_view import GameViewport
+        from obsyc.agent.action.recipe_explore import catalog_diagnostics, display_scales
+        from obsyc.agent.game_view import GameViewport
         viewport = GameViewport((1152, 720), 0, 720)
         rt = Mock(frame_viewport=viewport)
         raw = np.zeros((720, 1152, 3), np.uint8)
@@ -1385,7 +1385,7 @@ class RecipeHintTests(unittest.TestCase):
         frame[y:y+139, 431:441] = 170
         return frame
 
-    @patch("maapetit.agent.action.recipe_explore.native_inventory_input")
+    @patch("obsyc.agent.action.recipe_explore.native_inventory_input")
     def test_catalog_stops_before_swiping_at_either_end(self, wheel):
         rt, capture = Mock(stopped=False), Mock()
         for y, down in [(89, False), (517, True)]:
@@ -1394,7 +1394,7 @@ class RecipeHintTests(unittest.TestCase):
         capture.assert_not_called()
         wheel.assert_not_called()
 
-    @patch("maapetit.agent.action.recipe_explore.native_inventory_input")
+    @patch("obsyc.agent.action.recipe_explore.native_inventory_input")
     def test_catalog_reaching_bottom_needs_no_extra_movement(self, wheel):
         rt = Mock(stopped=False)
         end = self.catalog_position(517)
@@ -1404,7 +1404,7 @@ class RecipeHintTests(unittest.TestCase):
         rt.swipe.assert_called_once()
         wheel.assert_not_called()
 
-    @patch("maapetit.agent.action.recipe_explore.native_inventory_input")
+    @patch("obsyc.agent.action.recipe_explore.native_inventory_input")
     def test_catalog_ignores_background_motion_with_hidden_track(self, wheel):
         rt = Mock(stopped=False)
         frame = np.zeros((720,1280,3), dtype=np.uint8)
@@ -1416,7 +1416,7 @@ class RecipeHintTests(unittest.TestCase):
         rt.swipe.assert_called_once()
         wheel.assert_not_called()
 
-    @patch("maapetit.agent.action.recipe_explore.shift_catalog")
+    @patch("obsyc.agent.action.recipe_explore.shift_catalog")
     def test_catalog_cycle_is_not_a_complete_scan(self, shift):
         for frame in (self.catalog_position(300), np.zeros((720, 1280, 3), dtype=np.uint8)):
             shift.side_effect = [frame, None]
@@ -1508,7 +1508,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertEqual([c.kwargs["steps"] for c in rt.scroll.call_args_list], [8] + [4]*5)
         self.assertEqual([c.kwargs["dy"] for c in rt.scroll.call_args_list], [120] + [-120]*5)
 
-    @patch("maapetit.agent.action.recipe_explore.native_inventory_input", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.native_inventory_input", return_value=True)
     def test_stuck_inventory_does_not_report_missing(self, native):
         rt = Mock(stopped=False)
         start = self.inventory_frame(209)
@@ -1519,7 +1519,7 @@ class RecipeHintTests(unittest.TestCase):
         native.assert_called_once()
         self.assertEqual(rt.swipe.call_count, 2)
 
-    @patch("maapetit.agent.action.recipe_explore.native_inventory_input", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.native_inventory_input", return_value=True)
     def test_windows_retry_when_wheel_ignored(self, native):
         rt = Mock(stopped=False)
         start, end = self.inventory_frame(209), self.inventory_frame(250)
@@ -1546,7 +1546,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_scaled_catalog_preserves_ribbon_border_and_click_space(self):
         import cv2
-        from maapetit.agent.action.recipe_explore import card_selected, inventory_point, inventory_view
+        from obsyc.agent.action.recipe_explore import card_selected, inventory_point, inventory_view
         for sx, sy in ((1., 1.), (1., .9), (.75, 1.), (.744, 1.)):
             source = np.zeros((720, 1280, 3), np.uint8)
             source[145:288, 37:157] = (224,248,254)
@@ -1568,9 +1568,9 @@ class RecipeHintTests(unittest.TestCase):
 
     @staticmethod
     def ocr_session(width, height):
-        from maapetit.agent.action.recipe_explore import _ExploreSession
-        from maapetit.agent.daily.runtime import Runtime
-        from maapetit.agent.game_view import GameViewport
+        from obsyc.agent.action.recipe_explore import _ExploreSession
+        from obsyc.agent.daily.runtime import Runtime
+        from obsyc.agent.game_view import GameViewport
 
         # Exercise the real search ROI and de-squashing, stubbing only the OCR backend.
         rt = Runtime.__new__(Runtime)
@@ -1584,19 +1584,19 @@ class RecipeHintTests(unittest.TestCase):
         session.selected(frame)
         title, fallback = recognize.call_args_list
         # At 720p the natural panel is centred in 1720 px, with 220 px on either side.
-        x, y, w, h = title.args[2]["MaaPetit_Daily_OCR"]["roi"]
+        x, y, w, h = title.args[2]["Obsyc_Daily_OCR"]["roi"]
         self.assertAlmostEqual(x, 220 + 450, delta=1)
         self.assertAlmostEqual(w, 230, delta=1)
         self.assertEqual((y, h), (173, 51))
         self.assertAlmostEqual(fallback.args[1].shape[1], 460, delta=2)
         session.appliance(frame)
-        x, y, w, h = recognize.call_args.args[2]["MaaPetit_Daily_OCR"]["roi"]
+        x, y, w, h = recognize.call_args.args[2]["Obsyc_Daily_OCR"]["roi"]
         self.assertAlmostEqual(x, 220 + 776, delta=1)
         self.assertAlmostEqual(w, 100, delta=1)
         self.assertEqual((y, h), (650, 43))
 
     def test_inventory_ocr_preserves_natural_category_and_count_sizes(self):
-        from maapetit.agent.action.recipe_explore import display_scales, inventory_view
+        from obsyc.agent.action.recipe_explore import display_scales, inventory_view
         frame = np.zeros((720, 1280, 3), np.uint8)
         for size in ((1920, 1080), (1152, 720), (3440, 1440), (2560, 1080)):
             with self.subTest(size=size):
@@ -1608,10 +1608,10 @@ class RecipeHintTests(unittest.TestCase):
                     actual_h, actual_w = call.args[1].shape[:2]
                     self.assertAlmostEqual(actual_w, w, delta=1)
                     self.assertEqual(actual_h, h)
-                    self.assertEqual(call.args[2]["MaaPetit_Daily_OCR"]["roi"], [0, 0, actual_w, h])
+                    self.assertEqual(call.args[2]["Obsyc_Daily_OCR"]["roi"], [0, 0, actual_w, h])
 
     def test_inventory_panel_samples_the_same_coordinates_as_clicks(self):
-        from maapetit.agent.action.recipe_explore import inventory_point, inventory_view
+        from obsyc.agent.action.recipe_explore import inventory_point, inventory_view
         # Encode source coordinates as colours to check the inverse transform,
         # including the last column where a rounded resize accumulates error.
         y, x = np.indices((720, 1280), dtype=np.float32)
@@ -1625,7 +1625,7 @@ class RecipeHintTests(unittest.TestCase):
                 np.testing.assert_allclose(observed, inventory_point(cx, cy, scales), atol=.55)
 
     def test_portion_ocr_covers_bottom_right_control_and_enlarged_fallback(self):
-        from maapetit.agent.cooking.vision import CookingVision
+        from obsyc.agent.cooking.vision import CookingVision
         frame = np.zeros((720, 1280, 3), np.uint8)
         for size in ((1920, 1080), (1152, 720), (3440, 1440)):
             with self.subTest(size=size):
@@ -1635,7 +1635,7 @@ class RecipeHintTests(unittest.TestCase):
                                                vertical_scale_fn=lambda: vp.vertical_scale)
                 session.portions(frame)
                 main, fallback = recognize.call_args_list
-                x, y, w, h = main.args[2]["MaaPetit_Daily_OCR"]["roi"]
+                x, y, w, h = main.args[2]["Obsyc_Daily_OCR"]["roi"]
                 self.assertAlmostEqual(main.args[1].shape[1] - x - w, 40, delta=1)
                 self.assertAlmostEqual(w, 240, delta=1)
                 self.assertLessEqual(y, 575)
@@ -1645,8 +1645,8 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_scaled_appliance_and_delayed_switch(self):
         import cv2
-        from maapetit.agent.action.recipe_explore import open_appliance
-        from maapetit.agent.game_view import GameViewport
+        from obsyc.agent.action.recipe_explore import open_appliance
+        from obsyc.agent.game_view import GameViewport
         frame = np.zeros((720, 1280, 3), np.uint8)
         menu = frame.copy()
         cv2.ellipse(menu, (802, 539), (14, 12), 0, 0, 360, (10, 200, 246), -1)
@@ -1660,7 +1660,7 @@ class RecipeHintTests(unittest.TestCase):
         self.assertFalse(prepare_appliance(rt, lambda: menu, lambda f: "煮锅", "oven"))
         self.assertEqual(rt.click.call_count, 2)
 
-    @patch("maapetit.agent.action.recipe_explore.selected_ingredients")
+    @patch("obsyc.agent.action.recipe_explore.selected_ingredients")
     def test_zero_reserve_requires_readable_zero(self, selected):
         best = (1, "小麦", (272, 243))
         selected.return_value = [best]
@@ -1669,7 +1669,7 @@ class RecipeHintTests(unittest.TestCase):
                                                Mock(return_value=number), 1, 1), expected)
 
     def test_crab_artwork_joined_to_minus_badges(self):
-        from maapetit.agent.action.recipe_explore import remove_button
+        from obsyc.agent.action.recipe_explore import remove_button
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         for x, y in ((217,426), (1228,254)):
             frame[y-10:y+19,x-11:x+11] = (68, 126, 250)
@@ -1690,7 +1690,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_purple_wheat_offset_keeps_stack_center_for_quantity_and_click(self):
         import cv2
-        from maapetit.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
+        from obsyc.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
         data = ROOT / "resource/data"
         path = data / "cuisine_ingredient_icons.npz"
         atlas = IngredientAtlas(path)
@@ -1714,7 +1714,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_scaled_thin_fish_requires_both_half_pixel_checks(self):
         import cv2
-        from maapetit.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
+        from obsyc.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
 
         path = ROOT / "resource/data/cuisine_ingredient_icons.npz"
         atlas = IngredientAtlas(path)
@@ -1738,7 +1738,7 @@ class RecipeHintTests(unittest.TestCase):
                     self.assertFalse(list(inventory(frame, atlas, {"花鳅"}, limit=2)))
 
     def test_crop_match_respects_quality_without_promoting_other_families(self):
-        from maapetit.agent.recipe_vision import IngredientAtlas, SWATCHES
+        from obsyc.agent.recipe_vision import IngredientAtlas, SWATCHES
         atlas = IngredientAtlas(ROOT / "resource/data/cuisine_ingredient_icons.npz")
         frame = np.full((100,100,3), 100, dtype=np.uint8)
         scores = np.full_like(atlas.backgrounds[SWATCHES[1]], 155)
@@ -1751,9 +1751,9 @@ class RecipeHintTests(unittest.TestCase):
         scores[atlas.names.index("水稻")] = 122
         self.assertIsNone(atlas.identify(frame, (50,50), SWATCHES[1]))
 
-    @patch("maapetit.agent.action.recipe_explore.clear_ingredients", return_value=True)
+    @patch("obsyc.agent.action.recipe_explore.clear_ingredients", return_value=True)
     def test_only_recover_unsubmitted_selection_with_verified_empty_tray(self, clear):
-        from maapetit.agent.action.recipe_explore import _ExploreSession
+        from obsyc.agent.action.recipe_explore import _ExploreSession
         for submitted, remaining in [(False, []), (False, [1]), (True, [])]:
             session = _ExploreSession(Mock(stopped=False), {"mode":"catalog"}, Mock())
             session.submitted = submitted
@@ -1769,7 +1769,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_all_catalog_icons_survive_split_rings_and_keep_centers(self):
         import cv2
-        from maapetit.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
+        from obsyc.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory
         data = ROOT / "resource/data"
         path = data / "cuisine_ingredient_icons.npz"
         atlas = IngredientAtlas(path)
@@ -1803,7 +1803,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_recipe_589_uses_global_competitors_under_tint(self):
         import cv2
-        from maapetit.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory, selected_icon
+        from obsyc.agent.recipe_vision import IngredientAtlas, SWATCHES, inventory, selected_icon
         data = ROOT / "resource/data"
         path = data / "cuisine_ingredient_icons.npz"
         atlas = IngredientAtlas(path)
@@ -1832,7 +1832,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_warm_counter_touching_badge_still_selects_juicer(self):
         import cv2
-        from maapetit.agent.action.recipe_explore import open_appliance
+        from obsyc.agent.action.recipe_explore import open_appliance
         closed = np.zeros((720, 1280, 3), np.uint8)
         opened = closed.copy()
         opened[501:512, 784:820] = (152, 184, 216)
@@ -1850,7 +1850,7 @@ class RecipeHintTests(unittest.TestCase):
 
     def test_tinted_appliance_retries_only_visible_target_and_checks_label(self):
         import cv2
-        from maapetit.agent.action.recipe_explore import open_appliance
+        from obsyc.agent.action.recipe_explore import open_appliance
         closed = np.zeros((720, 1280, 3), np.uint8)
         menu = closed.copy()
         cv2.circle(menu, (802, 519), 12, (105, 155, 175), -1)
@@ -1920,7 +1920,7 @@ class RecipeHintTests(unittest.TestCase):
             [(97, 156, False), (97, 360, False), (360, 360, False)],
         )
 
-    @patch("maapetit.agent.action.recipe_explore.shift_catalog")
+    @patch("obsyc.agent.action.recipe_explore.shift_catalog")
     def test_dimmed_catalog_tracks_movement_settlement_and_walk_without_thumb(self, shift):
         page1 = np.zeros((720, 1280, 3), dtype=np.uint8)
         self._draw_dimmed_card(page1, 37, 196, icon_color=(120, 110, 90))
@@ -1956,9 +1956,9 @@ class RecipeHintTests(unittest.TestCase):
         with self.assertRaisesRegex(InventoryStalled, "未到边界"):
             list(catalog_walk(Mock(stopped=False), lambda: stalled, stalled, True))
 
-    @patch("maapetit.agent.action.recipe_explore.CATALOG_TABS", (("招牌", "signature", 282),))
-    @patch("maapetit.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
-    @patch("maapetit.agent.action.recipe_explore.catalog_walk")
+    @patch("obsyc.agent.action.recipe_explore.CATALOG_TABS", (("招牌", "signature", 282),))
+    @patch("obsyc.agent.action.recipe_explore.settled_catalog", side_effect=lambda rt, capture, frame: frame)
+    @patch("obsyc.agent.action.recipe_explore.catalog_walk")
     def test_scan_catalog_completes_on_dimmed_tail_page_and_excludes_locked_cards(self, walk, settle):
         tail = self.catalog_position(517)
         # Clipped top pending card + two dimmed mastered cards + one dimmed padlock card.

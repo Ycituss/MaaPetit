@@ -27,14 +27,14 @@ import {
   waitForResResult,
   waitForTaskResult,
 } from './callbackCache';
-import { maaService, type MaaCallbackDetails } from '@/services/maaService';
+import { obsycService, type ObsycCallbackDetails } from '@/services/obsycService';
 import { dailyWindowReserved, reserveDailyWindow } from '@/services/explorationService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { stopInstanceTasks, type RunCleanup } from '@/services/taskStopService';
 
-export const STAR_VISIT_INSTANCE_ID = 'maapetit-star-visit';
+export const STAR_VISIT_INSTANCE_ID = 'obsyc-star-visit';
 export const STAR_VISIT_TASK_NAME = 'star_visit';
-export const STAR_VISIT_ENTRY = 'MaaPetit_StarVisit';
+export const STAR_VISIT_ENTRY = 'Obsyc_StarVisit';
 
 /**
  * Python `visit_by_star_code` waits up to 90s for arrival after opening the panel
@@ -174,7 +174,7 @@ type VisitEvent = {
 };
 
 // Plain framework messages and future event kinds may update status, never the failure reason.
-function visitEvent(message: string, details: MaaCallbackDetails): VisitEvent | undefined {
+function visitEvent(message: string, details: ObsycCallbackDetails): VisitEvent | undefined {
   if (!('focus' in details) || !details.focus || typeof details.focus !== 'object') return;
   const entry: unknown = Reflect.get(details.focus, message);
   if (typeof entry === 'string') return { kind: 'progress', content: entry.trim() };
@@ -280,7 +280,7 @@ async function runOneClickStarVisit(
       throw new Error(i18n.t('aggregator.starVisit.unavailablePlatform'));
     }
 
-    if (requiresUnlockedWorkstation(controller.type) && await maaService.isWorkstationLocked()) {
+    if (requiresUnlockedWorkstation(controller.type) && await obsycService.isWorkstationLocked()) {
       throw new Error(i18n.t('taskList.autoConnect.workstationLocked'));
     }
 
@@ -288,7 +288,7 @@ async function runOneClickStarVisit(
     releaseExploration = await reserveDailyWindow();
     checkAborted();
 
-    const backend = await maaService.getAllStates();
+    const backend = await obsycService.getAllStates();
     if (!backend) {
       throw new Error(i18n.t('aggregator.starVisit.backendUnavailable'));
     }
@@ -296,15 +296,15 @@ async function runOneClickStarVisit(
       throw new Error(i18n.t('aggregator.starVisit.unavailableTaskRunning'));
     }
 
-    if (!useAppStore.getState().maaInitialized) {
-      await maaService.init();
+    if (!useAppStore.getState().obsycInitialized) {
+      await obsycService.init();
     }
     await startGlobalCallbackListener();
     checkAborted();
 
-    await maaService.createInstance(STAR_VISIT_INSTANCE_ID);
+    await obsycService.createInstance(STAR_VISIT_INSTANCE_ID);
     created = true;
-    releaseWindowHold = await maaService.holdWindow(STAR_VISIT_INSTANCE_ID).catch(() => undefined);
+    releaseWindowHold = await obsycService.holdWindow(STAR_VISIT_INSTANCE_ID).catch(() => undefined);
     checkAborted();
 
     const preConnectState = useAppStore.getState();
@@ -314,7 +314,7 @@ async function runOneClickStarVisit(
     });
     if (!connection) {
       const filters = getDesktopWindowFilters(controller);
-      const hintKey = await maaService
+      const hintKey = await obsycService
         .diagnoseWin32WindowSearch(filters.classRegex, filters.titleRegex)
         .catch(() => '');
       const message =
@@ -325,8 +325,8 @@ async function runOneClickStarVisit(
     }
     checkAborted();
 
-    runId = await maaService.beginManual(STAR_VISIT_INSTANCE_ID);
-    const ctrlId = await maaService.connectController(STAR_VISIT_INSTANCE_ID, connection.config, runId);
+    runId = await obsycService.beginManual(STAR_VISIT_INSTANCE_ID);
+    const ctrlId = await obsycService.connectController(STAR_VISIT_INSTANCE_ID, connection.config, runId);
     useAppStore.getState().registerCtrlIdName(
       STAR_VISIT_INSTANCE_ID,
       ctrlId,
@@ -340,10 +340,10 @@ async function runOneClickStarVisit(
     checkAborted();
 
     // Re-read store after init() and syncDisplayProfile() so updated display profile
-    // globalOptionValues, maaVersion, and basePath are never lost to an earlier snapshot.
+    // globalOptionValues, obsycVersion, and basePath are never lost to an earlier snapshot.
     const postSyncState = useAppStore.getState();
     const resourcePaths = computeResourcePaths(resource, controller, postSyncState.basePath);
-    const resIds = await maaService.loadResource(STAR_VISIT_INSTANCE_ID, resourcePaths, runId);
+    const resIds = await obsycService.loadResource(STAR_VISIT_INSTANCE_ID, resourcePaths, runId);
     const loaded = await Promise.all(resIds.map((id) => waitForResResult(id, 60_000)));
     if (!resIds.length || loaded.some((res) => res !== 'succeeded')) {
       throw new Error(i18n.t('aggregator.starVisit.resourceFailed'));
@@ -351,7 +351,7 @@ async function runOneClickStarVisit(
     checkAborted();
 
     // Capture live progress & rejection messages emitted by `visit_by_star_code(runtime, star_code)`.
-    unlistenCallback = await maaService.onCallback((message, details, sourceInstanceId) => {
+    unlistenCallback = await obsycService.onCallback((message, details, sourceInstanceId) => {
       const matchesInstance =
         sourceInstanceId === STAR_VISIT_INSTANCE_ID
         || (submittedTaskId !== null && details.task_id === submittedTaskId);
@@ -396,7 +396,7 @@ async function runOneClickStarVisit(
       controllerName: controller.name,
       resourceName: resource.name,
       language: latest.language,
-      maaVersion: latest.maaVersion,
+      obsycVersion: latest.obsycVersion,
       translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)],
     });
 
@@ -406,7 +406,7 @@ async function runOneClickStarVisit(
       statusMessage: i18n.t('aggregator.starVisit.statusSubmitting'),
     });
 
-    const ids = await maaService.startTasks(
+    const ids = await obsycService.startTasks(
       STAR_VISIT_INSTANCE_ID,
       [
         {
@@ -477,7 +477,7 @@ async function runOneClickStarVisit(
     }
     try {
       if (created) {
-        await maaService.destroyInstance(STAR_VISIT_INSTANCE_ID);
+        await obsycService.destroyInstance(STAR_VISIT_INSTANCE_ID);
       }
     } catch {
       // ignore destroy error

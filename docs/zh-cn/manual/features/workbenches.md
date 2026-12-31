@@ -38,19 +38,19 @@
 
 | 本地存储键 | 内容 |
 | --- | --- |
-| `maapetit-cuisine-owned-v1` | 旧版本的料理图鉴勾选，只在迁移进账号记录时读取 |
-| `maapetit-cuisine-owned-migrated-v1` | 本机旧勾选已迁移进的账号 |
-| `maapetit-creature-owned-v1`、`maapetit-crop-owned-v1`、`maapetit-flower-owned-v1`、`maapetit-furniture-owned-v1`、`maapetit-clothing-owned-v1`、`maapetit-neighbor-met-v1`、`maapetit-starsea-visited-v1`、`maapetit-starsea-chest-v1`、`maapetit-creature-from-bag-v1` | 旧版本的收集标记，各账号共用。放入账号之后不再更新，也不删除 |
-| `maapetit-marks-for-accounts-v1` | 本机旧版本的收集标记是否已放入账号，或已选择不再提示 |
-| `maapetit-flower-max-count-v1` | 排阵株数上限偏好 |
-| `maapetit-flower-solver-seconds-v1` | 所有花系共用的最大求解时间（秒） |
-| `maapetit-flower-ledger-v1` | 亲本预留、已种数量和采摘提醒 |
-| `maapetit-flower-journal-v1` | 自愿填写的花田实测与阵型 |
-| `maapetit-flower-inventory-v1` | 花卡片与排阵计算器共用的花朵手头数量 |
-| `maapetit-flower-plan-v1` | 上次选择的花系、目标花色、优先级和地形 |
-| `maapetit-crop-meta-v1` | 种植等级与果王保底计数 |
-| `maapetit-craft-queue-v1` | 家具「自动制作」的队列，从来一共减掉的件数，和最近一次制作减掉的件数 |
-| `maapetit-craft-run-v1` | 家具「自动制作」最后开始的是哪一次，和在那以前一共减掉的件数 |
+| `obsyc-cuisine-owned-v1` | 旧版本的料理图鉴勾选，只在迁移进账号记录时读取 |
+| `obsyc-cuisine-owned-migrated-v1` | 本机旧勾选已迁移进的账号 |
+| `obsyc-creature-owned-v1`、`obsyc-crop-owned-v1`、`obsyc-flower-owned-v1`、`obsyc-furniture-owned-v1`、`obsyc-clothing-owned-v1`、`obsyc-neighbor-met-v1`、`obsyc-starsea-visited-v1`、`obsyc-starsea-chest-v1`、`obsyc-creature-from-bag-v1` | 旧版本的收集标记，各账号共用。放入账号之后不再更新，也不删除 |
+| `obsyc-marks-for-accounts-v1` | 本机旧版本的收集标记是否已放入账号，或已选择不再提示 |
+| `obsyc-flower-max-count-v1` | 排阵株数上限偏好 |
+| `obsyc-flower-solver-seconds-v1` | 所有花系共用的最大求解时间（秒） |
+| `obsyc-flower-ledger-v1` | 亲本预留、已种数量和采摘提醒 |
+| `obsyc-flower-journal-v1` | 自愿填写的花田实测与阵型 |
+| `obsyc-flower-inventory-v1` | 花卡片与排阵计算器共用的花朵手头数量 |
+| `obsyc-flower-plan-v1` | 上次选择的花系、目标花色、优先级和地形 |
+| `obsyc-crop-meta-v1` | 种植等级与果王保底计数 |
+| `obsyc-craft-queue-v1` | 家具「自动制作」的队列，从来一共减掉的件数，和最近一次制作减掉的件数 |
+| `obsyc-craft-run-v1` | 家具「自动制作」最后开始的是哪一次，和在那以前一共减掉的件数 |
 
 按账号存的一份记录还在读、读不出来或者没存下时，页头下面会写明是哪一份。还不知道收集了哪些时，数量写「?」，图标变浅、不能点。
 

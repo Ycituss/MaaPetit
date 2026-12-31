@@ -16,17 +16,17 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `src/maapetit/agent/rhythm_dsp.py` | 检测用到的信号处理（NumPy 实现，不依赖 scipy）：Butterworth 滤波器、overlap-save 流式滤波、分块频域相关、多相重采样、HPSS、峰值查找与 WAV 读取 |
-| `src/maapetit/agent/rhythm_audio.py` | 模板加载、流式检测器、离线分析、小节与回合组装 |
-| `src/maapetit/agent/game_audio.py` | 共享的游戏音频采集 `GameAudioCapture`（见 [游戏音频采集](game-audio.md)）：游戏进程回环或系统回环，48 kHz 单声道 20 ms 块与最近 6 s 历史 |
-| `src/maapetit/agent/rhythm_audio_runtime.py` | 读取游戏音频、预卷、检测线程、拍子时钟、谱面追踪与 LISTEN/PLAY 相位 |
-| `src/maapetit/agent/rhythm_charts.py` | 预编码谱库：读取 `charts.json`、同键谱型、方向分配（调试 UI 共用） |
-| `src/maapetit/agent/rhythm_chart_tracker.py` | 现场谱面对齐（音频与视觉共用）：谱面假设打分、出谱与锁定、各曲速的轮次网格与网格拟合 |
-| `src/maapetit/agent/rhythm_song_card.py` | 曲目识别：「本场曲目」标题的模板匹配、卡片音效 `SongCardCue`、曲名与难度的 OCR 和谱库匹配 |
-| `src/maapetit/agent/rhythm_vision.py` | `run_rhythm_session` 的相位机与按键调度，`RhythmAudioSource` 接口，谱面回放与逐键定向，视觉对齐谱面（`_VisionChart`），自由按键提示识别（`detect_free_press`）与单键点击 `tap_rhythm_key` |
-| `src/maapetit/agent/rhythm_free_press.py` | 自由按键阶段的试按状态机：连续确认、随机间隔、随机按键与退出 |
-| `src/maapetit/agent/rhythm_report.py` | 一场的失败报告：会话运行时记录的类别、计数与时长，出错时生成匿名事件 `rhythm_session`（见「失败遥测」） |
-| `src/maapetit/agent/action/assist/kinds/rhythm.py` | 读取 `MaaPetit_Assist_Rhythm_Audio`，按游戏窗口所属进程启动和停止采集，读取谱库，在截屏循环里读曲目卡并交给会话（音频与视觉都用），检测自由按键阶段并随机试按，记录降级日志，为出错的一场发送失败遥测 |
+| `src/obsyc/agent/rhythm_dsp.py` | 检测用到的信号处理（NumPy 实现，不依赖 scipy）：Butterworth 滤波器、overlap-save 流式滤波、分块频域相关、多相重采样、HPSS、峰值查找与 WAV 读取 |
+| `src/obsyc/agent/rhythm_audio.py` | 模板加载、流式检测器、离线分析、小节与回合组装 |
+| `src/obsyc/agent/game_audio.py` | 共享的游戏音频采集 `GameAudioCapture`（见 [游戏音频采集](game-audio.md)）：游戏进程回环或系统回环，48 kHz 单声道 20 ms 块与最近 6 s 历史 |
+| `src/obsyc/agent/rhythm_audio_runtime.py` | 读取游戏音频、预卷、检测线程、拍子时钟、谱面追踪与 LISTEN/PLAY 相位 |
+| `src/obsyc/agent/rhythm_charts.py` | 预编码谱库：读取 `charts.json`、同键谱型、方向分配（调试 UI 共用） |
+| `src/obsyc/agent/rhythm_chart_tracker.py` | 现场谱面对齐（音频与视觉共用）：谱面假设打分、出谱与锁定、各曲速的轮次网格与网格拟合 |
+| `src/obsyc/agent/rhythm_song_card.py` | 曲目识别：「本场曲目」标题的模板匹配、卡片音效 `SongCardCue`、曲名与难度的 OCR 和谱库匹配 |
+| `src/obsyc/agent/rhythm_vision.py` | `run_rhythm_session` 的相位机与按键调度，`RhythmAudioSource` 接口，谱面回放与逐键定向，视觉对齐谱面（`_VisionChart`），自由按键提示识别（`detect_free_press`）与单键点击 `tap_rhythm_key` |
+| `src/obsyc/agent/rhythm_free_press.py` | 自由按键阶段的试按状态机：连续确认、随机间隔、随机按键与退出 |
+| `src/obsyc/agent/rhythm_report.py` | 一场的失败报告：会话运行时记录的类别、计数与时长，出错时生成匿名事件 `rhythm_session`（见「失败遥测」） |
+| `src/obsyc/agent/action/assist/kinds/rhythm.py` | 读取 `Obsyc_Assist_Rhythm_Audio`，按游戏窗口所属进程启动和停止采集，读取谱库，在截屏循环里读曲目卡并交给会话（音频与视觉都用），检测自由按键阶段并随机试按，记录降级日志，为出错的一场发送失败遥测 |
 | `resource/audio/rhythm/` | `a.npy`、`w.npy`、`d.npy`、`whoosh.npy`、`countdown_beep.npy`、曲目卡音效 `song_card.npy`，以及 24 张预编码谱面 `charts.json` |
 | `resource/image/rhythm/song_card_header.png` | 曲目卡标题「本场曲目」的模板 |
 | `resource/image/rhythm/free_press_w.png` | 自由按键阶段 W 按键提示条「按W键，做向上动作」的模板（透明背景，只保留提示条与文字） |
@@ -218,13 +218,13 @@ whoosh 或倒数给出的起点精确到几毫秒，但 banner 看得晚时，�
 - 它不计入「至少开启一个辅助功能」的判断，只开这一项不会启动空任务。
 - 关闭后不启动音频采集，节奏挑战走视觉识别，同样读曲目卡、对齐谱库（见「视觉对齐谱面」）。
 
-任务侧由 `AssistRhythmAudio` 的 `Yes` / `No` 写入 `MaaPetit_Assist_Rhythm_Audio` 的 `custom_action_param.value`。该节点在 `resource/pipeline/exploration.json` 中默认为 `true`，agent 用 `switched_on("MaaPetit_Assist_Rhythm_Audio", True)` 读取。
+任务侧由 `AssistRhythmAudio` 的 `Yes` / `No` 写入 `Obsyc_Assist_Rhythm_Audio` 的 `custom_action_param.value`。该节点在 `resource/pipeline/exploration.json` 中默认为 `true`，agent 用 `switched_on("Obsyc_Assist_Rhythm_Audio", True)` 读取。
 
 同一张卡片里还有「自由按键阶段随机试按」开关（`AssistRhythmFreePress`，默认关闭）：
 
 - 默认关闭，只有显式开启才创建 `RhythmFreePress` 并检测自由按键阶段；关闭时不做该阶段的模板匹配，也不试按。
 - 同样属于 `tasks/Exploration.json` 的全局选项，和音频识别一起放在「设置 → 运行与快捷键 → 自动节奏挑战」分组里；不计入「至少开启一个辅助功能」的判断。
-- 写入 `MaaPetit_Assist_Rhythm_FreePress` 的 `custom_action_param.value`，该节点在 `resource/pipeline/exploration.json` 中默认为 `false`，agent 用 `switched_on("MaaPetit_Assist_Rhythm_FreePress", False)` 读取。它只依赖自动节奏挑战本身开启，与音频/视觉识别方式无关。
+- 写入 `Obsyc_Assist_Rhythm_FreePress` 的 `custom_action_param.value`，该节点在 `resource/pipeline/exploration.json` 中默认为 `false`，agent 用 `switched_on("Obsyc_Assist_Rhythm_FreePress", False)` 读取。它只依赖自动节奏挑战本身开启，与音频/视觉识别方式无关。
 
 降级顺序：
 
@@ -235,7 +235,7 @@ whoosh 或倒数给出的起点精确到几毫秒，但 banner 看得晚时，�
 
 ## 失败遥测
 
-只有出了问题的一场才上报。`run_rhythm_session` 运行时填写 `RhythmSessionReport`（`src/maapetit/agent/rhythm_report.py`），随结果返回；一场结束后，常驻辅助用 `report.event(...)` 生成匿名事件 `rhythm_session`，`failures` 为空（这一场打得顺利）时不生成。事件经 `telemetry.emit_event` 发送，与其他匿名统计一样只在正式发行构建、用户打开「匿名功能与性能统计」时发出，占用同一份每日配额；每次运行常驻辅助最多发 `EVENTS_PER_RUN = 5` 条，一首歌反复出错也不会挤占其他任务的配额。
+只有出了问题的一场才上报。`run_rhythm_session` 运行时填写 `RhythmSessionReport`（`src/obsyc/agent/rhythm_report.py`），随结果返回；一场结束后，常驻辅助用 `report.event(...)` 生成匿名事件 `rhythm_session`，`failures` 为空（这一场打得顺利）时不生成。事件经 `telemetry.emit_event` 发送，与其他匿名统计一样只在正式发行构建、用户打开「匿名功能与性能统计」时发出，占用同一份每日配额；每次运行常驻辅助最多发 `EVENTS_PER_RUN = 5` 条，一首歌反复出错也不会挤占其他任务的配额。
 
 事件只有类别、计数和时长，不含音频、截图、OCR 文本、任何一轮的按键方向，也不含玩家或账号信息。锁定的谱面按谱库编号上报（`locked_chart`，即 `charts.json` 里某首歌的某个难度；换过锁时是最后锁定的那张）：失败集中在同一个编号上时，就能找出编错的谱面；平均小节本身也大致对应是哪首歌。各项内容：
 
@@ -421,15 +421,15 @@ uv run --frozen pytest tests/test_rhythm_dsp.py tests/test_rhythm_audio.py tests
 
 ## 源码索引
 
-- `src/maapetit/agent/rhythm_dsp.py`：`BlockCorrelator`、`FirStream`、`Resampler`、`hpss_percussive_range`。
-- `src/maapetit/agent/rhythm_audio.py`：`RhythmAudioDetector`、`analyze`、`key_curves`、`notes_from_curves`、`build_rounds`。
-- `src/maapetit/agent/rhythm_audio_runtime.py`：`RhythmAudioRuntime`（`banner_phase`、`chart_round`、`chart_keys`、`song_card_cue`、`diagnostics`）。
-- `src/maapetit/agent/rhythm_charts.py`：`load_library`、`ChartLibrary`、`Chart`、`assign`、`DELTA`。
-- `src/maapetit/agent/rhythm_chart_tracker.py`：`ChartTracker`（`know`、`begin`）、`RoundPlan`、`Rejection`。
-- `src/maapetit/agent/rhythm_song_card.py`：`SongCardReader`、`SongCardCue`、`SongCard`、`match_card`。
-- `src/maapetit/agent/rhythm_vision.py`：`run_rhythm_session`、`RhythmAudioSource`、`sanitize_bar_duration`、`parse_listen_notes`、`listen_parse_window`、`_VisionChart`、`VisionEvidence`。
-- `src/maapetit/agent/rhythm_report.py`：`RhythmSessionReport`（`failures`、`event`）、`EVENTS_PER_RUN`。
-- `src/maapetit/agent/action/assist/kinds/rhythm.py`：`begin` 和 `_open_audio`、`_load_charts`、`_open_card_reader`、`_open_free_press`、`_read_the_card`、`_try_a_key`、`by_ear`。
+- `src/obsyc/agent/rhythm_dsp.py`：`BlockCorrelator`、`FirStream`、`Resampler`、`hpss_percussive_range`。
+- `src/obsyc/agent/rhythm_audio.py`：`RhythmAudioDetector`、`analyze`、`key_curves`、`notes_from_curves`、`build_rounds`。
+- `src/obsyc/agent/rhythm_audio_runtime.py`：`RhythmAudioRuntime`（`banner_phase`、`chart_round`、`chart_keys`、`song_card_cue`、`diagnostics`）。
+- `src/obsyc/agent/rhythm_charts.py`：`load_library`、`ChartLibrary`、`Chart`、`assign`、`DELTA`。
+- `src/obsyc/agent/rhythm_chart_tracker.py`：`ChartTracker`（`know`、`begin`）、`RoundPlan`、`Rejection`。
+- `src/obsyc/agent/rhythm_song_card.py`：`SongCardReader`、`SongCardCue`、`SongCard`、`match_card`。
+- `src/obsyc/agent/rhythm_vision.py`：`run_rhythm_session`、`RhythmAudioSource`、`sanitize_bar_duration`、`parse_listen_notes`、`listen_parse_window`、`_VisionChart`、`VisionEvidence`。
+- `src/obsyc/agent/rhythm_report.py`：`RhythmSessionReport`（`failures`、`event`）、`EVENTS_PER_RUN`。
+- `src/obsyc/agent/action/assist/kinds/rhythm.py`：`begin` 和 `_open_audio`、`_load_charts`、`_open_card_reader`、`_open_free_press`、`_read_the_card`、`_try_a_key`、`by_ear`。
 - `tasks/Exploration.json`：`AssistRhythmAudio`、`AssistRhythmFreePress` 选项与 `rhythm_assist` 设置分组。
 - `tests/rhythm_audio_debug/charts.py`：谱库保存、整段录屏上的谱面识别与对齐、逐轮选键、待核对规则。
 - `tests/rhythm_audio_debug/README.md`：调试 UI 的详细说明。

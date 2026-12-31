@@ -18,14 +18,14 @@ from typing import NamedTuple
 
 import pytest
 
-from maapetit.agent.action.assist.hands import Hands
-from maapetit.agent.action.assist.help import Gap, Help, Look
-from maapetit.agent.action.assist.kinds import KINDS
-from maapetit.agent.action.assist.kinds.dialogue import Dialogue
-from maapetit.agent.action.assist.kinds.eating import Eating
-from maapetit.agent.action.assist.kinds.jump import Jump
-from maapetit.agent.action.assist.kinds.rhythm import Rhythm
-from maapetit.agent.action.assist.kinds.tools import Tongs
+from obsyc.agent.action.assist.hands import Hands
+from obsyc.agent.action.assist.help import Gap, Help, Look
+from obsyc.agent.action.assist.kinds import KINDS
+from obsyc.agent.action.assist.kinds.dialogue import Dialogue
+from obsyc.agent.action.assist.kinds.eating import Eating
+from obsyc.agent.action.assist.kinds.jump import Jump
+from obsyc.agent.action.assist.kinds.rhythm import Rhythm
+from obsyc.agent.action.assist.kinds.tools import Tongs
 from tests.assist_stories import WORLD, Claim, Played, Screen, play, says, stand_ins
 from tests.assist_stories.chance import SWITCHES, story
 from tests.assist_stories.game import play_story, playing
@@ -33,9 +33,9 @@ from tests.test_assist_stories import ALBUM, FOOTPRINTS, PACE, SAID
 from tests.test_i18n_integrity import _client_locale_values
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSIST = ROOT / "src/maapetit/agent/action/assist"
-PACKAGE = "maapetit.agent.action.assist"
-SWITCH = "MaaPetit_Assist_"
+ASSIST = ROOT / "src/obsyc/agent/action/assist"
+PACKAGE = "obsyc.agent.action.assist"
+SWITCH = "Obsyc_Assist_"
 LANGUAGES = ("zh-CN", "en-US", "zh-TW", "ja-JP", "ko-KR")  # the community keeps the others: they may lag behind, and show English then
 
 
@@ -72,13 +72,13 @@ def test_the_loop_and_all_beside_it_know_none_of_them(name):
 
 
 @pytest.mark.parametrize("source, found", [
-    ("from maapetit.agent.action.assist.kinds.dialogue import text_of", ["dialogue"]),
-    ("from maapetit.agent.action.assist.kinds import dialogue", ["dialogue"]),
+    ("from obsyc.agent.action.assist.kinds.dialogue import text_of", ["dialogue"]),
+    ("from obsyc.agent.action.assist.kinds import dialogue", ["dialogue"]),
     ("def f():\n    from .dialogue import text_of", ["dialogue"]),
     ("from ..kinds.eating import Eating", ["eating"]),
-    ("import maapetit.agent.action.assist.kinds.eating as eating", ["eating"]),
+    ("import obsyc.agent.action.assist.kinds.eating as eating", ["eating"]),
     ("def look(self, seen):\n    return self.assist.helps[0].jumped", ["assist.helps"]),
-    ("from maapetit.agent.action.assist.help import Help\nfrom ..bubble_text import read_bubble", []),
+    ("from obsyc.agent.action.assist.help import Help\nfrom ..bubble_text import read_bubble", []),
     ("def look(self, seen):\n    return self.assist.talk.hides(seen)", []),
 ])
 def test_who_uses_another_one_is_found(source, found):
@@ -206,11 +206,11 @@ def test_every_kind_of_help_is_written_down_wherever_it_has_to_be(kind):
 
 
 class Digging(Jump):
-    name, switch, counts = "digging", "MaaPetit_Assist_Digging", ("digging",)
+    name, switch, counts = "digging", "Obsyc_Assist_Digging", ("digging",)
 
 
 class Idle(Help):
-    name, switch, front, cooldown = "idle", "MaaPetit_Assist_AutoJump", 1.0, 1.0
+    name, switch, front, cooldown = "idle", "Obsyc_Assist_AutoJump", 1.0, 1.0
 
 
 def test_what_was_forgotten_is_found():
@@ -243,7 +243,7 @@ def as_they_are(kinds: Sequence[type[Help]]) -> list[tuple[str, float, float | N
 
 
 def test_the_table_says_what_they_do():
-    from maapetit.agent.action.assist import kinds
+    from obsyc.agent.action.assist import kinds
 
     assert table_of(kinds.__doc__ or "") == as_they_are(KINDS)
 
@@ -289,7 +289,7 @@ class Silent(Tidying):
 @pytest.fixture
 def with_kinds(monkeypatch):
     with stand_ins():
-        yield lambda *kinds: monkeypatch.setattr("maapetit.agent.action.exploration.KINDS", kinds)
+        yield lambda *kinds: monkeypatch.setattr("obsyc.agent.action.exploration.KINDS", kinds)
 
 
 def too_late(played: Played) -> list[str]:
@@ -343,4 +343,4 @@ class Copied(Jump):
 
 def test_names_and_counts_are_each_one_s_own():
     assert doubled(KINDS) == [] and doubled((Jump, Digging)) == []
-    assert doubled((Jump, Copied)) == ["MaaPetit_Assist_AutoJump", "auto_jump", "jumps"]
+    assert doubled((Jump, Copied)) == ["Obsyc_Assist_AutoJump", "auto_jump", "jumps"]

@@ -9,8 +9,8 @@ from unittest import mock
 import numpy as np
 import pytest
 
-from maapetit.agent.action import claim_tasks
-from maapetit.agent.claim_assist import (
+from obsyc.agent.action import claim_tasks
+from obsyc.agent.claim_assist import (
     ENCYCLOPEDIA_HEADER_ROI,
     ENCYCLOPEDIA_RETURN_PT,
     ENCYCLOPEDIA_SETTLE_CONFIRM_ROI,
@@ -34,8 +34,8 @@ from maapetit.agent.claim_assist import (
     _load_bgr_cached,
     load_resource_bgr,
 )
-from maapetit.agent.shared.reward_page import PROMPTS_ROI
-from maapetit.agent.shared.world_hud import NAMES_ROI
+from obsyc.agent.shared.reward_page import PROMPTS_ROI
+from obsyc.agent.shared.world_hud import NAMES_ROI
 
 from tests._reads import read_in_place
 

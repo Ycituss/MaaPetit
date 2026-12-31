@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   findWin32Windows: vi.fn(),
 }));
 
-vi.mock('@/services/maaService', () => ({ maaService: mocks }));
+vi.mock('@/services/obsycService', () => ({ obsycService: mocks }));
 
 import type { ControllerItem } from '@/types/interface';
 import {

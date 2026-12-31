@@ -3,7 +3,7 @@ import type { AppState, LogEntry } from '@/stores/types';
 
 export const archiveRadius = 25;
 
-type FailureState = Pick<AppState, 'instanceLogs' | 'maaTaskIdMapping'>;
+type FailureState = Pick<AppState, 'instanceLogs' | 'obsycTaskIdMapping'>;
 
 export type FailureSource = { log: LogEntry } | { selectedTaskId: string; taskName: string };
 
@@ -19,7 +19,7 @@ export interface FailureFeedback {
 
 // 任务回调可能早于映射刷新。优先用回调来源，旧版回调仅按唯一映射归属。
 export function taskCallbackOwner(
-  mapping: AppState['maaTaskIdMapping'],
+  mapping: AppState['obsycTaskIdMapping'],
   taskId: number | undefined,
   sourceInstanceId?: string,
 ): string | undefined {
@@ -72,7 +72,7 @@ export function selectTaskFailure(
   source: FailureSource,
 ): FailureFeedback {
   const entries = state.instanceLogs[instanceId] ?? [];
-  const mapping = state.maaTaskIdMapping[instanceId] ?? {};
+  const mapping = state.obsycTaskIdMapping[instanceId] ?? {};
   let end: number;
   let taskName: string;
   if ('log' in source) {
@@ -88,7 +88,7 @@ export function selectTaskFailure(
     const taskId = Number(ids[0]);
     while (end >= 0 && entries[end].taskEvent?.taskId !== taskId) end--;
     const sourceId = entries[end]?.taskEvent?.sourceInstanceId;
-    if (taskCallbackOwner(state.maaTaskIdMapping, taskId, sourceId) !== instanceId) {
+    if (taskCallbackOwner(state.obsycTaskIdMapping, taskId, sourceId) !== instanceId) {
       return { taskName, logs: [] };
     }
   }

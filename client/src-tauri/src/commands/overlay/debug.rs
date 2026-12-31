@@ -316,7 +316,7 @@ fn apply_synced_options(st: &mut OverlayState, mut options: DebugOverlayOptions)
 }
 
 fn endpoint_file_path() -> Option<PathBuf> {
-    maapetit_storage::get_app_data_dir()
+    obsyc_storage::get_app_data_dir()
         .ok()
         .map(|d| d.join("debug").join(ENDPOINT_FILENAME))
 }
@@ -486,7 +486,7 @@ fn ensure_udp_receiver_running(app: &AppHandle) {
 
     let app_handle = app.clone();
     let spawned = std::thread::Builder::new()
-        .name("maapetit-debug-hud-udp".into())
+        .name("obsyc-debug-hud-udp".into())
         .spawn(move || {
             let mut recv_buf = [0u8; 8192];
             while !stop_flag.load(Ordering::Acquire) {
@@ -715,7 +715,7 @@ fn ensure_tracker_running(app: &AppHandle) {
 
     let app_handle = app.clone();
     std::thread::Builder::new()
-        .name("maapetit-debug-overlay".into())
+        .name("obsyc-debug-overlay".into())
         .spawn(move || {
             let mut last_ignore: Option<bool> = None;
             let mut tick: u32 = 0;
@@ -826,7 +826,7 @@ fn create_overlay_window(
         OVERLAY_WINDOW_LABEL,
         WebviewUrl::App("index.html?window=debug-overlay".into()),
     )
-    .title("MaaPetit Debug Overlay")
+    .title("Obsyc Debug Overlay")
     .inner_size(DEFAULT_WIDTH_LOGICAL, DEFAULT_HEIGHT_LOGICAL)
     .decorations(false)
     .always_on_top(true)
@@ -843,7 +843,7 @@ fn create_overlay_window(
     }
 
     #[cfg(target_os = "windows")]
-    if let Some(data_dir) = maapetit_core::webview_data_dir() {
+    if let Some(data_dir) = obsyc_core::webview_data_dir() {
         builder = builder.data_directory(data_dir.to_path_buf());
     }
 
@@ -851,7 +851,7 @@ fn create_overlay_window(
         .build()
         .map_err(|e| format!("创建调试悬浮窗失败: {e}"))?;
 
-    crate::island_trace::track(&window, maapetit_maa::island_trace::Source::Debug);
+    crate::island_trace::track(&window, obsyc_obsyc::island_trace::Source::Debug);
     if !win32_overlay::configure_overlay_window(&window, "debug_overlay", options.anti_capture)
         && options.anti_capture {
         let _ = window.destroy();
@@ -1368,7 +1368,7 @@ mod tests {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let dir = std::env::temp_dir().join(format!(
-            "maapetit-debug-overlay-test-{}-{unique}",
+            "obsyc-debug-overlay-test-{}-{unique}",
             std::process::id()
         ));
         let ep_path = dir.join(ENDPOINT_FILENAME);
@@ -1429,7 +1429,7 @@ mod tests {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let dir = std::env::temp_dir().join(format!(
-            "maapetit-debug-consumers-test-{}-{unique}",
+            "obsyc-debug-consumers-test-{}-{unique}",
             std::process::id()
         ));
         let ep_path = dir.join(ENDPOINT_FILENAME);

@@ -5,9 +5,9 @@
 - `beachcombing_det.onnx` 基于 [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) 的 15 类检测器，由 [full_yolov8n_960](https://github.com/YbwElysia/Petit-Dataset/tree/b3e24249113365f67865aaf22603b2b0b736afb9/models/full_yolov8n_960) 导出，使用 960 × 544 输入、FP16 卷积参数和 FP32 输入输出。模型元数据标注 [AGPL-3.0](https://www.ultralytics.com/license)。全图检测和局部复核共用这一份权重。
 - `beach_seg.onnx` 为独立训练的地形分割模型，采用 MobileNetV2 风格的编码器与多尺度特征金字塔融合，输入为 320 × 192，输出其他、深海、浅滩和沙滩四类像素。模型使用 FP32。
 
-作者 YbwElysia 已授权这两个导出的 ONNX 权重随 MaaPetit 按 [AGPL-3.0](LICENSE) 分发。该授权仅适用于上述两个模型权重。数据集的使用范围见 [Petit-Dataset 的版权声明](https://github.com/YbwElysia/Petit-Dataset/blob/b3e24249113365f67865aaf22603b2b0b736afb9/README.md#copyright--compliance)。发行包不含训练视频和标注数据，游戏素材的权利归相应权利人。
+作者 YbwElysia 已授权这两个导出的 ONNX 权重随 Obsyc 按 [AGPL-3.0](LICENSE) 分发。该授权仅适用于上述两个模型权重。数据集的使用范围见 [Petit-Dataset 的版权声明](https://github.com/YbwElysia/Petit-Dataset/blob/b3e24249113365f67865aaf22603b2b0b736afb9/README.md#copyright--compliance)。发行包不含训练视频和标注数据，游戏素材的权利归相应权利人。
 
-自动钓鱼的咬钩图标模板（`resource/image/fishing/bite_icon.png`，按 `1280×720` 等比缩放）及鱼线变红防断线与状态切换思路参考 [mywen35-beep/XXB](https://github.com/mywen35-beep/XXB)（GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`）。具体 Python/OpenCV 识别实现与 MaaFramework 动作流程在本项目中独立编写。
+自动钓鱼的咬钩图标模板（`resource/image/fishing/bite_icon.png`，按 `1280×720` 等比缩放）及鱼线变红防断线与状态切换思路参考 [mywen35-beep/XXB](https://github.com/mywen35-beep/XXB)（GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`）。具体 Python/OpenCV 识别实现与 ObsycFramework 动作流程在本项目中独立编写。
 
 地图标记参考 [Whimbox](https://github.com/nikkigallery/Whimbox/tree/2a75df818c28e9f4af2b3e81c0db12d7694a20d1) 的美鸭梨接口、坐标转换和 Snappy 解码实现（GPL-3.0，许可证见 licenses/Routes-GPL-3.0.txt）。透明遮罩和 Tauri 登录界面在本项目中实现。
 
@@ -19,17 +19,17 @@
 
 自动音乐（地砖/乐器）的旋律与节奏转谱参考 [听谱（xingbugudi-music-tool）v2.1.0](https://github.com/Yun-19999/xingbugudi-music-tool/releases/tag/v2.1.0) 的设计思路，并按本项目的 TypeScript 架构重写适配；[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/) 的曲谱经其公开接口按需读取并转换为游戏内演奏序列，曲谱及曲目元数据归原作者与各编谱者所有。听谱项目中基于 [ROSVOT](https://github.com/RickyL-2000/ROSVOT) 的模型代码适用其仓库中的 `LICENSE-ROSVOT.txt`（MIT）；本项目未打包听谱的源代码、模型权重或该项目的依赖。
 
-部分路线及匹配截图经适配后用于 MaaPetit，来源见 README 的“来源与致谢”。相关上游仓库采用 GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`。游戏截图与地图用于界面识别和路线定位，《星布谷地》的名称及相关游戏素材权利归相应权利人。
+部分路线及匹配截图经适配后用于 Obsyc，来源见 README 的“来源与致谢”。相关上游仓库采用 GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`。游戏截图与地图用于界面识别和路线定位，《星布谷地》的名称及相关游戏素材权利归相应权利人。
 
 桌面客户端基于 [MistEO/MXU](https://github.com/MistEO/MXU) v2.7.1，许可证见 `licenses/MXU-AGPL-3.0.txt`。分发修改后的客户端须遵守 AGPL-3.0 并提供对应源码。
 
-项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
+项目使用 [ObsycXYZ/ObsycFramework v5.14.2](https://github.com/Ycituss/ObsycFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/ObsycFramework-LGPL-3.0.md`。SDK 所附 ObsycAgentBinary 许可证保留在对应目录。
 
-发布运行环境包含 CPython 3.12.10、maafw 5.14.2、MaaAgentBinary 1.0.1、NumPy 1.26.4、OpenCV-Python 4.10.0.84、SciPy 1.13.1 和 StrEnum 0.4.15。各组件的许可证保留在嵌入式 Python 目录、wheel 的 `.dist-info` 或库目录；嵌入式 Python 与 MaaFramework SDK 的下载地址和校验值见 `build/runtime.lock.json`，Python wheel 锁与校验值见 `pyproject.toml` 和 `uv.lock`。
+发布运行环境包含 CPython 3.12.10、obsycfw 5.14.2、ObsycAgentBinary 1.0.1、NumPy 1.26.4、OpenCV-Python 4.10.0.84、SciPy 1.13.1 和 StrEnum 0.4.15。各组件的许可证保留在嵌入式 Python 目录、wheel 的 `.dist-info` 或库目录；嵌入式 Python 与 ObsycFramework SDK 的下载地址和校验值见 `build/runtime.lock.json`，Python wheel 锁与校验值见 `pyproject.toml` 和 `uv.lock`。
 
-macOS ARM64 运行包使用 [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20250409) 分发的 CPython 3.12.10、headless OpenCV 4.10.0.84 和 PyObjC 11.0，其他视觉依赖与 Windows 保持同版本；锁文件见 `build/runtime.macos.lock.json`。Python 与各 wheel 附带的许可证随包保留。为避免与 MaaFramework 的 Objective-C 类冲突，macOS 构建将 headless OpenCV 中的 `CaptureDelegate` 等长改名为 `MPCaptureHelper`，修改和校验值记录于运行包的 `runtime-manifest.json`；该改名实现见 `scripts/release_macos.py`。
+macOS ARM64 运行包使用 [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20250409) 分发的 CPython 3.12.10、headless OpenCV 4.10.0.84 和 PyObjC 11.0，其他视觉依赖与 Windows 保持同版本；锁文件见 `build/runtime.macos.lock.json`。Python 与各 wheel 附带的许可证随包保留。为避免与 ObsycFramework 的 Objective-C 类冲突，macOS 构建将 headless OpenCV 中的 `CaptureDelegate` 等长改名为 `MPCaptureHelper`，修改和校验值记录于运行包的 `runtime-manifest.json`；该改名实现见 `scripts/release_macos.py`。
 
-`resource/model/ocr/` 中的模型和字典来自 [MaaCommonAssets 的 PP-OCRv6 small 模型](https://github.com/MaaXYZ/MaaCommonAssets/tree/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v6/small)。`det.onnx` 与 `rec.onnx` 基于该上游版本经 `scripts/optimize_onnx_models.py` 转换为 FP16-B 权重存储（图内 `Cast` 转 FP32 计算，输入输出保持 FP32），字典仅转换为 Windows 换行符。MaaCommonAssets 采用 MIT 许可，模型源自 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)（Apache-2.0）；许可证分别见 `licenses/MaaCommonAssets-MIT.txt` 和 `licenses/PaddleOCR-Apache-2.0.txt`，来源、版本和校验值见 `build/resource-models.lock.json`。
+`resource/model/ocr/` 中的模型和字典来自 [ObsycCommonAssets 的 PP-OCRv6 small 模型](https://github.com/Ycituss/ObsycAssets/tree/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v6/small)。`det.onnx` 与 `rec.onnx` 基于该上游版本经 `scripts/optimize_onnx_models.py` 转换为 FP16-B 权重存储（图内 `Cast` 转 FP32 计算，输入输出保持 FP32），字典仅转换为 Windows 换行符。ObsycCommonAssets 采用 MIT 许可，模型源自 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)（Apache-2.0）；许可证分别见 `licenses/ObsycCommonAssets-MIT.txt` 和 `licenses/PaddleOCR-Apache-2.0.txt`，来源、版本和校验值见 `build/resource-models.lock.json`。
 
 JS 和 Rust 依赖的精确版本见 `client/pnpm-lock.yaml` 和 `client/src-tauri/Cargo.lock`。打包时收集依赖附带的许可证，保存至发布包的 `licenses/dependencies/`，清单见该目录的 `index.json`。
 
@@ -57,4 +57,4 @@ JS 和 Rust 依赖的精确版本见 `client/pnpm-lock.yaml` 和 `client/src-tau
 
 拼豆设计移植自 [PetitBeads](https://github.com/Fortypercents/PetitBeads)，地砖名称及参考纹理来自 [PetitPlanet-TileArt](https://github.com/xShadowMoon/PetitPlanet-TileArt)，贴图已转为 WebP。MIT 许可声明见 [licenses/PetitPlanet-TileArt.txt](licenses/PetitPlanet-TileArt.txt)。
 
-默认示例复用 MaaPetit 仓库已有的站点图标 (`client/public/favicon.png`)，对应的项目图标为 `resource/icon.png`。游戏美术素材与标识的权利归各自权利人所有。
+默认示例复用 Obsyc 仓库已有的站点图标 (`client/public/favicon.png`)，对应的项目图标为 `resource/icon.png`。游戏美术素材与标识的权利归各自权利人所有。

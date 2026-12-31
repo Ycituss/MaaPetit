@@ -63,7 +63,7 @@ pub fn init_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // 创建托盘图标
     let tray = TrayIconBuilder::<Wry>::new()
         .icon(icon)
-        .tooltip("MaaPetit")
+        .tooltip("Obsyc")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| {
@@ -150,9 +150,9 @@ fn resolve_tray_icon_path(exe_dir: &Path, icon_path: &str) -> Result<PathBuf, St
         return Err("Invalid icon path: path traversal not allowed".to_string());
     }
 
-    let normalized_exe_dir = maapetit_storage::normalize_path(&exe_dir.to_string_lossy());
+    let normalized_exe_dir = obsyc_storage::normalize_path(&exe_dir.to_string_lossy());
     let normalized_path =
-        maapetit_storage::normalize_path(&normalized_exe_dir.join(icon_path).to_string_lossy());
+        obsyc_storage::normalize_path(&normalized_exe_dir.join(icon_path).to_string_lossy());
 
     if !normalized_path.starts_with(&normalized_exe_dir) {
         return Err("Invalid icon path: must be within application directory".to_string());
@@ -164,7 +164,7 @@ fn resolve_tray_icon_path(exe_dir: &Path, icon_path: &str) -> Result<PathBuf, St
 /// 更新托盘图标
 /// icon_path: 图标文件的相对或绝对路径（必须在程序目录内）
 pub fn update_tray_icon(icon_path: &str) -> Result<(), String> {
-    let exe_dir = maapetit_storage::get_exe_directory()?;
+    let exe_dir = obsyc_storage::get_exe_directory()?;
     let resolved_path = resolve_tray_icon_path(&exe_dir, icon_path)?;
 
     // 读取图标文件
@@ -246,7 +246,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "maapetit_tray_test_{}_{}_{}",
+            "obsyc_tray_test_{}_{}_{}",
             label,
             std::process::id(),
             nanos

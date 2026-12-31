@@ -4,7 +4,7 @@ import { readLocalFile } from './localFiles';
 import { runWorkbenchTask } from './workbenchTask';
 import type { Recording, RouteDocument } from './routeDocument';
 
-const INSTANCE_ID = 'maapetit-route';
+const INSTANCE_ID = 'obsyc-route';
 const RECORDING_FILE = 'config/route_recording.json';
 
 type Status = 'idle' | 'starting' | 'recording' | 'running' | 'stopping';
@@ -71,7 +71,7 @@ function session(status: Status, label: string, entry: string, params: Record<st
 export function startRecording(map: string) {
   const since = Date.now()-5000;
   useRouteStudioStore.setState({ finished: null });
-  return session('recording', '录制路线', 'MaaPetit_RouteRecord', { map }, async () => {
+  return session('recording', '录制路线', 'Obsyc_RouteRecord', { map }, async () => {
     const recording = await readRecording(since);
     if (!recording) return;
     useRouteStudioStore.setState({ recording });
@@ -82,7 +82,7 @@ export function startRecording(map: string) {
 }
 
 export function runRoute(path: string, mode: 'full' | 'movement', start: number) {
-  return session('running', mode === 'full' ? '试跑路线' : '试走路线', 'MaaPetit_RouteRun', { file: path, mode, start });
+  return session('running', mode === 'full' ? '试跑路线' : '试走路线', 'Obsyc_RouteRun', { file: path, mode, start });
 }
 
 export function discardRecording() {

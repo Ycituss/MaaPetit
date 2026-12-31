@@ -1,9 +1,9 @@
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 
-export const DOCS_SITE_ORIGIN = 'https://maapetit.com';
+export const DOCS_SITE_ORIGIN = 'https://www.ycitus.cn';
 
-/** Verified live routes under https://maapetit.com/docs/ (and /en/docs/). */
+/** Verified live routes under https://www.ycitus.cn/docs/ (and /en/docs/). */
 export type DocsPagePath =
   | ''
   | 'manual/'
@@ -27,7 +27,7 @@ function isChineseLanguage(language?: string): boolean {
 }
 
 /**
- * Build a localized documentation URL for the official MaaPetit docs site.
+ * Build a localized documentation URL for the official Obsyc docs site.
  * Chinese locales route to `/docs/...`; all other locales route to `/en/docs/...`.
  */
 export function buildDocsUrl(path: DocsPagePath = '', language?: string): string {
@@ -80,7 +80,7 @@ export function getTaskDocsPath(taskName?: string | null): DocsPagePath {
 }
 
 /**
- * Open a MaaPetit documentation page in the system browser (Tauri) or a new tab (Web).
+ * Open a Obsyc documentation page in the system browser (Tauri) or a new tab (Web).
  * Returns the resolved URL that was opened.
  */
 export async function openDocsPage(

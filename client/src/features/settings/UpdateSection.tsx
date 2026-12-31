@@ -791,7 +791,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
                   </div>
                   <button
                     type="button"
-                    onClick={() => openMirrorChyanWebsite('maapetit_settings')}
+                    onClick={() => openMirrorChyanWebsite('obsyc_settings')}
                     className="text-xs text-accent underline underline-offset-2 text-left w-fit hover:text-accent-hover"
                   >
                     {t('mirrorChyan.getCdk')}

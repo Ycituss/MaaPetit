@@ -2,9 +2,9 @@
 
 **简体中文** · [English](../en-us/README.md) · [仓库首页](../../README.md) · [更新日志](../../CHANGELOG.md)
 
-这里是 MaaPetit 的中文文档总入口。日常使用与排障可直接从「使用文档」按需翻阅；需要查阅任务定义或参与代码贡献时，再看「协议规范」与「开发文档」。
+这里是 Obsyc 的中文文档总入口。日常使用与排障可直接从「使用文档」按需翻阅；需要查阅任务定义或参与代码贡献时，再看「协议规范」与「开发文档」。
 
-![MaaPetit 主界面](../images/overview-light.png)
+![Obsyc 主界面](../images/overview-light.png)
 
 ## 使用文档
 
@@ -25,9 +25,9 @@
 - [设置、主题与更新](manual/settings.md)：语言与 8 套配色主题、游戏键位、局域网 Web 服务、在线增量更新与匿名诊断采样。
 - [AI 助手与 MCP 接入](manual/ai-assistant.md)：连接你自己的 Codex 或 Claude Code，通过本地 stdio MCP 读取手册或修改配置。
 - [常见问题与排障](manual/faq.md)：运行库报错、截图黑屏、按键无响应、HDR 偏色、钓鱼漏抛与日志导出反馈。
-- [MaaPetit 用户协议](manual/user-agreement.md)：官方客户端使用条件、开源许可边界、自动更新与社区规则。
-- [MaaPetit 风险声明与免责协议](manual/risk-disclaimer.md)：游戏账号处罚风险、不可逆误操作、紧急停止快捷键、第三方工具警示与责任边界。
-- [MaaPetit 隐私与遥测信息采集政策](manual/privacy-policy.md)：本机处理信息、三项可选遥测范围与上限、联网接收方清单与撤回删除途径。
+- [Obsyc 用户协议](manual/user-agreement.md)：官方客户端使用条件、开源许可边界、自动更新与社区规则。
+- [Obsyc 风险声明与免责协议](manual/risk-disclaimer.md)：游戏账号处罚风险、不可逆误操作、紧急停止快捷键、第三方工具警示与责任边界。
+- [Obsyc 隐私与遥测信息采集政策](manual/privacy-policy.md)：本机处理信息、三项可选遥测范围与上限、联网接收方清单与撤回删除途径。
 
 ## 协议规范
 
@@ -36,7 +36,7 @@
 - [协议规范总览](protocol/README.md)：三类协议文档的适用范围与源码对应位置。
 - [Interface 与任务配置](protocol/interface-schema.md)：`interface.json`、`tasks/*.json` 与 `options/*.json` 的字段结构及键值表。
 - [Pipeline 与模型约定](protocol/pipeline-schema.md)：`resource/pipeline/` 节点写法、自定义识别/动作注册名与 ONNX 模型清单。
-- [MCP 工具协议](protocol/mcp-protocol.md)：`src/maapetit/mcp/` 的 JSON-RPC 2.0 传输、12 个工具参数与写入备份规则。
+- [MCP 工具协议](protocol/mcp-protocol.md)：`src/obsyc/mcp/` 的 JSON-RPC 2.0 传输、12 个工具参数与写入备份规则。
 
 ## 开发文档
 

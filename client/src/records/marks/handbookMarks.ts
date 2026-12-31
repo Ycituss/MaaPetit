@@ -1,6 +1,6 @@
 /**
  * What an account has marked in a handbook: which things, since when, and whether a thing without a mark is not collected. The
- * host keeps it (`maapetit-account/src/marks.rs`). Who changes it, and on what grounds, is in `handbookMarksStore.ts`.
+ * host keeps it (`obsyc-account/src/marks.rs`). Who changes it, and on what grounds, is in `handbookMarksStore.ts`.
  *
  * An id that this version has no thing for is from a later one. It does not count, and it stays in the record.
  */

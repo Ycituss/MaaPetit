@@ -86,7 +86,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .build/client-cache
-          key: client-prebuilt-v3-${{ runner.os }}-${{ hashFiles('client/**', '.node-version', 'rust-toolchain.toml', 'build/update-mirrors.json', 'build/resource-packs/living-icons.json', 'resource/data/bag_items.json', 'resource/data/cuisine_proficiency.json', 'resource/data/cuisine_recipes.json', 'resource/data/cuisine_renamed.json', 'resource/data/diagnostic_images.json', 'resource/data/ingredient_kinds.json', 'resource/data/item_places.json', 'resource/data/living_items.json', 'resource/data/material_prices.json', 'src/maapetit/agent/no_catch_minutes.json') }}
+          key: client-prebuilt-v3-${{ runner.os }}-${{ hashFiles('client/**', '.node-version', 'rust-toolchain.toml', 'build/update-mirrors.json', 'build/resource-packs/living-icons.json', 'resource/data/bag_items.json', 'resource/data/cuisine_proficiency.json', 'resource/data/cuisine_recipes.json', 'resource/data/cuisine_renamed.json', 'resource/data/diagnostic_images.json', 'resource/data/ingredient_kinds.json', 'resource/data/item_places.json', 'resource/data/living_items.json', 'resource/data/material_prices.json', 'src/obsyc/agent/no_catch_minutes.json') }}
       - name: Restore runtime download cache
         uses: actions/cache@v5
         with:
@@ -144,7 +144,7 @@ jobs:
         shell: pwsh
         env:
           INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE: ${{ !github.event.repository.fork && '1' || '0' }}
+          OBSYC_REQUIRE_INTEGRITY_SIGNATURE: ${{ !github.event.repository.fork && '1' || '0' }}
         run: |
           $compiler = uv run --no-project python -c "import sys; sys.path.insert(0, 'scripts'); import release; print(release.find_makensis() or '')"
           if ($compiler) {
@@ -161,7 +161,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed' }
       - uses: actions/upload-artifact@v6
         with:
-          name: MaaPetit-Windows-x64
+          name: Obsyc-Windows-x64
           path: artifacts/*
           if-no-files-found: error
           retention-days: 14
@@ -190,14 +190,14 @@ jobs:
           cache-dependency-glob: uv.lock
       - uses: actions/download-artifact@v7
         with:
-          name: MaaPetit-Windows-x64
+          name: Obsyc-Windows-x64
           path: artifacts
       - name: Render release announcement card
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           version=$(uv run --no-project python -c 'import json; print(json.load(open("interface.json", encoding="utf-8-sig"))["version"])')
-          uv run --frozen --only-group release python scripts/render_release_card.py --version "$version" --output "artifacts/MaaPetit-v${version}-release-card.png"
+          uv run --frozen --only-group release python scripts/render_release_card.py --version "$version" --output "artifacts/Obsyc-v${version}-release-card.png"
       - name: Publish a new project version
         id: publish
         env:
@@ -270,7 +270,7 @@ jobs:
         if: needs.macos.outputs.primary_built == 'true' || needs.macos.outputs.fallback_built == 'true'
         uses: actions/download-artifact@v7
         with:
-          name: MaaPetit-macOS-ARM64
+          name: Obsyc-macOS-ARM64
           path: artifacts
       - name: Upload macOS packages to GitHub Release
         id: upload
@@ -281,9 +281,9 @@ jobs:
         run: |
           ls -lh artifacts/
           gh release upload "$RELEASE_TAG" \
-            artifacts/MaaPetit-*-macos-aarch64.dmg \
-            artifacts/MaaPetit-*-macos-aarch64.zip \
-            artifacts/MaaPetit-*-macos-aarch64-SHA256SUMS.txt \
+            artifacts/Obsyc-*-macos-aarch64.dmg \
+            artifacts/Obsyc-*-macos-aarch64.zip \
+            artifacts/Obsyc-*-macos-aarch64-SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --clobber
           echo "existing_release_updated=true" >> "$GITHUB_OUTPUT"
       - name: Schedule delayed macOS retry when both runner pools are exhausted

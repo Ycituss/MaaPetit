@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
-import type { AdbDevice, GamescopeInstance, Win32Window } from '@/types/maa';
+import type { AdbDevice, GamescopeInstance, Win32Window } from '@/types/obsyc';
 import type { ControllerItem } from '@/types/interface';
 import {
   getDesktopWindowFilters,
@@ -37,14 +37,14 @@ interface DiscoveryOptions {
   connectLinuxDevice: (instance: GamescopeInstance | null, socket: string | null) => void;
 }
 
-// 初始化 MaaFramework
-export const ensureMaaInitialized = async () => {
+// 初始化 ObsycFramework
+export const ensureObsycInitialized = async () => {
   try {
-    await maaService.getVersion();
+    await obsycService.getVersion();
     return true;
   } catch {
-    // 未初始化，使用默认路径初始化（exe 目录下的 maafw）
-    await maaService.init();
+    // 未初始化，使用默认路径初始化（exe 目录下的 obsycfw）
+    await obsycService.init();
     return true;
   }
 };
@@ -158,15 +158,15 @@ export function useDeviceDiscovery({
     setDeviceError(null);
 
     try {
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
       const savedDevice = activeInstance?.savedDevice;
 
       if (controllerType === 'Adb') {
-        const devices = await maaService.findAdbDevices();
+        const devices = await obsycService.findAdbDevices();
         setCachedAdbDevices(devices);
         // 搜索期间已切换到其他实例：不再为旧实例自动选择/连接，也不改动新实例的界面
         if (!isActiveInstance(instanceId)) return;
@@ -199,7 +199,7 @@ export function useDeviceDiscovery({
           setShowDeviceDropdown(true);
         }
       } else if (isDesktopWindowController) {
-        const windows = await maaService.findWin32Windows(
+        const windows = await obsycService.findWin32Windows(
           desktopWindowClassRegex,
           desktopWindowTitleRegex,
         );
@@ -235,14 +235,14 @@ export function useDeviceDiscovery({
           // 有保存窗口但匹配失败，显示下拉框让用户选择
           setShowDeviceDropdown(true);
         } else {
-          const hint = await maaService.diagnoseWin32WindowSearch(
+          const hint = await obsycService.diagnoseWin32WindowSearch(
             desktopWindowClassRegex,
             desktopWindowTitleRegex,
           );
           if (isActiveInstance(instanceId)) setDeviceError(t(hint));
         }
       } else if (controllerType === 'WlRoots') {
-        const sockets = await maaService.findWlrootsSockets();
+        const sockets = await obsycService.findWlrootsSockets();
         setCachedWlrootsSockets(sockets);
         if (!isActiveInstance(instanceId)) return;
 
@@ -278,11 +278,11 @@ export function useDeviceDiscovery({
         let instances: GamescopeInstance[] = [];
 
         if (linuxNeeds.needWlrSocket) {
-          wlrSockets = await maaService.findWlrootsSockets();
+          wlrSockets = await obsycService.findWlrootsSockets();
           setCachedWlrootsSockets(wlrSockets);
         }
         if (linuxNeeds.needGamescopeNode || linuxNeeds.needEisSocket) {
-          instances = await maaService.findGamescopeInstances();
+          instances = await obsycService.findGamescopeInstances();
           setCachedGamescopeInstances(instances);
         }
         if (!isActiveInstance(instanceId)) return;
@@ -342,15 +342,15 @@ export function useDeviceDiscovery({
     setShowDeviceDropdown(false);
 
     try {
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
       const savedDevice = activeInstance?.savedDevice;
 
       if (controllerType === 'Adb') {
-        const devices = await maaService.findAdbDevices();
+        const devices = await obsycService.findAdbDevices();
         setCachedAdbDevices(devices);
         if (!isActiveInstance(instanceId)) return;
 
@@ -372,7 +372,7 @@ export function useDeviceDiscovery({
           setShowDeviceDropdown(true);
         }
       } else if (isDesktopWindowController) {
-        const windows = await maaService.findWin32Windows(
+        const windows = await obsycService.findWin32Windows(
           desktopWindowClassRegex,
           desktopWindowTitleRegex,
         );
@@ -397,14 +397,14 @@ export function useDeviceDiscovery({
         if (windows.length > 0) {
           setShowDeviceDropdown(true);
         } else {
-          const hint = await maaService.diagnoseWin32WindowSearch(
+          const hint = await obsycService.diagnoseWin32WindowSearch(
             desktopWindowClassRegex,
             desktopWindowTitleRegex,
           );
           if (isActiveInstance(instanceId)) setDeviceError(t(hint));
         }
       } else if (controllerType === 'WlRoots') {
-        const sockets = await maaService.findWlrootsSockets();
+        const sockets = await obsycService.findWlrootsSockets();
         setCachedWlrootsSockets(sockets);
         if (!isActiveInstance(instanceId)) return;
 

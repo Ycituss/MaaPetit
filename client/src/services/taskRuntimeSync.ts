@@ -1,8 +1,8 @@
 import { useAppStore } from '@/stores/appStore';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 
 export type RuntimeStatesSnapshot = NonNullable<
-  Awaited<ReturnType<typeof maaService.getAllStates>>
+  Awaited<ReturnType<typeof obsycService.getAllStates>>
 >;
 
 export interface LocalPreActionControl {
@@ -143,7 +143,7 @@ function fetchAndApplyBackendStates(syncRunning: boolean): Promise<RefreshAttemp
   const seq = ++sequence;
   const run = (async (): Promise<RefreshAttemptResult> => {
     const needsRunningSync = syncRunning || Boolean(runningSyncExclusions);
-    let snapshot = await maaService.getAllStates().catch(() => null);
+    let snapshot = await obsycService.getAllStates().catch(() => null);
     // 启动时界面会先标记为运行中。短暂断线后重试一次，但不能抢占更新的刷新。
     if (!snapshot && needsRunningSync && seq === sequence) {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -155,7 +155,7 @@ function fetchAndApplyBackendStates(syncRunning: boolean): Promise<RefreshAttemp
           supersededSnapshot: lastAppliedRunningSeq > seq ? lastAppliedRunningSnapshot : null,
         };
       }
-      snapshot = await maaService.getAllStates().catch(() => null);
+      snapshot = await obsycService.getAllStates().catch(() => null);
     }
     if (seq !== sequence) {
       return {
@@ -383,7 +383,7 @@ export async function registerSubmittedTaskNames(
     ids.forEach((id, index) => registerTaskIdName(id, ordered[index]));
     return;
   }
-  const snapshot = await maaService.getAllStates();
+  const snapshot = await obsycService.getAllStates();
   const mappings = snapshot?.instances[instanceId]?.taskRunState.mappings;
   if (!mappings) return; // 不猜名称，回调记录器可在状态同步后从映射解析。
   for (const id of ids) {

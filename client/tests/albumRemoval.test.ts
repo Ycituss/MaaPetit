@@ -292,7 +292,7 @@ describe('a scan that ended without its page', () => {
     caught(carp, eel);
     // The page that started it is gone before the scan ends; what was read is kept by the host
     mocks.apiGet.mockResolvedValue(report({ fish: page(fishName(carp), fishName(trout)), dishes: page(soup.name) }));
-    local.set('maapetit-album-session-v1', 'a'.repeat(32));
+    local.set('obsyc-album-session-v1', 'a'.repeat(32));
     marksHost.also('creature', [goby.id], { since: SINCE }); // the player, since then
     expect([asked(), marked()]).toEqual([null, idsOf(carp, eel, goby)]);
     await retryAlbum();
@@ -443,7 +443,7 @@ describe('what the album cannot settle', () => {
   });
 
   it('nor about what he kept when all accounts shared the marks', async () => {
-    local.set('maapetit-album-kept-v1', JSON.stringify({ creature: [eel.id] }));
+    local.set('obsyc-album-kept-v1', JSON.stringify({ creature: [eel.id] }));
     caught(carp, eel, trout);
     await sync(report({ fish: page(fishName(carp)) }));
     expect(asked()).toEqual([fishName(trout)]);

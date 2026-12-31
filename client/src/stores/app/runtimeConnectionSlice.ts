@@ -1,6 +1,6 @@
 import { DEFAULT_MAX_LOGS_PER_INSTANCE } from '@/types/config';
 import type { SelectedTask } from '@/types/interface';
-import type { ConnectionStatus, TaskStatus } from '@/types/maa';
+import type { ConnectionStatus, TaskStatus } from '@/types/obsyc';
 import { resolveCompatTaskDef, isControllerAllowed, isResourceAllowed, cacheTaskEnabledForController } from '@/tasks';
 import { generateId } from '@/utils/generateId';
 import { clearLogsOnBackend, logToStdout, pushLogToBackend } from '@/utils/logStdout';
@@ -51,13 +51,13 @@ function forwardLogToStdout(message: string) {
 
 export function createRuntimeConnectionSlice(set: AppStore['setState'], get: AppStore['getState']) {
   return {
-    // MaaFramework 状态
-    maaInitialized: false,
-    maaVersion: null,
-    setMaaInitialized: (initialized, version) =>
+    // ObsycFramework 状态
+    obsycInitialized: false,
+    obsycVersion: null,
+    setObsycInitialized: (initialized, version) =>
       set({
-        maaInitialized: initialized,
-        maaVersion: version || null,
+        obsycInitialized: initialized,
+        obsycVersion: version || null,
       }),
 
     // 实例运行时状态
@@ -203,7 +203,7 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
     setCachedWlrootsSockets: (sockets) => set({ cachedWlrootsSockets: sockets }),
     setCachedGamescopeInstances: (instances) => set({ cachedGamescopeInstances: instances }),
 
-    // 从后端恢复 MAA 运行时状态（后端是单一真相来源）
+    // 从后端恢复 OBSYC 运行时状态（后端是单一真相来源）
     // skipRunningState: 运行时 state-changed 事件（connected/resource-loading）调用时
     // 为 true，避免过时的后端状态覆盖前端已设置的 isRunning（竞态：connect/resource 事件
     // 的防抖 getAllStates 可能在前端 setIsRunning(true) 之后、后端 startTasks 完成之前
@@ -215,7 +215,7 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
         const resourceLoaded: Record<string, boolean> = {};
         const taskStatus: Record<string, TaskStatus | null> = {};
         const instanceTaskRunStatus: Record<string, Record<string, TaskRunStatus>> = {};
-        const maaTaskIdMapping: Record<string, Record<number, string>> = {};
+        const obsycTaskIdMapping: Record<string, Record<number, string>> = {};
         const instancePendingTaskIds: Record<string, number[]> = {};
         const instanceCurrentTaskIndex: Record<string, number> = {};
 
@@ -285,7 +285,7 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
             for (const [k, v] of Object.entries(trs.mappings)) {
               mappings[Number(k)] = v;
             }
-            maaTaskIdMapping[instanceId] = mappings;
+            obsycTaskIdMapping[instanceId] = mappings;
 
             instancePendingTaskIds[instanceId] = trs.pendingTaskIds ?? [];
             instanceCurrentTaskIndex[instanceId] = trs.currentTaskIndex ?? 0;
@@ -320,7 +320,7 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
           instanceResourceLoaded: resourceLoaded,
           instanceTaskStatus: taskStatus,
           instanceTaskRunStatus,
-          maaTaskIdMapping,
+          obsycTaskIdMapping,
           instancePendingTaskIds,
           instanceCurrentTaskIndex,
           cachedAdbDevices: states.cachedAdbDevices,
@@ -332,16 +332,16 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
 
     // 任务运行状态（只读缓存，由 restoreBackendStates 填充）
     instanceTaskRunStatus: {},
-    maaTaskIdMapping: {},
+    obsycTaskIdMapping: {},
     instancePendingTaskIds: {},
     instanceCurrentTaskIndex: {},
 
-    findMaaTaskIdBySelectedTaskId: (instanceId, selectedTaskId) => {
-      const mapping = get().maaTaskIdMapping[instanceId];
+    findObsycTaskIdBySelectedTaskId: (instanceId, selectedTaskId) => {
+      const mapping = get().obsycTaskIdMapping[instanceId];
       if (!mapping) return null;
-      for (const [maaTaskIdStr, taskId] of Object.entries(mapping)) {
+      for (const [obsycTaskIdStr, taskId] of Object.entries(mapping)) {
         if (taskId === selectedTaskId) {
-          return Number(maaTaskIdStr);
+          return Number(obsycTaskIdStr);
         }
       }
       return null;
@@ -352,8 +352,8 @@ export function createRuntimeConnectionSlice(set: AppStore['setState'], get: App
         instanceTaskRunStatus: Object.fromEntries(
           Object.entries(state.instanceTaskRunStatus).filter(([id]) => id !== instanceId),
         ),
-        maaTaskIdMapping: Object.fromEntries(
-          Object.entries(state.maaTaskIdMapping).filter(([id]) => id !== instanceId),
+        obsycTaskIdMapping: Object.fromEntries(
+          Object.entries(state.obsycTaskIdMapping).filter(([id]) => id !== instanceId),
         ),
         instancePendingTaskIds: Object.fromEntries(
           Object.entries(state.instancePendingTaskIds).filter(([id]) => id !== instanceId),

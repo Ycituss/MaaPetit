@@ -44,8 +44,8 @@ export function createWorkbenchRun(instanceId: string, show: (state: RunState) =
 
   /** What the host is at in this instance, whoever started it; null when it does not say. */
   const ask = async () => {
-    const { maaService } = await import('../services/maaService');
-    const states = await maaService.getAllStates();
+    const { obsycService } = await import('../services/obsycService');
+    const states = await obsycService.getAllStates();
     if (!states) return null;
     const { isRunning = false, activeRun, session = null } = states.instances[instanceId] ?? {};
     return {
@@ -61,10 +61,10 @@ export function createWorkbenchRun(instanceId: string, show: (state: RunState) =
   const hostRuns = async (runId: string): Promise<boolean | null> => (await ask())?.isAt(runId) ?? null;
 
   const follow = async (runId: string, signal: AbortSignal, poll: (session: string | null) => Promise<unknown>): Promise<void> => {
-    const { maaService } = await import('../services/maaService');
+    const { obsycService } = await import('../services/obsycService');
     let told = false;
     for (let host = await ask(); host?.isAt(runId) ?? true; host = await ask()) {
-      if (signal.aborted && !told) told = await maaService.stopTask(instanceId, runId).then(() => true, () => false);
+      if (signal.aborted && !told) told = await obsycService.stopTask(instanceId, runId).then(() => true, () => false);
       await poll(host?.session ?? null);
       await new Promise((resolve) => { setTimeout(resolve, FOLLOW_MS); });
     }

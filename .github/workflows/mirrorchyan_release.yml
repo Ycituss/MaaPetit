@@ -21,14 +21,14 @@ jobs:
       - uses: MirrorChyan/uploading-action@v1
         with:
           filetype: latest-release
-          filename: MaaPetit-v*-win-x86_64.zip
-          mirrorchyan_rid: MaaPetit
+          filename: Obsyc-v*-win-x86_64.zip
+          mirrorchyan_rid: Obsyc
           tag: ${{ inputs.tag }}
 
           os: win
           arch: x64
 
           owner: architect9331
-          repo: MaaPetit
+          repo: Obsyc
           github_token: ${{ secrets.GITHUB_TOKEN }}
           upload_token: ${{ secrets.MirrorChyanUploadToken }}

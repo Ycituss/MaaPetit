@@ -427,7 +427,7 @@ describe('Vietnamese handbook names', () => {
   });
 });
 
-describe('MaaPetit-exclusive recipe reverse lookup', () => {
+describe('Obsyc-exclusive recipe reverse lookup', () => {
   const exclusive = RECIPES.filter((recipe) => !cookingDetails[recipe.name]);
 
   it.each([

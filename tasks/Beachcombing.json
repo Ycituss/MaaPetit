@@ -17,7 +17,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Beachcombing": {
+        "Obsyc_Beachcombing": {
           "custom_action_param": {
             "max_catches": "{max_catches}"
           }
@@ -34,7 +34,7 @@
           "name": "auto",
           "label": "$option.Beachcombing_PatrolDirection.case.auto",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "patrol_direction": "auto"
               }
@@ -45,7 +45,7 @@
           "name": "ccw",
           "label": "$option.Beachcombing_PatrolDirection.case.ccw",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "patrol_direction": "ccw"
               }
@@ -56,7 +56,7 @@
           "name": "cw",
           "label": "$option.Beachcombing_PatrolDirection.case.cw",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "patrol_direction": "cw"
               }
@@ -75,7 +75,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -86,7 +86,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -105,7 +105,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -116,7 +116,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "record_harvest": false
               }
@@ -142,7 +142,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Beachcombing": {
+        "Obsyc_Beachcombing": {
           "custom_action_param": {
             "confidence_percent": "{confidence_percent}"
           }
@@ -166,7 +166,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Beachcombing": {
+        "Obsyc_Beachcombing": {
           "custom_action_param": {
             "rechase_confidence_percent": "{rechase_confidence_percent}"
           }
@@ -183,7 +183,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "debug": true
               }
@@ -194,7 +194,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Beachcombing": {
+            "Obsyc_Beachcombing": {
               "custom_action_param": {
                 "debug": false
               }
@@ -213,7 +213,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_Beachcombing",
+      "entry": "Obsyc_Beachcombing",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

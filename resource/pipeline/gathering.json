@@ -1,8 +1,8 @@
 {
-  "MaaPetit_IslandMapInit": {
+  "Obsyc_IslandMapInit": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.island_map_init",
+    "custom_action": "obsyc.island_map_init",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -12,10 +12,10 @@
     },
     "timeout": 240000
   },
-  "MaaPetit_IslandMapUpdate": {
+  "Obsyc_IslandMapUpdate": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.island_map_update",
+    "custom_action": "obsyc.island_map_update",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -23,10 +23,10 @@
     },
     "timeout": 240000
   },
-  "MaaPetit_CalibrateMotion": {
+  "Obsyc_CalibrateMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.calibrate_motion",
+    "custom_action": "obsyc.calibrate_motion",
     "custom_action_param": {
       "allow_relocate": true,
       "walk_sec": 1.4,
@@ -37,7 +37,7 @@
     },
     "timeout": 180000
   },
-  "MaaPetit_Key_Forward": {
+  "Obsyc_Key_Forward": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -46,7 +46,7 @@
       "key": "w"
     }
   },
-  "MaaPetit_Key_Backward": {
+  "Obsyc_Key_Backward": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -55,7 +55,7 @@
       "key": "s"
     }
   },
-  "MaaPetit_Key_Left": {
+  "Obsyc_Key_Left": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -64,7 +64,7 @@
       "key": "a"
     }
   },
-  "MaaPetit_Key_Right": {
+  "Obsyc_Key_Right": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -73,7 +73,7 @@
       "key": "d"
     }
   },
-  "MaaPetit_Key_Sprint": {
+  "Obsyc_Key_Sprint": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",

@@ -1,19 +1,19 @@
 {
-  "MaaPetit_ReturnMain": {
+  "Obsyc_ReturnMain": {
     "action": "Custom",
-    "custom_action": "maapetit.game_key",
+    "custom_action": "obsyc.game_key",
     "custom_action_param": {"key": 27}
   },
-  "MaaPetit_StartGame_Enter": {
+  "Obsyc_StartGame_Enter": {
     "action": "Custom",
-    "custom_action": "maapetit.click_recognized"
+    "custom_action": "obsyc.click_recognized"
   },
-  "MaaPetit_StartGame_UpdateConfirm": {
+  "Obsyc_StartGame_UpdateConfirm": {
     "action": "Custom",
-    "custom_action": "maapetit.click_recognized"
+    "custom_action": "obsyc.click_recognized"
   },
-  "MaaPetit_StartGame_Login": {
+  "Obsyc_StartGame_Login": {
     "action": "Custom",
-    "custom_action": "maapetit.click_recognized"
+    "custom_action": "obsyc.click_recognized"
   }
 }

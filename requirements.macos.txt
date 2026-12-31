@@ -1,5 +1,5 @@
-maafw==5.14.2
-MaaAgentBinary==1.0.1
+obsycfw==5.14.2
+ObsycAgentBinary==1.0.1
 numpy==1.26.4
 opencv-python-headless==4.10.0.84
 scipy==1.13.1

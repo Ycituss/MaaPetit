@@ -4,12 +4,12 @@ Reliable recognition and input depend on clean frame capture, matching aspect-ra
 
 ## Window Binding & Permissions
 
-The **Connection Settings** panel in the right column defaults to the **Petit Planet PC (Windows)** controller and **Default Resource (Simplified Chinese)**. When you start a task queue or toggle **Resident Assist**, MaaPetit automatically locates the active game window (`UnityWndClass` or `UnrealWindow` titled `Petit Planet`, `PetitPlanet` (international build, no space), or `星布谷地`), attaches to it, and scales captured frames to a `720`-pixel short side.
+The **Connection Settings** panel in the right column defaults to the **Petit Planet PC (Windows)** controller and **Default Resource (Simplified Chinese)**. When you start a task queue or toggle **Resident Assist**, Obsyc automatically locates the active game window (`UnityWndClass` or `UnrealWindow` titled `Petit Planet`, `PetitPlanet` (international build, no space), or `星布谷地`), attaches to it, and scales captured frames to a `720`-pixel short side.
 
 Keep two Windows rules in mind during any run:
 
 - **Never minimize the game window**: Minimizing *Petit Planet* to the taskbar stops Windows from rendering new frames, causing frozen or black captures. In **Background Mode**, other normal windows can sit in front of the game, as long as the game window itself stays unminimized on the current virtual desktop.
-- **Match Administrator privileges**: When the game client runs elevated (as Administrator), a standard-privilege `MaaPetit.exe` can still capture frames, but Windows User Interface Privilege Isolation (UIPI) silently drops simulated clicks and keystrokes. Right-click `MaaPetit.exe` and choose **Run as administrator** to restore input control.
+- **Match Administrator privileges**: When the game client runs elevated (as Administrator), a standard-privilege `Obsyc.exe` can still capture frames, but Windows User Interface Privilege Isolation (UIPI) silently drops simulated clicks and keystrokes. Right-click `Obsyc.exe` and choose **Run as administrator** to restore input control.
 
 ## Game Display Profiles (16:9 / 16:10 / 21:9)
 
@@ -36,10 +36,10 @@ Queued tasks apply display profile changes on their next run. If **Resident Assi
 
 On monitors with Windows HDR enabled, standard SDR screen capture clips bright highlights and washes out colors. That color shift can hide golden-rim fish shadows on sunlit water, distort red fishing-line tension cues, or cause ingredient slot quality checks to abort.
 
-The MaaPetit desktop client includes a native Windows Graphics Capture (WGC) `FP16` pipeline paired with a D3D11 GPU hue-preserving tone-mapping compute shader. It reads your monitor's Windows SDR reference white level (`203` nits default) and maps high-dynamic-range frames back to accurate SDR colors in real time.
+The Obsyc desktop client includes a native Windows Graphics Capture (WGC) `FP16` pipeline paired with a D3D11 GPU hue-preserving tone-mapping compute shader. It reads your monitor's Windows SDR reference white level (`203` nits default) and maps high-dynamic-range frames back to accurate SDR colors in real time.
 
 > [!TIP]
-> HDR capture compatibility modifies only MaaPetit's internal capture buffer. It never changes Windows display settings or the HDR picture rendered on your monitor.
+> HDR capture compatibility modifies only Obsyc's internal capture buffer. It never changes Windows display settings or the HDR picture rendered on your monitor.
 
 ### HDR Modes & Brightness Compensation
 
@@ -55,7 +55,7 @@ Configure HDR handling under **Settings → Display & Engine → HDR Capture Com
 ### Hot-Apply vs. Reconnect Rules
 
 - **Applied immediately (no reconnect needed)**: Dragging the **HDR Brightness Compensation** slider, or switching between `Auto Detect (Recommended)` and `Force HDR FP16 Capture`, updates the live GPU shader immediately.
-- **Reconnect required**: Switching to or from `Off (Keep SDR)` changes the underlying MaaFramework controller instance. Reconnect the game window in **Connection Settings** (or stop and restart your task) for the change to take effect.
+- **Reconnect required**: Switching to or from `Off (Keep SDR)` changes the underlying ObsycFramework controller instance. Reconnect the game window in **Connection Settings** (or stop and restart your task) for the change to take effect.
 
 If fish shadows or UI badges still look over-bright or dim with HDR active, nudge **HDR Brightness Compensation** in `5%` steps between `85%` and `115%`. Also disable GPU driver overlays such as NVIDIA Game Filter or Windows Auto HDR forced post-processing if colors remain distorted.
 
@@ -98,7 +98,7 @@ Every simulated camera turn and mouse correction (coastline steering, 180-degree
 
 ## Linux (GNOME Wayland) Connection & Verification
 
-On Linux, MaaPetit uses pure vision recognition and standard desktop protocols (PipeWire / `libei` / `/dev/uinput`) with no memory reading or process injection. After platform filtering, **Connection Settings** exposes two Linux controllers:
+On Linux, Obsyc uses pure vision recognition and standard desktop protocols (PipeWire / `libei` / `/dev/uinput`) with no memory reading or process injection. After platform filtering, **Connection Settings** exposes two Linux controllers:
 
 ### 1. Petit Planet Linux (Desktop Portal) (`petit_linux_portal`)
 
@@ -113,19 +113,19 @@ Uses `xdg-desktop-portal` ScreenCast for PipeWire frame capture and `/dev/uinput
 
 Discovers Gamescope's PipeWire video node and `libei` EIS socket automatically—no `/dev/uinput` permissions needed, and input stays scoped inside the Gamescope session without stealing host focus.
 
-- If you launch the game through a **Flatpak** launcher (such as `moe.launcher.anime-games-launcher`), Flatpak sandboxing isolates `XDG_RUNTIME_DIR` and `pipewire-0`, so enabling Gamescope inside the Flatpak settings may prevent the host MaaPetit process from seeing `gamescope-*-ei`. Wrap the Flatpak launcher from the host shell instead:
+- If you launch the game through a **Flatpak** launcher (such as `moe.launcher.anime-games-launcher`), Flatpak sandboxing isolates `XDG_RUNTIME_DIR` and `pipewire-0`, so enabling Gamescope inside the Flatpak settings may prevent the host Obsyc process from seeing `gamescope-*-ei`. Wrap the Flatpak launcher from the host shell instead:
 
 ```bash
 gamescope -W 1280 -H 720 -w 1280 -h 720 --expose-wayland -- flatpak run moe.launcher.anime-games-launcher
 ```
 
-- Once the game opens inside Gamescope, select **Petit Planet Linux (Gamescope)** in MaaPetit, click refresh, and pick the discovered `gamescope-0` instance.
+- Once the game opens inside Gamescope, select **Petit Planet Linux (Gamescope)** in Obsyc, click refresh, and pick the discovered `gamescope-0` instance.
 
 ### Tested Matrix & Environment Coverage
 
 | Environment / Flow | Status | Notes |
 | --- | --- | --- |
 | **GNOME Wayland + `anime-games-launcher` (Flatpak) + `petit_linux_portal` (ScreenCast + `/dev/uinput`, 16:10 Fullscreen)** | **Live-verified** | Verified client launch/config persistence, Python Agent IPC handshake and native `libonnxruntime.so.1` inference, capture + OCR (including fish catch names), Coastal Patrol Auto-Fishing (3/3 cast-and-reel cycles with red-line release and 3D top-down aiming), Resident Assist (auto-reel, pickup, jump, beachcombing, bug catching), and Daily Claims (Mailbox, Event Center, Loomix Footprints, Omnidex) |
-| **`petit_linux_gamescope` (PipeWire + `libei`)** | **Discovery API verified; full game run pending** | Verified `GET /maa/gamescope-instances` calls and unit tests; full in-game session verification pending |
+| **`petit_linux_gamescope` (PipeWire + `libei`)** | **Discovery API verified; full game run pending** | Verified `GET /obsyc/gamescope-instances` calls and unit tests; full in-game session verification pending |
 | **KDE Plasma / wlroots (Sway / Hyprland) / X11 / SteamOS / `TwintailLauncher` / Steam, Heroic & Lutris native Proton** | **Not live-tested** | Not yet verified on these desktop compositors or launcher setups |
 | **`Start Game` and `Close Game` on Linux** | **Unsupported (hidden by design)** | Rely on Windows launcher paths and Win32 window/process APIs; hidden from Linux task lists |

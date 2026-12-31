@@ -13,7 +13,7 @@ import { isTauri } from '@/utils/paths';
  * 范围，无需任何权限项，预填权限反而会让人误以为必须授权才能用。
  */
 const CREATE_TOKEN_URL =
-  'https://github.com/settings/personal-access-tokens/new?name=MaaPetit-Update';
+  'https://github.com/settings/personal-access-tokens/new?name=Obsyc-Update';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

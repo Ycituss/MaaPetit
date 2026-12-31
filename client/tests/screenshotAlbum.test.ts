@@ -219,7 +219,7 @@ it('exports original bytes with the exact name, skips existing and damaged image
     directory: options.outputDir, token: expect.stringMatching(/^[a-f0-9]{32}$/),
     name: '鱼.JPEG', incremental: true,
   }));
-  expect(win32.basename(fs.writeFile.mock.calls[0][0])).toMatch(/^maapetit-[a-f0-9]{32}\.tmp$/);
+  expect(win32.basename(fs.writeFile.mock.calls[0][0])).toMatch(/^obsyc-[a-f0-9]{32}\.tmp$/);
   fs.readFile.mockResolvedValueOnce(new Uint8Array(32));
   expect(await loadPhotoPreviewUrl(directory, 'bad.png', null)).toBeNull();
   const controller = new AbortController();

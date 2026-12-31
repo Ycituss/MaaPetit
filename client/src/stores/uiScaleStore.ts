@@ -4,7 +4,7 @@ import { isTauri } from '@/utils/paths';
 export const UI_SCALE_MIN = 50;
 export const UI_SCALE_MAX = 200;
 export const UI_SCALE_STEP = 5;
-const STORAGE_KEY = 'maapetit.mainWindowScale';
+const STORAGE_KEY = 'obsyc.mainWindowScale';
 
 interface UiScaleState {
   percent: number;

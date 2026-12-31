@@ -25,20 +25,20 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import maapetit.agent.navigation._panorama_rigid as _rigid_mod
-import maapetit.agent.navigation.map_panorama as _pano_mod
-from maapetit.agent.navigation._metric_export import (
+import obsyc.agent.navigation._panorama_rigid as _rigid_mod
+import obsyc.agent.navigation.map_panorama as _pano_mod
+from obsyc.agent.navigation._metric_export import (
     METRIC_JACOBIAN_KEY,
     build_metric_jacobian_grid,
     load_or_build,
     metric_jacobian_from_meta,
     metric_jacobian_to_meta,
 )
-from maapetit.agent.navigation._panorama_reg import _highpass_map_feature, _to_gray
-from maapetit.agent.navigation._panorama_rigid import match_frame_rigid_to_pano
-from maapetit.agent.navigation._pose_reprobe import locate_player_on_pano_detailed
-from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
-from maapetit.agent.navigation.map_session import VK_M, MapViewSession, _settle_center_roi
+from obsyc.agent.navigation._panorama_reg import _highpass_map_feature, _to_gray
+from obsyc.agent.navigation._panorama_rigid import match_frame_rigid_to_pano
+from obsyc.agent.navigation._pose_reprobe import locate_player_on_pano_detailed
+from obsyc.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
+from obsyc.agent.navigation.map_session import VK_M, MapViewSession, _settle_center_roi
 
 
 def _two_peak_pano() -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
@@ -84,7 +84,7 @@ class LocalWindowReprobeTests(unittest.TestCase):
             found=True, foot_xy=(640.0, 360.0), offscreen=False, offscreen_dir_xy=None,
             discovered_name=None, yaw_deg=None, candidates=[], source="test", ambiguous=False,
         )
-        with patch("maapetit.agent.navigation._pose_reprobe._locate_player_adaptive", return_value=res):
+        with patch("obsyc.agent.navigation._pose_reprobe._locate_player_adaptive", return_value=res):
             det = locate_player_on_pano_detailed(
                 cache, np.zeros((720, 1280, 3), dtype=np.uint8), None, hint_pano_xy=(500.0, 500.0),
             )

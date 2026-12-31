@@ -9,14 +9,14 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action._island_flat import run_flat_map_import
-from maapetit.agent.action.island_map import _refresh_approach_points, _save_island_artifacts
-from maapetit.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
-from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment, stamp_barriers_onto_grid
-from maapetit.agent.navigation.coordinates import IslandCoordinateMapper, resolve_world_cell_px
-from maapetit.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
-from maapetit.agent.navigation.game_cache import BtidLayerMask, GameCacheWorld, MapKey, NavGrid, WorldGrid
-from maapetit.agent.navigation.game_cache_map import (
+from obsyc.agent.action._island_flat import run_flat_map_import
+from obsyc.agent.action.island_map import _refresh_approach_points, _save_island_artifacts
+from obsyc.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
+from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment, stamp_barriers_onto_grid
+from obsyc.agent.navigation.coordinates import IslandCoordinateMapper, resolve_world_cell_px
+from obsyc.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
+from obsyc.agent.navigation.game_cache import BtidLayerMask, GameCacheWorld, MapKey, NavGrid, WorldGrid
+from obsyc.agent.navigation.game_cache_map import (
     account_cache_tag,
     attach_game_cache,
     build_cache_bundle,
@@ -25,11 +25,11 @@ from maapetit.agent.navigation.game_cache_map import (
     redact_sensitive_path_text,
     resolve_active_cache_uid,
 )
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.stats_accounts import detect_account_key
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.models import GameWindowClosed
+from obsyc.agent.stats_accounts import detect_account_key
+from obsyc.agent.task_control import TaskStopped
 
 
 def _make_fake_cache_world(wg: WorldGrid | None = None) -> GameCacheWorld:
@@ -137,7 +137,7 @@ def test_stale_account_a_flat_bundle_attaching_account_b_cache_never_reuses_old_
         nav_path=None,
         to_world_grid=lambda **_: world,
     )
-    with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set_b):
+    with patch("obsyc.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set_b):
         attached_b, got_world_b, _ = attach_game_cache(stale_bundle, tmp_path / "game_b", uid="200000002")
 
     assert "island_id" not in attached_b.registration
@@ -168,7 +168,7 @@ def test_default_game_cache_save_reload_world_roundtrip_and_minimap_goto_plannin
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """回归（项5）：默认参数（cell_px=16, resolution_px=6）纯缓存落盘→重载→世界坐标往返、障壁写入与寻路尺度严格一致。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     store = IslandCacheStore(tmp_path / "islands")
     wg = WorldGrid(gx_min=320, gz_min=128, width=32, height=32, meters_per_cell=0.6)
@@ -183,7 +183,7 @@ def test_default_game_cache_save_reload_world_roundtrip_and_minimap_goto_plannin
         to_world_grid=lambda **_: world,
     )
     # 1. 默认 cell_px=16 建纯缓存 bundle，并以默认 resolution_px=6 落盘
-    with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+    with patch("obsyc.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
         bundle, built_world, _ = build_cache_bundle(tmp_path / "game_cache", uid="300000003")
     assert bundle.image.shape[:2] == (32 * 16, 32 * 16)
     assert bundle.meters_per_pixel == pytest.approx(0.6 / 16.0, rel=1e-6)
@@ -382,7 +382,7 @@ def test_check_existing_cache_account_falls_back_to_default_root_when_recorded_r
         "game_cache": {"root": str(stale_deleted_root), "uid": "100000001", "account_tag": tag_a},
     }
     with patch(
-        "maapetit.agent.navigation.game_cache_map.default_game_cache_root",
+        "obsyc.agent.navigation.game_cache_map.default_game_cache_root",
         return_value=default_root,
     ):
         assert check_existing_cache_account(meta_a, island_id=meta_a["island_id"], active_uid="") == "account_cache_mismatch"
@@ -392,10 +392,10 @@ def test_attach_terrain_and_navmesh_reject_tag_mismatch_and_multi_account_unknow
     tmp_path: Path,
 ) -> None:
     """无 game_cache.uid 但有 account_tag，或活跃 UID 未知且本地有双账号时，高程/NavMesh 均须拒绝挂接。"""
-    from maapetit.agent.action._island_flat import attach_terrain_from_meta, try_flat_map_source
-    from maapetit.agent.action.island_map import _probe_game_cache_world
-    from maapetit.agent.action.minimap_goto import _try_load_navmesh_graph
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from obsyc.agent.action._island_flat import attach_terrain_from_meta, try_flat_map_source
+    from obsyc.agent.action.island_map import _probe_game_cache_world
+    from obsyc.agent.action.minimap_goto import _try_load_navmesh_graph
+    from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     game_root = tmp_path / "game_cache"
     _touch_uid_cache_dir(game_root, "100000001")
@@ -418,7 +418,7 @@ def test_attach_terrain_and_navmesh_reject_tag_mismatch_and_multi_account_unknow
         resolution_px=6,
     )
 
-    with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="200000002"):
+    with patch("obsyc.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="200000002"):
         assert attach_terrain_from_meta(rt_b, grid, meta_tag_only) is False
         assert _probe_game_cache_world(rt_b, dict(meta_tag_only), game_root) == (None, None)
     assert _try_load_navmesh_graph(meta_tag_only, active_uid="200000002") is None
@@ -426,7 +426,7 @@ def test_attach_terrain_and_navmesh_reject_tag_mismatch_and_multi_account_unknow
     # 活跃 UID 未知 + 磁盘存在双账号，即使 meta 带旧 uid 也绝不能绕过 strict_multi_account
     meta_with_uid = dict(meta_tag_only)
     meta_with_uid["game_cache"] = {**meta_tag_only["game_cache"], "uid": "100000001"}
-    with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""):
+    with patch("obsyc.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""):
         assert attach_terrain_from_meta(rt_b, grid, meta_with_uid) is False
         assert _probe_game_cache_world(rt_b, dict(meta_with_uid), game_root) == (None, None)
     assert _try_load_navmesh_graph(meta_with_uid, active_uid="") is None
@@ -442,7 +442,7 @@ def test_attach_terrain_and_navmesh_reject_tag_mismatch_and_multi_account_unknow
         registration={"planet_name": "home"},
     ).save(flat_dir)
     store = IslandCacheStore(tmp_path / "islands_flat")
-    with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""):
+    with patch("obsyc.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""):
         res = try_flat_map_source(
             rt_b,
             store=store,
@@ -461,8 +461,8 @@ def test_attach_terrain_and_navmesh_reject_tag_mismatch_and_multi_account_unknow
 
 def test_calibrators_skip_mismatched_account_islands(tmp_path: Path) -> None:
     """GridDiffCalibrator 与 ImageRecognitionCalibrator 必须跳过非当前账号的本地缓存岛屿。"""
-    from maapetit.agent.navigation.grid_diff_localizer import GridDiffCalibrator
-    from maapetit.agent.navigation.positioning import ImageRecognitionCalibrator
+    from obsyc.agent.navigation.grid_diff_localizer import GridDiffCalibrator
+    from obsyc.agent.navigation.positioning import ImageRecognitionCalibrator
 
     store = IslandCacheStore(tmp_path / "islands")
     cid_a = make_cache_island_id("2_10000040", "100000001")
@@ -479,7 +479,7 @@ def test_calibrators_skip_mismatched_account_islands(tmp_path: Path) -> None:
         },
     )
     rt = SimpleNamespace(stopped=False, capture=lambda: np.zeros((720, 1280, 3), dtype=np.uint8))
-    with patch("maapetit.agent.navigation.grid_diff_localizer.resolve_active_cache_uid", return_value="200000002"):
+    with patch("obsyc.agent.navigation.grid_diff_localizer.resolve_active_cache_uid", return_value="200000002"):
         gd_cal = GridDiffCalibrator()
         pos = gd_cal.calibrate(
             rt,
@@ -502,9 +502,9 @@ def test_calibrators_skip_mismatched_account_islands(tmp_path: Path) -> None:
         detection=None,
     )
     with (
-        patch("maapetit.agent.navigation.positioning.resolve_active_cache_uid", return_value="200000002"),
-        patch("maapetit.agent.navigation.positioning.locate_player_on_map_closed_loop", return_value=fake_summary),
-        patch("maapetit.agent.navigation.positioning.close_map_safe"),
+        patch("obsyc.agent.navigation.positioning.resolve_active_cache_uid", return_value="200000002"),
+        patch("obsyc.agent.navigation.positioning.locate_player_on_map_closed_loop", return_value=fake_summary),
+        patch("obsyc.agent.navigation.positioning.close_map_safe"),
     ):
         img_cal = ImageRecognitionCalibrator()
         assert img_cal.calibrate(rt, cache_root=store.root) is None
@@ -512,14 +512,14 @@ def test_calibrators_skip_mismatched_account_islands(tmp_path: Path) -> None:
 
 def test_grid_diff_terrain_code_scaling_with_default_16px_world_and_6px_nav_grid() -> None:
     """默认 cell_px=16 / grid.resolution_px=6 下，热锁相深水拒绝必须按世界格比例索引 terrain_code。"""
-    from maapetit.agent.navigation.grid_diff_localizer import (
+    from obsyc.agent.navigation.grid_diff_localizer import (
         GridDiffCalibrator,
         GridPoint,
         MapZoomEndpoint,
         MapZoomReading,
         RegistrationResult,
     )
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
+    from obsyc.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
 
     wg = WorldGrid(gx_min=320, gz_min=128, width=32, height=32, meters_per_cell=0.6)
     # 512x512 pano @ 6px/cell -> nav grid shape (85, 85); 东半陆地仅在世界格 col >= 16 -> nav col >= 42
@@ -558,8 +558,8 @@ def test_grid_diff_terrain_code_scaling_with_default_16px_world_and_6px_nav_grid
     }
     zr = MapZoomReading(fraction=1.0, endpoint=MapZoomEndpoint.MAX, bottom_bar_detected=True)
     with (
-        patch("maapetit.agent.navigation.grid_diff_localizer.resolve_phase_lock_without_atlas", return_value=fake_reg),
-        patch("maapetit.agent.navigation.grid_diff_localizer.resolve_cold_start_phase_lock_without_atlas", return_value=None),
+        patch("obsyc.agent.navigation.grid_diff_localizer.resolve_phase_lock_without_atlas", return_value=fake_reg),
+        patch("obsyc.agent.navigation.grid_diff_localizer.resolve_cold_start_phase_lock_without_atlas", return_value=None),
     ):
         pos = cal._try_hot_phase_lock(
             frame=fr,
@@ -577,7 +577,7 @@ def test_grid_diff_terrain_code_scaling_with_default_16px_world_and_6px_nav_grid
 
 def test_map_zoom_reader_supports_ultrawide_21_9_and_16_10_scales() -> None:
     """21:9 (horizontal_scale=0.744) 与 16:10 (vertical_scale=0.90) 下左侧缩放滑块必须准确读数。"""
-    from maapetit.agent.navigation.map_zoom import MapZoomReader
+    from obsyc.agent.navigation.map_zoom import MapZoomReader
 
     # 21:9 归一化 1280x720 帧：左边缘滑块向左侧收缩至 x * hs
     hs = 0.744
@@ -602,7 +602,7 @@ def test_map_zoom_reader_supports_ultrawide_21_9_and_16_10_scales() -> None:
 def test_householder_heading_refinement_does_not_clip_right_side_of_21_9_desquashed_frame() -> None:
     """21:9 去压扁自然宽帧 (1720x720) 右侧区域 (x=1500) 箭头复核时不得被 16:9 UI 掩码截断。"""
     import cv2
-    from maapetit.agent.navigation.map_player_locator import (
+    from obsyc.agent.navigation.map_player_locator import (
         MapOrangeArrowInfo,
         _refine_orange_heading_with_householder,
     )
@@ -676,7 +676,7 @@ def test_untagged_flat_import_never_overwrites_account_tagged_directory(tmp_path
     # 2. 用图像完全一致但无任何账号标签的普通平面图导入（当前活跃 UID 未知或为账号 B）
     untagged_bundle = FlatMapBundle(img.copy(), cgrid, cell_meters=0.6, registration={"map_source": "flat"})
     for active_uid in ("", "200000002"):
-        with patch("maapetit.agent.action._island_flat.resolve_active_cache_uid", return_value=active_uid):
+        with patch("obsyc.agent.action._island_flat.resolve_active_cache_uid", return_value=active_uid):
             res_u = run_flat_map_import(
                 rt,
                 store=store,
@@ -707,7 +707,7 @@ def test_untagged_flat_import_never_overwrites_account_tagged_directory(tmp_path
         registration={"island_id": res_a.island_id, "map_source": "flat"},
     )
     for active_uid in ("", "200000002"):
-        with patch("maapetit.agent.action._island_flat.resolve_active_cache_uid", return_value=active_uid):
+        with patch("obsyc.agent.action._island_flat.resolve_active_cache_uid", return_value=active_uid):
             res_s = run_flat_map_import(
                 rt,
                 store=store,
@@ -764,10 +764,10 @@ def test_redact_sensitive_path_text_handles_brackets_commas_trailing_spaces_and_
 
 def test_synthetic_game_cache_pano_stays_cache_only_and_uses_cold_phase_lock(tmp_path: Path) -> None:
     """回归（第5轮补充1）：纯缓存合成预览图落盘后仍视为纯缓存模式，绝不跳过零全景冷启动去跑拼接图集配准。"""
-    from maapetit.agent.action.minimap_goto import _load_verified_island_cache
-    from maapetit.agent.navigation.game_cache_map import is_synthetic_cache_pano
-    from maapetit.agent.navigation.grid_diff_localizer import GridDiffCalibrator
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from obsyc.agent.action.minimap_goto import _load_verified_island_cache
+    from obsyc.agent.navigation.game_cache_map import is_synthetic_cache_pano
+    from obsyc.agent.navigation.grid_diff_localizer import GridDiffCalibrator
+    from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     store = IslandCacheStore(tmp_path / "islands")
     cid = make_cache_island_id("2_10000040", "300000003")
@@ -796,7 +796,7 @@ def test_synthetic_game_cache_pano_stays_cache_only_and_uses_cold_phase_lock(tmp
     assert is_synthetic_cache_pano({"map_source": "pano"}) is False
 
     rt = SimpleNamespace(stopped=False, log=lambda *a, **kw: None, capture=lambda: np.zeros((720, 1280, 3), dtype=np.uint8))
-    with patch("maapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value="300000003"):
+    with patch("obsyc.agent.action.minimap_goto.resolve_active_cache_uid", return_value="300000003"):
         loaded = _load_verified_island_cache(
             rt,
             store,
@@ -814,7 +814,7 @@ def test_synthetic_game_cache_pano_stays_cache_only_and_uses_cold_phase_lock(tmp
     atlas_called = [0]
     fr = np.zeros((720, 1280, 3), dtype=np.uint8)
     with (
-        patch("maapetit.agent.navigation.grid_diff_localizer.resolve_active_cache_uid", return_value="300000003"),
+        patch("obsyc.agent.navigation.grid_diff_localizer.resolve_active_cache_uid", return_value="300000003"),
         patch.object(
             gd_cal,
             "_try_cold_phase_lock",
@@ -855,9 +855,9 @@ def test_synthetic_game_cache_pano_stays_cache_only_and_uses_cold_phase_lock(tmp
     assert res_atlas is None
 
     # ImageRecognitionCalibrator / match_existing_island_id / run_calibrate_motion 同样绝不把合成预览图当真实全景底图
-    from maapetit.agent.action.motion_calibrate_action import run_calibrate_motion
-    from maapetit.agent.navigation.map_rectify import match_existing_island_id
-    from maapetit.agent.navigation.positioning import ImageRecognitionCalibrator
+    from obsyc.agent.action.motion_calibrate_action import run_calibrate_motion
+    from obsyc.agent.navigation.map_rectify import match_existing_island_id
+    from obsyc.agent.navigation.positioning import ImageRecognitionCalibrator
 
     store.save_center_thumb(cid, pano_preview)
     store.save_objects(cid, MapObjectResult())
@@ -870,8 +870,8 @@ def test_synthetic_game_cache_pano_stays_cache_only_and_uses_cold_phase_lock(tmp
         reached_boundary=False, elapsed_seconds=0.1, message="ok", frame=fr, detection=None,
     )
     with (
-        patch("maapetit.agent.navigation.positioning.resolve_active_cache_uid", return_value="300000003"),
-        patch("maapetit.agent.navigation.positioning.locate_player_on_map_closed_loop", return_value=fake_summary),
-        patch("maapetit.agent.navigation.positioning.close_map_safe"),
+        patch("obsyc.agent.navigation.positioning.resolve_active_cache_uid", return_value="300000003"),
+        patch("obsyc.agent.navigation.positioning.locate_player_on_map_closed_loop", return_value=fake_summary),
+        patch("obsyc.agent.navigation.positioning.close_map_safe"),
     ):
         assert ImageRecognitionCalibrator().calibrate(rt, cache_root=store.root, island_id=cid) is None

@@ -381,12 +381,12 @@ def build_html() -> str:
     bush_h = grid_svg(["BBB", ".T.", ".C.", "RRR"], s=40)
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>MaaPetit 自动砍树 · 白线路线摆放说明</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Obsyc 自动砍树 · 白线路线摆放说明</title>
 <style>{CSS}</style></head><body>
 
 <div class="cover">
   <h1>自动砍树 · 白线路线摆放说明</h1>
-  <div class="sub">MaaPetit ·「自动砍树」任务 · 路线方案「耕种土路 + 绿茵场白线（推荐）」</div>
+  <div class="sub">Obsyc ·「自动砍树」任务 · 路线方案「耕种土路 + 绿茵场白线（推荐）」</div>
 </div>
 
 <p>自动砍树会沿着一条<b>印着白线的土路</b>一直往前走，把路两边的树逐棵砍倒并捡起木材，走到白线尽头自动结束。
@@ -467,7 +467,7 @@ def build_html() -> str:
 
 <h2>8. 开始运行</h2>
 <ol class="steps">
-  <li>在 MaaPetit 左栏底部点「<b>添加任务</b> → 自动钓鱼、做菜与砍树」，加入并勾选「<b>自动砍树</b>」。
+  <li>在 Obsyc 左栏底部点「<b>添加任务</b> → 自动钓鱼、做菜与砍树」，加入并勾选「<b>自动砍树</b>」。
       「路线方案」保持默认的「耕种土路 + 绿茵场白线（推荐）」。</li>
   <li>确认背包里有斧头，快捷栏放好便携食物。</li>
   <li>进游戏，人站到<b>起点那一格的白线上</b>，把镜头大致转到<b>白线朝屏幕上方</b>，前面一段不要被树冠挡住。</li>
@@ -517,7 +517,7 @@ def build_html() -> str:
   <li>带了斧头，快捷栏有食物。</li>
 </ul>
 
-<div class="footer">MaaPetit · 自动砍树白线路线摆放说明 · 由 scripts/render_tree_chopping_guide.py 生成</div>
+<div class="footer">Obsyc · 自动砍树白线路线摆放说明 · 由 scripts/render_tree_chopping_guide.py 生成</div>
 </body></html>
 """
 
@@ -527,7 +527,7 @@ def build_html() -> str:
 
 def find_browser() -> str | None:
     candidates = [
-        os.environ.get("MAAPETIT_PDF_BROWSER"),
+        os.environ.get("OBSYC_PDF_BROWSER"),
         shutil.which("msedge"),
         shutil.which("chrome"),
         shutil.which("google-chrome"),
@@ -577,7 +577,7 @@ def main(argv: list[str] | None = None) -> int:
 
     browser = find_browser()
     if browser is None:
-        print("找不到 Edge / Chrome；设置 MAAPETIT_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
+        print("找不到 Edge / Chrome；设置 OBSYC_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as tmp:
         html_path = Path(tmp) / "tree-chopping-guide.html"

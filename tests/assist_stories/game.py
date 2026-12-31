@@ -110,7 +110,7 @@ def always[T](value: T) -> Callable[[float], T]:
 class Story:
     """What there is to see, what the player does, and how the computer fares, at every time since the start."""
 
-    on: frozenset[str]  # the switches, as ``MaaPetit_Assist_`` has them
+    on: frozenset[str]  # the switches, as ``Obsyc_Assist_`` has them
     shows: Callable[[float], Screen]
     until: float  # then the player stops the assist
     settings: Mapping[str, Mapping[str, object]] = field(default_factory=dict)  # by node: {"PickupFilter": {"mode": "hold"}}
@@ -372,7 +372,7 @@ class Session:
     frame_failure = None
 
     def __init__(self, world: World) -> None:
-        from maapetit.agent.game_view import DisplayProfile
+        from obsyc.agent.game_view import DisplayProfile
 
         self.world, self.controller = world, world.controller
         self.display_profile = DisplayProfile.FULLSCREEN if world.squeeze[1] < 1 else DisplayProfile.WINDOWED
@@ -395,7 +395,7 @@ class Session:
 
     def wait(self, _adapter: object = None, *, require_foreground: bool = False, allow_background: bool = False) -> None:
         """What a task does and the assist should never have to: wait until the player is back in the game."""
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
 
         world = self.world
         if not world.stopping and require_foreground and not world.window.foreground():
@@ -428,17 +428,17 @@ def playing() -> World:
 
 
 def _context(world: World) -> Any:
-    from maapetit.agent.game_keys import node_name
+    from obsyc.agent.game_keys import node_name
 
     story = world.story
     settings: Mapping[str, Mapping[str, object]] = {"Rhythm_Audio": {"value": True}, **story.settings}
-    nodes: dict[str, Mapping[str, object]] = {f"MaaPetit_Assist_{name}": values for name, values in settings.items()}
+    nodes: dict[str, Mapping[str, object]] = {f"Obsyc_Assist_{name}": values for name, values in settings.items()}
     nodes |= {node_name(name): {"key": key} for name, key in story.keys.items()}
 
     def node(name: str) -> dict[str, object]:
         values = dict(nodes.get(name, {}))
-        if name.startswith("MaaPetit_Assist_"):
-            values.setdefault("value", name.removeprefix("MaaPetit_Assist_") in story.on)
+        if name.startswith("Obsyc_Assist_"):
+            values.setdefault("value", name.removeprefix("Obsyc_Assist_") in story.on)
         return {"action": {"param": {"custom_action_param": values}}}
 
     class Tasker:
@@ -451,10 +451,10 @@ def _context(world: World) -> Any:
 def play_story(story: Story) -> Played:
     """Within ``stand_ins``. It starts the assist as the client does, by the name that the task is registered under."""
     global NOW
-    from maapetit.agent import task_control
-    from maapetit.agent.registration import _ACTION_TYPES
+    from obsyc.agent import task_control
+    from obsyc.agent.registration import _ACTION_TYPES
 
-    action = _ACTION_TYPES["maapetit.exploration"]
+    action = _ACTION_TYPES["obsyc.exploration"]
     world = NOW = World(story)
     token = task_control._ACTIVE.set(Session(world) if story.session else None)
     clock: dict[str, Any] = dict.fromkeys(("monotonic", "perf_counter", "time"), world.clock)

@@ -1,14 +1,14 @@
 # MCP 工具协议
 
-`src/maapetit/mcp/`（通过 `python -m maapetit.mcp` 启动）是 MaaPetit 随包附带的本地 Model Context Protocol（MCP）服务器，供用户使用自有 AI 客户端（如 Codex、Claude Code、Cursor 等）查询任务说明并辅助完成首次配置（`ai/mcp_server.py` 保留弃用兼容垫片至 `v0.4.0`）。
+`src/obsyc/mcp/`（通过 `python -m obsyc.mcp` 启动）是 Obsyc 随包附带的本地 Model Context Protocol（MCP）服务器，供用户使用自有 AI 客户端（如 Codex、Claude Code、Cursor 等）查询任务说明并辅助完成首次配置（`ai/mcp_server.py` 保留弃用兼容垫片至 `v0.4.0`）。
 
 该服务仅依赖 Python 标准库，直接由运行包内置的 `./python/python.exe`（Windows）或 `./python/bin/python3`（Linux）启动，不发起任何网络请求，不暴露 `resources/*`、`prompts/*` 或 `sampling/*` 接口，仅声明 `tools` 能力。任何模式下均无法启动任务、操控游戏窗口或读取账号凭据。
 
 ## 源码入口
 
-- `src/maapetit/mcp/__main__.py` 启动 `src/maapetit/mcp/server.py` 的 stdio 循环。服务端在此注册工具、生成输入 Schema 和分派请求。
-- `src/maapetit/mcp/shared.py` 定义协议版本、数据路径、写入开关和错误类型。`src/maapetit/mcp/__init__.py` 保留原有导入，子模块从实际定义处取用。
-- `src/maapetit/mcp/queries.py` 执行只读配置查询，`src/maapetit/mcp/manual.py` 读取手册，`src/maapetit/mcp/mutations.py` 执行配置写入。`src/maapetit/mcp/task_schema.py` 解析清单并校验任务与选项，`src/maapetit/mcp/config_store.py` 负责配置读写、加锁和备份。
+- `src/obsyc/mcp/__main__.py` 启动 `src/obsyc/mcp/server.py` 的 stdio 循环。服务端在此注册工具、生成输入 Schema 和分派请求。
+- `src/obsyc/mcp/shared.py` 定义协议版本、数据路径、写入开关和错误类型。`src/obsyc/mcp/__init__.py` 保留原有导入，子模块从实际定义处取用。
+- `src/obsyc/mcp/queries.py` 执行只读配置查询，`src/obsyc/mcp/manual.py` 读取手册，`src/obsyc/mcp/mutations.py` 执行配置写入。`src/obsyc/mcp/task_schema.py` 解析清单并校验任务与选项，`src/obsyc/mcp/config_store.py` 负责配置读写、加锁和备份。
 
 ## 传输层与 JSON-RPC 2.0 握手
 
@@ -22,7 +22,7 @@
 
 | JSON-RPC `method` | 行为与返回 `result` |
 | --- | --- |
-| `initialize` | 返回 `protocolVersion`（`"2025-06-18"`）、`capabilities: {"tools": {}}`、`serverInfo: {"name": "maapetit", "version": "<interface.json 版本>"}` 以及中文操作守则 `instructions` |
+| `initialize` | 返回 `protocolVersion`（`"2025-06-18"`）、`capabilities: {"tools": {}}`、`serverInfo: {"name": "obsyc", "version": "<interface.json 版本>"}` 以及中文操作守则 `instructions` |
 | `ping` | 返回空对象 `{}` |
 | `tools/list` | 返回当前权限模式下可用的工具数组 `{"tools": [...]}`；每个工具的 `inputSchema` 均带 `"additionalProperties": false` |
 | `tools/call` | 按 `params.name` 与 `params.arguments` 执行工具，返回 `{"content": [{"type": "text", "text": "..."}], "isError": false \| true}` |
@@ -46,7 +46,7 @@
     "content": [
       {
         "type": "text",
-        "text": "MaaPetit 正在运行，它保存时会覆盖修改。请让用户先关闭软件，然后重试。"
+        "text": "Obsyc 正在运行，它保存时会覆盖修改。请让用户先关闭软件，然后重试。"
       }
     ],
     "isError": true
@@ -58,8 +58,8 @@
 
 | 模式 | 启动命令示例 | 权限边界 |
 | --- | --- | --- |
-| 只读模式（默认） | `./python/python.exe -m maapetit.mcp`（Linux 为 `./python/bin/python3`） | 仅读取版本、运行状态、`config/mxu-MaaPetit.json`、任务/预设/选项定义与用户手册 |
-| 写入模式 | `./python/python.exe -m maapetit.mcp --allow-write`（Linux 为 `./python/bin/python3`） | 允许切换任务启用状态、增删/重排任务队列、应用任务预设、修改任务选项与全局 `GameKey*` 键位 |
+| 只读模式（默认） | `./python/python.exe -m obsyc.mcp`（Linux 为 `./python/bin/python3`） | 仅读取版本、运行状态、`config/mxu-Obsyc.json`、任务/预设/选项定义与用户手册 |
+| 写入模式 | `./python/python.exe -m obsyc.mcp --allow-write`（Linux 为 `./python/bin/python3`） | 允许切换任务启用状态、增删/重排任务队列、应用任务预设、修改任务选项与全局 `GameKey*` 键位 |
 
 桌面客户端「设置 → 通知与互联 → AI 助手与 MCP」页面会根据用户是否勾选允许写入，自动生成带本机绝对路径的接入命令。
 
@@ -70,8 +70,8 @@
 写入工具经 `writable_config()` 取得锁并读取配置，校验操作参数后调用 `save_config()`。锁持有到备份和原子替换结束。
 
 1. **写入开关检查**：未传入 `--allow-write` 时，写入工具不会在 `tools/list` 中注册；即使客户端强行通过 `tools/call` 调用，也会因找不到工具或 `shared.ALLOW_WRITE == False` 被拦截。
-2. **写入互斥**　保留桌面端进程检测（Windows 用 `tasklist`，Linux 用 `/proc`，macOS 用 `ps`）。在读取待修改配置前，MCP 还会尝试独占当前数据目录的 `config/host.lock`，直到备份和原子替换完成。桌面端、无头服务 `maapetitd` 或另一个写入工具持锁时立即拒绝修改。检测失败或无法加锁时也拒绝写入，只读查询仍可用。锁文件可以在退出后保留，无需删除。
-3. **已有配置文件检查**：`config/mxu-MaaPetit.json` 必须已存在。若用户尚未打开过客户端，工具会提示先启动一次 MaaPetit 完成首次初始化并关闭后再继续，避免生成残缺的顶层配置结构。
+2. **写入互斥**　保留桌面端进程检测（Windows 用 `tasklist`，Linux 用 `/proc`，macOS 用 `ps`）。在读取待修改配置前，MCP 还会尝试独占当前数据目录的 `config/host.lock`，直到备份和原子替换完成。桌面端、无头服务 `obsycd` 或另一个写入工具持锁时立即拒绝修改。检测失败或无法加锁时也拒绝写入，只读查询仍可用。锁文件可以在退出后保留，无需删除。
+3. **已有配置文件检查**：`config/mxu-Obsyc.json` 必须已存在。若用户尚未打开过客户端，工具会提示先启动一次 Obsyc 完成首次初始化并关闭后再继续，避免生成残缺的顶层配置结构。
 4. **选项定义严格校验**：对照 `interface.json` 及其 `import` 分片合并后的选项定义验证类型与取值：
    - `switch`：只接受布尔值 `true` / `false`，转换为 `{"type": "switch", "value": <bool>}`。
    - `select`：只接受 `cases` 中声明的 `name` 字符串，转换为 `{"type": "select", "caseName": "<name>"}`。
@@ -80,10 +80,10 @@
    - 局部更新至少要指定一个字段。未指定的字段沿用同类型选项已保存的字符串，缺失时使用默认值。显式传入空字符串表示清空该字段，仍需通过字段校验和整组的 `min_filled` 检查。若保留的非空值不符合现有规则，请一并更正。
    - 声明 `"password": true` 的敏感字段只能在桌面客户端内设置或清空。两种写入方式均保留原有的 `encryptedValues` 和敏感字段状态，返回值会脱敏。
 5. **备份轮转与原子替换**
-   - 原配置 `config/mxu-MaaPetit.json` 通过备份隐私检查后，MCP 先将新配置写入同目录的临时文件 `.mxu-ai-*.json`，再将原配置保存为快照 `config/ai-backups/mxu-MaaPetit-<YYYYMMDD-HHMMSS>-<6位hex>.json`。若快照重名，本次保存失败。
+   - 原配置 `config/mxu-Obsyc.json` 通过备份隐私检查后，MCP 先将新配置写入同目录的临时文件 `.mxu-ai-*.json`，再将原配置保存为快照 `config/ai-backups/mxu-Obsyc-<YYYYMMDD-HHMMSS>-<6位hex>.json`。若快照重名，本次保存失败。
    - MCP 调用 `os.replace()` 原子替换原配置。写入或替换失败时保留原配置和全部历史备份，只尝试清理本次新建的快照和临时文件。
    - 替换成功后，MCP 保留本次快照和修改时间最近的 19 份旧备份，修改时间相同时按文件名排序。若有旧备份无法删除，保存仍然成功，数量可暂时超过 `MAX_BACKUPS = 20` 份。下次成功保存时会再次清理。
-   - 返回字段 `backup` 优先展示相对 `ROOT` 的路径。配置目录位于 `MAAPETIT_DATA_DIR` 或 macOS `.app` 外部数据目录时，自动回退为相对 `DATA_DIR` 或完整备份路径。
+   - 返回字段 `backup` 优先展示相对 `ROOT` 的路径。配置目录位于 `OBSYC_DATA_DIR` 或 macOS `.app` 外部数据目录时，自动回退为相对 `DATA_DIR` 或完整备份路径。
 
 ## 工具定义
 
@@ -95,7 +95,7 @@
 - **返回字段**：
   - `version`（`string`）：`interface.json` 中的项目版本号。
   - `app_running`（`bool`）在检测到桌面端运行、当前配置的写入锁被占用或无法确认状态时为 `true`。状态查询不会创建锁文件，也不会为后续写入保留锁。
-  - `config_exists`（`bool`）：`config/mxu-MaaPetit.json` 是否已生成。
+  - `config_exists`（`bool`）：`config/mxu-Obsyc.json` 是否已生成。
   - `write_enabled`（`bool`）：本次 MCP 进程是否带 `--allow-write` 启动。
   - `can_write`（`bool`）：当且仅当 `write_enabled && !app_running && config_exists` 时为 `true`。
   - `first_run_notice_confirmed`（`bool`）：配置中 `settings.setupVersion` 是否非空（使用须知仅能由用户在软件界面亲自确认）。
@@ -105,7 +105,7 @@
 
 ### 2. `list_tasks`（只读）
 
-列出所有面向普通用户的可见任务（自动过滤 `HIDDEN_GROUPS`、`"developer_only": true` 及 `MaaPetit_RouteTest` 开发者任务）。
+列出所有面向普通用户的可见任务（自动过滤 `HIDDEN_GROUPS`、`"developer_only": true` 及 `Obsyc_RouteTest` 开发者任务）。
 
 - **请求参数**：`{}`（无参数）
 - **返回结构**：对象数组，每项包含：
@@ -161,7 +161,7 @@
   - `task`（`string`，必填）：任务名（如 `"claim_mail"` 或 `"start_game"`）。
   - `task_id`（`string`，可选）或 `index`（`integer`，从 `0` 开始）用于指定可见队列中的一项。同名时至少提供一个，所有条件必须一致。
   - `enabled`（`boolean`，必填）：`true` 为勾选，`false` 为取消。
-- **返回字段**：`{"task": "<task>", "enabled": <bool>, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`。
+- **返回字段**：`{"task": "<task>", "enabled": <bool>, "backup": "config/ai-backups/mxu-Obsyc-...json"}`。
 - **常见报错**：软件正在运行、配置页无此任务（需先调 `add_task`）、`enabled` 非布尔类型。
 
 ### 7. `add_task`（写入）
@@ -171,7 +171,7 @@
 - **请求参数**：
   - `page`（`string`，必填）：配置页名称（或 `id`）。
   - `task`（`string`，必填）：来自 `list_tasks` 的可见任务名。
-- **返回字段**：`{"task": "<task>", "backup": "config/ai-backups/mxu-MaaPetit-...json"}`。
+- **返回字段**：`{"task": "<task>", "backup": "config/ai-backups/mxu-Obsyc-...json"}`。
 - **常见报错**：任务不存在或属于隐藏/开发者任务、目标配置页中已存在同名任务。
 
 ### 8. `remove_task`（写入）
@@ -239,7 +239,7 @@
   - `option`（`string`，必填）：该任务（含嵌套子选项）关联的选项键名，如 `"CoastalFishing_TargetQuality"`。
   - `value`（`boolean | string | string[] | object`，必填）：普通 JSON 值（`switch` 传布尔值，`select` 传 `case` 名，`checkbox` 传 `case` 名数组，`input` / `hotkey` 传 `{字段名: 字符串}` 对象）。
   - `merge`（`boolean`，可选，默认 `false`）仅限 `input` / `hotkey` 设为 `true`。例如更新 `CoastalFishing_CustomStopLimits` 时，传入 `"value": {"target_catches": "50"}, "merge": true` 可保留已设的最长钓鱼时间。
-- **返回字段**：`{"option": "<option>", "stored": <脱敏后的落盘对象>, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`。
+- **返回字段**：`{"option": "<option>", "stored": <脱敏后的落盘对象>, "backup": "config/ai-backups/mxu-Obsyc-...json"}`。
 - **常见报错**：选项不属于该任务、枚举值不在 `cases` 中、输入文本未通过 `verify` 正则校验、尝试写入或修改 `"password": true` 加密敏感字段。
 
 ### 12. `set_game_keys`（写入）
@@ -250,5 +250,5 @@
   - `option`（`string`，必填）仅限 `global_option` 中以 `GameKey` 开头的键。当前支持 `GameKey_Skip`、`GameKey_Phone`、`GameKey_Map`、`GameKey_Backpack` 和 `GameKey_Interact`。
   - `value` 和 `values` 必须且只能提供一项，`null` 按未提供处理。当前键位均为 `select`，用 `value` 传选项名，例如 `{"option":"GameKey_Map","value":"g"}`。`input` / `hotkey` 可用 `value` 或 `values` 传字段对象。
   - `merge`（`boolean`，可选，默认 `false`）与 `set_task_option` 相同。对 `GameKey_Skip` 等 `select` 选项传 `true` 会报错。
-- **返回字段**：`{"option": "<option>", "stored": <转换后的落盘对象>, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`。
+- **返回字段**：`{"option": "<option>", "stored": <转换后的落盘对象>, "backup": "config/ai-backups/mxu-Obsyc-...json"}`。
 - **常见报错**：`option` 不是以 `"GameKey"` 开头的全局选项，或取值不在允许的按键枚举内。

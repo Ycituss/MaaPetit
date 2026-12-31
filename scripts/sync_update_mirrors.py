@@ -38,11 +38,11 @@ def prepare(tag: str) -> tuple[Path, list[str]]:
     # full runtime, patches and checksum file. This keeps mirror storage small.
     assets = [asset for asset in release["assets"] if
               asset["name"].endswith(("-win-x86_64.zip", ".patch.zip", "-SHA256SUMS.txt"))]
-    if not any(asset["name"] == f"MaaPetit-{tag}-win-x86_64.zip" for asset in assets):
+    if not any(asset["name"] == f"Obsyc-{tag}-win-x86_64.zip" for asset in assets):
         raise ValueError("Release has no Windows runtime")
     for asset in assets:
         name = asset["name"]
-        if not re.fullmatch(r"MaaPetit-[A-Za-z0-9_.-]+", name):
+        if not re.fullmatch(r"Obsyc-[A-Za-z0-9_.-]+", name):
             raise ValueError("Invalid release filename")
         expected = asset.get("digest", "")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", expected):

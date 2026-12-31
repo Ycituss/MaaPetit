@@ -1,0 +1,1 @@
+"""Obsyc custom recognition modules."""

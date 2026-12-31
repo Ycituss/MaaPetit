@@ -297,7 +297,7 @@ it('submits the visible grid with reserves and keeps a scan from starting during
   await act(async () => { button('placement.start')!.click(); scan.click(); });
   await vi.waitFor(() => expect(host.run).toHaveBeenCalledOnce());
   const { params, signal, ...task } = host.run.mock.calls[0][0];
-  expect(task).toMatchObject({ instanceId: 'maapetit-flower', taskName: 'flower_placement', entry: 'MaaPetit_FlowerPlacement' });
+  expect(task).toMatchObject({ instanceId: 'obsyc-flower', taskName: 'flower_placement', entry: 'Obsyc_FlowerPlacement' });
   expect(params).toEqual({
     mode: 'place', rows: 3, cols: 3, track: true, resume: false, restart: false, reserve: { 奶黄冰凌花: 2 },
     cells: [null, null, '奶黄冰凌花', null, null, null, null, null, null],

@@ -13,14 +13,14 @@ import {
   type DailyChecklistCategoryId,
 } from './dailyChecklist';
 
-const STORAGE_KEY = 'maapetit-daily-checklist-v1';
+const STORAGE_KEY = 'obsyc-daily-checklist-v1';
 const MAX_KEPT_BUCKETS = 35;
 const VALID_CATEGORIES = new Set<DailyChecklistCategoryId>(['quick', 'planet', 'neighbors', 'extra']);
 
 export interface DailyChecklistRecord {
   /** Keyed by `${server}:${dayKey}` or `hoyolab:${server}:${dayKey}` -> `{ [itemId]: completedSteps }` */
   readonly progressByBucket: Readonly<Record<string, Readonly<Record<string, number>>>>;
-  /** Keyed by bucket key -> list of item IDs auto-completed by MaaPetit tasks today */
+  /** Keyed by bucket key -> list of item IDs auto-completed by Obsyc tasks today */
   readonly autoSyncedByBucket: Readonly<Record<string, readonly string[]>>;
   readonly hiddenIds: readonly string[];
   readonly customItems: readonly CustomChecklistItem[];

@@ -28,7 +28,7 @@ import type {
   AdbDevice,
   Win32Window,
   GamescopeInstance,
-} from '@/types/maa';
+} from '@/types/obsyc';
 import type { AccentColor, CustomAccent } from '@/themes';
 import type { CredentialStatus } from './credentials';
 import type { Settings } from './settings';
@@ -336,10 +336,10 @@ export interface AppState extends Settings {
   // 配置导入
   importConfig: (config: MxuConfig, options?: ImportConfigOptions) => string[];
 
-  // MaaFramework 状态
-  maaInitialized: boolean;
-  maaVersion: string | null;
-  setMaaInitialized: (initialized: boolean, version?: string) => void;
+  // ObsycFramework 状态
+  obsycInitialized: boolean;
+  obsycVersion: string | null;
+  setObsycInitialized: (initialized: boolean, version?: string) => void;
 
   // 实例运行时状态
   instanceConnectionStatus: Record<string, ConnectionStatus>;
@@ -390,7 +390,7 @@ export interface AppState extends Settings {
   setCachedWlrootsSockets: (sockets: string[]) => void;
   setCachedGamescopeInstances: (instances: GamescopeInstance[]) => void;
 
-  // 从后端恢复 MAA 运行时状态
+  // 从后端恢复 OBSYC 运行时状态
   restoreBackendStates: (
     states: {
       instances: Record<
@@ -400,7 +400,7 @@ export interface AppState extends Settings {
           resourceLoaded: boolean;
           taskerInited: boolean;
           isRunning: boolean;
-          activeRun?: import('@/services/maaService').ActiveRun;
+          activeRun?: import('@/services/obsycService').ActiveRun;
           taskRunState: {
             statuses: Record<string, string>;
             mappings: Record<string, string>;
@@ -589,11 +589,11 @@ export interface AppState extends Settings {
 
   // 任务运行状态（只读缓存，由 restoreBackendStates 从后端填充）
   instanceTaskRunStatus: Record<string, Record<string, TaskRunStatus>>;
-  maaTaskIdMapping: Record<string, Record<number, string>>;
+  obsycTaskIdMapping: Record<string, Record<number, string>>;
   instancePendingTaskIds: Record<string, number[]>;
   instanceCurrentTaskIndex: Record<string, number>;
-  /** 通过 selectedTaskId 反查 maaTaskId（用于 pipeline override） */
-  findMaaTaskIdBySelectedTaskId: (instanceId: string, selectedTaskId: string) => number | null;
+  /** 通过 selectedTaskId 反查 obsycTaskId（用于 pipeline override） */
+  findObsycTaskIdBySelectedTaskId: (instanceId: string, selectedTaskId: string) => number | null;
   /** 清空指定实例的本地任务运行状态缓存 */
   clearTaskRunStatus: (instanceId: string) => void;
 

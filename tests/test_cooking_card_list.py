@@ -7,12 +7,12 @@ from unittest.mock import patch
 
 import pytest
 
-from maapetit.agent.cooking.vision.recipe_cards import CATALOG_COLUMNS, begins_a_card
-from maapetit.agent.layers.l1 import Command, Sent
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.paging import Sign
-from maapetit.agent.layers.l3.coverage import SEEN, ListReader, Part, Walk, Whole
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.vision.recipe_cards import CATALOG_COLUMNS, begins_a_card
+from obsyc.agent.layers.l1 import Command, Sent
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.layers.l2.paging import Sign
+from obsyc.agent.layers.l3.coverage import SEEN, ListReader, Part, Walk, Whole
+from obsyc.agent.task_control import TaskStopped
 from tests.drawn_lists.cards import CardTable, card_list
 
 SCENES = pytest.mark.parametrize("scene", [(62, 48, 55), (100, 90, 66), (190, 200, 180)], ids=["by night", "by day", "bright"])
@@ -65,7 +65,7 @@ def test_a_row_that_shows_in_part_keeps_a_tab_from_ending(kind):
         frame = table.draw()
         below = table.card_at(3 * rows, 0)[1]
         assert begins_a_card(frame, (1.0, 1.0), below) is (below - 64 < 650) and not begins_a_card(frame, (1.0, 1.0), below + 153.6)
-        with patch("maapetit.agent.cooking.recipes.l2.card_list.recipe_thumb", return_value=None):  # hidden before the scene
+        with patch("obsyc.agent.cooking.recipes.l2.card_list.recipe_thumb", return_value=None):  # hidden before the scene
             cards = card_list(table)
             seen = cards.settle().latest
             assert (cards.sign(seen, cards.page(seen), top=False) is Sign.AGREED) is (rows + 1 < 4)

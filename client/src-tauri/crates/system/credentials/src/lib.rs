@@ -30,7 +30,7 @@ use linux as platform;
 use unsupported as platform;
 
 /// 凭据服务名。账户名由上层拼装（`kind:project`）。
-const SERVICE: &str = "com.maapetit.mxu";
+const SERVICE: &str = "com.obsyc.mxu";
 
 pub fn list_accounts() -> Result<Vec<String>, String> {
     guard::validate_service(SERVICE)?;
@@ -76,7 +76,7 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         );
-        let service = "com.maapetit.mxu.test";
+        let service = "com.obsyc.mxu.test";
 
         if !platform::is_available() {
             // 仅在平台确实没有可用凭据库时跳过；Windows/macOS 恒可用，

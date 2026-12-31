@@ -6,8 +6,8 @@ import { craftProfit, type CraftProfit } from '@/catalog/craftProfit';
 import type { LivingCatalog } from '@/catalog/livingCatalog';
 import { livingShortfall } from '@/records/living';
 
-export const CRAFT_QUEUE_KEY = 'maapetit-craft-queue-v1';
-export const CRAFT_RUN_KEY = 'maapetit-craft-run-v1';
+export const CRAFT_QUEUE_KEY = 'obsyc-craft-queue-v1';
+export const CRAFT_RUN_KEY = 'obsyc-craft-run-v1';
 /** 和 agent 的 crafting/l4/craft_queue.py 一致 */
 export const MAX_CRAFT_KINDS = 100;
 export const MAX_CRAFT_COUNT = 999;

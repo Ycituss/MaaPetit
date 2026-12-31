@@ -27,9 +27,9 @@ export function toggleBackpackSection(section: BackpackSectionId): void {
 }
 
 const scan = createScanRun({
-  instanceId: 'maapetit-bag-scan',
+  instanceId: 'obsyc-bag-scan',
   taskName: 'bag_scan',
-  entry: 'MaaPetit_BagScanNext',
+  entry: 'Obsyc_BagScanNext',
   texts: 'bag',
   store: useBackpackScan,
   report: 'bag-scan',

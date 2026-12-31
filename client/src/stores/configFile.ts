@@ -381,7 +381,7 @@ interface BackupEntry {
   time: Date;
 }
 
-/** 备份文件名前缀，例如 mxu-MaaEnd- */
+/** 备份文件名前缀，例如 mxu-ObsycEnd- */
 function getBackupPrefix(projectName?: string): string {
   return `${getConfigFileName(projectName).replace(/\.json$/, '')}-`;
 }
@@ -489,7 +489,7 @@ export async function backupConfigBeforeUpdate(
 
 /** The host applies the portable subset, then broadcasts the new snapshot revision. */
 export async function importConfiguration(config: unknown): Promise<void> {
-  if (!isValidMxuConfig(config)) throw new Error('Invalid MaaPetit configuration');
+  if (!isValidMxuConfig(config)) throw new Error('Invalid Obsyc configuration');
   await importHostConfig({ revision, config });
 }
 

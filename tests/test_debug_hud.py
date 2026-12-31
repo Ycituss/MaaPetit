@@ -6,7 +6,7 @@ import socket
 import tempfile
 import unittest
 
-from maapetit.agent import debug_hud
+from obsyc.agent import debug_hud
 
 
 class DebugHudTelemetryTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class DebugHudTelemetryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assertFalse(debug_hud.is_active(root))
-            with debug_hud.debug_hud_scope("MaaPetit_CoastalFishing", root=root):
+            with debug_hud.debug_hud_scope("Obsyc_CoastalFishing", root=root):
                 debug_hud.update_fishing(
                     mode="coastal",
                     phase="patrolling",
@@ -57,7 +57,7 @@ class DebugHudTelemetryTests(unittest.TestCase):
                 )
                 self.assertTrue(debug_hud.is_active(root))
 
-                with debug_hud.debug_hud_scope("MaaPetit_CoastalFishing", root=root, task_id=42):
+                with debug_hud.debug_hud_scope("Obsyc_CoastalFishing", root=root, task_id=42):
                     debug_hud.update_fishing(
                         mode="coastal",
                         phase="patrolling",
@@ -95,7 +95,7 @@ class DebugHudTelemetryTests(unittest.TestCase):
                 self.assertGreaterEqual(len(state_pkts), 3)
                 self.assertTrue(all(p["task_id"] == 42 for p in state_pkts + log_pkts))
                 self.assertGreaterEqual(state_pkts[-1]["elapsed_ms"], state_pkts[0]["elapsed_ms"])
-                self.assertEqual(log_pkts[0]["node"], "MaaPetit_CoastalFishing")
+                self.assertEqual(log_pkts[0]["node"], "Obsyc_CoastalFishing")
                 self.assertFalse(log_pkts[0]["truncated"])
                 reel_pkt = next(p for p in state_pkts if p.get("phase") == "reeling")
                 self.assertEqual(reel_pkt["mode"], "coastal")

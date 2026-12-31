@@ -12,7 +12,7 @@ flowchart LR
 
 ## notificationReport.test.ts
 
-报告由 maapetit-app 的 report.rs 和 delivery.rs 生成。内置任务身份由 maapetit-maa 的 submitted.rs 校验。宿主只使用原生执行证据和可信内置名称。
+报告由 obsyc-app 的 report.rs 和 delivery.rs 生成。内置任务身份由 obsyc-obsyc 的 submitted.rs 校验。宿主只使用原生执行证据和可信内置名称。
 
 | 旧用例 | 对应生产链用例及取舍 |
 |---|---|
@@ -21,7 +21,7 @@ flowchart LR
 | omits source, profile and advice | `final_statuses_and_cross_day_time_use_native_evidence` 精确核对精简拒绝报告的正文和 QQ 文本。宿主保留触发类型，不展示用户配置名。 |
 | keeps failure evidence first | `failure_and_success_lists_have_independent_limits_in_both_formats` 覆盖失败优先、分组截断和余量。鱼获按宿主统计分组，见 `preview_examples_match_the_host_renderer`，不复刻旧 TS 的配额。 |
 | filters known credentials | `native_ids_are_scoped_and_do_not_follow_queue_edits` 校验入口与键名，`scheduled_failure_never_promotes_unknown_labels_or_changes_plain_for_qq` 核对凭据、网址、路径和未知标签均不出现在标题及两种正文。 |
-| escapes filtered report fields | maapetit-notification 的 `markdown_escape_keeps_midline_hashes_and_escapes_block_markers` 与宿主 `preview_examples_match_the_host_renderer` 保护转义和统计内容。六项固定版式只存在于旧渲染器。 |
+| escapes filtered report fields | obsyc-notification 的 `markdown_escape_keeps_midline_hashes_and_escapes_block_markers` 与宿主 `preview_examples_match_the_host_renderer` 保护转义和统计内容。六项固定版式只存在于旧渲染器。 |
 | distinguishes missing and partial metrics | `absent_statistics_use_the_same_fallback_as_the_preview`、`missing_evidence_and_disabled_statistics_leave_the_report_enabled`、`timed_fishing_stop_appears_only_in_detailed_final_reports` 检查统计缺失、关闭及有记录的指标。 |
 | dates both formats by local task end | `scheduled_failure_never_promotes_unknown_labels_or_changes_plain_for_qq` 覆盖跨年两种格式。标题使用本地开始日，正文展示跨日结束时间。 |
 | separates the fishing summary and sign-off | `preview_examples_match_the_host_renderer` 比较完整预览和实际输出，包含空行和落款。 |
@@ -37,7 +37,7 @@ flowchart LR
 | uses the selected format once | 原手测入口保留，丢回复后不探测旧 IPC。 |
 | uses the report template language | 原手测入口保留，按模板语言测试。 |
 | keeps plain and webhook channels unchanged | `only_markdown_targets_receive_decorated_notices_once` 与 `scheduled_failure_never_promotes_unknown_labels_or_changes_plain_for_qq` 验证仅 QQ Markdown 渠道接收专用正文。 |
-| preserves multiline reminder lines | subscriptionNotification.test.ts 的 `settles one %s request` 检查多行原文，maapetit-notification 的 `qq_shopping_markdown_preserves_all_ten_item_and_code_pairs` 与 `markdown_keeps_paragraphs_inside_messages_only` 检查十组商品、星空码、转义及分段。 |
+| preserves multiline reminder lines | subscriptionNotification.test.ts 的 `settles one %s request` 检查多行原文，obsyc-notification 的 `qq_shopping_markdown_preserves_all_ten_item_and_code_pairs` 与 `markdown_keeps_paragraphs_inside_messages_only` 检查十组商品、星空码、转义及分段。 |
 | reports shopping delivery success | `settles mixed receipts independently of reply order`、`settles one %s request` 覆盖部分受理和原计划。微信也可被宿主授权为订阅目标，去掉旧的前端排除规则。 |
 | isolates invalid fields | 保留真实手测清理非法字段的断言。自动目标交给 `malformed_channels_are_ineligible` 和 `mixed_grants_keep_the_original_recipients_but_only_submit_authorized_targets`。 |
 | skips disabled channels | `locked_header_and_disabled_channel_are_ineligible` 拦截自动发送，`tests disabled QQ drafts once in %s format` 保留禁用草稿的两种手测格式。 |

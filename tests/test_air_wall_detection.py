@@ -5,23 +5,23 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from maapetit.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
-from maapetit.agent.navigation.air_wall import (
+from obsyc.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
+from obsyc.agent.navigation.air_wall import (
     BarrierKind,
     DynamicAirWallTracker,
     DynamicBarrierSegment,
     stamp_barriers_onto_grid,
 )
-from maapetit.agent.navigation.game_cache import NavPolygon, WorldGrid
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.navmesh_planner import NavMeshGraph, plan_navmesh_path
-from maapetit.agent.navigation.terrain_cost import (
+from obsyc.agent.navigation.game_cache import NavPolygon, WorldGrid
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.navmesh_planner import NavMeshGraph, plan_navmesh_path
+from obsyc.agent.navigation.terrain_cost import (
     TERRAIN_BUILDING,
     TERRAIN_FLAT,
     TERRAIN_RIVER_NARROW,
 )
-from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid, weighted_astar_plan
+from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid, weighted_astar_plan
 
 
 def _rect_poly(x0: float, z0: float, x1: float, z1: float, y: float = 0.0) -> NavPolygon:
@@ -195,7 +195,7 @@ def test_minimap_goto_aborts_cleanly_on_confirmed_flat_air_wall_without_jumping(
     monkeypatch,
 ) -> None:
     """端到端模拟纯平地隐形空气墙：侧向探墙确证后立即干净中止且全程 0 次盲按跳跃键。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")

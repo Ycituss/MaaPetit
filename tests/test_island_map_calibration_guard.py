@@ -2,7 +2,7 @@
 
 对应 `docs/analysis/map-metric-review.md` §6 P0 与 `implementation-contract.md` §2.5 的 D 组任务：
 1. `run_island_map_init` 写盘前不得用默认回退覆盖历史有效标定；
-2. 5 个 `MaaPetit_Key_*` 静态节点补齐（不动受保护的 `options/GameKeys.json` / `resource/pipeline/game_keys.json`）；
+2. 5 个 `Obsyc_Key_*` 静态节点补齐（不动受保护的 `options/GameKeys.json` / `resource/pipeline/game_keys.json`）；
 3. `_zoom_out_to_min` 由固定 0.32s 改为「最小 0.35s + 中心 640×360 ROI 帧差落稳」。
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.action._island_calibration import (
+from obsyc.agent.action._island_calibration import (
     KEEP_PREV_CALIBRATION_LOG,
     ZOOM_CLICK_POST_DELAY,
     ZOOM_SETTLE_INTERVAL,
@@ -33,18 +33,18 @@ from maapetit.agent.action._island_calibration import (
     preserve_calibration_if_fallback,
     wait_zoom_settle,
 )
-from maapetit.agent.action.island_map import _zoom_out_to_min, run_island_map_init
-from maapetit.agent.game_keys import DEFAULTS, GameKeys, node_name
-from maapetit.agent.navigation.island_cache import IslandCacheStore, default_calibration
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, MAP_ZOOM_OUT_PT, IslandPanoramaCache
+from obsyc.agent.action.island_map import _zoom_out_to_min, run_island_map_init
+from obsyc.agent.game_keys import DEFAULTS, GameKeys, node_name
+from obsyc.agent.navigation.island_cache import IslandCacheStore, default_calibration
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.map_panorama import ISLAND_2D_CONFIG, MAP_ZOOM_OUT_PT, IslandPanoramaCache
 
 _KEY_NODES = {
-    "MaaPetit_Key_Forward": ("forward", "w"),
-    "MaaPetit_Key_Backward": ("backward", "s"),
-    "MaaPetit_Key_Left": ("left", "a"),
-    "MaaPetit_Key_Right": ("right", "d"),
-    "MaaPetit_Key_Sprint": ("sprint", "MouseRight"),
+    "Obsyc_Key_Forward": ("forward", "w"),
+    "Obsyc_Key_Backward": ("backward", "s"),
+    "Obsyc_Key_Left": ("left", "a"),
+    "Obsyc_Key_Right": ("right", "d"),
+    "Obsyc_Key_Sprint": ("sprint", "MouseRight"),
 }
 
 
@@ -248,7 +248,7 @@ class GatheringKeyNodesTests(unittest.TestCase):
 
     def test_calibrate_motion_params_enable_auto_turn(self) -> None:
         # GUI 任务参数会覆盖 Python 默认值；仍写 720/0.8 会让双轴联立永远凑不满 75°（Carbon B1）。
-        params = self._nodes()["MaaPetit_CalibrateMotion"]["custom_action_param"]
+        params = self._nodes()["Obsyc_CalibrateMotion"]["custom_action_param"]
         self.assertEqual(int(params.get("turn_mouse_dx")), 0)
         self.assertGreaterEqual(float(params.get("turn_walk_sec")), 1.0)
 
@@ -411,8 +411,8 @@ class InitCalibrationWriteGuardTests(unittest.TestCase):
                 fallback = default_calibration()
                 fallback.update({"self_player_name": "测试玩家", "fallback_reason": "no_open_los"})
                 rt2 = _MapRuntime(_frames())
-                with mock.patch("maapetit.agent.action.island_map.run_safe_auto_calibration", lambda *a, **k: dict(fallback)), \
-                        mock.patch("maapetit.agent.action.island_map._try_build_motion_driver", lambda *a, **k: None):
+                with mock.patch("obsyc.agent.action.island_map.run_safe_auto_calibration", lambda *a, **k: dict(fallback)), \
+                        mock.patch("obsyc.agent.action.island_map._try_build_motion_driver", lambda *a, **k: None):
                     res2 = run_island_map_init(
                         rt2, run_calibration=True, export_diagnostic=False,
                         cache_root=td, detector=_StubDetector(), map_session=_MapSession(frame),

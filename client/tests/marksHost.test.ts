@@ -1,4 +1,4 @@
-/** The host that the tests of the marks have (`stubs/marksHost.ts`) is asked the case that the real one is held to (`maapetit-web/src/cases.rs`) */
+/** The host that the tests of the marks have (`stubs/marksHost.ts`) is asked the case that the real one is held to (`obsyc-web/src/cases.rs`) */
 import { expect, it } from 'vitest';
 import CASE from '../../tests/fixtures/records/marks.json';
 import type { Exchange } from './stubs/caseHost';

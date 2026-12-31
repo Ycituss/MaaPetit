@@ -2,10 +2,10 @@
 
 from dataclasses import fields
 
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS
-from maapetit.agent.backpack.l3.backpack import BackpackItem, BackpackReading
-from maapetit.agent.backpack.l4.backpack_scan import BackpackPlan, BackpackReport
-from maapetit.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.shared.backpack_tabs import BACKPACK_TABS
+from obsyc.agent.backpack.l3.backpack import BackpackItem, BackpackReading
+from obsyc.agent.backpack.l4.backpack_scan import BackpackPlan, BackpackReport
+from obsyc.agent.layers.l3.coverage import Part, Whole
 from tests.task_cases import names_in
 
 

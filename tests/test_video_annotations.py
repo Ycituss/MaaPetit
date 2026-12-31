@@ -9,13 +9,13 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent import inland_fishing_vision, shop_layout_vision, task_video, video_annotations as annotations
-from maapetit.agent.action import claim_tasks, inland_lake_fishing as pond
-from maapetit.agent.coastal_ai import FishDetection
-from maapetit.agent.video_annotations import Focus, Input, Label
-from maapetit.agent.daily import runtime
-from maapetit.agent.navigation.line_contour import LineContour2DPlan
-from maapetit.agent.recognition import ui_template
+from obsyc.agent import inland_fishing_vision, shop_layout_vision, task_video, video_annotations as annotations
+from obsyc.agent.action import claim_tasks, inland_lake_fishing as pond
+from obsyc.agent.coastal_ai import FishDetection
+from obsyc.agent.video_annotations import Focus, Input, Label
+from obsyc.agent.daily import runtime
+from obsyc.agent.navigation.line_contour import LineContour2DPlan
+from obsyc.agent.recognition import ui_template
 
 
 @pytest.fixture
@@ -330,7 +330,7 @@ def test_new_detectors_share_scores_by_default_and_never_forward_text(channel):
 
 
 def test_aim_refresh_tracks_the_actual_target_and_forgets_occluded_detections(channel):
-    from maapetit.agent import coastal_vision as cv
+    from obsyc.agent import coastal_vision as cv
 
     reticle = cv.CastReticle("miss", 415, 265, 0.815, 0.95, 2, 0)
     target = cv.FishShadow(420, 260, 700, 83.1, (405, 240, 30, 40), 291, source="ai_fish")

@@ -9,7 +9,7 @@
       "author": "maintainer"
     },
     {
-      "content": "项目结构：MaaPetit 是《星布谷地》（Petit Planet）的自动化助手，基于 MaaFramework 的图像识别能力构建。src/maapetit/ 是 Python 包（agent/ 为 MaaFramework Agent 运行时代码，含 action/、daily/、navigation/、recognition/ 等子模块；mcp.py 为 MCP 服务入口；paths.py 负责路径解析）。tasks/ 目录是 MaaFramework 的 Pipeline JSON 任务定义（Fishing、Cooking、Daily、Exploration、Navigation、Routine、StartGame、CloseGame、Presets）。options/ 存放 GameKeys.json 与 Runtime.json 运行时选项。resource/ 是资源目录（模板图、OCR 模型、i18n）。interface.json 是 ProjectInterface V2 项目接口定义。agent/ 顶层目录只是打包布局，实际 Python 源码在 src/maapetit/agent/ 下。",
+      "content": "项目结构：Obsyc 是《星布谷地》（Petit Planet）的自动化助手，基于 ObsycFramework 的图像识别能力构建。src/obsyc/ 是 Python 包（agent/ 为 ObsycFramework Agent 运行时代码，含 action/、daily/、navigation/、recognition/ 等子模块；mcp.py 为 MCP 服务入口；paths.py 负责路径解析）。tasks/ 目录是 ObsycFramework 的 Pipeline JSON 任务定义（Fishing、Cooking、Daily、Exploration、Navigation、Routine、StartGame、CloseGame、Presets）。options/ 存放 GameKeys.json 与 Runtime.json 运行时选项。resource/ 是资源目录（模板图、OCR 模型、i18n）。interface.json 是 ProjectInterface V2 项目接口定义。agent/ 顶层目录只是打包布局，实际 Python 源码在 src/obsyc/agent/ 下。",
       "author": "maintainer"
     },
     {
@@ -20,7 +20,7 @@
   "pages": [
     {
       "title": "项目概览",
-      "purpose": "介绍 MaaPetit 的项目定位（《星布谷地》游戏小助手）、核心能力（日常领奖、3D 自动寻路、自动钓鱼、探索辅助、离线手册与规划工作台）、支持平台、与 MaaFramework / MXU 的关系，以及整体架构与目录导航。参考 README.md、docs/zh-cn/README.md、interface.json。",
+      "purpose": "介绍 Obsyc 的项目定位（《星布谷地》游戏小助手）、核心能力（日常领奖、3D 自动寻路、自动钓鱼、探索辅助、离线手册与规划工作台）、支持平台、与 ObsycFramework / MXU 的关系，以及整体架构与目录导航。参考 README.md、docs/zh-cn/README.md、interface.json。",
       "page_notes": [
         {
           "content": "请使用简体中文撰写本页面所有内容，引用文档时只链接 docs/zh-cn/ 下的文件。"
@@ -69,7 +69,7 @@
     },
     {
       "title": "AI 助手",
-      "purpose": "说明内置 AI 助手的用途、配置与使用方式。参考 docs/zh-cn/manual/ai-assistant.md、ai/README.md、ai/mcp_server.py、ai/skills/maapetit-setup/SKILL.md。",
+      "purpose": "说明内置 AI 助手的用途、配置与使用方式。参考 docs/zh-cn/manual/ai-assistant.md、ai/README.md、ai/mcp_server.py、ai/skills/obsyc-setup/SKILL.md。",
       "parent": "使用手册",
       "page_notes": [
         {
@@ -89,7 +89,7 @@
     },
     {
       "title": "任务与 Pipeline",
-      "purpose": "说明本项目的 MaaFramework Pipeline 任务组织方式：tasks/ 下各任务 JSON 的职责与相互关系、任务如何调用 Python 自定义动作、以及 Presets/Routine 的组合方式。参考 tasks/ 全部文件与 docs/zh-cn/protocol/pipeline-schema.md。",
+      "purpose": "说明本项目的 ObsycFramework Pipeline 任务组织方式：tasks/ 下各任务 JSON 的职责与相互关系、任务如何调用 Python 自定义动作、以及 Presets/Routine 的组合方式。参考 tasks/ 全部文件与 docs/zh-cn/protocol/pipeline-schema.md。",
       "parent": "项目概览",
       "page_notes": [
         {
@@ -129,7 +129,7 @@
     },
     {
       "title": "Agent 运行时",
-      "purpose": "说明基于 MaaFramework Agent 的 Python 运行时：入口（src/maapetit/agent/main.py、__main__.py）、注册流程（registration.py）、任务控制（task_control.py）、消息日志、路径解析与整体执行模型。参考 docs/zh-cn/develop/architecture.md、docs/zh-cn/develop/custom-agent.md。",
+      "purpose": "说明基于 ObsycFramework Agent 的 Python 运行时：入口（src/obsyc/agent/main.py、__main__.py）、注册流程（registration.py）、任务控制（task_control.py）、消息日志、路径解析与整体执行模型。参考 docs/zh-cn/develop/architecture.md、docs/zh-cn/develop/custom-agent.md。",
       "parent": "项目概览",
       "page_notes": [
         {
@@ -199,7 +199,7 @@
     },
     {
       "title": "AI 与 MCP 服务",
-      "purpose": "说明 src/maapetit/mcp/ 与 ai/mcp_server.py 提供的 MCP 服务接口、工具清单、与内置技能（ai/skills/maapetit-setup）的协作方式。参考 docs/zh-cn/protocol/mcp-protocol.md、ai/README.md。",
+      "purpose": "说明 src/obsyc/mcp/ 与 ai/mcp_server.py 提供的 MCP 服务接口、工具清单、与内置技能（ai/skills/obsyc-setup）的协作方式。参考 docs/zh-cn/protocol/mcp-protocol.md、ai/README.md。",
       "parent": "项目概览",
       "page_notes": [
         {
@@ -279,7 +279,7 @@
     },
     {
       "title": "Pipeline 与 ProjectInterface Schema",
-      "purpose": "说明 MaaFramework Pipeline JSON 协议与 ProjectInterface V2 协议在本项目中的使用范围与关键字段。参考 docs/zh-cn/protocol/pipeline-schema.md、docs/zh-cn/protocol/interface-schema.md。",
+      "purpose": "说明 ObsycFramework Pipeline JSON 协议与 ProjectInterface V2 协议在本项目中的使用范围与关键字段。参考 docs/zh-cn/protocol/pipeline-schema.md、docs/zh-cn/protocol/interface-schema.md。",
       "parent": "协议参考",
       "page_notes": [
         {

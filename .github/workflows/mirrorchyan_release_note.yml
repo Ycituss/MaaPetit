@@ -24,10 +24,10 @@ jobs:
     steps:
       - uses: MirrorChyan/release-note-action@v1
         with:
-          mirrorchyan_rid: MaaPetit
+          mirrorchyan_rid: Obsyc
           version_name: ${{ inputs.tag || github.event.release.tag_name }}
 
           owner: architect9331
-          repo: MaaPetit
+          repo: Obsyc
           github_token: ${{ secrets.GITHUB_TOKEN }}
           upload_token: ${{ secrets.MirrorChyanUploadToken }}

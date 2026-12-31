@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from maapetit.agent import rhythm_charts
+from obsyc.agent import rhythm_charts
 from tests.rhythm_audio_debug import charts as chart_io
 from tests.rhythm_audio_debug import media
 

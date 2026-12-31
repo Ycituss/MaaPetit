@@ -10,7 +10,7 @@
           "name": "keep",
           "label": "$option.Mail_DeleteRead.case.keep",
           "pipeline_override": {
-            "MaaPetit_ClaimMail": {
+            "Obsyc_ClaimMail": {
               "custom_action_param": {
                 "delete_read_mail": false
               }
@@ -21,7 +21,7 @@
           "name": "delete",
           "label": "$option.Mail_DeleteRead.case.delete",
           "pipeline_override": {
-            "MaaPetit_ClaimMail": {
+            "Obsyc_ClaimMail": {
               "custom_action_param": {
                 "delete_read_mail": true
               }
@@ -40,7 +40,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_RedeemCodes": {
+            "Obsyc_RedeemCodes": {
               "custom_action_param": {
                 "use_builtin": true
               }
@@ -51,7 +51,7 @@
           "name": "No",
           "label": "$option.Redeem_UseBuiltin.case.No",
           "pipeline_override": {
-            "MaaPetit_RedeemCodes": {
+            "Obsyc_RedeemCodes": {
               "custom_action_param": {
                 "use_builtin": false
               }
@@ -73,7 +73,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_StarVisit": {
+        "Obsyc_StarVisit": {
           "custom_action_param": {
             "star_code": "{star_code}"
           }
@@ -92,7 +92,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_RedeemCodes": {
+        "Obsyc_RedeemCodes": {
           "custom_action_param": {
             "codes": "{codes}"
           }
@@ -109,7 +109,7 @@
           "name": "bazaar",
           "label": "$option.Nav_Mode.case.bazaar",
           "pipeline_override": {
-            "MaaPetit_AutoNavigate": {
+            "Obsyc_AutoNavigate": {
               "custom_action_param": {
                 "mode": "bazaar"
               }
@@ -120,7 +120,7 @@
           "name": "aisashani",
           "label": "$option.Nav_Mode.case.aisashani",
           "pipeline_override": {
-            "MaaPetit_AutoNavigate": {
+            "Obsyc_AutoNavigate": {
               "custom_action_param": {
                 "mode": "aisashani"
               }
@@ -132,7 +132,7 @@
           "label": "$option.Nav_Mode.case.custom",
           "option": ["Nav_CustomNpc"],
           "pipeline_override": {
-            "MaaPetit_AutoNavigate": {
+            "Obsyc_AutoNavigate": {
               "custom_action_param": {
                 "mode": "custom"
               }
@@ -153,7 +153,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_AutoNavigate": {
+        "Obsyc_AutoNavigate": {
           "custom_action_param": {
             "npc_name": "{npc_name}"
           }
@@ -170,7 +170,7 @@
           "name": "yunguo",
           "label": "$option.NpcChat_Target.case.yunguo",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "云果"
               }
@@ -181,7 +181,7 @@
           "name": "mianduoli",
           "label": "$option.NpcChat_Target.case.mianduoli",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "绵朵莉"
               }
@@ -192,7 +192,7 @@
           "name": "huanxue",
           "label": "$option.NpcChat_Target.case.huanxue",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "幻雪"
               }
@@ -203,7 +203,7 @@
           "name": "yizuoqi",
           "label": "$option.NpcChat_Target.case.yizuoqi",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "伊佐奇"
               }
@@ -214,7 +214,7 @@
           "name": "duojielang",
           "label": "$option.NpcChat_Target.case.duojielang",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "多杰朗"
               }
@@ -225,7 +225,7 @@
           "name": "manman",
           "label": "$option.NpcChat_Target.case.manman",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "蛮蛮"
               }
@@ -236,7 +236,7 @@
           "name": "rebeier",
           "label": "$option.NpcChat_Target.case.rebeier",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "热贝尔"
               }
@@ -247,7 +247,7 @@
           "name": "heyu",
           "label": "$option.NpcChat_Target.case.heyu",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "鹤玉"
               }
@@ -258,7 +258,7 @@
           "name": "safeili",
           "label": "$option.NpcChat_Target.case.safeili",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "萨飞里"
               }
@@ -269,7 +269,7 @@
           "name": "hapeinuo",
           "label": "$option.NpcChat_Target.case.hapeinuo",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "哈佩诺"
               }
@@ -280,7 +280,7 @@
           "name": "tika",
           "label": "$option.NpcChat_Target.case.tika",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "缇卡"
               }
@@ -291,7 +291,7 @@
           "name": "naleina",
           "label": "$option.NpcChat_Target.case.naleina",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "纳蕾娜"
               }
@@ -302,7 +302,7 @@
           "name": "bayan",
           "label": "$option.NpcChat_Target.case.bayan",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "巴彦"
               }
@@ -313,7 +313,7 @@
           "name": "aisashani",
           "label": "$option.NpcChat_Target.case.aisashani",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "艾莎莎尼"
               }
@@ -324,7 +324,7 @@
           "name": "mobai",
           "label": "$option.NpcChat_Target.case.mobai",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "莫白"
               }
@@ -335,7 +335,7 @@
           "name": "gelian",
           "label": "$option.NpcChat_Target.case.gelian",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "格连"
               }
@@ -346,7 +346,7 @@
           "name": "moersi",
           "label": "$option.NpcChat_Target.case.moersi",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "墨尔斯"
               }
@@ -358,7 +358,7 @@
           "label": "$option.NpcChat_Target.case.custom",
           "option": ["NpcChat_CustomName"],
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "target_mode": "custom"
               }
@@ -379,7 +379,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_NpcChat": {
+        "Obsyc_NpcChat": {
           "custom_action_param": {
             "custom_name": "{custom_name}"
           }
@@ -396,7 +396,7 @@
           "name": "rounds_1",
           "label": "$option.NpcChat_Rounds.case.rounds_1",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 1
               }
@@ -407,7 +407,7 @@
           "name": "rounds_3",
           "label": "$option.NpcChat_Rounds.case.rounds_3",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 3
               }
@@ -418,7 +418,7 @@
           "name": "rounds_5",
           "label": "$option.NpcChat_Rounds.case.rounds_5",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 5
               }
@@ -429,7 +429,7 @@
           "name": "rounds_10",
           "label": "$option.NpcChat_Rounds.case.rounds_10",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 10
               }
@@ -440,7 +440,7 @@
           "name": "rounds_20",
           "label": "$option.NpcChat_Rounds.case.rounds_20",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 20
               }
@@ -451,7 +451,7 @@
           "name": "rounds_50",
           "label": "$option.NpcChat_Rounds.case.rounds_50",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 50
               }
@@ -462,7 +462,7 @@
           "name": "rounds_150",
           "label": "$option.NpcChat_Rounds.case.rounds_150",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 150
               }
@@ -473,7 +473,7 @@
           "name": "rounds_250",
           "label": "$option.NpcChat_Rounds.case.rounds_250",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 250
               }
@@ -489,7 +489,7 @@
           "name": "rounds_0",
           "label": "$option.NpcChat_Rounds.case.rounds_0",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 0
               }
@@ -515,7 +515,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_NpcChat": { "custom_action_param": { "max_rounds": "{rounds}" } }
+        "Obsyc_NpcChat": { "custom_action_param": { "max_rounds": "{rounds}" } }
       }
     },
     "NpcChat_NavMode": {
@@ -528,7 +528,7 @@
           "name": "auto",
           "label": "$option.NpcChat_NavMode.case.auto",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "nav_mode": "auto"
               }
@@ -539,7 +539,7 @@
           "name": "nearby_only",
           "label": "$option.NpcChat_NavMode.case.nearby_only",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "Obsyc_NpcChat": {
               "custom_action_param": {
                 "nav_mode": "nearby_only"
               }
@@ -558,7 +558,7 @@
           "name": "all",
           "label": "$option.Meteor_Types.case.all",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "meteor_types": "all"
               }
@@ -569,7 +569,7 @@
           "name": "flying",
           "label": "$option.Meteor_Types.case.flying",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "meteor_types": "flying"
               }
@@ -580,7 +580,7 @@
           "name": "drifting",
           "label": "$option.Meteor_Types.case.drifting",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "meteor_types": "drifting"
               }
@@ -599,7 +599,7 @@
           "name": "0",
           "label": "$option.Meteor_MaxOpen.case.0",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "max_open": 0
               }
@@ -610,7 +610,7 @@
           "name": "10",
           "label": "$option.Meteor_MaxOpen.case.10",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "max_open": 10
               }
@@ -621,7 +621,7 @@
           "name": "20",
           "label": "$option.Meteor_MaxOpen.case.20",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "max_open": 20
               }
@@ -632,7 +632,7 @@
           "name": "50",
           "label": "$option.Meteor_MaxOpen.case.50",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "max_open": 50
               }
@@ -643,7 +643,7 @@
           "name": "100",
           "label": "$option.Meteor_MaxOpen.case.100",
           "pipeline_override": {
-            "MaaPetit_OpenMeteors": {
+            "Obsyc_OpenMeteors": {
               "custom_action_param": {
                 "max_open": 100
               }
@@ -662,7 +662,7 @@
         "routine"
       ],
       "default_check": true,
-      "entry": "MaaPetit_ClaimMail",
+      "entry": "Obsyc_ClaimMail",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -681,7 +681,7 @@
         "routine"
       ],
       "default_check": true,
-      "entry": "MaaPetit_ClaimEvents",
+      "entry": "Obsyc_ClaimEvents",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -697,7 +697,7 @@
         "routine"
       ],
       "default_check": true,
-      "entry": "MaaPetit_ClaimFootprints",
+      "entry": "Obsyc_ClaimFootprints",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -713,7 +713,7 @@
         "routine"
       ],
       "default_check": true,
-      "entry": "MaaPetit_ClaimEncyclopedia",
+      "entry": "Obsyc_ClaimEncyclopedia",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -729,7 +729,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_ClaimBazaarDaily",
+      "entry": "Obsyc_ClaimBazaarDaily",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -745,7 +745,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_AutoNavigate",
+      "entry": "Obsyc_AutoNavigate",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -764,7 +764,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_NpcChat",
+      "entry": "Obsyc_NpcChat",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -783,7 +783,7 @@
       "description": "$task.star_visit.description",
       "group": ["experimental"],
       "default_check": false,
-      "entry": "MaaPetit_StarVisit",
+      "entry": "Obsyc_StarVisit",
       "controller": ["petit_windows"],
       "option": ["StarVisit_Code"]
     },
@@ -795,7 +795,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_RedeemCodes",
+      "entry": "Obsyc_RedeemCodes",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -815,7 +815,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_OpenMeteors",
+      "entry": "Obsyc_OpenMeteors",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

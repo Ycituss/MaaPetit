@@ -7,6 +7,6 @@ it('keeps WebView island components and the hybrid handoff out of the client', (
   expect(legacy).toEqual([]);
   for (const name of ['FishingOverlayApp', 'DebugOverlayApp', 'DebugOverlaySyncBridge']) {
     const source = readFileSync(`src/components/${name}.tsx`, 'utf8');
-    expect(source).not.toMatch(/island-webview-handoff|native_capsule|__MAAPETIT_REPLAY__|debug-island-mode/);
+    expect(source).not.toMatch(/island-webview-handoff|native_capsule|__OBSYC_REPLAY__|debug-island-mode/);
   }
 });

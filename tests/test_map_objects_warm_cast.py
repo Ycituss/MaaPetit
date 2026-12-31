@@ -19,15 +19,15 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.map_objects import (
+from obsyc.agent.navigation.map_objects import (
     BuildingObject,
     ClassicalVoxelObjectDetector,
     MapObjectResult,
 )
 
 import os
-USER_PANO = Path(os.environ.get("MAAPETIT_BENCH_USER_PANO", "__nonexistent_user_pano__.png"))
-AUTHOR_PANO = Path(os.environ.get("MAAPETIT_BENCH_AUTHOR_PANO", "__nonexistent_author_pano__.png"))
+USER_PANO = Path(os.environ.get("OBSYC_BENCH_USER_PANO", "__nonexistent_user_pano__.png"))
+AUTHOR_PANO = Path(os.environ.get("OBSYC_BENCH_AUTHOR_PANO", "__nonexistent_author_pano__.png"))
 USER_SIZE = (2135, 2172)
 
 

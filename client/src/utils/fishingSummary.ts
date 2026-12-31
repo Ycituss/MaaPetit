@@ -637,7 +637,7 @@ async function loadTaskProgress(
   if (task) {
     const startSecond = Math.floor(start / 1000) * 1000;
     const matches = (session: FishingSessionEntry) => {
-      if (session.meta?.maa_task_id !== task.taskId) return false;
+      if (session.meta?.obsyc_task_id !== task.taskId) return false;
       if ((parseTime(session.started_at) ?? 0) >= startSecond) return true;
       // 刷新后恢复的场次早于前端计时起点，必须看到起点之后的新写入。
       const updated = parseTime(session.updated_at);
@@ -656,7 +656,7 @@ async function loadTaskProgress(
   if (!accountKey) return null;
   const taskSecond = Math.floor(taskStart / 1000) * 1000;
   const candidates = current.filter((session) => (parseTime(session.started_at) ?? 0) >= taskSecond);
-  return candidates.length === 1 && candidates[0].meta?.maa_task_id == null ? candidates[0] : null;
+  return candidates.length === 1 && candidates[0].meta?.obsyc_task_id == null ? candidates[0] : null;
 }
 
 /** 进度按当前钓鱼任务查询，结束小结按整轮查询。 */

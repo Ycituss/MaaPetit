@@ -1,6 +1,6 @@
 # 文档编写规范
 
-MaaPetit 的 `docs/` 目录同时服务于四处消费端：GitHub 仓库网页阅读、随便携运行包分发的本地离线文档、`src/maapetit/mcp/` 的 `read_manual` 工具查询，以及官方网站（`https://maapetit.com`）的多页静态文档站。
+Obsyc 的 `docs/` 目录同时服务于四处消费端：GitHub 仓库网页阅读、随便携运行包分发的本地离线文档、`src/obsyc/mcp/` 的 `read_manual` 工具查询，以及官方网站（`https://www.ycitus.cn`）的多页静态文档站。
 
 为确保同一套 Markdown 源文件在四处都能零报错渲染且不存在死链，编写或更新文档时须遵守以下规范。
 
@@ -37,7 +37,7 @@ docs/
 
 ## `docs/nav.json` 维护方法
 
-`docs/nav.json` 是多页文档站的单一导航真值表，同时供官网 `build.mjs` 和主仓 `src/maapetit/mcp/` 读取：
+`docs/nav.json` 是多页文档站的单一导航真值表，同时供官网 `build.mjs` 和主仓 `src/obsyc/mcp/` 读取：
 
 ```json
 {
@@ -119,4 +119,4 @@ uv run --frozen pytest tests/test_docs_and_mcp.py -v
 - 扫描 `README.md`、`README.en.md`、`ai/README.md` 与 `docs/**/*.md`（排除代码块与行内代码内的示例）中的全部相对链接与图片路径，确认目标文件真实存在，且带 `#anchor` 的标题锚点按 GitHub slug 规则可精确命中。
 - 扫描 `README.md`、`README.en.md`、`AGENTS.md`、`DESIGN.md`、`ai/README.md` 与 `docs/**/*.md` 正文行内反引号中的源码文件路径和仓库目录引用（教程占位与禁交反例除外），确认目标存在于当前仓库且未将弃用垫片 `ai/mcp_server.py` 写为常规入口。
 - `docs/zh-cn/**/*.md` 与 `docs/en-us/**/*.md` 全部采用 **UTF-8 无 BOM** 编码，且不含会被官网转义的原始 HTML 块标签（文档编辑约定保存为纯 LF `\n` 换行，不在 `.gitattributes` 强制全局 `*.md` 换行转换，以免重写 `CHANGELOG.md` 等既有文件）。
-- `src/maapetit/mcp/` 的 `read_manual` 工具能够正确列出多文件手册目录并按 `slug`、页面标题或二级章节标题检索正文。
+- `src/obsyc/mcp/` 的 `read_manual` 工具能够正确列出多文件手册目录并按 `slug`、页面标题或二级章节标题检索正文。

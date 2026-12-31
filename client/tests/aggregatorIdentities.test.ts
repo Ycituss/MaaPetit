@@ -26,7 +26,7 @@ const save = (edited: Identities) => { saveIdentities(edited, savedIdentities())
 describe('aggregator multi-identity storage', () => {
   it('migrates a legacy single identity automatically without losing fields', () => {
     useStorage();
-    storage.set('maapetit.aggregator.identity', JSON.stringify({ starCode: 'ab12cd34', authorName: ' 大号 ', authorUid: '123456789' }));
+    storage.set('obsyc.aggregator.identity', JSON.stringify({ starCode: 'ab12cd34', authorName: ' 大号 ', authorUid: '123456789' }));
 
     const store = savedIdentities();
     expect(store).toEqual({
@@ -60,7 +60,7 @@ describe('aggregator multi-identity storage', () => {
       authorName: '旅人乙',
       authorUid: '987654321',
     });
-    expect(JSON.parse(storage.get('maapetit.aggregator.identity') ?? '{}')).toEqual({
+    expect(JSON.parse(storage.get('obsyc.aggregator.identity') ?? '{}')).toEqual({
       starCode: 'CD34EF56',
       authorName: '旅人乙',
       authorUid: '987654321',
@@ -111,7 +111,7 @@ describe('aggregator multi-identity storage', () => {
       }),
     ).toThrow();
 
-    storage.set('maapetit.aggregator.identities', '{corrupt');
+    storage.set('obsyc.aggregator.identities', '{corrupt');
     expect(savedIdentities()).toEqual({ profiles: [], defaultId: null });
   });
 

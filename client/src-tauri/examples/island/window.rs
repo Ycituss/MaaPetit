@@ -1,6 +1,6 @@
 //! Dedicated Win32 surface for the synthetic fixture. No WebviewWindowBuilder.
 use crate::ledger::Snapshot;
-use maapetit_island::{present_at, render, window::Popup, Capsule};
+use obsyc_island::{present_at, render, window::Popup, Capsule};
 use windows::{
     core::Result,
     Win32::{

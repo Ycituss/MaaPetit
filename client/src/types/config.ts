@@ -276,7 +276,7 @@ export interface HotkeySettings {
   globalEnabled?: boolean;
 }
 
-// 外部通知渠道配置（移植自 MAA 的外部通知设置模型：多渠道列表 + 投递条件）
+// 外部通知渠道配置（移植自 OBSYC 的外部通知设置模型：多渠道列表 + 投递条件）
 // 运行时为明文；落盘由 Rust 使用系统凭据库中的密钥加密。
 export interface CustomWebhookNotificationConfig {
   id: string;
@@ -663,7 +663,7 @@ export interface AppSettings {
   webServerEnabled?: boolean; // Web 服务器是否启用（默认 false，重启生效）
   allowLanHttp?: boolean; // 已确认通过明文 HTTP 允许局域网访问（绑定 0.0.0.0，重启生效）
   webServerPort?: number; // Web 服务器监听端口（默认 12701，重启生效）
-  publicOrigin?: string; // 反向代理 / 隧道场景下的可信公网 Origin（如 https://maa.example.com；显式 "" 关闭且不回退环境变量，字段缺失才回退；重启生效）
+  publicOrigin?: string; // 反向代理 / 隧道场景下的可信公网 Origin（如 https://obsyc.example.com；显式 "" 关闭且不回退环境变量，字段缺失才回退；重启生效）
   minimizeToTray?: boolean; // 关闭时最小化到托盘（默认 false）
   /** 没有任务时断开游戏窗口，开始任务时再连接（默认 true）：一直捕获画面会让游戏在显示鼠标的界面掉帧 */
   releaseWindowWhenIdle?: boolean;
@@ -712,7 +712,7 @@ export interface MxuConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** MaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
+  /** Obsyc 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 

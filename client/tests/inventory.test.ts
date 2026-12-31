@@ -30,7 +30,7 @@ interface Example {
   answers: Record<string, Answer>;
 }
 
-/** The host tells this of the backpacks in the file (`maapetit-account/src/backpack/inventory.rs`) */
+/** The host tells this of the backpacks in the file (`obsyc-account/src/backpack/inventory.rs`) */
 describe('what is asked of a backpack', () => {
   it.each(examples as unknown as Example[])('$says', ({ looks, answers: all }) => {
     const answers = Object.entries(all);

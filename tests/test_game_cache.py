@@ -15,7 +15,7 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.navigation.game_cache import (  # noqa: E402
+from obsyc.agent.navigation.game_cache import (  # noqa: E402
     BtidLayerMask,
     GameCacheFormatError,
     MapKey,

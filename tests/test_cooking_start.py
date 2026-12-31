@@ -12,24 +12,24 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from maapetit.agent.cooking.free.l2.free import FreeCookingVision
-from maapetit.agent.cooking.free.l3.free import FreeCookMacros
-from maapetit.agent.cooking.free.l3.free_units import FreeSlot
-from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.screen.l2.cooking_page import CookingPages
-from maapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
-from maapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
-from maapetit.agent.cooking.slots.l3.slots import SlotMacros
-from maapetit.agent.cooking.start.l3.start import Start
-from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision
-from maapetit.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules
-from maapetit.agent.cooking.stove.l3.stove import StoveMacros
-from maapetit.agent.cooking.vision import CookStartButton, HighQualityWarningHit
-from maapetit.agent.cooking.vision.dish_pictures import DishGuess
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.free.l2.free import FreeCookingVision
+from obsyc.agent.cooking.free.l3.free import FreeCookMacros
+from obsyc.agent.cooking.free.l3.free_units import FreeSlot
+from obsyc.agent.cooking.stock.ledger import Ledger
+from obsyc.agent.cooking.stock.units import StackKey
+from obsyc.agent.cooking.screen.l2.cooking_page import CookingPages
+from obsyc.agent.cooking.slots.l2.picker import ListCell, SlotIcon
+from obsyc.agent.cooking.slots.l3.chosen_slot import SlotShown
+from obsyc.agent.cooking.slots.l3.slots import SlotMacros
+from obsyc.agent.cooking.start.l3.start import Start
+from obsyc.agent.cooking.stove.l2.stove import CookingStoveVision
+from obsyc.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules
+from obsyc.agent.cooking.stove.l3.stove import StoveMacros
+from obsyc.agent.cooking.vision import CookStartButton, HighQualityWarningHit
+from obsyc.agent.cooking.vision.dish_pictures import DishGuess
+from obsyc.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.task_control import TaskStopped
 from tests._stove_list import KitchenList, distinct
 from tests.cooking_stock_parts import free_dish, on_record
 

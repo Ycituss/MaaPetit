@@ -1,5 +1,5 @@
 {
-  "MaaPetit_Key_Phone": {
+  "Obsyc_Key_Phone": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -7,7 +7,7 @@
       "key": "esc"
     }
   },
-  "MaaPetit_Key_Map": {
+  "Obsyc_Key_Map": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -15,7 +15,7 @@
       "key": "m"
     }
   },
-  "MaaPetit_Key_Backpack": {
+  "Obsyc_Key_Backpack": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -23,7 +23,7 @@
       "key": "e"
     }
   },
-  "MaaPetit_Key_Menu": {
+  "Obsyc_Key_Menu": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -31,7 +31,7 @@
       "key": "escape"
     }
   },
-  "MaaPetit_Key_Interact": {
+  "Obsyc_Key_Interact": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -39,7 +39,7 @@
       "key": "f"
     }
   },
-  "MaaPetit_Key_Jump": {
+  "Obsyc_Key_Jump": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -47,7 +47,7 @@
       "key": "space"
     }
   },
-  "MaaPetit_Key_Skip": {
+  "Obsyc_Key_Skip": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {

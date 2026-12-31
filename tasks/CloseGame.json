@@ -10,7 +10,7 @@
           "name": "graceful_then_force",
           "label": "$option.CloseGame_Mode.case.graceful_then_force",
           "pipeline_override": {
-            "MaaPetit_CloseGame": {
+            "Obsyc_CloseGame": {
               "custom_action_param": {
                 "force_kill": true,
                 "graceful_wait": 6.0
@@ -22,7 +22,7 @@
           "name": "graceful_only",
           "label": "$option.CloseGame_Mode.case.graceful_only",
           "pipeline_override": {
-            "MaaPetit_CloseGame": {
+            "Obsyc_CloseGame": {
               "custom_action_param": {
                 "force_kill": false,
                 "graceful_wait": 8.0
@@ -42,7 +42,7 @@
         "game_control"
       ],
       "default_check": false,
-      "entry": "MaaPetit_CloseGame",
+      "entry": "Obsyc_CloseGame",
       "controller": [
         "petit_windows", "petit_macos"
       ],

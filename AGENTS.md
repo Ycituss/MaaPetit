@@ -2,13 +2,13 @@
 
 写给在这个仓库里改代码的 AI 和人。动手前读完这一页就够了，别的文档照这里的指引去查，不用通读。
 
-MaaPetit 是《星布谷地》的小助手。它看游戏画面、模拟键鼠，替玩家做日常、钓鱼、做菜、扫描背包；另外有一套不开游戏也能用的图鉴和规划页面。它不读游戏内存，不注入，不改游戏文件。要靠这些才做得到的功能不做，见 `docs/zh-cn/develop/non-goals.md`。
+Obsyc 是《星布谷地》的小助手。它看游戏画面、模拟键鼠，替玩家做日常、钓鱼、做菜、扫描背包；另外有一套不开游戏也能用的图鉴和规划页面。它不读游戏内存，不注入，不改游戏文件。要靠这些才做得到的功能不做，见 `docs/zh-cn/develop/non-goals.md`。
 
 ## 1. 代码分成三块
 
 | 块 | 在哪里 | 用什么写 | 管什么 |
 | --- | --- | --- | --- |
-| 智能体 | `src/maapetit/agent/` | Python 3.12 | 看游戏画面，在游戏里动手 |
+| 智能体 | `src/obsyc/agent/` | Python 3.12 | 看游戏画面，在游戏里动手 |
 | 客户端 | `client/src/` | TypeScript、React 19、Zustand | 玩家看到的页面，桌面窗口和浏览器用同一份 |
 | 主机端 | `client/src-tauri/` | Rust、Tauri 2、Axum | 启动任务，存玩家的记录，回答页面的问题 |
 
@@ -31,7 +31,7 @@ MaaPetit 是《星布谷地》的小助手。它看游戏画面、模拟键鼠�
 | `docs/zh-cn/`、`docs/en-us/` | 中文和英文文档，一一对应 |
 | `changelog.d/` | 更新日志，一处改动一个文件 |
 | `scripts/`、`build/` | 打包、检查、整理资料的脚本，和锁定的版本 |
-| `ai/` | 给玩家自己的 AI 用的配置技能，不是开发用的。MCP 工具在 `src/maapetit/mcp/` |
+| `ai/` | 给玩家自己的 AI 用的配置技能，不是开发用的。MCP 工具在 `src/obsyc/mcp/` |
 
 ## 2. 动手前，先找到这件事归谁
 
@@ -61,11 +61,11 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 
 | 要改的 | 归谁 |
 | --- | --- |
-| 雪地上认不出主界面 | `src/maapetit/agent/shared/world_hud.py` 的 `shows_world`。每个任务都问它，不在自己的任务里另认一遍 |
-| 做菜时一轮做几份、能不能点「开始烹饪」 | `src/maapetit/agent/cooking/stove/l3/cook_policy.py` 的 `CookPolicy` |
+| 雪地上认不出主界面 | `src/obsyc/agent/shared/world_hud.py` 的 `shows_world`。每个任务都问它，不在自己的任务里另认一遍 |
+| 做菜时一轮做几份、能不能点「开始烹饪」 | `src/obsyc/agent/cooking/stove/l3/cook_policy.py` 的 `CookPolicy` |
 | 「所有鱼类」包括哪些 | `resource/data/ingredient_kinds.json`，智能体和客户端都读它 |
-| 过场里的「跳过」长什么样，什么时候可以点 | `src/maapetit/agent/shared/cutscene.py` |
-| 一次任务算做完、失败还是停止，日志里怎么说 | `src/maapetit/agent/layers/l4/task_report.py` 的 `run_task` |
+| 过场里的「跳过」长什么样，什么时候可以点 | `src/obsyc/agent/shared/cutscene.py` |
+| 一次任务算做完、失败还是停止，日志里怎么说 | `src/obsyc/agent/layers/l4/task_report.py` 的 `run_task` |
 | 「库存可做」算错了 | `client/src/records/recipeStatus/`，页面只显示它的答案 |
 | 今天给哪位友邻送什么 | `client/src/records/giftPlan/` |
 | 今天什么时候日切，菜价几点换 | `client/src/catalog/gameClock.ts` |
@@ -102,7 +102,7 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 - `components/ui/` 是通用控件，页面和别的组件都能用。它们不知道里面放的是什么，不用上面这一串里的任何一个。
 - 加一个页面写三处：它自己的文件夹 `features/<页面>/`，文案的文件夹 `i18n/locales/<页面>/`，`components/shell/pages.tsx` 里一条。
 
-### 智能体，在 `src/maapetit/agent/`
+### 智能体，在 `src/obsyc/agent/`
 
 | 问 | 放 | 例子 |
 | --- | --- | --- |
@@ -125,20 +125,20 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 
 `l4/`、`l3/`、`l2/`、`l1/` 每层只用自己和下一层；`wiring/` 在最外面，哪一层都不用它。
 
-最小的例子是 `src/maapetit/agent/neighbors/`，新的包照着它写。
+最小的例子是 `src/obsyc/agent/neighbors/`，新的包照着它写。
 
 ### 主机端，在 `client/src-tauri/`
 
 | 管什么 | 在哪里 |
 | --- | --- |
 | 桌面窗口、托盘、悬浮窗，只有桌面端才有的命令 | `src/` |
-| 玩家的记录、统计、兑换码 | `crates/maapetit-account`，一份记录一个模块 |
-| 页面和浏览器能问什么，配对 | `crates/maapetit-web` |
-| 任务怎么排、怎么启动和停下 | `crates/maapetit-app` 排，`crates/maapetit-maa` 跑 |
-| 配置文件、备份、密钥 | `crates/maapetit-config` |
-| 聚合站；通知；更新和安装；上报和诊断 | `crates/` 下的 `maapetit-aggregator`；`maapetit-notification`；`maapetit-update`；`maapetit-telemetry` |
-| 灵动岛；玩家画的路线；游戏时间；给浏览器看的图片 | `crates/` 下的 `maapetit-island`；`maapetit-routes`；`maapetit-game-time`；`maapetit-assets` |
-| 启动和退出、导出日志、清理；没有窗口的服务 | `crates/maapetit-core`；`crates/maapetit-daemon` |
+| 玩家的记录、统计、兑换码 | `crates/obsyc-account`，一份记录一个模块 |
+| 页面和浏览器能问什么，配对 | `crates/obsyc-web` |
+| 任务怎么排、怎么启动和停下 | `crates/obsyc-app` 排，`crates/obsyc-obsyc` 跑 |
+| 配置文件、备份、密钥 | `crates/obsyc-config` |
+| 聚合站；通知；更新和安装；上报和诊断 | `crates/` 下的 `obsyc-aggregator`；`obsyc-notification`；`obsyc-update`；`obsyc-telemetry` |
+| 灵动岛；玩家画的路线；游戏时间；给浏览器看的图片 | `crates/` 下的 `obsyc-island`；`obsyc-routes`；`obsyc-game-time`；`obsyc-assets` |
+| 启动和退出、导出日志、清理；没有窗口的服务 | `crates/obsyc-core`；`crates/obsyc-daemon` |
 | HDR 截图、鼠标守护、系统的凭据库、读写文件 | `crates/system/` 下的四个 |
 
 谁用谁，见 `docs/zh-cn/develop/architecture.md` 里的图。
@@ -153,11 +153,11 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 
 - **停止要传得出去。** 玩家按停止时会抛 `TaskStopped`，它的父类里有 `ValueError`。写 `except ValueError`、`except Exception` 之前，先写 `except TaskStopped: raise`。
 - **不用 `time.sleep`。** 等待用 `Runtime.sleep`，分层的代码里用 `task.wait`，这样停止才打得断。
-- **键鼠都经过 `Runtime`**（`src/maapetit/agent/daily/runtime.py`），按键写逻辑名。分层的代码不导入它，经过 `src/maapetit/agent/layers/l1/ops.py` 的 `BasicOps`。位置在 16:9 和 16:10 的窗口里都要对。
+- **键鼠都经过 `Runtime`**（`src/obsyc/agent/daily/runtime.py`），按键写逻辑名。分层的代码不导入它，经过 `src/obsyc/agent/layers/l1/ops.py` 的 `BasicOps`。位置在 16:9 和 16:10 的窗口里都要对。
 - **没看清就说不知道。** 没读到不等于没有，没看全不等于只有这些。猜错了，玩家的东西会被用掉。
 - **认错了画面，先要到那一刻的图，再改门槛。** 失败时的图存在玩家电脑的 `debug/on_error/` 和 `debug/vision/`，「导出日志」会带上几张。没有图就说缺图，不猜着改。
-- 要吃东西、补体力的，用 `maapetit.agent.stamina.StaminaService`，不自己写。
-- 新的任务模块要在 `src/maapetit/agent/main.py` 里导入，不然不会注册。
+- 要吃东西、补体力的，用 `obsyc.agent.stamina.StaminaService`，不自己写。
+- 新的任务模块要在 `src/obsyc/agent/main.py` 里导入，不然不会注册。
 
 **客户端**
 
@@ -176,7 +176,7 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 - 文档两种语言一起改，正文不写 HTML。新增、移动文档，`docs/nav.json` 一起改。加了玩家看得到的功能，使用手册（`docs/zh-cn/manual/` 和 `docs/en-us/manual/`）也写一句。
 - 任务和选项的名字、说明在 `resource/i18n/`，和页面上的字是两套。`zh_cn.json` 和 `en_us.json` 要一起改，另外四种能写就写。
 - 不少资料是脚本写出来的，不手改，改脚本或它读的东西再重跑。例如 `resource/data/` 里的 `bag_items.json` 和多数 `.npz`，`client/src/data/handbook/` 里的 `furniture.json`、`clothing.json` 和 `locales/`。动这两个文件夹以前，先在 `scripts/` 里搜一下那个文件名：搜得到，就是它写的。
-- 不给 `pyproject.toml` 的 `[project].dependencies` 加 `torch`、`onnxruntime` 这样的大包，推理用 `src/maapetit/agent/ort_ctypes.py`。改了依赖，`uv.lock` 一起改；换了 `resource/model/ocr/`，`build/resource-models.lock.json` 和 `THIRD_PARTY_NOTICES.md` 一起改。
+- 不给 `pyproject.toml` 的 `[project].dependencies` 加 `torch`、`onnxruntime` 这样的大包，推理用 `src/obsyc/agent/ort_ctypes.py`。改了依赖，`uv.lock` 一起改；换了 `resource/model/ocr/`，`build/resource-models.lock.json` 和 `THIRD_PARTY_NOTICES.md` 一起改。
 - 游戏截图和诊断图，提交或保存以前涂黑玩家的 UID，两处都要：画面右下角，和游戏内手机标题里名字下面的一行。代码里用 `diagnostics.diagnostic_image(frame, full_frame=True)`。
 - 不提交这些：`.build/`、`artifacts/`、`config/`、`logs/`、`debug/`；密钥；本机路径；没有涂黑 UID 的图；你自己的 AI 配置，例如 `CLAUDE*.md`、`AGENTS.override.md`、`.cursor/`、`.mcp.json`。
 
@@ -189,12 +189,12 @@ grep -n "^| 一个页面 |" docs/zh-cn/develop/layered-framework.md
 | 不管改了什么 | | `uv run --no-project python scripts/release.py check` |
 | 智能体、`scripts/`、`resource/`、`tasks/`、`options/` | `uv run --frozen pytest tests/test_layers.py`，加上你改的那一块的测试 | `uv run --frozen ty check`，`uv run --frozen pytest -n auto` |
 | 客户端 | `pnpm --dir client exec vitest run tests/layers.test.ts`，加上你改的那一块的测试 | `pnpm --dir client run build`，`pnpm --dir client test` |
-| 主机端 | `cargo test --manifest-path client/src-tauri/Cargo.toml -p maapetit-account --locked`，换成你改的那个 crate | `cargo clippy --manifest-path client/src-tauri/Cargo.toml --workspace --all-targets --locked -- -D warnings`，`cargo test --manifest-path client/src-tauri/Cargo.toml --workspace --locked` |
+| 主机端 | `cargo test --manifest-path client/src-tauri/Cargo.toml -p obsyc-account --locked`，换成你改的那个 crate | `cargo clippy --manifest-path client/src-tauri/Cargo.toml --workspace --all-targets --locked -- -D warnings`，`cargo test --manifest-path client/src-tauri/Cargo.toml --workspace --locked` |
 | 文档、`README.md`、这一页 | | `uv run --frozen pytest tests/test_docs_and_mcp.py tests/test_framework_docs.py` |
 
 - 没有打包过前端时，编译主机端以前先建一个空的 `client/dist/index.html`。
 - `uv run --frozen ty check --warn redundant-condition-strict --warn truthiness-test-of-none-union --exit-zero-on-warning --output-format concise` 另外列出可疑的条件判断，只作提示，不会不过。
-- `maapetit-web` 里名字带 `publication` 的几条测试，会往 Windows 的凭据管理器里写条目。在自己的电脑上跑，末尾加 `-- --skip publication`；CI 会跑它们。
+- `obsyc-web` 里名字带 `publication` 的几条测试，会往 Windows 的凭据管理器里写条目。在自己的电脑上跑，末尾加 `-- --skip publication`；CI 会跑它们。
 
 ## 6. 交之前对一遍
 

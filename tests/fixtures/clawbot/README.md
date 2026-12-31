@@ -4,7 +4,7 @@
 
 ## 证据和范围
 
-| 项目 | 已核实的证据 | MaaPetit 决策及缺口 |
+| 项目 | 已核实的证据 | Obsyc 决策及缺口 |
 | --- | --- | --- |
 | 软件 | 腾讯 [LICENSE][license] 为 MIT，允许使用、修改和分发软件，复制全部或实质部分须保留版权及许可声明 | 这里独立编写样例。未发现该许可授予微信服务、应用身份或品牌使用权 |
 | 服务与品牌 | [腾讯微信软件许可及服务协议][terms] 第 8.2.1.6–8、8.2.2 和知识产权条款限制未经授权的第三方自动化，接口开放范围由腾讯决定。采用查阅日在线文本，未核定修订号 | 未取得覆盖独立客户端、分发及后台通知的许可。需腾讯明确适用条款、应用标识和品牌展示范围。暂只作文字引用，禁用官方标志、官方合作表述及冒用插件身份 |
@@ -65,9 +65,9 @@
 4. 核对直连频控、退避与配额窗口，不沿用中转配额。比较绑定前后原连接收发、游标和登录状态，遇冲突或风控立即停测。无法安全共存或后台通知不可行时维持禁用。
 
 [terms]: https://weixin.qq.com/cgi-bin/readtemplate?lang=zh_CN&t=weixin_agreement&s=default
-[baseline]: https://github.com/architect9331/MaaPetit/tree/46a5314a17ba827aaf0f83b26173ad6e1aecbeb4
-[dispatch]: https://github.com/architect9331/MaaPetit/blob/641e8a92b4c61b74a0d893eb3b7bb9f88f7506b1/client/src/utils/sendExternalNotification.ts
-[rust]: https://github.com/architect9331/MaaPetit/blob/641e8a92b4c61b74a0d893eb3b7bb9f88f7506b1/client/src-tauri/src/commands/notification.rs
+[baseline]: https://github.com/Ycituss/Obsyc/tree/46a5314a17ba827aaf0f83b26173ad6e1aecbeb4
+[dispatch]: https://github.com/Ycituss/Obsyc/blob/641e8a92b4c61b74a0d893eb3b7bb9f88f7506b1/client/src/utils/sendExternalNotification.ts
+[rust]: https://github.com/Ycituss/Obsyc/blob/641e8a92b4c61b74a0d893eb3b7bb9f88f7506b1/client/src-tauri/src/commands/notification.rs
 [license]: https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/LICENSE
 [pkg]: https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/package.json
 [protocol]: https://github.com/Tencent/openclaw-weixin/blob/ffc7ae1686e84da944579af37f4fbef522183688/docs/protocol_zh_CN.md
@@ -90,7 +90,7 @@
 
 ## 默认桌面构建与直连验证
 
-直接运行 `pnpm --dir client run build:app`。默认桌面版展示实验性微信入口，首次绑定后自动发送保持关闭。桌面版固定使用腾讯公开协议列出的 `iLink-App-Id: bot`，客户端元数据仍标明 MaaPetit。用户无需填写标识或配置仓库变量。升级不会改变凭据范围。同一系统用户在同一数据目录中可继续使用以 `bot` 保存的有效绑定，不会自动迁移其他标识的凭据。
+直接运行 `pnpm --dir client run build:app`。默认桌面版展示实验性微信入口，首次绑定后自动发送保持关闭。桌面版固定使用腾讯公开协议列出的 `iLink-App-Id: bot`，客户端元数据仍标明 Obsyc。用户无需填写标识或配置仓库变量。升级不会改变凭据范围。同一系统用户在同一数据目录中可继续使用以 `bot` 保存的有效绑定，不会自动迁移其他标识的凭据。
 
 1. 打开「设置 → 通知设置 → 添加微信 ClawBot」。先确认已有连接可中断。应用标识由 Rust 请求层统一提供，界面无需填写。勾选同意并点击「扫码绑定微信」后才开始请求二维码。
 2. 本人扫码、确认；如果需要 PIN，仅在本机提示框输入。仅支持固定 HTTPS 主机，服务要求跳转、实名或已绑定时停止。取消后中止该会话的轮询，迟到结果不能恢复已清除的会话。

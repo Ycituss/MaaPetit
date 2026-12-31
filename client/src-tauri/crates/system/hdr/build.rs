@@ -15,7 +15,7 @@ fn compile_macos_scstream_bridge() {
         std::env::var("OUT_DIR").expect("OUT_DIR must be set by Cargo"),
     );
     let obj_path = out_dir.join("scstream_bridge.o");
-    let lib_path = out_dir.join("libmaapetit_scstream.a");
+    let lib_path = out_dir.join("libobsyc_scstream.a");
 
     let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
         Ok("aarch64") => "arm64",
@@ -44,14 +44,14 @@ fn compile_macos_scstream_bridge() {
         .arg(&lib_path)
         .arg(&obj_path)
         .status()
-        .expect("failed to invoke ar for libmaapetit_scstream.a");
+        .expect("failed to invoke ar for libobsyc_scstream.a");
     assert!(
         ar_status.success(),
-        "ar failed to archive libmaapetit_scstream.a"
+        "ar failed to archive libobsyc_scstream.a"
     );
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
-    println!("cargo:rustc-link-lib=static=maapetit_scstream");
+    println!("cargo:rustc-link-lib=static=obsyc_scstream");
     for framework in [
         "ScreenCaptureKit",
         "CoreMedia",

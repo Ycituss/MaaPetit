@@ -1,6 +1,6 @@
 # Features & Task Queue
 
-MaaPetit organizes automation into independent tasks grouped inside preset tabs. You can run an entire tab from top to bottom, trigger a single row on demand, or schedule unattended daily runs.
+Obsyc organizes automation into independent tasks grouped inside preset tabs. You can run an entire tab from top to bottom, trigger a single row on demand, or schedule unattended daily runs.
 
 ## Built-in Presets
 
@@ -58,7 +58,7 @@ Click **Add Task** on the bottom bar to append tasks from four feature groups (*
 Built-in **Special Tasks** let you chain custom workflow steps between game tasks:
 
 - **Countdown** and **Wait Until**: Pause for a fixed number of seconds, or wait until a target wall-clock time (within 24 hours) before running subsequent rows.
-- **Custom Program** and **Kill Process**: Launch external scripts or helper tools (with optional `Wait for Exit`, `Skip if Running`, and `Launch via cmd`), or terminate a specified process or MaaPetit itself on completion.
+- **Custom Program** and **Kill Process**: Launch external scripts or helper tools (with optional `Wait for Exit`, `Skip if Running`, and `Launch via cmd`), or terminate a specified process or Obsyc itself on completion.
 - **System Notification** and **Webhook**: Post a desktop notification or fire an HTTP request mid-queue.
 - **Power Action**: Trigger system `Sleep`, `Turn Off Screen`, `Mute` / `Unmute`, `Restart`, or `Shutdown` after an overnight run finishes.
 
@@ -71,7 +71,7 @@ Add these from **Add Task -> Game Control** and reorder them freely for unattend
 
 ## Schedules & Run Result Notifications
 
-- **Scheduled Tasks**: Click **Schedule** on the bottom bar to add one or more policies by **Repeat Days** and **Start Time** (evaluated in your PC's local timezone). Keep MaaPetit open or enable **Settings → Startup & General -> Minimize to tray on close**. To run tasks automatically after Windows boots, configure **Launch at startup** and **Auto-execute on startup** under **Settings → Startup & General**.
+- **Scheduled Tasks**: Click **Schedule** on the bottom bar to add one or more policies by **Repeat Days** and **Start Time** (evaluated in your PC's local timezone). Keep Obsyc open or enable **Settings → Startup & General -> Minimize to tray on close**. To run tasks automatically after Windows boots, configure **Launch at startup** and **Auto-execute on startup** under **Settings → Startup & General**.
 - **Scheduled stop** — Choose **Add end time** below a start time. For example, a daily run starting at 00:00 can stop at 03:50. Only that run stops. The game and client stay open. If the run finishes early, later manual or scheduled runs continue independently. Each start time has its own optional end time. An earlier end time falls on the next day, so select only Monday for Monday 23:00 to Tuesday 01:00. Start and end times must differ. The cutoff is fixed at launch. Editing, disabling or deleting the policy affects future runs. If the computer sleeps past the cutoff, the host requests a stop as soon as it wakes if that run is still active.
 - Run reports, progress updates and subscriptions share the five targets in [Notifications](../notifications.md). Choose QQ, WeChat, ServerChan Max, a custom webhook or the Windows desktop. System notifications and Webhook GET actions in the task queue run independently at their queue positions.
 - **[Auto tree chopping interval notifications](tree-chopping.md)** are off by default. Enable automatic notifications and configure a channel, then set the interval in each task’s advanced options (default 30 minutes). Use **Open task** beside the numbered entry in notification settings to edit tasks with the same name. Reports show elapsed time and the task’s cumulative progress independently of fishing statistics.

@@ -202,10 +202,10 @@ describe('Web server addresses', () => {
     expect(normalizePublicOrigin('https://printer.localhost.')).toBeNull();
     expect(normalizePublicOrigin('https://127.0.0.1.')).toBeNull();
     expect(normalizePublicOrigin('https://[::1].')).toBeNull();
-    expect(normalizePublicOrigin('https://maa.example.com:443/')).toBe('https://maa.example.com');
-    expect(normalizePublicOrigin('https://maa.example.com:8443')).toBe('https://maa.example.com:8443');
+    expect(normalizePublicOrigin('https://obsyc.example.com:443/')).toBe('https://obsyc.example.com');
+    expect(normalizePublicOrigin('https://obsyc.example.com:8443')).toBe('https://obsyc.example.com:8443');
     // Trailing dot is a distinct browser Origin, never folded into the bare domain.
-    expect(normalizePublicOrigin('https://maa.example.com.')).toBe('https://maa.example.com.');
+    expect(normalizePublicOrigin('https://obsyc.example.com.')).toBe('https://obsyc.example.com.');
     expect(normalizePublicOrigin('https://[2001:db8::1]')).toBe('https://[2001:db8::1]');
 
     const disabledInfo: WebServerInfo = {

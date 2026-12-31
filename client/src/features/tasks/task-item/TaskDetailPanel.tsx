@@ -72,7 +72,7 @@ export function TaskDetailPanel({
       instanceTaskRunStatus: state.instanceTaskRunStatus,
       instances: state.instances,
       hasNativeTaskId: task
-        ? Object.values(state.maaTaskIdMapping[instanceId] ?? {}).includes(task.id)
+        ? Object.values(state.obsycTaskIdMapping[instanceId] ?? {}).includes(task.id)
         : false,
       basePath: state.basePath,
       interfaceTranslations: state.interfaceTranslations,

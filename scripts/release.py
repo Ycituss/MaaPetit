@@ -40,7 +40,7 @@ SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version
                 "README.md", "README.en.md", "CHANGELOG.md",
                 "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md")
 RUNTIME_DIRS = ("ai", "resource", "tasks", "options")
-UPGRADE_STASH_PREFIX = ".maapetit-upgrade-old"
+UPGRADE_STASH_PREFIX = ".obsyc-upgrade-old"
 FORBIDDEN_MANAGED_DIRS = USER_DATA_DIRS | {"dist"}
 GENERATED_DIRS = {"node_modules", "target", "dist", "__pycache__", ".git", "schemas", ".cloudflare", ".wrangler"}
 GENERATED_SUFFIXES = {".pyc", ".pyo", ".pdb"}
@@ -130,15 +130,21 @@ def pinned_python_version() -> str:
     return (ROOT / ".python-version").read_text(encoding="utf-8").strip()
 
 
-def locked_maafw_version() -> str:
-    uv_lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
-    for pkg in uv_lock.get("package", []):
-        if pkg.get("name") == "maafw":
-            version = pkg["version"]
-            if not isinstance(version, str):
-                raise ValueError("uv.lock maafw version must be a string")
-            return version
-    raise ValueError("uv.lock is missing the maafw package")
+def locked_obsycfw_version() -> str:
+    """Version of the locally rebuilt ObsycFramework SDK."""
+    return "5.14.2"
+
+
+def install_obsyc_binding_pack(site_packages: Path) -> None:
+    """Install the zero-maa Python binding pack hosted on ObsycAssets."""
+    artifact = {
+        "name": "obsycfw-python-5.14.2-winx64.zip",
+        "url": "https://github.com/Ycituss/ObsycAssets/releases/download/resource-packs/obsycfw-python-5.14.2-winx64.zip",
+        "sha256": "04cc3c5e9aad584e9e1402b2559a045d547d38899c07e3d219c04572348cd9ee",
+    }
+    with zipfile.ZipFile(download(artifact)) as archive:
+        for member in archive.infolist():
+            extract_member(archive, member, site_packages, member.filename)
 
 
 def verify_source():
@@ -182,7 +188,7 @@ def download(artifact: dict[str, str]) -> Path:
     for attempt in range(3):
         try:
             print(f"Downloading {artifact['name']}", flush=True)
-            request = urllib.request.Request(artifact["url"], headers={"User-Agent": "MaaPetit-build"})
+            request = urllib.request.Request(artifact["url"], headers={"User-Agent": "Obsyc-build"})
             with urllib.request.urlopen(request, timeout=180) as response, temporary.open("wb") as out:
                 shutil.copyfileobj(response, out)
             if sha256(temporary) != artifact["sha256"]:
@@ -211,6 +217,15 @@ def extract_member(archive: zipfile.ZipFile, member: zipfile.ZipInfo, destinatio
         shutil.copyfileobj(source, out)
 
 
+def _cleanup_dir(path: Path) -> None:
+    """Move generated build directories into an archive instead of deleting them."""
+    if not path.exists():
+        return
+    archive = Path(r"C:\Ycitus\build\Obsyc\stage-archive")
+    archive.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(path), str(archive / (path.name + "-" + uuid.uuid4().hex[:6])))
+
+
 def build_output(path: Path, *, clean: bool = False) -> Path:
     path = path.resolve()
     # Generated files must stay separate from the installed runtime and source.
@@ -221,7 +236,7 @@ def build_output(path: Path, *, clean: bool = False) -> Path:
         raise ValueError("Output must be a subdirectory of .build/ or artifacts/")
     if path.exists() and any(path.iterdir()):
         if clean:
-            shutil.rmtree(path)
+            _cleanup_dir(path)
         else:
             raise ValueError(f"Output is not empty; choose a new output directory: {path}")
     path.mkdir(parents=True, exist_ok=True)
@@ -268,7 +283,7 @@ def install_locked_wheels(site_packages: Path, python_version: str, platform_tag
         raise FileNotFoundError("uv is required to install locked Python wheels; install uv from https://docs.astral.sh/uv/")
     site_packages.mkdir(parents=True, exist_ok=True)
     py_major_minor = ".".join(python_version.split(".")[:2])
-    with tempfile.TemporaryDirectory(prefix="maapetit-uv-export-") as temp:
+    with tempfile.TemporaryDirectory(prefix="obsyc-uv-export-") as temp:
         exported = Path(temp) / "requirements.lock"
         subprocess.run(
             [
@@ -309,40 +324,41 @@ def install_locked_wheels(site_packages: Path, python_version: str, platform_tag
     (site_packages / ".lock").unlink(missing_ok=True)
 
 
-def stage_maafw_from_wheels(site_packages: Path, output: Path, maafw_ver: str) -> None:
-    """Move MaaFramework native libs and MaaAgentBinary from locked wheels into output/maafw/."""
-    wheel_bin = site_packages / "maa" / "bin"
-    if not wheel_bin.is_dir():
-        raise FileNotFoundError(f"Expected MaaFramework libraries in installed wheel: {wheel_bin}")
-    maafw_dir = output / "maafw"
-    if maafw_dir.exists():
-        shutil.rmtree(maafw_dir)
-    shutil.move(str(wheel_bin), str(maafw_dir))
-    # Exclude sample/demo plugins bundled in the wheel (e.g. MaaPluginDemo).
-    shutil.rmtree(maafw_dir / "plugins", ignore_errors=True)
+def stage_obsycfw_from_wheels(site_packages: Path, output: Path, obsycfw_ver: str) -> None:
+    """Copy locally rebuilt ObsycFramework native libs and ObsycAgentBinary into output/obsycfw/."""
+    native_bin = Path(os.environ.get("OBSYC_FRAMEWORK_BIN", r"C:\Ycitus\build\Obsyc\ObsycFramework\install\bin"))
+    if not native_bin.is_dir():
+        raise FileNotFoundError(f"Expected rebuilt ObsycFramework libraries in: {native_bin}")
+    obsycfw_dir = output / "obsycfw"
+    if obsycfw_dir.exists():
+        _cleanup_dir(obsycfw_dir)
+    obsycfw_dir.mkdir(parents=True, exist_ok=True)
+    for path in sorted(native_bin.iterdir()):
+        if path.is_file() and _is_native_library(path):
+            shutil.copy2(path, obsycfw_dir / path.name)
 
-    agent_binary = site_packages / "MaaAgentBinary"
+    agent_binary = site_packages / "ObsycAgentBinary"
     if agent_binary.is_dir():
-        shutil.move(str(agent_binary), str(maafw_dir / "MaaAgentBinary"))
+        shutil.copytree(agent_binary, obsycfw_dir / "ObsycAgentBinary")
 
-    license_matches = sorted(site_packages.glob("maafw-*.dist-info/licenses/LICENSE.md"))
-    if not license_matches:
-        raise FileNotFoundError(f"MaaFramework LGPL license not found under {site_packages}")
-    dest = output / "licenses" / "MaaFramework-LGPL-3.0.md"
+    license_src = ROOT / "licenses" / "ObsycFramework-LGPL-3.0.md"
+    if not license_src.is_file():
+        raise FileNotFoundError(f"ObsycFramework LGPL license not found: {license_src}")
+    dest = output / "licenses" / "ObsycFramework-LGPL-3.0.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(license_matches[0], dest)
+    shutil.copy2(license_src, dest)
 
     # This inventory is read only after a client-side library load failure.
     # Keeping it beside the native libraries also lets incremental updates replace it.
     framework_files = {
         path.name: {"size": path.stat().st_size, "sha256": sha256(path)}
-        for path in sorted(maafw_dir.iterdir())
+        for path in sorted(obsycfw_dir.iterdir())
         if path.is_file() and not path.is_symlink() and _is_native_library(path)
     }
     if not framework_files:
-        raise ValueError(f"No MaaFramework native libraries found in {maafw_dir}")
-    (maafw_dir / "integrity.json").write_text(json.dumps({
-        "schema_version": 1, "maafw_version": maafw_ver, "files": framework_files,
+        raise ValueError(f"No ObsycFramework native libraries found in {obsycfw_dir}")
+    (obsycfw_dir / "integrity.json").write_text(json.dumps({
+        "schema_version": 1, "obsycfw_version": obsycfw_ver, "files": framework_files,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -354,7 +370,7 @@ def prepare(output: Path, *, verify: bool = True, clean: bool = False) -> Path:
     output = build_output(output, clean=clean)
     lock = read_json(ROOT / "build/runtime.lock.json")
     py_ver = pinned_python_version()
-    maafw_ver = locked_maafw_version()
+    obsycfw_ver = locked_obsycfw_version()
     py_tag = "".join(py_ver.split(".")[:2])
     python_archive = {
         "name": f"python-{py_ver}-embed-amd64.zip",
@@ -368,7 +384,8 @@ def prepare(output: Path, *, verify: bool = True, clean: bool = False) -> Path:
         f"python{py_tag}.zip\n.\nLib/site-packages\nimport site\n", encoding="utf-8")
     site_packages = output / "python/Lib/site-packages"
     install_locked_wheels(site_packages, py_ver, "x86_64-pc-windows-msvc")
-    stage_maafw_from_wheels(site_packages, output, maafw_ver)
+    install_obsyc_binding_pack(site_packages)
+    stage_obsycfw_from_wheels(site_packages, output, obsycfw_ver)
     copy_runtime_assets(output)
     shutil.copy2(ROOT / "build/runtime.lock.json", output / "runtime-manifest.json")
     verify_runtime(output)
@@ -382,21 +399,21 @@ def verify_runtime(output: Path):
     check = """
 import pathlib
 import cv2, numpy
-from maa.resource import Resource
-from maa.tasker import Tasker
+from obsyc.resource import Resource
+from obsyc.tasker import Tasker
 root = pathlib.Path.cwd()
 Tasker.set_log_dir(str(root / 'debug'))
 resource = Resource()
 resource.use_cpu()
 job = resource.post_bundle(root / 'resource').wait()
-assert job.succeeded and resource.loaded, 'MaaFramework resource loading failed'
+assert job.succeeded and resource.loaded, 'ObsycFramework resource loading failed'
 print('Runtime verified: native imports, OCR and pipeline resource loading.')
 """
     env = os.environ.copy()
-    env["MAAFW_BINARY_PATH"] = str(output / "maafw")
+    env["OBSYCFW_BINARY_PATH"] = str(output / "obsycfw")
     env["PYTHONUTF8"] = "1"
     checks = [check,
-              "import maapetit.agent.main, maapetit.mcp; "
+              "import obsyc.agent.main, obsyc.mcp; "
               "print('Agent imports and action/recognition registrations verified.')"]
     # Resource/client and agent/server bindings require separate native library contexts.
     for code in checks:
@@ -518,7 +535,7 @@ def collect_dependency_licenses(output: Path):
     print(f"Preserved license files for {len(index)} installed JS/Rust dependencies.", flush=True)
 
 
-# Repo files outside client/ embedded into mxu.exe at build time, by Rust's include_str!() or with its pages.
+# Repo files outside client/ embedded into obsyc.exe at build time, by Rust's include_str!() or with its pages.
 CLIENT_EMBEDDED_INPUTS = (
     "build/resource-packs/living-icons.json",
     "build/update-mirrors.json",
@@ -531,7 +548,7 @@ CLIENT_EMBEDDED_INPUTS = (
     "resource/data/item_places.json",
     "resource/data/living_items.json",
     "resource/data/material_prices.json",
-    "src/maapetit/agent/no_catch_minutes.json",
+    "src/obsyc/agent/no_catch_minutes.json",
 )
 
 
@@ -579,10 +596,10 @@ def client_embedded_input_hashes() -> dict[str, str]:
 
 def validate_client_cache(cache_dir: Path) -> tuple[Path, Path]:
     cache_dir = cache_dir.resolve()
-    exe_path = cache_dir / "mxu.exe"
+    exe_path = cache_dir / "obsyc.exe"
     licenses_dir = cache_dir / "licenses/dependencies"
     meta_path = cache_dir / "meta.json"
-    for required in (exe_path, cache_dir / "maapetitd.exe", licenses_dir / "index.json", meta_path):
+    for required in (exe_path, cache_dir / "obsycd.exe", licenses_dir / "index.json", meta_path):
         if not required.is_file():
             raise ValueError(f"Client cache missing {required.name}: {required}")
     meta = read_json(meta_path)
@@ -597,10 +614,10 @@ def validate_client_cache(cache_dir: Path) -> tuple[Path, Path]:
 def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> None:
     cache_dir = cache_dir.resolve()
     if cache_dir.exists():
-        shutil.rmtree(cache_dir)
+        _cleanup_dir(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(executable, cache_dir / "mxu.exe")
-    shutil.copy2(executable.with_name("maapetitd.exe"), cache_dir / "maapetitd.exe")
+    shutil.copy2(executable, cache_dir / "obsyc.exe")
+    shutil.copy2(executable.with_name("obsycd.exe"), cache_dir / "obsycd.exe")
     shutil.copytree(licenses_dir, cache_dir / "licenses/dependencies")
     meta = {
         "client_version": expected_client_version(),
@@ -610,7 +627,7 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
 
 
 def find_makensis() -> Path | None:
-    candidates = [os.environ.get("MAAPETIT_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
+    candidates = [os.environ.get("OBSYC_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
     if nsisdir := os.environ.get("NSISDIR"):
         candidates.append(str(Path(nsisdir) / "makensis.exe"))
     candidates.extend([r"C:\Program Files (x86)\NSIS\makensis.exe", r"C:\Program Files\NSIS\makensis.exe"])
@@ -657,7 +674,7 @@ def resolve_installer_project(stage_dir: Path, project: str | None = None) -> st
         ord(c) < 32 or ord(c) == 127 or c in {'"', "'", "`", "\\"} for c in candidate
     ):
         raise ValueError(f"Invalid installer project name: {candidate!r}")
-    return candidate.strip() if isinstance(candidate, str) and candidate.strip() else "MaaPetit"
+    return candidate.strip() if isinstance(candidate, str) and candidate.strip() else "Obsyc"
 
 
 class InstallerIncludes(NamedTuple):
@@ -728,16 +745,16 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                     makensis_path: Path | None = None, project: str | None = None) -> Path:
     compiler = makensis_path or find_makensis()
     if compiler is None:
-        raise FileNotFoundError("NSIS 3 makensis.exe not found; set MAAPETIT_MAKENSIS or use --installer skip")
+        raise FileNotFoundError("NSIS 3 makensis.exe not found; set OBSYC_MAKENSIS or use --installer skip")
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
-    if not (stage_dir / "MaaPetit.exe").is_file():
-        raise ValueError("Installer input must contain MaaPetit.exe at its root")
+    if not (stage_dir / "Obsyc.exe").is_file():
+        raise ValueError("Installer input must contain Obsyc.exe at its root")
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="maapetit-installer-") as temp:
+    with tempfile.TemporaryDirectory(prefix="obsyc-installer-") as temp:
         includes = write_installer_includes(stage_dir, Path(temp))
         command = [str(compiler), "/INPUTCHARSET", "UTF8", f"/DAPP_VERSION={version}",
                    f"/DAPP_PROJECT={nsis_string(app_project)}",
@@ -748,7 +765,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                    f"/DRESTORE_MANAGED_ENTRIES={includes.restore}",
                    f"/DAPP_ICON={ROOT / 'client/src-tauri/icons/icon.ico'}",
                    f"/DAPP_SIZE_KIB={includes.size_kib}",
-                   str(ROOT / "build/installer/maapetit.nsi")]
+                   str(ROOT / "build/installer/obsyc.nsi")]
         subprocess.run(command, cwd=ROOT, check=True)
     if not output_exe.is_file() or not output_exe.stat().st_size:
         raise ValueError("NSIS did not produce an installer")
@@ -761,7 +778,7 @@ def re_version(version: str) -> bool:
 
 
 def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
-    with tempfile.TemporaryDirectory(prefix="maapetit-installer-input-") as temp:
+    with tempfile.TemporaryDirectory(prefix="obsyc-installer-input-") as temp:
         if input_path.is_dir():
             stage = input_path.resolve()
         elif zipfile.is_zipfile(input_path):
@@ -772,15 +789,15 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
                     if relative.is_absolute() or ".." in relative.parts or any(":" in p for p in relative.parts):
                         raise ValueError("Unsafe installer ZIP path")
                     archive.extract(entry, stage)
-            if not (stage / "MaaPetit.exe").is_file():
-                roots = [p.parent for p in stage.glob("*/MaaPetit.exe")]
+            if not (stage / "Obsyc.exe").is_file():
+                roots = [p.parent for p in stage.glob("*/Obsyc.exe")]
                 if len(roots) != 1:
-                    raise ValueError("ZIP must contain one MaaPetit runtime")
+                    raise ValueError("ZIP must contain one Obsyc runtime")
                 stage = roots[0]
         else:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
         version = read_json(stage / "interface.json")["version"]
-        return build_installer(stage, version, output or ROOT / "artifacts" / f"MaaPetit-v{version}-win-x86_64-setup.exe")
+        return build_installer(stage, version, output or ROOT / "artifacts" / f"Obsyc-v{version}-win-x86_64-setup.exe")
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
@@ -802,8 +819,8 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
-        shutil.copy2(executable, stage / "MaaPetit.exe")
-        shutil.copy2(executable.with_name("maapetitd.exe"), stage / "maapetitd.exe")
+        shutil.copy2(executable, stage / "Obsyc.exe")
+        shutil.copy2(executable.with_name("obsycd.exe"), stage / "obsycd.exe")
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
             print(f"Reused verified prebuilt desktop client cache: {client_cache}", flush=True)
@@ -827,24 +844,49 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             (p.relative_to(stage_resolved).as_posix() for p in release_files),
         )
         out = ROOT / "artifacts"
-        binary_zip = out / f"MaaPetit-v{version}-win-x86_64.zip"
-        source_zip = out / f"MaaPetit-v{version}-source.zip"
+        binary_zip = out / f"Obsyc-v{version}-win-x86_64.zip"
+        source_zip = out / f"Obsyc-v{version}-source.zip"
         write_zip(binary_zip, release_files, stage)
         write_zip(source_zip, files, ROOT)
         packages = [binary_zip, source_zip]
-        installer_exe = out / f"MaaPetit-v{version}-win-x86_64-setup.exe"
+        installer_exe = out / f"Obsyc-v{version}-win-x86_64-setup.exe"
         if compiler is not None:
             packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler))
         else:
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.
             installer_exe.unlink(missing_ok=True)
-        checksum_path = out / f"MaaPetit-v{version}-SHA256SUMS.txt"
+        checksum_path = out / f"Obsyc-v{version}-SHA256SUMS.txt"
         checksum_path.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in packages), encoding="utf-8")
         print(f"Release package: {binary_zip}\nCorresponding source: {source_zip}\nChecksums: {checksum_path}", flush=True)
     finally:
         if stage.exists():
-            shutil.rmtree(stage, ignore_errors=True)
+            _cleanup_dir(stage)
+
+
+DEFAULT_SIGNING_KEY_REL = Path(".obsyc") / "obsyc-signing-key.pem"
+
+
+def resolve_integrity_signing_key() -> str:
+    """Resolve the Obsyc Ed25519 signing key for CLI package builds."""
+    inline = os.environ.get("INTEGRITY_SIGNING_KEY", "").strip()
+    if inline:
+        return inline
+    candidates: list[Path] = []
+    custom = os.environ.get("OBSYC_SIGNING_KEY_FILE", "").strip()
+    if custom:
+        candidates.append(Path(custom).expanduser())
+    candidates.append(Path.home() / DEFAULT_SIGNING_KEY_REL)
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                key = candidate.read_text(encoding="utf-8").strip()
+                if key:
+                    print(f"Using integrity signing key: {candidate}", flush=True)
+                    return key
+        except OSError:
+            continue
+    return ""
 
 
 def main():
@@ -857,15 +899,15 @@ def main():
     verify = sub.add_parser("verify-runtime", help="Verify an already prepared runtime")
     verify.add_argument("--output", type=Path, required=True)
     release = sub.add_parser("package", help="Package a newly built executable with a clean runtime")
-    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/mxu.exe")
+    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/obsyc.exe")
     release.add_argument("--installer", choices=("auto", "required", "skip"), default="auto")
     installer = sub.add_parser("installer", help="Build an NSIS installer from a portable ZIP or clean staged runtime")
     installer.add_argument("--input", type=Path, required=True)
     installer.add_argument("--output", type=Path)
     release.add_argument("--client-cache", type=Path, default=None,
-                         help="Reuse a verified prebuilt client cache directory (mxu.exe + dependency licenses)")
+                         help="Reuse a verified prebuilt client cache directory (obsyc.exe + dependency licenses)")
     release.add_argument("--save-client-cache", type=Path, default=None,
-                         help="Save freshly built mxu.exe and dependency licenses to a cache directory")
+                         help="Save freshly built obsyc.exe and dependency licenses to a cache directory")
     args = parser.parse_args()
     if args.command == "check":
         files = verify_source()
@@ -880,7 +922,14 @@ def main():
     elif args.command == "installer":
         print(f"Installer: {installer_from_input(args.input, args.output)}", flush=True)
     else:
-        signing_key = os.environ.pop("INTEGRITY_SIGNING_KEY", "")
+        signing_key = os.environ.pop("INTEGRITY_SIGNING_KEY", "").strip() or resolve_integrity_signing_key()
+        require_sign = os.environ.get("OBSYC_REQUIRE_INTEGRITY_SIGNATURE", "1").strip().lower() not in ("0", "false", "no")
+        if require_sign and not signing_key:
+            raise RuntimeError(
+                "未找到完整性签名私钥。请设置 INTEGRITY_SIGNING_KEY 或 OBSYC_SIGNING_KEY_FILE，"
+                "或将私钥放到 ~/.obsyc/obsyc-signing-key.pem；"
+                "如确实要生成未签名包，请设 OBSYC_REQUIRE_INTEGRITY_SIGNATURE=0。"
+            )
         package(
             args.executable.resolve(),
             client_cache=args.client_cache.resolve() if args.client_cache else None,

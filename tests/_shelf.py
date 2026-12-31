@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l2.paging import Move, RowList, Settled, part_of_track
+from obsyc.agent.layers.l1 import Observation
+from obsyc.agent.layers.l2.paging import Move, RowList, Settled, part_of_track
 
 PITCH, SHOWN = 70, 7  # of the rows, and how many of them a page shows
 

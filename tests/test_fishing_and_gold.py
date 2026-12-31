@@ -9,8 +9,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action import coastal_fishing as cf_mod
-from maapetit.agent.action.coastal_patrol import (
+from obsyc.agent.action import coastal_fishing as cf_mod
+from obsyc.agent.action.coastal_patrol import (
     casting as casting_mod,
     movement as movement_mod,
     recovery as recovery_mod,
@@ -18,8 +18,8 @@ from maapetit.agent.action.coastal_patrol import (
     steering as steering_mod,
     turn as turn_mod,
 )
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent.coastal_vision import (
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent.coastal_vision import (
     COASTAL_CAST_STRATEGY_SPECS,
     DEFAULT_COASTAL_CAST_STRATEGY,
     CastReticle,
@@ -29,9 +29,9 @@ from maapetit.agent.coastal_vision import (
     resolve_coastal_cast_strategy,
     select_fish_shadows,
 )
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.game_keys import Binding, GameKeys
-from maapetit.agent.navigation import controller as nav_ctrl
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent.game_keys import Binding, GameKeys
+from obsyc.agent.navigation import controller as nav_ctrl
 
 
 def _fish(
@@ -171,7 +171,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
             is_wheel_slot_highlighted=lambda _frame, _xy: True,
         )
 
-        with patch("maapetit.agent.navigation.controller.relative_camera", return_value=True):
+        with patch("obsyc.agent.navigation.controller.relative_camera", return_value=True):
             ok = fv_mod.ensure_fishing_rod_equipped(_FakeRuntime(), adapter, vision)
         self.assertTrue(ok)
         self.assertEqual(ctrl.downs, [custom_vk])
@@ -395,7 +395,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
             is_wheel_slot_highlighted=lambda _f, _xy: True,
         )
 
-        with patch("maapetit.agent.navigation.controller.relative_camera", return_value=True):
+        with patch("obsyc.agent.navigation.controller.relative_camera", return_value=True):
             ok = fv_mod.ensure_fishing_rod_equipped(_ToggleRuntime(), adapter, vision)
         self.assertTrue(ok)
         self.assertEqual(clicks, [(579, 528)])
@@ -448,7 +448,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
         from pathlib import Path
         import re
 
-        root = Path(__file__).resolve().parents[1] / "src" / "maapetit" / "agent" / "action"
+        root = Path(__file__).resolve().parents[1] / "src" / "obsyc" / "agent" / "action"
         for rel in ("inland_lake_fishing.py", "coastal_fishing.py", "bazaar_bridge_fishing.py"):
             src = (root / rel).read_text(encoding="utf-8")
             if rel == "inland_lake_fishing.py":
@@ -520,7 +520,7 @@ class TestCoastalCastStrategyOption(unittest.TestCase):
             name = case["name"]
             case_names.append(name)
             self.assertIn(name, COASTAL_CAST_STRATEGY_SPECS)
-            override = case["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"]
+            override = case["pipeline_override"]["Obsyc_CoastalFishing"]["custom_action_param"]
             self.assertEqual(override["cast_strategy"], name)
             i18n_refs.append(case["label"])
         self.assertEqual(case_names, list(COASTAL_CAST_STRATEGY_SPECS))
@@ -531,7 +531,7 @@ class TestCoastalCastStrategyOption(unittest.TestCase):
             self.assertTrue(zh_i18n.get(key), f"Missing zh_cn i18n key: {key}")
             self.assertTrue(en_i18n.get(key), f"Missing en_us i18n key: {key}")
 
-        default_param = pipeline_cfg["MaaPetit_CoastalFishing"]["custom_action_param"]
+        default_param = pipeline_cfg["Obsyc_CoastalFishing"]["custom_action_param"]
         self.assertEqual(default_param["cast_strategy"], DEFAULT_COASTAL_CAST_STRATEGY)
 
     def test_fishing_select_cases_override_only_their_own_parameter(self) -> None:
@@ -675,7 +675,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", side_effect=lambda _f, **kw: next(fish_seq, [gold_target])),
@@ -721,7 +721,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[shifted_center]),
@@ -772,7 +772,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[shifted_ordinary]),
@@ -1009,11 +1009,11 @@ class TestCoastalOnlineAdaptation(unittest.TestCase):
         ])
         coastal_miss = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(ret_miss, None))
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[fake_fish]),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_miss = cv_mod.aim_and_cast_reticle(
                 rt,
@@ -1039,11 +1039,11 @@ class TestCoastalOnlineAdaptation(unittest.TestCase):
         ])
         coastal_clamp = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(ret_clamp, None))
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[far_fish]),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_clamp = cv_mod.aim_and_cast_reticle(
                 rt,
@@ -1218,7 +1218,7 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
         self.assertEqual(clicks, [0])
 
     def test_unfocused_release_mouse_posts_background_left_up(self) -> None:
-        from maapetit.agent.navigation.controller import Win32ForegroundInput, _WM_LBUTTONUP
+        from obsyc.agent.navigation.controller import Win32ForegroundInput, _WM_LBUTTONUP
 
         posted: list[tuple[int, int, int, int]] = []
         forced: list[int] = []
@@ -1356,8 +1356,8 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
             patch.object(fv_mod, "set_left_hold", side_effect=_set_hold),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[far_fish]),
@@ -1531,8 +1531,8 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
             return [_fish(480, 340, dist=180)]
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=oc),
             patch.object(cv_mod, "detect_fish_shadows", side_effect=_count_fish),
@@ -1557,7 +1557,7 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
     def test_coastal_sample_jpeg_metadata_roundtrip_and_ground_truth_events(self) -> None:
         if not hasattr(cv_mod.cv2, "imencode"):
             self.skipTest("requires real OpenCV runtime")
-        from maapetit.agent import coastal_samples as cs_mod
+        from obsyc.agent import coastal_samples as cs_mod
 
         img = np.full((120, 160, 3), (90, 60, 20), dtype=np.uint8)
         ok, buf = cv_mod.cv2.imencode(".jpg", img, [int(cv_mod.cv2.IMWRITE_JPEG_QUALITY), 85])
@@ -1679,7 +1679,7 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
     def test_detect_bazaar_other_player_cast_vision_invariants(self) -> None:
         if not hasattr(cv_mod.cv2, "cvtColor"):
             self.skipTest("requires real OpenCV runtime")
-        from maapetit.agent import bazaar_fishing_vision as bv_mod
+        from obsyc.agent import bazaar_fishing_vision as bv_mod
 
         base = self._make_bazaar_scene()
         # 1. Clean canal with floating white nickname glyphs + dark UI toast must NOT trigger.
@@ -1790,7 +1790,7 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
         holds: list[bool] = []
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, h, **_kw: (holds.append(h), True)[1]),
         ):
             res = cv_mod.aim_and_cast_reticle(
@@ -1811,8 +1811,8 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
         self.assertEqual(holds, [True, False])
 
     def test_bazaar_spot_abandons_before_and_during_aim_on_other_player_cast(self) -> None:
-        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
-        from maapetit.agent.bazaar_fishing_vision import BazaarOtherCastHit
+        from obsyc.agent.action import bazaar_bridge_fishing as bf_mod
+        from obsyc.agent.bazaar_fishing_vision import BazaarOtherCastHit
 
         action = bf_mod.BazaarBridgeFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -2268,8 +2268,8 @@ class TestCoastalEndRecoveryAndNavigation(unittest.TestCase):
         self.assertEqual(int(np.count_nonzero(ext[:, 300:700])), 0)
 
     def test_strict_solid_releases_without_lead_nudge_and_graded_cancel_cooldown(self) -> None:
-        from maapetit.agent.navigation import controller as nav_ctrl
-        from maapetit.agent import task_control as tc_mod
+        from obsyc.agent.navigation import controller as nav_ctrl
+        from obsyc.agent import task_control as tc_mod
 
         self.assertEqual(cf_mod._cancel_fish_cooldown_s("no_reticle"), 0.35)
         self.assertEqual(cf_mod._cancel_fish_cooldown_s("on_target_miss"), 1.5)
@@ -3564,7 +3564,7 @@ class TestCoastalInlandEdgeNudge(unittest.TestCase):
             )
 
         argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="Obsyc_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "coast_offset_px": 140}',
         )
         with (
@@ -3908,10 +3908,10 @@ class TestCoastalInlandEdgeNudge(unittest.TestCase):
                     inland_ocean_ratio=0.0,
                 )
 
-            # Simulate MaaFramework pipeline_override replacing custom_action_param with only patrol_profile:
-            # MaaPetit_CoastalPatrolTest must STILL stay patrol_only=True (no rod/fish) and use 45px offset.
+            # Simulate ObsycFramework pipeline_override replacing custom_action_param with only patrol_profile:
+            # Obsyc_CoastalPatrolTest must STILL stay patrol_only=True (no rod/fish) and use 45px offset.
             argv = SimpleNamespace(
-                node_name="MaaPetit_CoastalPatrolTest",
+                node_name="Obsyc_CoastalPatrolTest",
                 custom_action_param=f'{{"patrol_profile": "{profile}"}}',
             )
             with (

@@ -8,30 +8,30 @@
     "ko_kr": "resource/i18n/ko_kr.json",
     "vi_vn": "resource/i18n/vi_vn.json"
   },
-  "name": "MaaPetit",
-  "label": "MaaPetit",
+  "name": "Obsyc",
+  "label": "Obsyc",
   "version": "0.3.0-beta.5-yc-20261231-163812",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",
   "license": "AGPL-3.0-only AND LGPL-3.0-only AND Apache-2.0 AND MIT",
-  "github": "https://github.com/architect9331/MaaPetit",
-  "mirrorchyan_rid": "MaaPetit",
+  "github": "https://github.com/Ycituss/Obsyc",
+  "mirrorchyan_rid": "Obsyc",
   "mirrorchyan_multiplatform": true,
   "telemetry": {
     "sentry": {
-      "dsn": "https://77ed90c565f543fe88d4239fc4db0bea@sentry.maanikki.cn/1",
+      "dsn": "https://127.0.0.1/disabled-sentry",
       "environment": "production",
       "tracing": true,
       "traces_sample_rate": 0.25,
       "node_trace_sample_rate": 0.1,
       "failure_attachments_sample_rate": 0.5,
-      "failure_upload_endpoint": "https://diagnostics.maanikki.cn/maapetit-diagnostics/upload",
-      "coastal_sample_endpoint": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload"
+      "failure_upload_endpoint": "https://127.0.0.1/disabled-upload",
+      "coastal_sample_endpoint": "https://127.0.0.1/disabled-samples"
     }
   },
   "auto_update_ui": true,
-  "auto_update_maafw": true,
+  "auto_update_obsycfw": true,
   "icon": "resource/icon.png",
   "agent_OS": [
     "win",
@@ -122,7 +122,7 @@
     "child_args": [
       "-u",
       "-m",
-      "maapetit.agent"
+      "obsyc.agent"
     ]
   },
   "group": [

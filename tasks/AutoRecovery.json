@@ -6,7 +6,7 @@
       "description": "$task.auto_recovery.description",
       "group": ["experimental"],
       "default_check": false,
-      "entry": "MaaPetit_AutoRecovery",
+      "entry": "Obsyc_AutoRecovery",
       "controller": ["petit_windows", "petit_linux_gamescope", "petit_linux_portal", "petit_macos"],
       "option": ["AutoRecovery_UseStarCode", "AutoRecovery_CustomMovement"]
     }
@@ -23,14 +23,14 @@
           "label": "$option.common.on",
           "option": ["AutoRecovery_StarCode"],
           "pipeline_override": {
-            "MaaPetit_AutoRecovery": {"custom_action_param": {"use_star_code": true}}
+            "Obsyc_AutoRecovery": {"custom_action_param": {"use_star_code": true}}
           }
         },
         {
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_AutoRecovery": {"custom_action_param": {"use_star_code": false}}
+            "Obsyc_AutoRecovery": {"custom_action_param": {"use_star_code": false}}
           }
         }
       ]
@@ -48,7 +48,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_AutoRecovery": {"custom_action_param": {"star_code": "{star_code}"}}
+        "Obsyc_AutoRecovery": {"custom_action_param": {"star_code": "{star_code}"}}
       }
     },
     "AutoRecovery_CustomMovement": {
@@ -62,14 +62,14 @@
           "label": "$option.common.on",
           "option": ["AutoRecovery_Movements"],
           "pipeline_override": {
-            "MaaPetit_AutoRecovery": {"custom_action_param": {"custom_movement": true}}
+            "Obsyc_AutoRecovery": {"custom_action_param": {"custom_movement": true}}
           }
         },
         {
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_AutoRecovery": {"custom_action_param": {"custom_movement": false}}
+            "Obsyc_AutoRecovery": {"custom_action_param": {"custom_movement": false}}
           }
         }
       ]
@@ -87,7 +87,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_AutoRecovery": {"custom_action_param": {"movements": "{steps}"}}
+        "Obsyc_AutoRecovery": {"custom_action_param": {"movements": "{steps}"}}
       }
     }
   }

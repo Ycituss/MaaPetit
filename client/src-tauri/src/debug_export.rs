@@ -53,7 +53,7 @@ impl Report {
             }
         }
         for (key, allowed) in [
-            ("source", &["Maa", "HUD", "Agent", "Core", "ui"][..]),
+            ("source", &["Obsyc", "HUD", "Agent", "Core", "ui"][..]),
             ("level", &["info", "debug", "warning", "error", "success"]),
             (
                 "outcome",
@@ -85,7 +85,7 @@ impl Report {
                 }
             }
         }
-        if event["source"] == "Maa" {
+        if event["source"] == "Obsyc" {
             if let Some(msg) = event["message"].as_str() {
                 if msg.starts_with("Controller.") || msg.starts_with("Resource.") {
                     let structured = msg.len() <= 160
@@ -111,7 +111,7 @@ impl Report {
         }
         for key in ["entry", "node", "name", "action"] {
             if let Some(v) = event[key].as_str() {
-                // Identifier-shaped names only: real Maa and custom action names
+                // Identifier-shaped names only: real Obsyc and custom action names
                 // (digits, dots and dashes allowed) without spaces, paths or free text.
                 if !v.is_empty()
                     && v.len() <= 160
@@ -303,9 +303,9 @@ pub(crate) fn build_export(events: Vec<Value>, gaps: u64) -> Result<String, Stri
             break;
         }
     }
-    let manifest = format!("MaaPetit debug island v1\nclient={}\nfiltered=true\nevents={}\ngaps={}\nincomplete={}\nincident=0: current selection or live buffer; 1+: saved incidents, newest first. Times are Unix milliseconds. Instance numbers are local aliases. Raw text and images excluded.\n",
+    let manifest = format!("Obsyc debug island v1\nclient={}\nfiltered=true\nevents={}\ngaps={}\nincomplete={}\nincident=0: current selection or live buffer; 1+: saved incidents, newest first. Times are Unix milliseconds. Instance numbers are local aliases. Raw text and images excluded.\n",
             env!("CARGO_PKG_VERSION"), report.count, gaps, report.incomplete);
-    let path = maapetit_core::export_island_report(&report.rows, &manifest)?;
+    let path = obsyc_core::export_island_report(&report.rows, &manifest)?;
     let _ = tauri_plugin_opener::reveal_item_in_dir(&path);
     Ok(path)
 }
@@ -316,8 +316,8 @@ mod tests {
     #[test]
     fn portable_events_exclude_user_content() {
         let mut report = Report::default();
-        let e = json!({"cursor":1,"at":50,"instance":"private","source":"Maa","task_id":7,
-            "error":"private","message":"Tasker.Task.Failed","node":"MaaPetit_CoastalFishing",
+        let e = json!({"cursor":1,"at":50,"instance":"private","source":"Obsyc","task_id":7,
+            "error":"private","message":"Tasker.Task.Failed","node":"Obsyc_CoastalFishing",
             "detail":"private","uid":234,"code":"private"});
         report.push(&e, 0);
         let row: Value = serde_json::from_slice(&report.rows).unwrap();
@@ -361,7 +361,7 @@ mod tests {
     #[test]
     fn saved_failures_summary_only_includes_saved_incidents() {
         let mut report = Report::default();
-        let fail = json!({"cursor":1,"at":50,"instance":"a","source":"Maa","message":"Tasker.Task.Failed","error":"timeout"});
+        let fail = json!({"cursor":1,"at":50,"instance":"a","source":"Obsyc","message":"Tasker.Task.Failed","error":"timeout"});
         assert!(report.push(&fail, 0));
         assert!(report.failures.is_empty());
         assert!(report.push(&fail, 1));

@@ -37,7 +37,7 @@
           "name": "first",
           "label": "$option.AssistDialogueChoice.case.first",
           "pipeline_override": {
-            "MaaPetit_Assist_DialogueChoice": {
+            "Obsyc_Assist_DialogueChoice": {
               "custom_action_param": {
                 "mode": "first"
               }
@@ -48,7 +48,7 @@
           "name": "single",
           "label": "$option.AssistDialogueChoice.case.single",
           "pipeline_override": {
-            "MaaPetit_Assist_DialogueChoice": {
+            "Obsyc_Assist_DialogueChoice": {
               "custom_action_param": {
                 "mode": "single"
               }
@@ -59,7 +59,7 @@
           "name": "pause",
           "label": "$option.AssistDialogueChoice.case.pause",
           "pipeline_override": {
-            "MaaPetit_Assist_DialogueChoice": {
+            "Obsyc_Assist_DialogueChoice": {
               "custom_action_param": {
                 "mode": "pause"
               }
@@ -78,7 +78,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Assist_DialogueChoice": {
+            "Obsyc_Assist_DialogueChoice": {
               "custom_action_param": {
                 "skip_npc_menu": true
               }
@@ -89,7 +89,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_DialogueChoice": {
+            "Obsyc_Assist_DialogueChoice": {
               "custom_action_param": {
                 "skip_npc_menu": false
               }
@@ -110,7 +110,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Assist_DialogueChoice": {
+        "Obsyc_Assist_DialogueChoice": {
           "custom_action_param": {
             "blacklist": "{keywords}"
           }
@@ -127,7 +127,7 @@
           "name": "f",
           "label": "$option.GameKey_Skip.case.f",
           "pipeline_override": {
-            "MaaPetit_Key_Skip": {
+            "Obsyc_Key_Skip": {
               "custom_action_param": {
                 "key": "f"
               }
@@ -138,7 +138,7 @@
           "name": "space",
           "label": "$option.GameKey_Skip.case.space",
           "pipeline_override": {
-            "MaaPetit_Key_Skip": {
+            "Obsyc_Key_Skip": {
               "custom_action_param": {
                 "key": "space"
               }
@@ -149,7 +149,7 @@
           "name": "mouse_left",
           "label": "$option.GameKey_Skip.case.mouse_left",
           "pipeline_override": {
-            "MaaPetit_Key_Skip": {
+            "Obsyc_Key_Skip": {
               "custom_action_param": {
                 "key": "MouseLeft"
               }
@@ -168,7 +168,7 @@
           "name": "esc",
           "label": "$option.GameKey_Phone.case.esc",
           "pipeline_override": {
-            "MaaPetit_Key_Phone": {
+            "Obsyc_Key_Phone": {
               "custom_action_param": {
                 "key": "esc"
               }
@@ -179,7 +179,7 @@
           "name": "tab",
           "label": "TAB",
           "pipeline_override": {
-            "MaaPetit_Key_Phone": {
+            "Obsyc_Key_Phone": {
               "custom_action_param": {
                 "key": "tab"
               }
@@ -190,7 +190,7 @@
           "name": "p",
           "label": "P",
           "pipeline_override": {
-            "MaaPetit_Key_Phone": {
+            "Obsyc_Key_Phone": {
               "custom_action_param": {
                 "key": "p"
               }
@@ -201,7 +201,7 @@
           "name": "f1",
           "label": "F1",
           "pipeline_override": {
-            "MaaPetit_Key_Phone": {
+            "Obsyc_Key_Phone": {
               "custom_action_param": {
                 "key": "f1"
               }
@@ -219,7 +219,7 @@
           "name": "m",
           "label": "M",
           "pipeline_override": {
-            "MaaPetit_Key_Map": {
+            "Obsyc_Key_Map": {
               "custom_action_param": {
                 "key": "m"
               }
@@ -230,7 +230,7 @@
           "name": "tab",
           "label": "TAB",
           "pipeline_override": {
-            "MaaPetit_Key_Map": {
+            "Obsyc_Key_Map": {
               "custom_action_param": {
                 "key": "tab"
               }
@@ -241,7 +241,7 @@
           "name": "g",
           "label": "G",
           "pipeline_override": {
-            "MaaPetit_Key_Map": {
+            "Obsyc_Key_Map": {
               "custom_action_param": {
                 "key": "g"
               }
@@ -259,7 +259,7 @@
           "name": "e",
           "label": "$option.GameKey_Backpack.case.e",
           "pipeline_override": {
-            "MaaPetit_Key_Backpack": {
+            "Obsyc_Key_Backpack": {
               "custom_action_param": {
                 "key": "e"
               }
@@ -270,7 +270,7 @@
           "name": "b",
           "label": "B",
           "pipeline_override": {
-            "MaaPetit_Key_Backpack": {
+            "Obsyc_Key_Backpack": {
               "custom_action_param": {
                 "key": "b"
               }
@@ -281,7 +281,7 @@
           "name": "i",
           "label": "I",
           "pipeline_override": {
-            "MaaPetit_Key_Backpack": {
+            "Obsyc_Key_Backpack": {
               "custom_action_param": {
                 "key": "i"
               }
@@ -292,7 +292,7 @@
           "name": "tab",
           "label": "TAB",
           "pipeline_override": {
-            "MaaPetit_Key_Backpack": {
+            "Obsyc_Key_Backpack": {
               "custom_action_param": {
                 "key": "tab"
               }
@@ -310,7 +310,7 @@
           "name": "f",
           "label": "F",
           "pipeline_override": {
-            "MaaPetit_Key_Interact": {
+            "Obsyc_Key_Interact": {
               "custom_action_param": {
                 "key": "f"
               }
@@ -321,7 +321,7 @@
           "name": "e",
           "label": "E",
           "pipeline_override": {
-            "MaaPetit_Key_Interact": {
+            "Obsyc_Key_Interact": {
               "custom_action_param": {
                 "key": "e"
               }

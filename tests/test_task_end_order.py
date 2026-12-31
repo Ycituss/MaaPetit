@@ -1,11 +1,11 @@
 """What a task found is in the records before the next task of the queue starts, and before a page hears of the end.
 
-The host puts it there when the framework tells it that the task has ended (``on_task_ended`` in ``maapetit-maa``,
-``scan_reports.rs`` in ``maapetit-account``). That is early enough only because the framework goes on with nothing until
+The host puts it there when the framework tells it that the task has ended (``on_task_ended`` in ``obsyc-obsyc``,
+``scan_reports.rs`` in ``obsyc-account``). That is early enough only because the framework goes on with nothing until
 the listener has returned. It does not promise that anywhere, so this asks the version that is installed.
 
 A task out of the queue has the session under which it reports from the host, which sees in its node that it takes one
-(``session.rs`` in ``maapetit-maa``): how the framework gives a node is asked here as well.
+(``session.rs`` in ``obsyc-obsyc``): how the framework gives a node is asked here as well.
 """
 
 import json
@@ -24,10 +24,10 @@ QUEUE = ("scan", "fails", "cook")
 def run_queue() -> list[str]:
     """Run three tasks, with a listener that takes its time at the end of each, and tell what happened in which order."""
     import numpy as np
-    from maa.controller import CustomController
-    from maa.custom_action import CustomAction
-    from maa.resource import Resource
-    from maa.tasker import Tasker, TaskerEventSink
+    from obsyc.controller import CustomController
+    from obsyc.custom_action import CustomAction
+    from obsyc.resource import Resource
+    from obsyc.tasker import Tasker, TaskerEventSink
 
     events: list[str] = []
 
@@ -78,7 +78,7 @@ def run_queue() -> list[str]:
 
 def takes_a_session() -> dict[str, bool]:
     """Of a node that says so, and of others, whether the host sees it."""
-    from maa.resource import Resource
+    from obsyc.resource import Resource
 
     params = {"scan": {"session": ""}, "mail": {}, "sleep": None}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as bundle:
@@ -93,7 +93,7 @@ def takes_a_session() -> dict[str, bool]:
 
 @pytest.fixture(scope="module")
 def asked() -> dict:
-    pytest.importorskip("maa")
+    pytest.importorskip("obsyc")
     # The tests have the framework loaded as the agent does, and that has no tasker of its own.
     run = subprocess.run([sys.executable, "-X", "utf8", __file__], capture_output=True, text=True, encoding="utf-8", timeout=60, check=True)
     return json.loads(run.stdout.splitlines()[-1])
@@ -112,7 +112,7 @@ def test_nothing_goes_on_before_the_host_has_seen_to_a_task_that_ended(asked):
 
 if __name__ == "__main__":
     # Its log goes nowhere: a folder named ``debug`` here would be the project's own.
-    from maa.tasker import Tasker
+    from obsyc.tasker import Tasker
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         Tasker.set_log_dir(Path(folder))

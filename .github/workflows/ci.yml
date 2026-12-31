@@ -63,8 +63,8 @@ jobs:
               - 'client/src/utils/fishRarity.ts'
               - 'client/tests/**/*.json'
               - 'client/package.json'
-              - 'client/src-tauri/crates/maapetit-maa/src/commands/uid_mask.rs'
-              - 'client/src-tauri/crates/maapetit-account/src/**'
+              - 'client/src-tauri/crates/obsyc-obsyc/src/commands/uid_mask.rs'
+              - 'client/src-tauri/crates/obsyc-account/src/**'
               - 'client/src-tauri/crates/system/storage/src/**'
               - 'client/src-tauri/Cargo.toml'
               - 'client/src-tauri/crates/**/Cargo.toml'
@@ -84,10 +84,10 @@ jobs:
               - 'client/vite.config.*'
               - 'client/vitest.config.*'
               - 'client/src-tauri/examples/**'
-              - 'client/src-tauri/crates/maapetit-config/src/web.rs'
-              - 'client/src-tauri/crates/maapetit-web/src/lib.rs'
-              - 'client/src-tauri/crates/maapetit-web/src/maa/mod.rs'
-              - 'client/src-tauri/crates/maapetit-maa/src/events.rs'
+              - 'client/src-tauri/crates/obsyc-config/src/web.rs'
+              - 'client/src-tauri/crates/obsyc-web/src/lib.rs'
+              - 'client/src-tauri/crates/obsyc-web/src/obsyc/mod.rs'
+              - 'client/src-tauri/crates/obsyc-obsyc/src/events.rs'
               - 'client/src-tauri/src/lib.rs'
               - 'client/src-tauri/src/commands/mod.rs'
               - 'interface.json'
@@ -117,7 +117,7 @@ jobs:
               - 'resource/data/item_places.json'
               - 'resource/data/living_items.json'
               - 'resource/data/material_prices.json'
-              - 'src/maapetit/agent/no_catch_minutes.json'
+              - 'src/obsyc/agent/no_catch_minutes.json'
               - 'tests/fixtures/**'
               - 'client/src/**/*.json'
               - 'client/tests/**/*.json'
@@ -132,7 +132,7 @@ jobs:
               - 'CHANGELOG.md'
               - 'LICENSE'
               - 'THIRD_PARTY_NOTICES.md'
-              - 'src/maapetit/mcp/**'
+              - 'src/obsyc/mcp/**'
               - 'tests/test_docs_and_mcp.py'
               - '.github/workflows/ci.yml'
             github_yaml:
@@ -207,7 +207,7 @@ jobs:
           $report = uv run --frozen ty check @options --exit-zero-on-warning --output-format concise
           $report
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          '### ty · Python conditions (advisory, [#358](https://github.com/architect9331/MaaPetit/issues/358))' >> $env:GITHUB_STEP_SUMMARY
+          '### ty · Python conditions (advisory, [#358](https://github.com/Ycituss/Obsyc/issues/358))' >> $env:GITHUB_STEP_SUMMARY
           foreach ($rule in $rules) {
             $count = ($report | Select-String -SimpleMatch "warning[$rule]").Count
             "- **$rule** · $count" >> $env:GITHUB_STEP_SUMMARY

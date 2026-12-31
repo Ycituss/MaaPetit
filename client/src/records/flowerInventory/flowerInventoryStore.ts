@@ -23,13 +23,13 @@ interface FlowerInventoryStore extends FlowersAtHand {
   clear: () => void;
 }
 
-const savedInventory = createDeviceRecord('maapetit-flower-inventory-v1', mapOf<number>((stored, key) => {
+const savedInventory = createDeviceRecord('obsyc-flower-inventory-v1', mapOf<number>((stored, key) => {
   const count = typeof stored === 'number' && flowerHandbook.ids.has(key) ? clampQty(stored) : 0;
   return count > 0 ? count : null;
 }));
 
 const inRange = (count: unknown) => Number.isInteger(count) && clampQty(count as number) === count;
-const savedLedger = createDeviceRecord('maapetit-flower-ledger-v1', mapOf<StockNote>((stored, key) => {
+const savedLedger = createDeviceRecord('obsyc-flower-ledger-v1', mapOf<StockNote>((stored, key) => {
   const { planted, reserve, picked, reminder, zero } = stored as StockNote;
   return flowerHandbook.ids.has(key) && [planted, reserve, picked, reminder].every(inRange) && typeof zero === 'boolean' ? stored as StockNote : null;
 }));

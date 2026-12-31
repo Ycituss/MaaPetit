@@ -8,19 +8,19 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import flower_placement as action
-from maapetit.agent.action.flower_placement import (
+from obsyc.agent.action import flower_placement as action
+from obsyc.agent.action.flower_placement import (
     MAP_CENTER, SCREEN_CENTER, FlowerPlacement, PlacementError, Target, TilePreview, align_to_corners,
     corner_indices, drag_point, inventory_counts, layout_points, parse_targets,
 )
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.flower_vision import (
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.flower_vision import (
     DATA, FlowerVision, Grid, Stack, camera_moved, drop_visible, grid_near, preview_center,
 )
-from maapetit.agent.game_view import REFERENCE_VIEWPORT, GameViewport, parse_game_frame
-from maapetit.agent.navigation.controller import Win32ForegroundInput, swipe_controller
-from maapetit.agent.navigation.models import NavigationError
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.game_view import REFERENCE_VIEWPORT, GameViewport, parse_game_frame
+from obsyc.agent.navigation.controller import Win32ForegroundInput, swipe_controller
+from obsyc.agent.navigation.models import NavigationError
+from obsyc.agent.task_control import TaskStopped
 
 
 def stack(count, bud=True, name="白百合"):
@@ -603,7 +603,7 @@ def test_1080p_projects_the_outer_rows_from_a_foreshortened_grid(monkeypatch):
     cols, rows = np.meshgrid(np.arange(-3.5, 4), np.arange(-3.5, 4))
     factor = 1 / (1 - .0055*rows)
     points = np.column_stack(((41.4*cols*factor).ravel(), (40.8*rows*factor).ravel()))
-    monkeypatch.setattr("maapetit.agent.flower_vision._intersections", lambda _: np.rint(points + 210).astype(int))
+    monkeypatch.setattr("obsyc.agent.flower_vision._intersections", lambda _: np.rint(points + 210).astype(int))
     grid = grid_near(np.zeros((720, 1280, 3), np.uint8), (646, 345))
     assert grid is not None
     assert grid.point(-6, -7) == pytest.approx((406, 70), abs=3)
@@ -874,7 +874,7 @@ def test_stop_during_tab_confirmation_prevents_retry():
 def test_raised_bottom_bar_detects_stage_and_collapse_button_across_scales(monkeypatch, sy, sx):
     vision = FlowerVision(sy, sx)
     publish = Mock()
-    monkeypatch.setattr("maapetit.agent.flower_vision.video_annotations.publish_frame_boxes", publish)
+    monkeypatch.setattr("obsyc.agent.flower_vision.video_annotations.publish_frame_boxes", publish)
     frame = np.full((720, 1280, 3), (202, 218, 223), np.uint8)
     raised_y = 720 - round(450 * sy)
     plant = (round(797 * sx), raised_y)
@@ -1325,7 +1325,7 @@ def wheel_runtime():
 def test_wheel_keeps_pointer_over_map_without_controller_scroll(monkeypatch):
     rt, adapter = wheel_runtime()
     send = Mock(return_value=True)
-    monkeypatch.setattr("maapetit.agent.navigation.controller.send_mouse", send)
+    monkeypatch.setattr("obsyc.agent.navigation.controller.send_mouse", send)
     assert Runtime.scroll_in_place(rt, *SCREEN_CENTER, dy=-120, steps=12)
     rt.move.assert_called_once_with(*SCREEN_CENTER)
     rt.controller.post_scroll.assert_not_called()
@@ -1349,7 +1349,7 @@ def test_wheel_interrupts_before_further_ticks(monkeypatch, interruption):
         return interruption != "input"
 
     send = Mock(side_effect=first_tick)
-    monkeypatch.setattr("maapetit.agent.navigation.controller.send_mouse", send)
+    monkeypatch.setattr("obsyc.agent.navigation.controller.send_mouse", send)
     assert not Runtime.scroll_in_place(rt, *SCREEN_CENTER, dy=-120, steps=12)
     send.assert_called_once()
 
@@ -2949,7 +2949,7 @@ def test_drag_checks_pointer_after_regaining_focus_before_pressing(pointer, monk
     adapter.check.side_effect = lambda: setattr(rt.cursor_position, "return_value", pointer)
     adapter.mouse_down.side_effect = Win32ForegroundInput.mouse_down.__get__(adapter)
     send = Mock()
-    monkeypatch.setattr("maapetit.agent.navigation.controller.send_mouse", send)
+    monkeypatch.setattr("obsyc.agent.navigation.controller.send_mouse", send)
     with pytest.raises(RuntimeError, match="起点"):
         Runtime.drag_with_preview(rt, (630, 650), Mock(), cancel_key="stow_tool")
     adapter.check.assert_called_once()
@@ -3090,7 +3090,7 @@ def test_full_cell_pan_cancels_despite_matching_green_box():
 
 
 def test_resume_skips_confirmed_only_after_explicit_request(tmp_path, monkeypatch):
-    monkeypatch.setattr("maapetit.agent.runtime_paths.data_directory", lambda _: tmp_path)
+    monkeypatch.setattr("obsyc.agent.runtime_paths.data_directory", lambda _: tmp_path)
     params = dict(rows=1, cols=2, cells=["白百合", "白百合"], obstacles=[False, False])
     targets = parse_targets(params, ["白百合"])
     run = FlowerPlacement(Mock())
@@ -3114,7 +3114,7 @@ def test_resume_skips_confirmed_only_after_explicit_request(tmp_path, monkeypatc
 
 
 def test_unknown_pending_cell_is_reported_before_resume_prompt(tmp_path, monkeypatch):
-    monkeypatch.setattr("maapetit.agent.runtime_paths.data_directory", lambda _: tmp_path)
+    monkeypatch.setattr("obsyc.agent.runtime_paths.data_directory", lambda _: tmp_path)
     params = dict(rows=1, cols=2, cells=["白百合", "白百合"], obstacles=[False, False])
     targets = parse_targets(params, ["白百合"])
     run = FlowerPlacement(Mock())
@@ -3417,7 +3417,7 @@ def test_ten_button_rejects_blank_snow_bright_patches_shifted_text_and_noisy_blo
 
 def test_missed_ten_probe_preserves_video_annotations_and_never_reenters_button(monkeypatch):
     import mmap
-    from maapetit.agent import video_annotations
+    from obsyc.agent import video_annotations
 
     vision = FlowerVision()
     frame = np.full((720, 1280, 3), (195, 232, 245), np.uint8)

@@ -8,11 +8,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent.action.tree_chopping import TreeChoppingResult, run_tree_chopping_loop
-from maapetit.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
+from obsyc.agent.action.tree_chopping import TreeChoppingResult, run_tree_chopping_loop
+from obsyc.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
 from datetime import datetime, timedelta, timezone
 
-from maapetit.agent.tree_chopping.line import (
+from obsyc.agent.tree_chopping.line import (
     SOIL_BROWN_V_MAX,
     TASK_DAY_S,
     TASK_DAY_V_MIN,
@@ -28,7 +28,7 @@ from maapetit.agent.tree_chopping.line import (
     set_line_light,
     sun_level,
 )
-from maapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY, TreeChoppingVision
+from obsyc.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY, TreeChoppingVision
 
 from .test_tree_chopping import (
     _VirtualTileWorld,
@@ -187,7 +187,7 @@ class LineRouteVisionTests(unittest.TestCase):
                 self.assertEqual(found, [("east", 100, 0), ("west", -100, -75)])
 
     def test_a_tile_mostly_under_a_crown_still_reads_beside_the_line_as_a_piece(self) -> None:
-        from maapetit.agent.tree_chopping.line import TASK_MIN_AREA_PX
+        from obsyc.agent.tree_chopping.line import TASK_MIN_AREA_PX
 
         cells = {**_straight(), (-1, -3): "chop"}
         crown = tuple(int(c) for c in cv2.cvtColor(np.uint8([[[60, 160, 60]]]), cv2.COLOR_HSV2BGR)[0, 0])
@@ -206,7 +206,7 @@ class LineRouteVisionTests(unittest.TestCase):
                 self.assertAlmostEqual(piece[0].dx, whole[0].dx, delta=40.0)
 
     def test_the_leg_through_the_feet_beats_a_longer_one_two_tiles_aside(self) -> None:
-        from maapetit.agent.tree_chopping.line import _fit_leg
+        from obsyc.agent.tree_chopping.line import _fit_leg
 
         # 12-14 11:20: the own leg half hidden by the sprite and a crown, a long line past the crown 137 px
         # aside; the far one won and the corner was read the wrong way round.
@@ -564,10 +564,10 @@ def _patched_camera(world: _VirtualTileWorld):
     # the real dusk would look for dusk colors in a noon frame.
     hour = 23.0 if getattr(world, "lighting", "day") == "night" else 12.0
     with (
-        patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-        patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
-        patch("maapetit.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot_cam),
-        patch("maapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=hour),
+        patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.action.tree_chopping_line_route.game_hour_now", return_value=hour),
     ):
         yield
 
@@ -802,8 +802,8 @@ class LineRouteLoopTests(unittest.TestCase):
     def test_line_lost_every_other_step_stops_instead_of_rocking_on(self) -> None:
         # Live 12-12 17:24: a crown hid the line one step ahead; every step forward lost it, every step back
         # found it, and the run rocked there until stopped by hand. Here every other look finds no line.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineRouteView
 
         real = route_mod.observe_line_route
         calls = [0]
@@ -996,7 +996,7 @@ class LineRouteLoopTests(unittest.TestCase):
             return (True, 1, frame)
 
         world.click_mouse = _click  # type: ignore[method-assign]
-        with patch("maapetit.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat):
+        with patch("obsyc.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat):
             res = self._run_held(world, auto_eat=True)
         self._assert_done(res, world, 1, (0, -5))
         self.assertEqual(res.food_eaten, 1)
@@ -1027,8 +1027,8 @@ class CornerTrackingTests(unittest.TestCase):
 
     @staticmethod
     def _view(tiles=(), branches=(), ahead=300.0, rail=640.0):
-        from maapetit.agent.tree_chopping.line import LineRouteView
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.tree_chopping.line import LineRouteView
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         tile_objs = tuple(
             ForwardChopTile((rail + dx, 450.0 + dy), dx, dy, "east", 3000, int(rail + dx - 40), int(rail + dx + 40))
@@ -1037,16 +1037,16 @@ class CornerTrackingTests(unittest.TestCase):
         return LineRouteView(rail, 0.0, ahead, 200.0, tuple(branches), False, False, 5000, tiles=tile_objs)
 
     def test_a_tile_cut_off_at_the_bottom_edge_never_measures_travel(self) -> None:
-        from maapetit.agent.action.tree_chopping_line_route import _landmark_progress
-        from maapetit.agent.tree_chopping.line import LineBranch
+        from obsyc.agent.action.tree_chopping_line_route import _landmark_progress
+        from obsyc.agent.tree_chopping.line import LineBranch
 
         before = self._view(tiles=[(130, 72)], branches=[LineBranch("east", -292, 88)], ahead=296)
         after = self._view(tiles=[(121, -83), (133, 248)], branches=[LineBranch("east", -204, 88)], ahead=208)
         self.assertAlmostEqual(_landmark_progress(before, after, 90.0, 0.0), 88.0, delta=2.0)
 
     def test_a_corner_still_in_view_is_kept_after_a_misjudged_step(self) -> None:
-        from maapetit.agent.action.tree_chopping_line_route import _track_corner
-        from maapetit.agent.tree_chopping.line import LineBranch
+        from obsyc.agent.action.tree_chopping_line_route import _track_corner
+        from obsyc.agent.tree_chopping.line import LineBranch
 
         predicted = LineBranch("east", -292 + 176, 88)
         seen = self._view(branches=[LineBranch("east", -204, 88)], ahead=208)
@@ -1060,7 +1060,7 @@ class CornerTrackingTests(unittest.TestCase):
 
 class ChopHoldOptionTests(unittest.TestCase):
     def test_hold_seconds_from_the_task_option(self) -> None:
-        from maapetit.agent.action.tree_chopping import DEFAULT_CHOP_HOLD_S, _parse_chop_hold_s
+        from obsyc.agent.action.tree_chopping import DEFAULT_CHOP_HOLD_S, _parse_chop_hold_s
 
         self.assertEqual(_parse_chop_hold_s("3.5"), 3.5)
         self.assertEqual(_parse_chop_hold_s(6), 6.0)
@@ -1090,10 +1090,10 @@ class SunHoursOptionTests(unittest.TestCase):
         opt = task_cfg["option"]["TreeChopping_SunHours"]
         defaults = [(i["name"], i["default"]) for i in opt["inputs"]]
         self.assertEqual(defaults, [("sunrise", "07:00"), ("sunset", "16:00")])
-        override = opt["pipeline_override"]["MaaPetit_TreeChopping"]["custom_action_param"]
+        override = opt["pipeline_override"]["Obsyc_TreeChopping"]["custom_action_param"]
         self.assertEqual(override, {"sunrise": "{sunrise}", "sunset": "{sunset}"})
         common = json.loads((root / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
-        param = common["MaaPetit_TreeChopping"]["custom_action_param"]
+        param = common["Obsyc_TreeChopping"]["custom_action_param"]
         self.assertEqual((param["sunrise"], param["sunset"]), ("07:00", "16:00"))
         self.assertEqual(param["line_detector"], "ai")
         for lang in ("zh_cn", "en_us"):
@@ -1111,15 +1111,15 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         task_cfg = json.loads((root / "tasks" / "TreeChopping.json").read_text(encoding="utf-8"))
         self.assertNotIn("TreeChopping_LineDetector", task_cfg["option"])
         common = json.loads((root / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["line_detector"], "ai")
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["line_detector"], "ai")
         for lang in ("zh_cn", "en_us", "vi_vn"):
             i18n = json.loads((root / "resource" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
             for key in ("label", "description", "case.cv", "case.ai"):
                 self.assertNotIn(f"option.TreeChopping_LineDetector.{key}", i18n)
 
     def test_ai_line_segmenter_isolated_from_cv_cache_and_resets_cleanly(self) -> None:
-        from maapetit.agent.inland_ai import InlandSegResult
-        from maapetit.agent.tree_chopping.line import (
+        from obsyc.agent.inland_ai import InlandSegResult
+        from obsyc.agent.tree_chopping.line import (
             observe_line_route,
             segment_line_route,
             set_line_segmenter,
@@ -1180,7 +1180,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         # Live 12-27 11:17: a chop tile in the shade passed for the soil on the snow's far side.
         from types import SimpleNamespace
 
-        from maapetit.agent.tree_chopping.line import segment_line_route, set_line_segmenter
+        from obsyc.agent.tree_chopping.line import segment_line_route, set_line_segmenter
 
         soil_color = tuple(int(c) for c in cv2.cvtColor(np.uint8([[[14, 170, 110]]]), cv2.COLOR_HSV2BGR)[0, 0])
         frame = np.full((720, 1280, 3), 240, dtype=np.uint8)  # Snow all over...
@@ -1213,10 +1213,10 @@ class AiLineDetectorOptionTests(unittest.TestCase):
     def test_run_line_route_ai_mode_records_telemetry_and_fallback(self) -> None:
         from types import SimpleNamespace
         from unittest.mock import patch
-        from maapetit.agent.tree_chopping import line as tcl
-        from maapetit.agent.action.tree_chopping_line_route import run_line_route
-        from maapetit.agent.inland_ai import InlandSegResult
-        from maapetit.agent.telemetry import telemetry_scope
+        from obsyc.agent.tree_chopping import line as tcl
+        from obsyc.agent.action.tree_chopping_line_route import run_line_route
+        from obsyc.agent.inland_ai import InlandSegResult
+        from obsyc.agent.telemetry import telemetry_scope
 
         fake_vision = SimpleNamespace(tool_tab_ready=False)
 
@@ -1237,7 +1237,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
                     soil_px=0,
                 )
 
-        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from obsyc.agent.tree_chopping.tile_ai import ChopTileSegResult
 
         class _FakeEmptyTileSeg:
             backend = "onnxruntime"
@@ -1247,7 +1247,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
 
         with (
             telemetry_scope() as metrics,
-            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("obsyc.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
         ):
             res = run_line_route(
                 world,
@@ -1271,9 +1271,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         world2 = _line_world({(0, 0): "chop"}, {})
         with (
             telemetry_scope() as metrics2,
-            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
-            patch("maapetit.agent.inland_ai.get_inland_segmenter", return_value=None),
-            patch("maapetit.agent.tree_chopping.tile_ai.get_chop_tile_segmenter", return_value=None),
+            patch("obsyc.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("obsyc.agent.inland_ai.get_inland_segmenter", return_value=None),
+            patch("obsyc.agent.tree_chopping.tile_ai.get_chop_tile_segmenter", return_value=None),
         ):
             run_line_route(
                 world2,
@@ -1291,9 +1291,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         self.assertIsNone(tcl._ai_tile_segmenter)
 
     def test_ai_tile_segmenter_cache_hud_dusk_partial_and_fallback(self) -> None:
-        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
-        from maapetit.agent.inland_ai import InlandSegResult
-        from maapetit.agent.tree_chopping.line import (
+        from obsyc.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from obsyc.agent.inland_ai import InlandSegResult
+        from obsyc.agent.tree_chopping.line import (
             LineLight,
             observe_line_route,
             set_line_light,
@@ -1376,9 +1376,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
 
 class PartialTileTrustTests(unittest.TestCase):
     def test_a_tile_piece_needs_a_second_sight_before_it_can_start_a_chop(self) -> None:
-        from maapetit.agent.action.tree_chopping_line_route import _SeenTile, _track_seen_tiles, _trusted_tiles
-        from maapetit.agent.tree_chopping.line import TASK_MIN_AREA_PX
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.action.tree_chopping_line_route import _SeenTile, _track_seen_tiles, _trusted_tiles
+        from obsyc.agent.tree_chopping.line import TASK_MIN_AREA_PX
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         def tile(dy: float, area: int) -> ForwardChopTile:
             return ForwardChopTile((OX - 90.0, OY + dy), -90.0, dy, "west", area, OX - 120, OX - 60)
@@ -1395,13 +1395,13 @@ class PartialTileTrustTests(unittest.TestCase):
         self.assertEqual(_trusted_tiles([second], seen), [second])
 
     def test_ai_trust_threshold_and_rotate_seen_tiles(self) -> None:
-        from maapetit.agent.action.tree_chopping_line_route import (
+        from obsyc.agent.action.tree_chopping_line_route import (
             _SeenTile,
             _rotate_seen_tiles,
             _trusted_tiles,
         )
-        from maapetit.agent.tree_chopping.line import TASK_AI_TRUST_AREA_PX
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.tree_chopping.line import TASK_AI_TRUST_AREA_PX
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         medium = ForwardChopTile((OX - 90.0, OY - 10.0), -90.0, -10.0, "west", TASK_AI_TRUST_AREA_PX, OX - 115, OX - 65)
         self.assertEqual(_trusted_tiles([medium], [], trust_min_area_px=TASK_AI_TRUST_AREA_PX), [medium])
@@ -1423,7 +1423,7 @@ class PartialTileTrustTests(unittest.TestCase):
 
 class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_hysteresis_tile_mask_grows_soft_edges_and_rejects_unseeded_noise(self) -> None:
-        from maapetit.agent.tree_chopping.tile_ai import (
+        from obsyc.agent.tree_chopping.tile_ai import (
             DEFAULT_CHOP_TILE_GROW_THR,
             DEFAULT_CHOP_TILE_THR,
             _hysteresis_tile_mask,
@@ -1441,9 +1441,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         self.assertEqual(int(np.count_nonzero(mask[65:85, 65:85])), 0)
 
     def test_ai_partial_tile_smaller_corner_and_oversized_split(self) -> None:
-        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
-        from maapetit.agent.inland_ai import InlandSegResult
-        from maapetit.agent.tree_chopping.line import (
+        from obsyc.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from obsyc.agent.inland_ai import InlandSegResult
+        from obsyc.agent.tree_chopping.line import (
             observe_line_route,
             set_line_segmenter,
             set_tile_segmenter,
@@ -1510,8 +1510,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             set_tile_segmenter(None)
 
     def test_startup_recovers_off_line_start_and_resume_ahead(self) -> None:
-        from maapetit.agent.navigation.line_route import LineRouteNavigator, start_quarter_turns
-        from maapetit.agent.tree_chopping.line import LineRouteView
+        from obsyc.agent.navigation.line_route import LineRouteNavigator, start_quarter_turns
+        from obsyc.agent.tree_chopping.line import LineRouteView
 
         # Standing on the line right under a crown where line resumes ahead -> k_start = 0.
         under_crown = LineRouteView(float(OX), 0.0, 0.0, 0.0, (), False, True, 2000, resume_ahead_px=150.0)
@@ -1529,8 +1529,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             nav.close()
 
     def test_a_start_back_the_way_it_came_looks_behind_first(self) -> None:
-        from maapetit.agent.navigation.line_route import start_quarter_turns
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from obsyc.agent.navigation.line_route import start_quarter_turns
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         corner = (LineBranch("east", 0.0, 200),)
         for ahead, branches, behind, onward, back in (
@@ -1547,8 +1547,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_a_corner_only_remembered_is_not_turned_at_while_the_line_goes_on(self) -> None:
         # Live 12-27 03:56, a snowed-in road at night: its edge read as a branch, a step on it was gone. The line went on
         # ahead past a gap, and the camera turned off it all the same.
-        from maapetit.agent.navigation.line_route import LineRouteNavigator
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from obsyc.agent.navigation.line_route import LineRouteNavigator
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         further_on = (LineBranch("east", -302.0, 200), LineBranch("west", -104.0, 200))
         for name, branches, ahead, turns in (
@@ -1575,7 +1575,7 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         # Start rotated 35° off the line: vertical leg fit only catches a short stub (`leg_rows < 60`) with
         # bogus ~0° skew, while `estimate_route_yaw_deg` reads -35°. `observe_frame` must recover camera yaw.
         world = _line_world(_straight(8), {}, start_xy=(0.0, -2.0), camera_yaw_deg=35.0)
-        from maapetit.agent.navigation.line_route import LINE_SKEW_MIN_ROWS, LineRouteNavigator
+        from obsyc.agent.navigation.line_route import LINE_SKEW_MIN_ROWS, LineRouteNavigator
 
         nav = LineRouteNavigator()
         try:
@@ -1605,9 +1605,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_first_sight_partial_tile_at_feet_is_confirmed_in_place_not_walked_past(self) -> None:
         # When a small partial tile (< trust_min_area) is hidden until the player reaches its row (hits == 1),
         # `run_line_route` must confirm it in place on the next capture instead of walking past and skipping it.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineRouteView
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineRouteView
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         cells = {**_straight(5), (-1, -1): "chop"}
         world = _line_world(cells, {(-1, -1): (-2, -1)}, start_xy=(0.0, -1.0))
@@ -1645,15 +1645,15 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         self.assertEqual(res.trees_chopped, 1)
 
     def test_in_place_confirm_does_not_penalize_other_seen_tiles_or_boost_noise(self) -> None:
-        from maapetit.agent.action import tree_chopping as tc
-        from maapetit.agent.action.tree_chopping_line_route import (
+        from obsyc.agent.action import tree_chopping as tc
+        from obsyc.agent.action.tree_chopping_line_route import (
             _SeenTile,
             _confirm_untrusted_ready_tile,
             _hidden_ready_tile,
             _track_seen_tiles,
         )
-        from maapetit.agent.tree_chopping.line import LineRouteView
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.tree_chopping.line import LineRouteView
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         # A real east tile seen twice on approach is now occluded right at its final miss budget (misses=3).
         # Simultaneously a one-frame west speck appears at feet and triggers in-place confirmation.
@@ -1690,8 +1690,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         )
 
     def test_navigator_init_respects_monkeypatched_single_arg_observer(self) -> None:
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineRouteView
 
         calls: list[int] = []
         dummy_view = LineRouteView(float(OX), 0.0, 200.0, 200.0, (), False, False, 3000)
@@ -1709,7 +1709,7 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_hold_chop_stops_before_rechecking_axe_when_stopped_during_post_eat_wait(self) -> None:
         from contextlib import nullcontext
         from types import SimpleNamespace
-        from maapetit.agent.action import tree_chopping as tc
+        from obsyc.agent.action import tree_chopping as tc
 
         class _FakeRuntime:
             def __init__(self) -> None:
@@ -1765,8 +1765,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         mock_equip.assert_not_called()
 
     def test_startup_near_branch_turn_recenter_and_passes_yaw_calibration(self) -> None:
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         class _StubRuntime:
             def __init__(self) -> None:
@@ -1826,9 +1826,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             nav.close()
 
     def test_select_behind_revealed_tile_guards(self) -> None:
-        from maapetit.agent.action import tree_chopping as tc
-        from maapetit.agent.action.tree_chopping_line_route import _select_behind_revealed_tile
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.action import tree_chopping as tc
+        from obsyc.agent.action.tree_chopping_line_route import _select_behind_revealed_tile
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         def _tile(side: str, dy: float, area: int = 2400) -> ForwardChopTile:
             dx = -95.0 if side == "west" else 95.0
@@ -1894,8 +1894,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         # Simulate Dragon Blood Trees (#762): chop tiles are 100% occluded while approaching/at feet (`dy < 130`),
         # and only reveal behind the player (`130 <= dy <= 250`). The loop must back up (`S`), chop both sides of
         # a twin row plus the next row, remember all chopped tiles past `dy = +250`, and finish without looping.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineRouteView
 
         cells = {
             **_straight(12),
@@ -1995,8 +1995,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         return _StubEnv()
 
     def test_branch_diagnostics_and_track_corner_jog_latch_rules(self) -> None:
-        from maapetit.agent.navigation.line_route import track_corner, view_log
-        from maapetit.agent.tree_chopping.line import JOG_MAX_REACH_PX, LineBranch, LineRouteView
+        from obsyc.agent.navigation.line_route import track_corner, view_log
+        from obsyc.agent.tree_chopping.line import JOG_MAX_REACH_PX, LineBranch, LineRouteView
 
         # Synthetic Z-bend populates band_rows, wide_rows, onward_rows (> 0) and jog=True.
         z_view = observe_line_route(_frame(_z_bend(), (0.0, -3.3)))
@@ -2044,8 +2044,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         self.assertEqual(cleared.onward_rows, 0)
 
     def test_genuine_jog_recovers_forward_road_without_camera_turn(self) -> None:
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         jog_br = LineBranch("west", -8.0, 96, jog=True, band_rows=9, wide_rows=7, onward_rows=14)
@@ -2079,8 +2079,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         # Exact 12:51 signature: left corner at `rail=-12, ahead=0, W-32 (jog=True)`.
         # Sidestepping left only shifts rail to `+26` (`+38 px`) with `ahead=0`; fallback turns -90° left,
         # recovers `ahead=340` near rail, and returns `turned_corner` with accurate `lateral_shift_px=+38`.
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         false_br = LineBranch("west", -32.0, 96, jog=True, band_rows=7, wide_rows=5, onward_rows=9)
@@ -2117,8 +2117,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_false_jog_on_two_tile_u_turn_bridge_accepts_quarter_turn_via_ahead_branch(self) -> None:
         # After sidestepping onto a 2-tile U-turn bridge and turning -90°, the 1-tile leg ahead is hidden
         # behind the player sprite (`ahead_px == 0`) while the next corner branch is visible at `dy=-75`.
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         false_br = LineBranch("west", -4.0, 100, jog=True)
@@ -2149,8 +2149,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_genuine_dead_end_with_noisy_jog_reverts_guards_and_terminates_without_looping(self) -> None:
         # At a genuine dead-end, a persistent noisy `west` jog branch must try jog -> try -90° -> find no road
         # -> revert +90° -> mark `west` in `failed_jog_sides` -> cleanly reach `route_end` with zero looping.
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         noisy_br = LineBranch("west", 0.0, 88, jog=True, band_rows=5, wide_rows=4, onward_rows=8)
@@ -2210,12 +2210,12 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
             nav.close()
 
     def test_select_route_end_catchup_tile_priority_and_guards(self) -> None:
-        from maapetit.agent.action import tree_chopping as tc
-        from maapetit.agent.action.tree_chopping_line_route import (
+        from obsyc.agent.action import tree_chopping as tc
+        from obsyc.agent.action.tree_chopping_line_route import (
             _SeenTile,
             _select_route_end_catchup_tile,
         )
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         def _tile(side: str, dy: float, area: int = 2400) -> ForwardChopTile:
             dx = -95.0 if side == "west" else 95.0
@@ -2266,8 +2266,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_route_end_chops_behind_fresh_tiles_revealed_at_end_in_cv_mode_without_looping(self) -> None:
         # Simulate fresh tiles behind the feet (`dy=+150`) that were canopy-occluded on approach and only
         # become visible once the player reaches the route end (in CV mode where mid-route behind-backup is off).
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineRouteView
 
         cells = {**_straight(10), (1, -6): "chop", (-1, -6): "chop"}
         trees = {(1, -6): (2, -6), (-1, -6): (-2, -6)}
@@ -2313,8 +2313,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_route_end_catchup_cap_prevents_infinite_loop_on_persistent_phantom_tiles(self) -> None:
         # Even if a broken observer keeps reporting a brand-new fresh tile at every `route_end` check,
         # `ROUTE_END_CATCHUP_MAX` guarantees clean termination with `route_end`.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         cells = {**_straight(5)}
         world = _line_world(cells, {}, start_xy=(0.0, -4.0))
@@ -2358,8 +2358,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         # 12:51 #087 `W-32`). Previously, sidestepping without turning left `ahead=0` and exited prematurely after
         # only 2 trees. With the fallback, it detects `ahead=0`, turns -90° left, chops all 4 trees, and finishes
         # at `(-5, -5)`.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         cells: dict[tuple[int, int], str] = {}
         cells.update({(0, y): "path" for y in range(0, -6, -1)})
@@ -2425,8 +2425,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         self.assertTrue(any("改向左转镜头 90°" in m for m in world.logs), world.logs)
 
     def test_failed_jog_guard_respects_net_forward_distance_and_align_camera_false(self) -> None:
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         false_br = LineBranch("west", -4.0, 95, jog=True)
@@ -2468,8 +2468,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         # Combines both #1692 failure modes at a genuine dead-end:
         # a noisy `west` jog fires at the end and reverts (`jog_reverted`), which must NOT reset `leg_pos_px`,
         # so unchopped tiles revealed behind (`dy=+150`) are still backed up and chopped before `route_end`.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         cells = {**_straight(10), (1, -6): "chop", (-1, -6): "chop"}
         trees = {(1, -6): (2, -6), (-1, -6): (-2, -6)}
@@ -2521,8 +2521,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         self.assertTrue(any("终点判定前检测到身后仍有未砍任务点" in m for m in world.logs), world.logs)
 
     def test_corner_continuation_accepts_mid_range_canopy_gap_and_rejects_unrelated_branch(self) -> None:
-        from maapetit.agent.navigation.line_route import _has_corner_continuation
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from obsyc.agent.navigation.line_route import _has_corner_continuation
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         # 31-110 px canopy gap right past a real 90° left turn (`came_from="west"` at feet, `resume_ahead_px=None`).
         canopy_gap_view = LineRouteView(
@@ -2557,8 +2557,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         self.assertFalse(_has_corner_continuation(parallel_lane_view, float(OX), came_from="west"))
 
     def test_has_jog_forward_road_rejects_unmasked_corner_stub_and_accepts_overshot_zbend(self) -> None:
-        from maapetit.agent.navigation.line_route import _has_jog_forward_road
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from obsyc.agent.navigation.line_route import _has_jog_forward_road
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         # Case A: Unmasked 90° corner stub (`end_ahead=False`, `ahead=42`, `behind=269`, `rail_x=OX+46`).
         unmasked_corner_stub = LineRouteView(
@@ -2607,8 +2607,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         )
 
     def test_jog_reverted_resets_corner_aligns_compensates_reverse_turn_and_guards_shift_sign(self) -> None:
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         # West jog (`sign=-1`): sidestep sees wrong-side parallel line (`rail_x=OX-90`, opposite of +shift)
@@ -2653,10 +2653,10 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
         # refreshing the post-peek frame must NOT double-call `_track_seen_tiles` (which would promote a 1-frame
         # partial noise speck to `hits==2` or evict an occluded tile at `misses==SEEN_TILE_MAX_MISSES`), and must
         # log the refreshed post-peek view in `终点判定：...`.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
-        from maapetit.agent.tree_chopping.line import LineRouteView
-        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
+        from obsyc.agent.tree_chopping.line import LineRouteView
+        from obsyc.agent.tree_chopping.vision import ForwardChopTile
 
         # 1. Subcase A: 1-frame partial noise speck (`area=700 < TASK_MIN_AREA_PX=1200`) at `dy=-35` (outside
         #    Step 2's `SIDE_READY_DY_PX=24`, inside `ROUTE_END_READY_AHEAD_DY_PX=45`). Must NOT be promoted to
@@ -2732,8 +2732,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
 
     def test_false_east_jog_recovers_right_90_turn_and_logs_latched_corner_jog_flag(self) -> None:
         # Mirror of 12:51 on a right 90° corner (`east`, `k=+1`): verifies east/right symmetry AND `拐角=EJ...` log.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         cells: dict[tuple[int, int], str] = {}
         cells.update({(0, y): "path" for y in range(0, -6, -1)})
@@ -2801,8 +2801,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_route_end_chops_slightly_ahead_tile_without_mocking_chop_transaction(self) -> None:
         # End-to-end test for a slightly-ahead fresh tile at `route_end` (`-45 <= dy < -24`, `needs_backup=False`)
         # exercising the real `_execute_side_spur_chop_transaction` without mocking it.
-        import maapetit.agent.action.tree_chopping_line_route as route_mod
-        from maapetit.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
+        import obsyc.agent.action.tree_chopping_line_route as route_mod
+        from obsyc.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
 
         # Start at `(0.0, -3.55)` so `(1, -4)` sits at `dy ≈ -34px` (`-ROUTE_END_READY_AHEAD_DY_PX <= dy < -SIDE_READY_DY_PX`):
         # keep road tiles ahead for startup (`k_start=0`), then `advance()` returns `route_end` so Step 2 skips
@@ -2836,8 +2836,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_jog_capture_failure_after_sidestep_enters_safe_protection_without_reset_leg(self) -> None:
         # PR #1801 review item 1: if frame capture fails (`after is None`) right after a jog sidestep,
         # `_advance_corner` must NOT fall through to `reset_leg()` or claim `"jog"` success.
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         env = self._stub_runtime_and_adapter()
         jog_br = LineBranch("west", -4.0, 96, jog=True, band_rows=7, wide_rows=6, onward_rows=10)
@@ -2888,8 +2888,8 @@ class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
     def test_jog_stopped_during_or_after_sidestep_exits_cleanly_without_reset_leg(self) -> None:
         # PR #1801 review item 1: if `runtime.stopped` becomes True during/after a jog sidestep,
         # `_advance_corner` must return `jog_reverted` (zero shift) without `reset_leg()` or extra moves.
-        import maapetit.agent.navigation.line_route as lr
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        import obsyc.agent.navigation.line_route as lr
+        from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
 
         for stop_phase in ("during_hold", "during_sleep", "after_settle"):
             with self.subTest(stop_phase=stop_phase):

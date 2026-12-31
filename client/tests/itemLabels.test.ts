@@ -3,7 +3,7 @@ import { consumeLabelLines, labelSnapshot } from '@/services/itemLabels';
 import { labelFamilies, pairCount, pairRoutes } from '@/features/assist/labelPairs';
 import { FLOWER_FAMILIES, getFamilyRecipes, getFlowerQualityIndex, getFlowerZhDisplayName } from '@/catalog/flowerHybrid';
 
-const prefix = '__MAAPETIT_LABELS_V1__';
+const prefix = '__OBSYC_LABELS_V1__';
 
 describe('resident flower observations', () => {
   afterEach(() => {

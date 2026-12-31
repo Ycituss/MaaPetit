@@ -1,11 +1,11 @@
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.recipes.l2.card_list import CardList
-from maapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
-from maapetit.agent.cooking.vision.recipe_cards import CATALOG_COLUMNS, PADLOCK_BELOW_CENTER
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.recipes.l2.card_list import CardList
+from obsyc.agent.cooking.recipes.l2.recipe_list import RecipeListVision
+from obsyc.agent.cooking.vision.recipe_cards import CATALOG_COLUMNS, PADLOCK_BELOW_CENTER
+from obsyc.agent.game_view import GameViewport
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
 from tests._stove_list import StoveList, picture_of
 from tests.blank import blank
 from tests.drawn_lists import Drawn

@@ -224,7 +224,7 @@ class OptimizeOnnxModelsTest(unittest.TestCase):
 
     def test_synthetic_backend_parity_cv2_dnn_and_ort(self) -> None:
         import cv2
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         rng = np.random.default_rng(0)
         weight = rng.normal(0.0, 0.2, size=(16, 3, 3, 3)).astype(np.float32)
@@ -368,9 +368,9 @@ class InlandSegmenterModelParityTest(unittest.TestCase):
 
     def test_bundled_inland_seg_loads_and_matches_ort_and_cv2_dnn(self) -> None:
         import cv2
-        from maapetit.agent import coastal_ai as coastal_ai_mod
-        from maapetit.agent import inland_ai as inland_ai_mod
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import coastal_ai as coastal_ai_mod
+        from obsyc.agent import inland_ai as inland_ai_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if not hasattr(cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")
@@ -425,9 +425,9 @@ class InlandSegmenterModelParityTest(unittest.TestCase):
 
     def test_bundled_inland_seg_v4_loads_and_matches_ort_and_cv2_dnn(self) -> None:
         import cv2
-        from maapetit.agent import coastal_ai as coastal_ai_mod
-        from maapetit.agent import inland_ai as inland_ai_mod
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import coastal_ai as coastal_ai_mod
+        from obsyc.agent import inland_ai as inland_ai_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if not hasattr(cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")
@@ -489,9 +489,9 @@ class InlandSegmenterModelParityTest(unittest.TestCase):
 
     def test_bundled_inland_seg_v6_loads_and_matches_ort_and_cv2_dnn(self) -> None:
         import cv2
-        from maapetit.agent import coastal_ai as coastal_ai_mod
-        from maapetit.agent import inland_ai as inland_ai_mod
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import coastal_ai as coastal_ai_mod
+        from obsyc.agent import inland_ai as inland_ai_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if not hasattr(cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")
@@ -553,9 +553,9 @@ class InlandSegmenterModelParityTest(unittest.TestCase):
 
     def test_bundled_chop_tile_seg_loads_and_matches_ort_and_cv2_dnn(self) -> None:
         import cv2
-        from maapetit.agent.tree_chopping import tile_ai as chop_tile_ai_mod
-        from maapetit.agent import coastal_ai as coastal_ai_mod
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent.tree_chopping import tile_ai as chop_tile_ai_mod
+        from obsyc.agent import coastal_ai as coastal_ai_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if not hasattr(cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")
@@ -608,9 +608,9 @@ class InlandSegmenterModelParityTest(unittest.TestCase):
 
     def test_bundled_chop_viewgen_seg_loads_and_matches_ort_and_cv2_dnn(self) -> None:
         import cv2
-        from maapetit.agent.tree_chopping import viewgen_ai as viewgen_ai_mod
-        from maapetit.agent import coastal_ai as coastal_ai_mod
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent.tree_chopping import viewgen_ai as viewgen_ai_mod
+        from obsyc.agent import coastal_ai as coastal_ai_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if not hasattr(cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")

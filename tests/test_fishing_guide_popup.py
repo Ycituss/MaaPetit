@@ -9,8 +9,8 @@ from unittest.mock import Mock
 import cv2
 import numpy as np
 
-from maapetit.agent.daily.runtime import FULL_ROI, OCRHit
-from maapetit.agent.fishing_vision import (
+from obsyc.agent.daily.runtime import FULL_ROI, OCRHit
+from obsyc.agent.fishing_vision import (
     BLOCKING_MODAL_ROI,
     BLOCKING_PROMPT_ROI,
     GUIDE_CONFIRM_BUTTON_POINT,
@@ -337,7 +337,7 @@ class UnknownFishingOverlayTests(unittest.TestCase):
         self.assertEqual([c.args for c in self.runtime.click.call_args_list], [(160, 540)] * 3)
 
     def test_daily_module_closes_item_details_and_reward_after_card(self) -> None:
-        from maapetit.agent.daily.modules import run_vip_card
+        from obsyc.agent.daily.modules import run_vip_card
 
         self.runtime.log = Mock()
         self.runtime.ocr.side_effect = [
@@ -351,7 +351,7 @@ class UnknownFishingOverlayTests(unittest.TestCase):
         self.assertEqual(self.runtime.capture.call_count, 4)
 
     def test_daily_module_falls_back_on_unclicked_vip_screen_and_stops_on_risk_or_stuck(self) -> None:
-        from maapetit.agent.daily.modules import run_vip_card
+        from obsyc.agent.daily.modules import run_vip_card
 
         self.runtime.log = Mock()
         self.runtime.ui = SimpleNamespace(

@@ -9,10 +9,10 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
-from maapetit.agent.cooking.ingredients.l2.stack_list import BACK_MARGIN, StackList
-from maapetit.agent.cooking.ingredients.l3.stack_reader import StackReader
-from maapetit.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, Page
-from maapetit.agent.cooking.vision.ingredient_grid import (
+from obsyc.agent.cooking.ingredients.l2.stack_list import BACK_MARGIN, StackList
+from obsyc.agent.cooking.ingredients.l3.stack_reader import StackReader
+from obsyc.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, Page
+from obsyc.agent.cooking.vision.ingredient_grid import (
     COLUMN_X,
     EXPLORE_LIST,
     FREE_LIST,
@@ -26,11 +26,11 @@ from maapetit.agent.cooking.vision.ingredient_grid import (
     stack_rows,
     thumb_step,
 )
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.paging import Join, Sign, content_travel
-from maapetit.agent.layers.l3.coverage import SEEN, Part, Walk, Whole
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.layers.l1 import Observation
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.layers.l2.paging import Join, Sign, content_travel
+from obsyc.agent.layers.l3.coverage import SEEN, Part, Walk, Whole
+from obsyc.agent.task_control import TaskStopped
 from tests.drawn_lists.stacks import RESTS, StackTable, stack_list
 
 GREYED = [(201, 213, 218), (207, 224, 215), (210, 229, 228)]  # as a slot shows what it does not take; the paper is (212, 234, 236)

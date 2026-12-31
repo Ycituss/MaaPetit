@@ -1,11 +1,11 @@
 # FAQ & Troubleshooting
 
-Solutions for the most common startup, window capture, simulated input, HDR, fishing, and update issues on Windows. For features permanently excluded from MaaPetit (such as desktop virtualization, automated main-story progression, disabling auto-updates, or process memory access), see the [Permanent Non-Goals Statement](../develop/non-goals.md).
+Solutions for the most common startup, window capture, simulated input, HDR, fishing, and update issues on Windows. For features permanently excluded from Obsyc (such as desktop virtualization, automated main-story progression, disabling auto-updates, or process memory access), see the [Permanent Non-Goals Statement](../develop/non-goals.md).
 
 ## "Framework load failed" or Missing/Outdated Runtime Warning
 
-- **Install or update the Visual C++ Runtime**: MaaFramework requires a current Microsoft Visual C++ v14 x64 runtime. MaaPetit detects missing or outdated runtimes automatically and opens a guided installer prompt. If loading still fails, install the official [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe) manually and restart Windows.
-- **Verify you extracted the full package**: Errors mentioning missing runtime files, files in use, or `changes.json` usually mean an incremental `.patch.zip` was extracted standalone, or an antivirus tool quarantined part of the folder. Download the full `MaaPetit-v*-win-x86_64.zip` package, extract all files into a dedicated non-system folder (such as `D:\Apps\MaaPetit\`, never a bare drive root or `Program Files`), and add that folder to your antivirus exclusions.
+- **Install or update the Visual C++ Runtime**: ObsycFramework requires a current Microsoft Visual C++ v14 x64 runtime. Obsyc detects missing or outdated runtimes automatically and opens a guided installer prompt. If loading still fails, install the official [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe) manually and restart Windows.
+- **Verify you extracted the full package**: Errors mentioning missing runtime files, files in use, or `changes.json` usually mean an incremental `.patch.zip` was extracted standalone, or an antivirus tool quarantined part of the folder. Download the full `Obsyc-v*-win-x86_64.zip` package, extract all files into a dedicated non-system folder (such as `D:\Apps\Obsyc\`, never a bare drive root or `Program Files`), and add that folder to your antivirus exclusions.
 - **Immediate crash when starting tasks**: Open **Settings → Display & Engine** and test **Communication Compat Mode** if a local security hook interferes with default IPC.
 
 ## Tasks Stay on "Starting" Forever After Clicking Start
@@ -17,12 +17,12 @@ Solutions for the most common startup, window capture, simulated input, HDR, fis
 ## "No windows found" or Black Screen Capture
 
 - **Keep the game unminimized**: Make sure the *Petit Planet* client itself (not just the launcher) is open on your current virtual desktop and **not minimized** to the taskbar. Windows stops rendering minimized windows, resulting in black or frozen frames.
-- **Match Administrator privileges**: If *Petit Planet* runs as Administrator, close and restart `MaaPetit.exe` as Administrator.
+- **Match Administrator privileges**: If *Petit Planet* runs as Administrator, close and restart `Obsyc.exe` as Administrator.
 - **Multi-monitor or hybrid-GPU laptops**: Move the game window onto your primary monitor in Windowed or Borderless mode, then click **Disconnect** and **Connect** in **Connection Settings**.
 
 ## Recognition Works, but Keys and Clicks Do Nothing In-Game
 
-- **Run MaaPetit as Administrator**: Windows User Interface Privilege Isolation (UIPI) allows a non-elevated app to capture screenshots of an elevated game window while silently dropping all simulated mouse clicks and keystrokes. Right-click `MaaPetit.exe` and select **Run as administrator**.
+- **Run Obsyc as Administrator**: Windows User Interface Privilege Isolation (UIPI) allows a non-elevated app to capture screenshots of an elevated game window while silently dropping all simulated mouse clicks and keystrokes. Right-click `Obsyc.exe` and select **Run as administrator**.
 - **Sync custom in-game keybinds**: Check the dialogue advance key in **Settings → Runtime & Hotkeys → Game Keybinds & Dialogue Assist**. Check other custom keys in tasks that expose them.
 
 ## HDR Looks Washed Out, Over-Bright, or Misses Golden-Rim Shadows
@@ -42,8 +42,8 @@ Solutions for the most common startup, window capture, simulated input, HDR, fis
 
 ## Auto-Fishing Stops for Out-of-Food or Does Not Eat at 0 Strength
 
-- **Slot food onto `Z` beforehand**: Equip food that restores Strength in the in-game quick food slot (`Z`) before starting. When the slot is empty or runs out at `0` Strength, MaaPetit stops by design instead of dry-casting indefinitely.
-- **Keep HUD overlays closed**: Before pressing `Z`, MaaPetit checks that no tool is mid-use and no map, dialogue, or popup covers the HUD so `Z` inputs are never swallowed.
+- **Slot food onto `Z` beforehand**: Equip food that restores Strength in the in-game quick food slot (`Z`) before starting. When the slot is empty or runs out at `0` Strength, Obsyc stops by design instead of dry-casting indefinitely.
+- **Keep HUD overlays closed**: Before pressing `Z`, Obsyc checks that no tool is mid-use and no map, dialogue, or popup covers the HUD so `Z` inputs are never swallowed.
 - **Batch-cook easy rations**: Open **Cooking Recipe Workbench**, turn on **Normal Ingredients Only** under **Advanced filters** on the Recipes tab and sort by Strength to pick a dish that uses no rare ingredients, then batch-cook it with [Auto-Cooking](features/cooking.md).
 
 ## How to Benchmark Local AI Inference Performance
@@ -59,8 +59,8 @@ To check whether fishing, tree chopping, or dialogue recognition is limited by t
 
 ## Antivirus Alerts or Windows Smart App Control Blocks the Agent
 
-- MaaPetit is open-source under `AGPL-3.0-only`, with all source code and GitHub Actions release builds published in the official repository. Unsigned portable binaries and input-simulation libraries occasionally trigger heuristic false positives.
-- Verify you downloaded from official [GitHub Releases](https://github.com/architect9331/MaaPetit/releases) or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme), add the extracted MaaPetit directory to your antivirus exclusions, or check **Windows Security -> App & browser control -> Smart App Control** if `python.exe` is blocked from spawning.
+- Obsyc is open-source under `AGPL-3.0-only`, with all source code and GitHub Actions release builds published in the official repository. Unsigned portable binaries and input-simulation libraries occasionally trigger heuristic false positives.
+- Verify you downloaded from official [GitHub Releases](https://github.com/Ycituss/Obsyc/releases) or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=Obsyc&source=obsyc_readme), add the extracted Obsyc directory to your antivirus exclusions, or check **Windows Security -> App & browser control -> Smart App Control** if `python.exe` is blocked from spawning.
 
 ## Linux (GNOME Wayland) Troubleshooting
 
@@ -73,7 +73,7 @@ To check whether fishing, tree chopping, or dialogue recognition is limited by t
   ls -la /run/user/$(id -u)/gamescope*
   pw-cli list-objects Node | grep -i gamescope
   ```
-- **Tasks fail to spawn the Python Agent**: Run `uv sync` in the repository root (or set `MAAPETIT_PYTHON` to a Python 3.12 interpreter with `maafw`, `numpy`, `opencv-python`, and `scipy`), and launch dev mode via `cd client && pnpm run dev:app`. See [Build & Packaging](../develop/build.md#linux-development--runtime-experimental).
+- **Tasks fail to spawn the Python Agent**: Run `uv sync` in the repository root (or set `OBSYC_PYTHON` to a Python 3.12 interpreter with `obsycfw`, `numpy`, `opencv-python`, and `scipy`), and launch dev mode via `cd client && pnpm run dev:app`. See [Build & Packaging](../develop/build.md#linux-development--runtime-experimental).
 - **`Start Game` and `Close Game` do not appear**: Both rely on Windows launcher paths and Win32 process APIs and are hidden on Linux by design; launch and close the game through your community launcher.
 
 ## Reporting Bugs & Exporting Diagnostic Logs
@@ -85,7 +85,7 @@ For other issues, follow the steps below. If the report page is already open, co
 1. Keep your logs, select the affected tab and open **Settings → Report a bug**. Describe what happened, when and where, how to reproduce it, the expected result and the stage of failure. Add the game resolution, window mode and system HDR status under **Game display**. `HDR capture` only describes the capture setting.
 2. Check the preview for your UID, nickname, island name and credentials, then click **Copy text**. On desktop, **Export Logs** creates a diagnostic archive up to `24.5 MB`. It may include up to three error or debug screenshots with the UID regions at the lower right and in the title of the in-game phone masked. Check the logs and screenshots for personal information before sharing.
 3. Click **Save as image** to save the preview as a PNG, even without screenshots. To include screenshots, add or paste them first and open each thumbnail to hide private details. The PNG combines the preview and screenshots. You can also use **Copy as image** to paste the result into QQ. For GitHub, attach individual files from **Save screenshot** or use **Export report ZIP** to include the preview, redacted screenshots and any selected logs. Only select **Include full diagnostics** on desktop if a developer asks for the logs. If the ZIP exceeds 25 MB, extract it and attach the diagnostic archive and screenshots separately.
-4. Click **Open GitHub form** to open the [bug report form](https://github.com/architect9331/MaaPetit/issues/new?template=bug_report.yml). Fill in the version, paste your report into **Steps & Behavior**, optionally attach the archive and submit. The client does not submit reports automatically. You can also share the report in user QQ groups 1 through 5 (`1131051992`, `1139251633`, `1129074063`, `1140330401`, `633120135`).
+4. Click **Open GitHub form** to open the [bug report form](https://github.com/Ycituss/Obsyc/issues/new?template=bug_report.yml). Fill in the version, paste your report into **Steps & Behavior**, optionally attach the archive and submit. The client does not submit reports automatically. You can also share the report in user QQ groups 1 through 5 (`1131051992`, `1139251633`, `1129074063`, `1140330401`, `633120135`).
 
 ## Recovery and cleanup across installations
 
@@ -99,16 +99,16 @@ Quit all clients and headless hosts using the directory. When removing a single 
 | Active cleanup | Revoke tokens at the provider, unlink Weixin and revoke paired devices. Removing local data or vault entries cannot invalidate provider tokens. Close market posts before removing local profiles, drafts and publication state. |
 | Locked fields | Unlock the vault and retry as the original user. Reset removes locked fields. Recovering ciphertext in older backups requires the original key. |
 
-Run `MaaPetit.exe --preview-credential-cleanup --project MaaPetit` in a terminal to enumerate matching entries for the current user. Alternatively specify an absolute directory containing interface.json with `--install-dir`. Use the corresponding executable on macOS or Linux. For a Windows GUI binary, append `2>&1 | Out-String` in PowerShell to capture stderr. The preview reports matches and additional known keys that cleanup would try. It cannot count installations. A failed inventory means counts are unknown. Project and installer cleanup leave directory-specific Weixin keys and any host publication keys in place. Omitting both project and directory previews the entire service, including other projects and these bindings. Do not combine preview and deletion flags.
+Run `Obsyc.exe --preview-credential-cleanup --project Obsyc` in a terminal to enumerate matching entries for the current user. Alternatively specify an absolute directory containing interface.json with `--install-dir`. Use the corresponding executable on macOS or Linux. For a Windows GUI binary, append `2>&1 | Out-String` in PowerShell to capture stderr. The preview reports matches and additional known keys that cleanup would try. It cannot count installations. A failed inventory means counts are unknown. Project and installer cleanup leave directory-specific Weixin keys and any host publication keys in place. Omitting both project and directory previews the entire service, including other projects and these bindings. Do not combine preview and deletion flags.
 
-## Uninstalling MaaPetit & Cleaning Up Residual Data
+## Uninstalling Obsyc & Cleaning Up Residual Data
 
 - **Windows installer removal**: Running `Uninstall.exe` or uninstalling from Windows Settings keeps `config/`, `cache/`, `logs/`, `debug/`, `debug_exports/`, and OS credentials by default; however, any interactive uninstall (whether you choose **Yes** or **No** to delete data) removes autostart scheduled tasks (`MXU` / `MXU-<project>`, prompting for UAC when needed) and legacy `HKCU\...\Run` entries owned by that directory. Silent `/S` uninstall also keeps user data and OS credentials and never triggers a UAC prompt; it still cleans owned legacy `HKCU\...\Run` entries, but skips scheduled autostart task cleanup when run without administrator privileges (use interactive uninstall, run `/S` from an elevated terminal, or follow the manual steps below when you need that cleanup).
 - **Choosing to delete data**: If you choose **Yes** to delete data during an interactive uninstall, the uninstaller additionally removes the runtime directories above; when uninstalling the registered primary installation, it also clears the project's OS credentials (`mirrorchyan-cdk`, `github-pat`, and the `config-v2` config master key).
 - **Sharing one install directory across Windows accounts**: The config file can be shared, but sensitive fields (external notifications, launch args, password options) are encrypted with each Windows account's own OS credentials and cannot be decrypted by other accounts. The client then starts in compatibility mode: regular tasks and settings can still be edited and saved, and locked ciphertext is preserved as-is. To reconfigure those fields under the current account, remove the locked items first or click **Reset Locked Encrypted Secrets** under **Settings → Notifications** (a safety backup is created before resetting).
-- **Coexisting with a portable copy**: OS credentials under service `com.maapetit.mxu` are shared per Windows account and project name. If you also use a portable copy of MaaPetit, choose **No** when uninstalling the primary installation so the shared config master key is preserved. Uninstalling a secondary or portable directory automatically skips OS credential removal.
-- **Manual cleanup if UAC was cancelled or `MaaPetit.exe` was missing**: In an elevated terminal, run `schtasks /delete /tn "MXU-MaaPetit" /f` (and `schtasks /delete /tn "MXU" /f` if present). To remove stored credentials manually, delete `com.maapetit.mxu/*` entries in Windows Credential Manager or run `MaaPetit.exe --clear-credentials --project <project>` (without `--project`, every project under `com.maapetit.mxu` is removed, so only use that form when no other project needs its credentials).
-- **macOS / Linux cleanup**: Disable autostart in Settings (or remove the LaunchAgent / autostart `.desktop` entry), then delete entries under service `com.maapetit.mxu` in Keychain Access / Secret Service, or run `./MaaPetit --clear-credentials --project <project>` (without `--project`, every project under that service is cleared, so only use that form when no other project needs its credentials).
+- **Coexisting with a portable copy**: OS credentials under service `com.obsyc.mxu` are shared per Windows account and project name. If you also use a portable copy of Obsyc, choose **No** when uninstalling the primary installation so the shared config master key is preserved. Uninstalling a secondary or portable directory automatically skips OS credential removal.
+- **Manual cleanup if UAC was cancelled or `Obsyc.exe` was missing**: In an elevated terminal, run `schtasks /delete /tn "MXU-Obsyc" /f` (and `schtasks /delete /tn "MXU" /f` if present). To remove stored credentials manually, delete `com.obsyc.mxu/*` entries in Windows Credential Manager or run `Obsyc.exe --clear-credentials --project <project>` (without `--project`, every project under `com.obsyc.mxu` is removed, so only use that form when no other project needs its credentials).
+- **macOS / Linux cleanup**: Disable autostart in Settings (or remove the LaunchAgent / autostart `.desktop` entry), then delete entries under service `com.obsyc.mxu` in Keychain Access / Secret Service, or run `./Obsyc --clear-credentials --project <project>` (without `--project`, every project under that service is cleared, so only use that form when no other project needs its credentials).
 
 ## Why did the test work but no run report arrived?
 

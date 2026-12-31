@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from maapetit.agent.layers.l2.paging import PagedList
+from obsyc.agent.layers.l2.paging import PagedList
 
 DRAWN_LISTS = [f"{__name__}.{path.stem}" for path in Path(__file__).parent.glob("*.py") if path.stem != "__init__"]
 

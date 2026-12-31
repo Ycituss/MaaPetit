@@ -80,19 +80,19 @@ describe('isWaylandSession', () => {
 
   it('reads the backend-injected session marker', () => {
     (globalThis as unknown as { window: unknown }).window = {
-      __MAAPETIT_SESSION__: { type: 'wayland' },
+      __OBSYC_SESSION__: { type: 'wayland' },
     };
     expect(isWaylandSession()).toBe(true);
 
     (globalThis as unknown as { window: unknown }).window = {
-      __MAAPETIT_SESSION__: { type: 'x11' },
+      __OBSYC_SESSION__: { type: 'x11' },
     };
     expect(isWaylandSession()).toBe(false);
   });
 
   it('is case insensitive about the injected value', () => {
     (globalThis as unknown as { window: unknown }).window = {
-      __MAAPETIT_SESSION__: { type: 'Wayland' },
+      __OBSYC_SESSION__: { type: 'Wayland' },
     };
     expect(isWaylandSession()).toBe(true);
   });

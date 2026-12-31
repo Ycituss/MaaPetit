@@ -17,22 +17,22 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.action.island_map import (
+from obsyc.agent.action.island_map import (
     find_longest_open_direction,
     run_island_map_init,
     run_island_map_update,
     run_safe_auto_calibration,
 )
-from maapetit.agent.navigation.island_cache import (
+from obsyc.agent.navigation.island_cache import (
     IslandCacheStore,
     default_overrides,
     filter_target_trees,
     record_runtime_miss,
 )
-from maapetit.agent.navigation.map_objects import MapObjectResult, TreeObject
-from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
-from maapetit.agent.navigation.map_rectify import build_trapezoid_homography
-from maapetit.agent.navigation.weighted_grid import TERRAIN_FLAT, WeightedTraversableGrid
+from obsyc.agent.navigation.map_objects import MapObjectResult, TreeObject
+from obsyc.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
+from obsyc.agent.navigation.map_rectify import build_trapezoid_homography
+from obsyc.agent.navigation.weighted_grid import TERRAIN_FLAT, WeightedTraversableGrid
 
 
 class _FakeHit:
@@ -237,7 +237,7 @@ class IslandCacheAndActionTests(unittest.TestCase):
         self.assertGreaterEqual(drv.released, 1)
 
     def test_two_stage_calibration_and_720p_ocr_frame(self) -> None:
-        from maapetit.agent.action.island_map import _locate_player_on_pano
+        from obsyc.agent.action.island_map import _locate_player_on_pano
 
         # 1) 验证 _locate_player_on_pano 传给 ocr_fn 的始终是 1280x720 全画幅及对应 ROI。
         pano = _make_textured_pano(seed=31)
@@ -281,7 +281,7 @@ class IslandCacheAndActionTests(unittest.TestCase):
         # 构造 align_dx 负向 (-100~-125) 与 turn_mouse_dx=+120 几乎抵消的场景；
         # 第一段结束后角色对齐相机角 mid_yaw=10.0°，第二段 +120px 后对齐 end_yaw=34.0° (真值 0.20 deg/px)。
         probe_seq = iter([((120.0, 90.0), 10.0), ((130.0, 92.0), 34.0)])
-        with mock.patch("maapetit.agent.action.island_map._probe_pano_pose", side_effect=lambda *a, **k: next(probe_seq)):
+        with mock.patch("obsyc.agent.action.island_map._probe_pano_pose", side_effect=lambda *a, **k: next(probe_seq)):
             cal = run_safe_auto_calibration(
                 rt, cache, grid, ((90.0, 90.0), 20.0), h_eye,
                 map_session=_FakeMapSession(frame), motion_driver=drv,
@@ -297,7 +297,7 @@ class IslandCacheAndActionTests(unittest.TestCase):
         rt_bad = _FakeRuntime(moving_frames)
         drv_bad = _FakeMotionDriver()
         bad_seq = iter([((120.0, 90.0), 50.0), ((130.0, 92.0), 30.0)])
-        with mock.patch("maapetit.agent.action.island_map._probe_pano_pose", side_effect=lambda *a, **k: next(bad_seq)):
+        with mock.patch("obsyc.agent.action.island_map._probe_pano_pose", side_effect=lambda *a, **k: next(bad_seq)):
             cal_bad = run_safe_auto_calibration(
                 rt_bad, cache, grid, ((90.0, 90.0), 20.0), h_eye,
                 map_session=_FakeMapSession(frame), motion_driver=drv_bad,

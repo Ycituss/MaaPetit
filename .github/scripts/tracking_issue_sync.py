@@ -75,7 +75,7 @@ class GitHubClient:
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self.token}",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "MaaPetit-Tracking-Issue-Sync",
+            "User-Agent": "Obsyc-Tracking-Issue-Sync",
         }
         if data is not None:
             headers["Content-Type"] = "application/json"

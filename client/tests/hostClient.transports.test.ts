@@ -36,18 +36,18 @@ describe.each([true, false])('host client with desktop=%s', desktop => {
 
   it('asks at the same address with the same body', async () => {
     const fetch = connect(['a'], 'b', 'c', null);
-    expect(await apiGet('/maa/windows?window_regex=无限 暖暖')).toEqual(['a']);
+    expect(await apiGet('/obsyc/windows?window_regex=无限 暖暖')).toEqual(['a']);
     expect(await apiPost('/notifications/qq/botkey/poll', { sessionId: 'x', left: undefined })).toBe('b');
-    expect(await apiPut('/maa/instances/i', {})).toBe('c');
-    await apiDelete('/maa/instances/i');
+    expect(await apiPut('/obsyc/instances/i', {})).toBe('c');
+    await apiDelete('/obsyc/instances/i');
     const asked = desktop
       ? host.invoke.mock.calls.map(([, { method, address, body }]) => [method, address, body && JSON.stringify(body)])
       : fetch.mock.calls.map(([url, { method = 'GET', body } = {} as RequestInit]) => [method, new URL(url, 'http://localhost').href.replace('http://localhost/api', ''), body]);
     expect(asked).toEqual([
-      ['GET', '/maa/windows?window_regex=%E6%97%A0%E9%99%90%20%E6%9A%96%E6%9A%96', undefined],
+      ['GET', '/obsyc/windows?window_regex=%E6%97%A0%E9%99%90%20%E6%9A%96%E6%9A%96', undefined],
       ['POST', '/notifications/qq/botkey/poll', '{"sessionId":"x"}'],
-      ['PUT', '/maa/instances/i', '{}'],
-      ['DELETE', '/maa/instances/i', undefined],
+      ['PUT', '/obsyc/instances/i', '{}'],
+      ['DELETE', '/obsyc/instances/i', undefined],
     ]);
     if (desktop) {
       expect(new Set(host.invoke.mock.calls.map(([command]) => command))).toEqual(new Set(['api']));
@@ -132,11 +132,11 @@ describe('configService.loadConfig strict fallback guard', () => {
   });
 
   it('throws instead of returning the default config when allowFallback is false', async () => {
-    await expect(loadConfig('/app', 'MaaPetit', { allowFallback: false })).rejects.toThrow('backend unavailable');
+    await expect(loadConfig('/app', 'Obsyc', { allowFallback: false })).rejects.toThrow('backend unavailable');
   });
 
   it('keeps the legacy fallback for startup', async () => {
-    const loaded = await loadConfig('/app', 'MaaPetit');
+    const loaded = await loadConfig('/app', 'Obsyc');
     expect(loaded.config.instances).toEqual([]);
     expect(loaded.lockedSecrets).toEqual([]);
   });

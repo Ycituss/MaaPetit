@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent
-from maapetit.agent.cooking.recipes.l2.recipe_list import (
+from obsyc.agent.layers.l1 import STALE, Command, Observation, Sent
+from obsyc.agent.cooking.recipes.l2.recipe_list import (
     PENDING,
     RecipeCard,
     RecipePage,
@@ -20,16 +20,16 @@ from maapetit.agent.cooking.recipes.l2.recipe_list import (
     card_proficiency,
     parse_count,
 )
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed, STALE_LOOKS
-from maapetit.agent.cooking.vision.dish_pictures import DishAtlas, DishGuess
-from maapetit.agent.cooking.vision.recipe_cards import CARD_ROW_PITCH
-from maapetit.agent.shared.item_icons import DISH_ATLAS
-from maapetit.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, RecipeListMacros, TabReading
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.cooking.recipes.l4 import recipe_scan
-from maapetit.agent.cooking.recipes.l4.recipe_scan import load_categories, recipe_changes, recipe_scan_task
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed, STALE_LOOKS
+from obsyc.agent.cooking.vision.dish_pictures import DishAtlas, DishGuess
+from obsyc.agent.cooking.vision.recipe_cards import CARD_ROW_PITCH
+from obsyc.agent.shared.item_icons import DISH_ATLAS
+from obsyc.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, RecipeListMacros, TabReading
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.layers.l4 import task_report
+from obsyc.agent.cooking.recipes.l4 import recipe_scan
+from obsyc.agent.cooking.recipes.l4.recipe_scan import load_categories, recipe_changes, recipe_scan_task
 from tests._stove_list import KitchenCards
 
 CENTER = (200, 200)
@@ -395,7 +395,7 @@ class ReadTabTest(unittest.TestCase):
                 self.assertEqual((set(covered.seen.proficiencies), covered.missing), (read, missing))
 
     def test_stop_propagates_and_is_not_read_as_a_failure(self):
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
         recipe_list = FakeRecipeList(self.PAGES, (3, 44))
         recipe_list.stopped = True
         with self.assertRaises(TaskStopped):
@@ -578,7 +578,7 @@ class CatalogOps:
 
 
 class CatalogSelectTest(unittest.TestCase):
-    MODULE = "maapetit.agent.cooking.recipes.l2.recipe_list"
+    MODULE = "obsyc.agent.cooking.recipes.l2.recipe_list"
 
     def selecting(self, ops, pages, selected=(True,)):
         """A vision whose pictures show ``pages`` in turn (card centres per picture, the last
@@ -671,7 +671,7 @@ class CatalogSelectTest(unittest.TestCase):
 
     def test_a_tab_left_of_the_open_one_is_clicked_where_the_row_closes_up(self):
         """Run of 2026-12-20 12:03: 宴客 open, 招牌 sits at 132, not at 282 (宴客's own label)."""
-        from maapetit.agent.cooking.recipes.l2.recipe_list import LIST_TABS
+        from obsyc.agent.cooking.recipes.l2.recipe_list import LIST_TABS
 
         vision = RecipeListVision(CatalogOps())  # type: ignore[arg-type]
         self.assertEqual([vision.tab_x(index, 0) for index in range(4)], [tab[2] for tab in LIST_TABS])

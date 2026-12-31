@@ -89,7 +89,7 @@ fn paint_all_summary_surfaces() {
                 diagnostics::make_frame(
                     &o,
                     &[std::sync::Arc::new(
-                        json!({"source":"Maa","message":"Tasker.Task.Succeeded","node":"Example"}),
+                        json!({"source":"Obsyc","message":"Tasker.Task.Succeeded","node":"Example"}),
                     )],
                     1,
                 )
@@ -347,13 +347,13 @@ fn live_two_monitors() {
     }
 }
 
-/// Opt in with MAAPETIT_TEST_DRAG=1. Drag the unlocked test window onto
-/// the secondary display. With MAAPETIT_TEST_HOTPLUG=1, disable and restore
+/// Opt in with OBSYC_TEST_DRAG=1. Drag the unlocked test window onto
+/// the secondary display. With OBSYC_TEST_HOTPLUG=1, disable and restore
 /// that screen after release. This test never changes OS settings itself.
 #[test]
 #[ignore = "interactive drag on two extended displays"]
 fn desktop_drag_and_reconnect() {
-    if std::env::var_os("MAAPETIT_TEST_DRAG").is_none() {
+    if std::env::var_os("OBSYC_TEST_DRAG").is_none() {
         return;
     }
     use super::super::{fishing::model::compute_fishing_anchor_position, work_area_for_point};
@@ -370,7 +370,7 @@ fn desktop_drag_and_reconnect() {
     let primary = work_area_for_point(0, 0);
     let mut point = ((primary.right - 760).max(0), 220);
     let mut host = Host::default();
-    let require_reconnect = std::env::var_os("MAAPETIT_TEST_HOTPLUG").is_some();
+    let require_reconnect = std::env::var_os("OBSYC_TEST_HOTPLUG").is_some();
     let mut released = false;
     let mut detached = false;
     let mut done = false;
@@ -668,7 +668,7 @@ fn beachcombing_capsule_and_expanded_drawer_render_and_hittest_across_themes_and
                                     "kind": "shore",
                                     "mode": "beachcombing",
                                     "session_id": "shore-0000000001",
-                                    "meta": {"maa_run_id": "run1", "patrol_direction": "ccw", "confidence_percent": 25, "attempts": 12, "unconfirmed": 1, "max_catches": 20},
+                                    "meta": {"obsyc_run_id": "run1", "patrol_direction": "ccw", "confidence_percent": 25, "attempts": 12, "unconfirmed": 1, "max_catches": 20},
                                     "started_at": "2026-12-21T10:00:00+08:00",
                                     "duration_secs": 600,
                                     "app_version": "0.3.0-beta.2",
@@ -681,7 +681,7 @@ fn beachcombing_capsule_and_expanded_drawer_render_and_hittest_across_themes_and
                                     "kind": "shore",
                                     "mode": "beachcombing",
                                     "session_id": "shore-0000000002",
-                                    "meta": {"maa_run_id": "run2", "patrol_direction": "cw", "confidence_percent": 30, "attempts": 14, "unconfirmed": 0, "max_catches": 20},
+                                    "meta": {"obsyc_run_id": "run2", "patrol_direction": "cw", "confidence_percent": 30, "attempts": 14, "unconfirmed": 0, "max_catches": 20},
                                     "started_at": "2026-12-21T11:00:00+08:00",
                                     "duration_secs": 600,
                                     "app_version": "0.3.0-beta.3",
@@ -776,7 +776,7 @@ fn species_panel_filter_pills_hittest_filter_and_render_for_fish_and_beachcombin
                     "sessions": [{
                         "mode": "inland_lake",
                         "session_id": "fish-1",
-                        "meta": {"maa_run_id": "frun1"},
+                        "meta": {"obsyc_run_id": "frun1"},
                         "started_at": "2026-12-21T12:00:00+08:00",
                         "duration_secs": 600,
                         "app_version": "0.3.1",
@@ -953,7 +953,7 @@ fn shimmer_stops_when_idle_full_compact_expanded_or_basic() {
 
 #[test]
 fn repositioning_clears_open_menu_selection_and_pending_actions() {
-    use maapetit_island::input::Action;
+    use obsyc_island::input::Action;
 
     let mut host = Host::default();
     let mut o = fixture("fish", "dark");

@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.action.tree_chopping import run_tree_chopping_loop
-from maapetit.agent.action.tree_chopping_line_route import run_line_route
-from maapetit.agent.navigation.line_route import (
+from obsyc.agent.action.tree_chopping import run_tree_chopping_loop
+from obsyc.agent.action.tree_chopping_line_route import run_line_route
+from obsyc.agent.navigation.line_route import (
     YAW_ALIGN_TOL_DEG,
     YAW_PX_PER_DEG,
     LineRouteNavigator,
@@ -19,8 +19,8 @@ from maapetit.agent.navigation.line_route import (
     align_camera_to_line,
     turn_quarter,
 )
-from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
-from maapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
+from obsyc.agent.tree_chopping.line import LineBranch, LineRouteView
+from obsyc.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
 
 from .test_tree_chopping import (
     _VirtualTileWorld,
@@ -281,7 +281,7 @@ class Anti180CornerGuardTests(unittest.TestCase):
             return True
 
         nav = LineRouteNavigator(camera_move_fn=_rot, clock_hour_fn=lambda: 12.0)
-        from maapetit.agent.navigation.line_route import _turn_grid_skew
+        from obsyc.agent.navigation.line_route import _turn_grid_skew
 
         call_count = [0]
 
@@ -291,7 +291,7 @@ class Anti180CornerGuardTests(unittest.TestCase):
                 return None  # Forces open-loop fallback on the initial turn_quarter call.
             return _turn_grid_skew(frame)
 
-        with patch("maapetit.agent.navigation.line_route._turn_grid_skew", side_effect=_skew_first_none):
+        with patch("obsyc.agent.navigation.line_route._turn_grid_skew", side_effect=_skew_first_none):
             probe, chain_before, light = nav.consume_step_context()
             frame = world.capture()
             state = nav.observe_frame(
@@ -358,11 +358,11 @@ class FullRouteSensitivityIntegrationTests(unittest.TestCase):
 
         fake_vision = SimpleNamespace(tool_tab_ready=False, axe_action_ready=False)
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot),
-            patch("maapetit.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot),
-            patch("maapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
-            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot),
+            patch("obsyc.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot),
+            patch("obsyc.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
+            patch("obsyc.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
         ):
             return run_line_route(
                 world,  # type: ignore[arg-type]
@@ -469,9 +469,9 @@ class FullRouteSensitivityIntegrationTests(unittest.TestCase):
 
                 fake_vision = SimpleNamespace(tool_tab_ready=False, axe_action_ready=False)
                 with (
-                    patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot),
-                    patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot),
-                    patch("maapetit.agent.action.tree_chopping.ensure_axe_equipped", return_value=True),
+                    patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot),
+                    patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot),
+                    patch("obsyc.agent.action.tree_chopping.ensure_axe_equipped", return_value=True),
                 ):
                     res = run_tree_chopping_loop(
                         world,  # type: ignore[arg-type]

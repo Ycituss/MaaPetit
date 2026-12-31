@@ -17,7 +17,7 @@ import type {
 export interface MxuSpecialTaskDefinition {
   /** 任务唯一标识符，如 '__MXU_SLEEP__' */
   taskName: string;
-  /** MaaFramework 任务入口名，如 'MXU_SLEEP' */
+  /** ObsycFramework 任务入口名，如 'MXU_SLEEP' */
   entry: string;
   /** 虚拟 TaskItem 定义 */
   taskDef: TaskItem;

@@ -1,5 +1,5 @@
 //! Rust subscriber for the isolated fishing replay. No Tauri window, JS or ledger writes.
-use maapetit_maa::{CoreEvent, EventBus, EventSink, HarvestSessionEvent, Replay};
+use obsyc_obsyc::{CoreEvent, EventBus, EventSink, HarvestSessionEvent, Replay};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 
@@ -85,7 +85,7 @@ fn read(doc: &Value, day: &str) -> Option<Snapshot> {
     let mut rows = doc["stats"]["days"][day]["sessions"]
         .as_array()?
         .iter()
-        .filter(|row| row["meta"]["maa_run_id"] == super::RUN && row["session_id"] == SESSION);
+        .filter(|row| row["meta"]["obsyc_run_id"] == super::RUN && row["session_id"] == SESSION);
     let row = rows.next()?;
     if rows.next().is_some() {
         return None;
@@ -183,7 +183,7 @@ impl Driver {
         }
     }
     fn refresh(&mut self, minimum: u64) -> Result<(), String> {
-        let doc = self.runtime.block_on(maapetit_account::get_fishing_stats_readonly(
+        let doc = self.runtime.block_on(obsyc_account::get_fishing_stats_readonly(
             "default".into(),
         ))
         .map_err(|_| "cannot read replay ledger")?;
@@ -282,7 +282,7 @@ mod tests {
     }
     #[test]
     fn projection_requires_the_exact_owned_session_and_day() {
-        let row = json!({"meta":{"maa_run_id":super::super::RUN},"session_id":SESSION,"revision":104,"catches":71,"casts":87});
+        let row = json!({"meta":{"obsyc_run_id":super::super::RUN},"session_id":SESSION,"revision":104,"catches":71,"casts":87});
         let mut doc = json!({"selected_key":"default","stats":{"days":{"day":{"sessions":[row]}}}});
         assert_eq!(
             read(&doc, "day"),

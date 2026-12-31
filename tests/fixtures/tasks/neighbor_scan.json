@@ -1,5 +1,5 @@
 {
-  "entry": "MaaPetit_NeighborScan",
+  "entry": "Obsyc_NeighborScan",
   "params": { "session": "0123456789abcdef0123456789abcdef" },
   "file": "neighbor-scan.json",
   "read": ["GET /scan-report?report=neighbor-scan&session=0123456789abcdef0123456789abcdef"],

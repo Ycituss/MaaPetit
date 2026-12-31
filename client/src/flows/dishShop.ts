@@ -38,7 +38,7 @@ export function dishScanAvailable(): boolean {
   return cookingRunAvailable() && isWindowsOS();
 }
 
-const TASK = { taskName: 'glenn_food', entry: 'MaaPetit_GlennFood' };
+const TASK = { taskName: 'glenn_food', entry: 'Obsyc_GlennFood' };
 const SCAN: CookingTask = { ...TASK, name: 'foodScan', label: 'dishShop.scan', running: 'dishShop.scanning', done: 'dishShop.scanned' };
 const SELECT: CookingTask = { ...TASK, name: 'foodSelect', label: 'dishShop.select', running: 'dishShop.selecting', done: 'dishShop.selected' };
 

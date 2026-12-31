@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from maapetit.agent.daily.runtime import FULL_ROI, OCRHit
-from maapetit.agent.ui_overlays import (
+from obsyc.agent.daily.runtime import FULL_ROI, OCRHit
+from obsyc.agent.ui_overlays import (
     BLOCKING_MODAL_ROI,
     BLOCKING_PROMPT_ROI,
     REWARD_BLANK_POINT,

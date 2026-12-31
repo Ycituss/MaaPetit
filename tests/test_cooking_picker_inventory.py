@@ -3,9 +3,9 @@
 import json
 from types import SimpleNamespace
 
-from maapetit.agent.cooking import record
-from maapetit.agent.shared import account_files
-from maapetit.agent.shared.backpack_record import INGREDIENTS, read_file
+from obsyc.agent.cooking import record
+from obsyc.agent.shared import account_files
+from obsyc.agent.shared.backpack_record import INGREDIENTS, read_file
 from tests.backpack_file import put_stock
 
 
@@ -83,8 +83,8 @@ def test_an_ingredient_with_other_star_levels_on_record_does_not_keep_the_others
 
 
 def test_a_partial_sum_never_replaces_the_previous_level(tmp_path, monkeypatch):
-    from maapetit.agent.cooking.dish.l4.account import Account
-    from maapetit.agent.layers.l3.coverage import Part, Whole
+    from obsyc.agent.cooking.dish.l4.account import Account
+    from obsyc.agent.layers.l3.coverage import Part, Whole
     from tests.cooking_stock_parts import survey
 
     monkeypatch.setattr(account_files, "_root", lambda root=None: tmp_path)

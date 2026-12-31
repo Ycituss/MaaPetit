@@ -1,0 +1,29 @@
+[package]
+name = "obsyc-daemon"
+version.workspace = true
+description = "Tauri-free headless daemon binary for Obsyc"
+authors = ["Obsyc contributors"]
+edition = "2021"
+
+[[bin]]
+name = "obsycd"
+path = "src/main.rs"
+
+[dependencies]
+obsyc-app.workspace = true
+obsyc-aggregator.workspace = true
+obsyc-config.workspace = true
+obsyc-core.workspace = true
+obsyc-obsyc.workspace = true
+obsyc-platform.workspace = true
+obsyc-storage.workspace = true
+obsyc-telemetry.workspace = true
+obsyc-web.workspace = true
+clap.workspace = true
+log.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "signal", "sync", "time"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -19,7 +19,7 @@ vi.mock('@/stores/appStore', () => ({
     getState: () => ({
       instances: [],
       explorationSettings: mocks.explorationSettings,
-      maaInitialized: true,
+      obsycInitialized: true,
       projectInterface: { controller: [], resource: [{ name: 'default' }], task: [] },
       globalOptionValues: mocks.globalOptionValues,
       interfaceTranslations: {},
@@ -36,8 +36,8 @@ vi.mock('@/stores/appStore', () => ({
   },
 }));
 
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
     getAllStates: mocks.getAllStates,
     connectController: mocks.connectController,
     loadResource: vi.fn(async () => [2]),

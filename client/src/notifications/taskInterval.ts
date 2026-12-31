@@ -50,7 +50,7 @@ export function taskInterval(options: Readonly<Record<string, IntervalOption>>, 
     if (input !== undefined && (!input?.values || typeof input.values !== 'object' || Array.isArray(input.values))) return 'invalid';
     return typeof value === 'string' && /^[1-9][0-9]{0,3}$/.test(value) ? Number(value) : 'invalid';
   }
-  // Mirror FishingMode::interval in maapetit-app, including legacy zero padding.
+  // Mirror FishingMode::interval in obsyc-app, including legacy zero padding.
   const minutes = typeof value === 'string' && /^\+?[0-9]+$/.test(value) ? Number(value) : 0;
   return minutes >= 1 && minutes <= 9999 ? minutes : 'invalid';
 }

@@ -40,7 +40,7 @@ pub(crate) fn validate_service(service: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// 校验凭据账户名：兼容既有业务键名（如 `mirrorchyan-cdk:MaaPetit`、`clawbot:v1:<hex>`、含 `-`/`_`/`:`/`.`/`/` 的键），
+/// 校验凭据账户名：兼容既有业务键名（如 `mirrorchyan-cdk:Obsyc`、`clawbot:v1:<hex>`、含 `-`/`_`/`:`/`.`/`/` 的键），
 /// 同时拒绝空串/纯空白、通配符（`*`/`?`）、空字节/控制字符及超长值。
 pub(crate) fn validate_account(account: &str) -> Result<(), String> {
     if account.trim().is_empty() {
@@ -222,34 +222,34 @@ mod tests {
     #[test]
     fn accepts_real_business_credential_targets() {
         let valid_accounts = [
-            "mirrorchyan-cdk:MaaPetit",
-            "github-pat:MaaPetit",
-            "config-v2:MaaPetit",
+            "mirrorchyan-cdk:Obsyc",
+            "github-pat:Obsyc",
+            "config-v2:Obsyc",
             "config-v2:default",
             "clawbot:v1:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "test-12345-1700000000000000000",
-            "maapetit/sub-key_1.0:prod",
+            "obsyc/sub-key_1.0:prod",
             "mirrorchyan-cdk:My Project 2.0",
             "mirrorchyan-cdk:星布谷地",
         ];
 
         for account in valid_accounts {
-            let target = build_target_name("com.maapetit.mxu", account)
+            let target = build_target_name("com.obsyc.mxu", account)
                 .unwrap_or_else(|err| panic!("expected '{account}' to be valid, got: {err}"));
-            assert_eq!(target, format!("com.maapetit.mxu/{account}"));
+            assert_eq!(target, format!("com.obsyc.mxu/{account}"));
         }
 
         assert_eq!(
-            build_enumerate_filter("com.maapetit.mxu").as_deref(),
-            Ok("com.maapetit.mxu/*")
+            build_enumerate_filter("com.obsyc.mxu").as_deref(),
+            Ok("com.obsyc.mxu/*")
         );
         assert_eq!(
-            build_enumerate_filter("com.maapetit.mxu.test").as_deref(),
-            Ok("com.maapetit.mxu.test/*")
+            build_enumerate_filter("com.obsyc.mxu.test").as_deref(),
+            Ok("com.obsyc.mxu.test/*")
         );
 
         // 恰好达到上限的组合目标名应放行
-        let service = "com.maapetit.mxu";
+        let service = "com.obsyc.mxu";
         let max_account = "a".repeat(MAX_TARGET_NAME_UTF16_LEN - service.len() - 1);
         assert!(build_target_name(service, &max_account).is_ok());
     }
@@ -275,7 +275,7 @@ mod tests {
                 "account {account:?} must be rejected"
             );
             assert!(
-                build_target_name("com.maapetit.mxu", account).is_err(),
+                build_target_name("com.obsyc.mxu", account).is_err(),
                 "target with account {account:?} must be rejected"
             );
         }
@@ -283,14 +283,14 @@ mod tests {
         let invalid_services = [
             "",
             "   ",
-            " com.maapetit.mxu",
-            "com.maapetit.mxu ",
-            "com.maapetit.*",
-            "com.maapetit.?",
-            "com.maapetit/sub",
-            r"com.maapetit\sub",
-            "com.maapetit\0mxu",
-            "com.maapetit\nmxu",
+            " com.obsyc.mxu",
+            "com.obsyc.mxu ",
+            "com.obsyc.*",
+            "com.obsyc.?",
+            "com.obsyc/sub",
+            r"com.obsyc\sub",
+            "com.obsyc\0mxu",
+            "com.obsyc\nmxu",
         ];
         for service in invalid_services {
             assert!(
@@ -298,7 +298,7 @@ mod tests {
                 "service {service:?} must be rejected"
             );
             assert!(
-                build_target_name(service, "mirrorchyan-cdk:MaaPetit").is_err(),
+                build_target_name(service, "mirrorchyan-cdk:Obsyc").is_err(),
                 "target with service {service:?} must be rejected"
             );
             assert!(
@@ -314,7 +314,7 @@ mod tests {
         assert!(validate_account(&overlong_account).is_err());
 
         // 单项未超限但拼装后超过目标名总上限时应拒绝
-        let service = "com.maapetit.mxu";
+        let service = "com.obsyc.mxu";
         let combined_overflow = "a".repeat(MAX_TARGET_NAME_UTF16_LEN - service.len());
         assert!(validate_account(&combined_overflow).is_ok());
         assert!(build_target_name(service, &combined_overflow).is_err());

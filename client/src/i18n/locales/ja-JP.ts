@@ -478,7 +478,7 @@ export default {
     "sharedCreatures": "共通 {{count}} 種",
     "cookingLevel": "料理レベル {{level}}",
     "stamina": "スタミナ +{{value}}",
-    "recipeSource": "MaaPetit のレシピ記録",
+    "recipeSource": "Obsyc のレシピ記録",
     "unlocked": "図鑑に収集済み",
     "markUnlocked": "図鑑収集済みにする",
     "ingredients": "材料とレシピ",
@@ -812,8 +812,8 @@ export default {
       "hotkeyUpdated": "読み取りショートカットを {{hotkey}} に変更しました",
       "hotkeyFailed": "グローバルショートカット {{hotkey}} の登録に失敗しました（他アプリと競合している可能性があります）。クリックして変更してください。",
       "errors": {
-        "maaUnavailable": "認識エンジンが未初期化です。しばらくしてから再試行してください。",
-        "toolkitUnavailable": "ウィンドウ検出ライブラリが利用できません（MaaToolkit が不足しています）。",
+        "obsycUnavailable": "認識エンジンが未初期化です。しばらくしてから再試行してください。",
+        "toolkitUnavailable": "ウィンドウ検出ライブラリが利用できません（ObsycToolkit が不足しています）。",
         "windowNotFound": "起動中のゲームウィンドウが見つかりません。",
         "captureFailed": "ゲーム画面を取得できませんでした。ウィンドウが最小化されていないか確認してください。",
         "resourceNotFound": "内蔵 OCR モデルが見つかりません。インストールファイルを確認してください。",
@@ -1180,12 +1180,12 @@ export default {
     hotkeysConflict: 'タスク開始、タスク停止、常駐アシストの切り替えには別々のキーを割り当ててください。',
     hotkeysGlobal: 'グローバルショートカット',
     hotkeysGlobalHint:
-      '初期設定はオフです。通常は MaaPetit がアクティブなときだけキー操作が有効です。オンにすると、ゲーム中や最小化中でもタスクの開始・停止や常駐アシストの切り替えができます。Windows でマウスボタンを使う場合もオンにしてください。',
+      '初期設定はオフです。通常は Obsyc がアクティブなときだけキー操作が有効です。オンにすると、ゲーム中や最小化中でもタスクの開始・停止や常駐アシストの切り替えができます。Windows でマウスボタンを使う場合もオンにしてください。',
     hotkeysMouseKeysUnsupported: 'この環境ではキーボードのキーと組み合わせのみ使用できます。マウスのサイドボタンと中ボタンは Windows 専用です',
     hotkeysWaylandWarning: '現在は Wayland セッションです。グローバルホットキーは X11 のキーグラブを使うため、「有効」と表示されても実際には反応しない場合があります。アプリ内のボタンかトレイメニューをご利用ください。',
     hotkeysGlobalOnlyStart: '同じキーを割り当てると、一覧で一番上の操作だけが実行されます',
     hotkeysGlobalConflict:
-      '{{combo}} は使用中のため、バックグラウンドでは使えません。他の登録済みキーは引き続き使えます。キーを変更するか、このキーを使用しているアプリ（別の MaaPetit を含む）を終了してから、グローバルショートカットをオフにして再度オンにしてください。',
+      '{{combo}} は使用中のため、バックグラウンドでは使えません。他の登録済みキーは引き続き使えます。キーを変更するか、このキーを使用しているアプリ（別の Obsyc を含む）を終了してから、グローバルショートカットをオフにして再度オンにしてください。',
     hotkeysGlobalRegisterFailed: '{{combo}} をグローバルショートカットに登録できませんでした。他の登録済みキーは引き続き使えます。{{error}}',
     minimizeToTray: '閉じる時にトレイに最小化',
     minimizeToTrayHint: '閉じるボタンをクリックすると、終了せずにシステムトレイに隠れます',
@@ -1686,20 +1686,20 @@ export default {
     playcover: 'PlayCover (macOS)',
     macos: 'macOS ウィンドウ',
     macosPermissionsRequired:
-      '画面収録とアクセシビリティの権限が必要です。「権限を申請」で設定を開き、許可後に MaaPetit を再起動してください。',
-    macosPermissionsHint: '「権限を申請」で両方の権限を申請します。システム設定で MaaPetit を許可し、必要に応じて再起動してください。',
+      '画面収録とアクセシビリティの権限が必要です。「権限を申請」で設定を開き、許可後に Obsyc を再起動してください。',
+    macosPermissionsHint: '「権限を申請」で両方の権限を申請します。システム設定で Obsyc を許可し、必要に応じて再起動してください。',
     macosScreenCapture: '画面収録',
     macosAccessibility: 'アクセシビリティ',
     macosGrantPermissions: '権限を申請',
     macosUnsupportedPlatform:
       'macOS ネイティブウィンドウコントローラーは macOS でのみ使用できます。',
     macosVersionRequired:
-      'macOS ネイティブウィンドウコントローラーには MaaFramework v5.10.0-beta.1 以降が必要です。',
+      'macOS ネイティブウィンドウコントローラーには ObsycFramework v5.10.0-beta.1 以降が必要です。',
     macosSystemVersionRequired:
       'macOS ネイティブウィンドウコントローラーには macOS 14.0 以降が必要です。',
     macosSystemVersionDetectionFailed:
       '現在の macOS バージョンを判定できませんでした。詳細はログを確認してください。',
-    linuxVersionRequired: 'Linux コントローラーには MaaFramework v5.13.0-beta.3 以降が必要です。',
+    linuxVersionRequired: 'Linux コントローラーには ObsycFramework v5.13.0-beta.3 以降が必要です。',
     gamepad: 'ゲームパッド',
     connecting: '接続中...',
     connected: '接続済み',
@@ -1753,9 +1753,9 @@ export default {
     incompatibleController: '現在のコントローラーに対応していません',
   },
 
-  // MaaFramework
-  maa: {
-    notInitialized: 'MaaFramework が初期化されていません',
+  // ObsycFramework
+  obsyc: {
+    notInitialized: 'ObsycFramework が初期化されていません',
     initFailed: '初期化に失敗しました',
     version: 'バージョン',
     needConnection: '先にデバイスを接続してください',
@@ -1788,7 +1788,7 @@ export default {
     collapse: '上部パネルを折りたたむ',
     scrollToLogs: 'ログを表示',
     freeOpenSourceNotice:
-      '【無料オープンソース宣言】MaaPetit は完全無料のオープンソースソフトであり、公式による販売は一切行っていません。有料で購入された場合は直ちに返金申請・通報を行ってください。公式リポジトリ：https://github.com/architect9331/MaaPetit · 公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '【無料オープンソース宣言】Obsyc は完全無料のオープンソースソフトであり、公式による販売は一切行っていません。有料で購入された場合は直ちに返金申請・通報を行ってください。公式リポジトリ：https://github.com/Ycituss/Obsyc · 公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     // ログメッセージ
     messages: {
       // 接続メッセージ
@@ -1862,7 +1862,7 @@ export default {
     supportProjectHint: 'GitHub で {{projectName}} に Star を付ける',
     freeNoticeTitle: '無料オープンソース・転売防止のお知らせ',
     freeNoticeBody:
-      'MaaPetit は完全無料のオープンソースツールです。公式がフリマアプリや通販サイト等で有償販売したり、有料ライセンスキーを発行したりすることは一切ありません。有料で購入された場合は、直ちに返金申請および出品者の通報を行ってください。',
+      'Obsyc は完全無料のオープンソースツールです。公式がフリマアプリや通販サイト等で有償販売したり、有料ライセンスキーを発行したりすることは一切ありません。有料で購入された場合は、直ちに返金申請および出品者の通報を行ってください。',
     freeNoticeChannels: '公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135 · 公式リポジトリ：',
     freeNoticeMirrorNote:
       '※ MirrorChyan は任意のサードパーティ高速ダウンロードミラーであり、ソフト本体は 100% 無料です。',
@@ -1981,7 +1981,7 @@ export default {
     title: 'デバッグ',
     versions: 'バージョン情報',
     interfaceVersion: '{{name}} バージョン',
-    maafwVersion: 'maafw バージョン',
+    obsycfwVersion: 'obsycfw バージョン',
     mxuVersion: 'mxu バージョン',
     environment: '実行環境',
     envTauri: 'Tauri デスクトップ',
@@ -2166,10 +2166,10 @@ export default {
     portHint: 'Web サーバーのリッスンポートをカスタマイズ（デフォルト 12701、再起動後に反映）',
     allowLanAccess: 'LAN アクセスを許可',
     publicOrigin: 'パブリック Origin（リバースプロキシ）',
-    publicOriginHint: '信頼できるリバースプロキシ / トンネル経由でアクセスする場合、公開オリジン（例: https://maa.example.com）を入力します。LAN アクセスとは独立しており、プロキシがローカルリスナーへ直接接続できるため LAN 解放は不要です。空欄は明示的な無効化であり環境変数へフォールバックしません（再起動が必要）',
-    publicOriginFromEnv: '現在の公開信頼は環境変数 MAAPETIT_PUBLIC_ORIGIN から取得しています。「公開アクセスを無効化」で環境変数を無視して明示的に無効化できます（再起動が必要）',
+    publicOriginHint: '信頼できるリバースプロキシ / トンネル経由でアクセスする場合、公開オリジン（例: https://obsyc.example.com）を入力します。LAN アクセスとは独立しており、プロキシがローカルリスナーへ直接接続できるため LAN 解放は不要です。空欄は明示的な無効化であり環境変数へフォールバックしません（再起動が必要）',
+    publicOriginFromEnv: '現在の公開信頼は環境変数 OBSYC_PUBLIC_ORIGIN から取得しています。「公開アクセスを無効化」で環境変数を無視して明示的に無効化できます（再起動が必要）',
     publicOriginDisableEnv: '公開アクセスを無効化（環境変数を無視）',
-    publicOriginPlaceholder: 'https://maa.example.com',
+    publicOriginPlaceholder: 'https://obsyc.example.com',
     publicOriginInvalid: 'パスやクエリを含まない http(s)://オリジンを入力してください',
     publicOriginWarning: 'このオリジンのみを信頼します。HTTPS とアクセス制御はプロキシ側で設定してください。',
     publicOriginPendingRestart: '再起動後に反映',
@@ -2186,9 +2186,9 @@ export default {
     originForbidden: 'このホストまたは接続元は許可されていません。アドレスまたは「LAN アクセスを許可」の設定を確認してください。',
     allowLanAccessHint: '暗号化されない HTTP 通信です。信頼できるネットワーク専用です。',
     lanWarningTitle: 'HTTP での LAN アクセスを許可しますか？',
-    lanWarning: '同じネットワーク上の第三者にペアリングコード、セッション、ゲーム画面を傍受され、MaaPetit を操作される恐れがあります。信頼できる家庭内ネットワークでのみ有効にし、インターネットに公開しないでください。',
+    lanWarning: '同じネットワーク上の第三者にペアリングコード、セッション、ゲーム画面を傍受され、Obsyc を操作される恐れがあります。信頼できる家庭内ネットワークでのみ有効にし、インターネットに公開しないでください。',
     enableLanHttp: 'LAN HTTP を有効化',
-    localSettings: 'MaaPetit を実行している端末で接続設定を変更してください。',
+    localSettings: 'Obsyc を実行している端末で接続設定を変更してください。',
     restartMessage: '再起動後に反映されます',
     restartHintShort: 'ポート変更や有効化切替は再起動後に反映されます',
     restartLater: '後で',
@@ -2212,7 +2212,7 @@ export default {
     qrCameraHint: '標準カメラまたは既定のブラウザで読み取ってください。アプリ内ブラウザから外部ブラウザへ切り替えるとコードが失われます。',
     qrError: 'QRコードを生成できませんでした',
     inviteDetected: 'ペアリング招待を検出しました',
-    inviteHint: '次のアドレスの MaaPetit Web サービスへの接続を確認してください：',
+    inviteHint: '次のアドレスの Obsyc Web サービスへの接続を確認してください：',
     enterManually: '手動入力に切り替え',
     copyLink: 'ペアリングリンクをコピー',
     copyLinkHint: 'ワンタイムコードを含むリンクです。信頼できる端末でのみ使用し、他人と共有しないでください。',
@@ -2228,7 +2228,7 @@ export default {
     connectionAddress: '接続先アドレス',
     localOnlyTag: 'ローカルのみ',
     showQrButton: 'QRコードを表示',
-    localOnlyPairingHint: 'スマホでQRコードを読み取ってペアリングするには、「LAN アクセスを許可」を有効にして MaaPetit を再起動してください。',
+    localOnlyPairingHint: 'スマホでQRコードを読み取ってペアリングするには、「LAN アクセスを許可」を有効にして Obsyc を再起動してください。',
     lanNoNicHint: '利用可能な LAN アダプターが見つかりません。ローカルリンクを使うか、ネットワーク接続を確認してください。',
     lanUnsupportedNicHint: '選択中のアドレスは LAN ペアリングに対応していません。別のネットワークに切り替えるか、ペアリングコードを使用してください。',
     pairStatusError: 'サーバーまたはセッションの状態を取得できないため、QRコードとリンクの操作を一時停止しています。',
@@ -2377,7 +2377,7 @@ export default {
     githubToken: 'GitHub Token（任意）',
     githubTokenPlaceholder: 'ghp_... または github_pat_...',
     githubTokenHint:
-      'GitHub Token は GitHub 更新 API リクエストにのみ使用され、OS の資格情報ストア（Windows 資格情報マネージャー / macOS キーチェーン / Linux Secret Service）で安全に管理されます。MaaPetit の設定ファイル・バックアップ・エクスポートには完全な Token や CDK を保存しません。',
+      'GitHub Token は GitHub 更新 API リクエストにのみ使用され、OS の資格情報ストア（Windows 資格情報マネージャー / macOS キーチェーン / Linux Secret Service）で安全に管理されます。Obsyc の設定ファイル・バックアップ・エクスポートには完全な Token や CDK を保存しません。',
     githubTokenSaved: '保存済み Token（末尾 {{last4}}）',
     cdkSaved: 'CDK 保存済み（末尾 {{last4}}）',
     credentialConfigured: '設定済み',
@@ -2406,7 +2406,7 @@ export default {
       '[Personal access tokens] をクリックし、続いて [きめ細かなトークン] をクリックします。',
     githubTokenGuideFineStep4: '[新しいトークンの生成] をクリックします。',
     githubTokenGuideFineStep5:
-      '[トークン名] に任意の名前（例：MaaPetit-Update）を入力します。[有効期限] は 90 日か 1 年を推奨します。[リポジトリアクセス] では [パブリックリポジトリ]（読み取り専用）を選択します。',
+      '[トークン名] に任意の名前（例：Obsyc-Update）を入力します。[有効期限] は 90 日か 1 年を推奨します。[リポジトリアクセス] では [パブリックリポジトリ]（読み取り専用）を選択します。',
     githubTokenGuideFineStep6:
       '[アクセス許可] では何も選択する必要はありません。公開リポジトリのリリース情報の読み取りは公開・読み取り専用の範囲に含まれ、追加の権限は不要です。最後に [トークンの生成] をクリックし、github_pat_ で始まる文字列をコピーします。この値は一度しか表示されないため、すぐにコピーしてください。',
     githubTokenGuideOpenLink: 'GitHub のトークン作成ページを開く（名前は入力済み）',
@@ -2414,7 +2414,7 @@ export default {
     githubTokenGuideClassicStep1:
       '[Developer settings] → [Personal access tokens] → [トークン (クラシック)] → [新しいトークンの生成 (クラシック)] の順にクリックします。',
     githubTokenGuideClassicStep2:
-      '[メモ] に MaaPetit-Update と入力します。[有効期限] は 90 日を推奨します。',
+      '[メモ] に Obsyc-Update と入力します。[有効期限] は 90 日を推奨します。',
     githubTokenGuideClassicStep3:
       '[スコープ] は何も選択しないでください。スコープなしのトークンは公開情報の読み取りだけが可能で、このアプリにはそれで十分です。repo は絶対に選択しないでください。すべてのプライベートリポジトリへの読み書き権限が付与されます。',
     githubTokenGuideNotesTitle: '注意事項',
@@ -2610,11 +2610,11 @@ export default {
 
   // バージョン警告
   versionWarning: {
-    title: 'MaaFramework バージョンが古すぎます',
+    title: 'ObsycFramework バージョンが古すぎます',
     message:
-      '現在の MaaFramework バージョン ({{current}}) は、サポートされている最低バージョン ({{minimum}}) より低いです。一部の機能が正常に動作しない可能性があります。',
+      '現在の ObsycFramework バージョン ({{current}}) は、サポートされている最低バージョン ({{minimum}}) より低いです。一部の機能が正常に動作しない可能性があります。',
     suggestion:
-      'MaaFramework のバージョンを更新するよう、プロジェクト開発者にお問い合わせください。',
+      'ObsycFramework のバージョンを更新するよう、プロジェクト開発者にお問い合わせください。',
     understand: '了解しました',
     downloadFullPackage: '完全版パッケージを入手',
     dismiss: '無視',
@@ -2644,7 +2644,7 @@ export default {
     downloadingFile: "{{filename}} をダウンロード中",
     downloadBlockedHint: "ダウンロードに失敗した場合は、下のボタンから再試行するか Microsoft 公式サイトから入手してください。",
     title: 'ランタイム不足またはバージョン不足',
-    description: 'MaaFramework を正しく動作させるには、最新版の Microsoft Visual C++ ランタイムが必要です。',
+    description: 'ObsycFramework を正しく動作させるには、最新版の Microsoft Visual C++ ランタイムが必要です。',
     downloading: 'ランタイムをダウンロード中...',
     downloadFailed: 'ダウンロード失敗',
     waitingInstall:
@@ -2690,16 +2690,16 @@ export default {
       '差分パッチにはコアフレームワークや Python ランタイムが含まれていないため、そのまま解凍するとゲームウィンドウに接続できません。フルパッケージをダウンロードして解凍してください。',
     incompleteTitle: 'コアフレームワークまたはランタイムが見つかりません',
     incompleteDescription:
-      'maafw または同梱 Python ランタイムが不足しています。解凍不足、実行ファイルの単独移動、またはセキュリティソフトによる隔離の可能性があります。フルパッケージを再ダウンロードしてください。',
+      'obsycfw または同梱 Python ランタイムが不足しています。解凍不足、実行ファイルの単独移動、またはセキュリティソフトによる隔離の可能性があります。フルパッケージを再ダウンロードしてください。',
     linuxIncompleteDescription:
-      'アプリケーションディレクトリに MaaFramework ライブラリ（maafw/libMaaFramework.so）が見つかりません。Linux 版フルパッケージを再解凍するか、Linux 版 MaaFramework ライブラリを maafw ディレクトリに配置してから再試行してください。',
+      'アプリケーションディレクトリに ObsycFramework ライブラリ（obsycfw/libObsycFramework.so）が見つかりません。Linux 版フルパッケージを再解凍するか、Linux 版 ObsycFramework ライブラリを obsycfw ディレクトリに配置してから再試行してください。',
     packageGuideTitle: '正しいファイル名をご確認ください：',
-    packageFullLine: '✅ フルパッケージ：MaaPetit-vX.X.X-win-x86_64.zip',
+    packageFullLine: '✅ フルパッケージ：Obsyc-vX.X.X-win-x86_64.zip',
     packagePatchLine: '❌ 差分パッチ：*-from-v*.patch.zip（アプリ内自動更新専用）',
     patchOverlayToast:
       '差分パッチのファイル（changes.json）が残っています。ファイル不整合を防ぐため、アプリ内自動更新またはフルパッケージでの上書きを推奨します。',
     downloadFull: 'フルパッケージをダウンロード',
-    hint: 'ヒント：「D:\\MaaXXX」のような専用フォルダに解凍することをお勧めします。管理しやすくするため、デスクトップやダウンロードフォルダは避けてください。',
+    hint: 'ヒント：「D:\\ObsycXXX」のような専用フォルダに解凍することをお勧めします。管理しやすくするため、デスクトップやダウンロードフォルダは避けてください。',
     exit: '終了',
   },
   // プロキシ設定
@@ -2908,7 +2908,7 @@ export default {
       AssistFlowerPairs: {
         label: '花の交配アシスト',
         shortLabel: '交配',
-        hint: '名前表示も有効になります。バッグで種、建築で植物を確認し、Ctrl+D で MaaPetit に組み合わせを表示します。',
+        hint: '名前表示も有効になります。バッグで種、建築で植物を確認し、Ctrl+D で Obsyc に組み合わせを表示します。',
       },
       AssistHarvestStats: {
         label: '常駐採集統計',
@@ -3017,15 +3017,15 @@ export default {
     stepPrepare: 'ゲームの準備',
     freeNoticeTitle: '無料オープンソース・転売防止のお知らせ',
     freeNoticeBody:
-      'MaaPetit は完全無料のオープンソースツールです。公式がフリマアプリや通販サイト等で有償販売したり、有料ライセンスキーを発行したりすることは一切ありません。有料で購入された場合は、直ちに返金申請および出品者の通報を行ってください。',
+      'Obsyc は完全無料のオープンソースツールです。公式がフリマアプリや通販サイト等で有償販売したり、有料ライセンスキーを発行したりすることは一切ありません。有料で購入された場合は、直ちに返金申請および出品者の通報を行ってください。',
     freeNoticeChannels:
-      '公式リポジトリ：https://github.com/architect9331/MaaPetit · 公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '公式リポジトリ：https://github.com/Ycituss/Obsyc · 公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     freeNoticeMirrorNote:
       '※ MirrorChyan は任意のサードパーティ高速ダウンロードミラーであり、ソフト本体は 100% 無料です。',
-    disclaimerBody: 'MaaPetit はゲーム開発元とは無関係の非公式オープンソースツールです。スクリーンショットと疑似入力のみを用いてプチプラネットを操作し、ゲームファイルの改変やメモリ読み書きは一切行いませんが、サードパーティツールの利用はゲーム規約に抵触する可能性があります。',
+    disclaimerBody: 'Obsyc はゲーム開発元とは無関係の非公式オープンソースツールです。スクリーンショットと疑似入力のみを用いてプチプラネットを操作し、ゲームファイルの改変やメモリ読み書きは一切行いませんが、サードパーティツールの利用はゲーム規約に抵触する可能性があります。',
     disclaimerRisk: 'ご利用は自己責任でお願いいたします。',
     acceptNotice: '本ソフトが完全無料であることおよび上記内容を理解した上で続行する',
-    goalsPrompt: 'MaaPetit に任せたい内容を選択してください。後からタスクリストでいつでも追加・削除・調整できます。',
+    goalsPrompt: 'Obsyc に任せたい内容を選択してください。後からタスクリストでいつでも追加・削除・調整できます。',
     groupDailyTitle: '毎日おまかせ日課パック (T0 + T1)',
     groupDailyDetail: '毎日 06:00 更新：月パス、イベントログボ、無料ルーレット券、畑のかかし、スターオーダー、青果市、銀河バザール、プラネタグラム、ポスト、ルミートレイル報酬',
     groupMarketTitle: '青果市 相場チェック',
@@ -3033,14 +3033,14 @@ export default {
     preparePrompt: '開始前に以下をご確認ください：',
     prepareItem1: 'ゲーム画面は 16:9（1920×1080 または 1280×720 のウィンドウ／ボーダレス推奨）に保ち、HDR やフィルターオーバーレイをオフにしてください。',
     prepareItem2: 'タスク設定の「スマホキー / マップキー / バッグキー / 決定キー」がゲーム内のキー割り当てと一致しているか確認してください。',
-    prepareItem3: 'スクリーンショット取得と入力送信が正常に動作するよう、ゲーム側が管理者権限の場合は MaaPetit も管理者として実行してください。',
+    prepareItem3: 'スクリーンショット取得と入力送信が正常に動作するよう、ゲーム側が管理者権限の場合は Obsyc も管理者として実行してください。',
     prepareItem4: 'プチプラネットは毎日 06:00 に日課がリセットされ、青果市は 12:00 / 20:00 に価格が更新されます。',
     prev: '戻る',
     next: '次へ',
     start: '利用開始',
     stepSelectTasks: 'デイリータスクを選択',
     stepConnectWindow: 'ウィンドウを検出して接続',
-    welcomeTitle: 'MaaPetit へようこそ',
+    welcomeTitle: 'Obsyc へようこそ',
     welcomeSubtitle: 'プチプラネット向け自動化・栽培プランナー。{{count}} ステップで準備完了です。',
     githubRepo: '公式 GitHub リポジトリ',
     qqGroup: '公式 QQ グループ：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
@@ -3115,13 +3115,13 @@ export default {
   // AI アシスタント設定
   aiAssistantSection: {
     title: 'AI アシスタント',
-    description: 'お使いの Codex や Claude Code に設定を手伝わせることができます。MCP 経由でタスク・オプション・マニュアルを参照するだけで、MaaPetit 自体はモデル呼び出しやデータ送信を行いません。',
+    description: 'お使いの Codex や Claude Code に設定を手伝わせることができます。MCP 経由でタスク・オプション・マニュアルを参照するだけで、Obsyc 自体はモデル呼び出しやデータ送信を行いません。',
     allowWrite: 'AI による設定変更を許可',
-    allowWriteHint: '有効にするとタスクの選択状態やオプションを書き込めるコマンドを生成します。書き込み前に自動バックアップされ、MaaPetit 終了中のみ実行可能です（タスク開始やゲーム操作はできません）。',
+    allowWriteHint: '有効にするとタスクの選択状態やオプションを書き込めるコマンドを生成します。書き込み前に自動バックアップされ、Obsyc 終了中のみ実行可能です（タスク開始やゲーム操作はできません）。',
     codexTitle: 'Codex（~/.codex/config.toml）',
     skillTitle: 'Skill：~/.claude/skills または ~/.codex/skills にコピー',
     promptTitle: '設定時のプロンプト例',
-    promptSample: 'maapetit を使って MaaPetit の初期設定をお願い。プチプラネットの日課を毎日回して、常駐の自動会話も有効にしたい。',
+    promptSample: 'obsyc を使って Obsyc の初期設定をお願い。プチプラネットの日課を毎日回して、常駐の自動会話も有効にしたい。',
     copy: 'コピー',
     copied: 'コピー済み',
     copyAria: '{{title}} をコピー',
@@ -4265,7 +4265,7 @@ export default {
     errorExportInsideGameDir: 'ゲームとスクリーンショットのフォルダー以外を選択してください。',
     desktopOnlyTitle: 'デスクトップ版限定機能',
     desktopOnlyDesc:
-      'ローカルアルバムの書き出しにはローカルのゲームフォルダへのアクセスが必要です。デスクトップ版 MaaPetit でご利用ください。',
+      'ローカルアルバムの書き出しにはローカルのゲームフォルダへのアクセスが必要です。デスクトップ版 Obsyc でご利用ください。',
   },
 
   minimap: {
@@ -5395,7 +5395,7 @@ export default {
     connecting: '準備してゲームに接続しています...',
     stopped: '家具の製作を停止しました',
     failed: '家具の製作が完了しませんでした。ゲーム画面を確認してください',
-    notSaved: 'この端末に今回の製作を保存できなかったため、開始しませんでした。開いているほかの MaaPetit のページを閉じるか、ストレージを確認してからもう一度お試しください。',
+    notSaved: 'この端末に今回の製作を保存できなかったため、開始しませんでした。開いているほかの Obsyc のページを閉じるか、ストレージを確認してからもう一度お試しください。',
     changed: '製作キューがほかのページで変更されたため、開始しませんでした。キューを確認してから、もう一度開始してください。',
     account: {
       other: '製作時のアカウントがクライアントで現在開いているものと異なるため、製作時のアカウントの図鑑に印を付けました。',
@@ -5701,8 +5701,8 @@ export default {
     },
     "autoPlay": {
       "title": "リコーダー自動演奏",
-      "hint": "上のタイル順を MaaPetit のゲーム内操作に送ります。先にゲームでリコーダーの演奏画面を開き、ウィンドウを最前面にしてください。",
-      "desktopOnly": "自動演奏は MaaPetit デスクトップ版でのみ利用でき、ゲームウィンドウへの接続が必要です。",
+      "hint": "上のタイル順を Obsyc のゲーム内操作に送ります。先にゲームでリコーダーの演奏画面を開き、ウィンドウを最前面にしてください。",
+      "desktopOnly": "自動演奏は Obsyc デスクトップ版でのみ利用でき、ゲームウィンドウへの接続が必要です。",
       "start": "ゲーム内で自動演奏",
       "stop": "自動演奏を停止",
       "starting": "ゲームウィンドウを準備しています…",
@@ -5718,7 +5718,7 @@ export default {
       "noPlan": "先にメロディを認識するか、下の保存済み音楽テンプレートを使うと、ここで自動演奏できます。",
       "tip": "先にゲームでリコーダーの演奏画面を開いてください。約 1.8 秒の準備後に演奏が始まります。演奏中はウィンドウを切り替えないでください。ゲームウィンドウから離れると停止し、キーが離されます。",
       "titleDynamic": "{{instrument}}の自動演奏",
-      "hintDynamic": "検出したタイル順を MaaPetit のゲーム内操作で{{instrument}}の自動演奏に使います。先に対応する楽器の演奏画面を開き、ウィンドウを最前面にしてください。",
+      "hintDynamic": "検出したタイル順を Obsyc のゲーム内操作で{{instrument}}の自動演奏に使います。先に対応する楽器の演奏画面を開き、ウィンドウを最前面にしてください。",
       "doneDynamic": "{{instrument}}の自動演奏が完了しました",
       "instrumentLabel": "演奏する楽器",
       "instrumentNames": {

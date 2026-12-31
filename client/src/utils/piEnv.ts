@@ -7,7 +7,7 @@ export interface PiEnvContext {
   resourceName: string | undefined;
   translations: Record<string, string> | undefined;
   language: string;
-  maaVersion: string | null;
+  obsycVersion: string | null;
 }
 
 /**
@@ -52,10 +52,10 @@ function resolveI18nInObject(
 /**
  * PI v2.5.0: 构建启动 Agent 子进程时应注入的 `PI_*` 环境变量。
  *
- * @see https://github.com/MaaXYZ/MaaFramework/pull/1226
+ * @see https://github.com/Ycituss/ObsycFramework/pull/1226
  */
 export function buildPiEnvVars(context: PiEnvContext): Record<string, string> {
-  const { projectInterface, controllerName, resourceName, translations, language, maaVersion } =
+  const { projectInterface, controllerName, resourceName, translations, language, obsycVersion } =
     context;
 
   const envs: Record<string, string> = {};
@@ -65,8 +65,8 @@ export function buildPiEnvVars(context: PiEnvContext): Record<string, string> {
   envs.PI_CLIENT_VERSION = typeof __MXU_VERSION__ !== 'undefined' ? __MXU_VERSION__ : 'unknown';
   envs.PI_CLIENT_LANGUAGE = getInterfaceLangKey(language);
 
-  if (maaVersion) {
-    envs.PI_CLIENT_MAAFW_VERSION = maaVersion.startsWith('v') ? maaVersion : `v${maaVersion}`;
+  if (obsycVersion) {
+    envs.PI_CLIENT_OBSYCFW_VERSION = obsycVersion.startsWith('v') ? obsycVersion : `v${obsycVersion}`;
   }
 
   if (projectInterface?.version) {

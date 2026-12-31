@@ -23,7 +23,7 @@ import type { WebServerInfo } from '@/utils/pairingUrl';
 
 export type { WebServerInfo };
 
-// 与后端 `maapetit-web` 的 `MAX_PORT_ATTEMPTS` 对齐，端口顺延仅可能向上递增 1..9。
+// 与后端 `obsyc-web` 的 `MAX_PORT_ATTEMPTS` 对齐，端口顺延仅可能向上递增 1..9。
 const MAX_PORT_FALLBACK_ATTEMPTS = 10;
 
 // 只保留用户明确选过的地址、最近一次运行态快照与本次会话主动修改端口状态，重新进入设置页时不闪烁、不误报。

@@ -16,18 +16,18 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.layers.l1.native_input import native_input
-from maapetit.agent.cooking.vision.recipe_cards import (
+from obsyc.agent.game_view import GameViewport
+from obsyc.agent.layers.l1.native_input import native_input
+from obsyc.agent.cooking.vision.recipe_cards import (
     card_rows,
     card_selected,
     find_cards,
     recipe_thumb,
     dish_title_roi,
 )
-from maapetit.agent.cooking.catalog import INVENTORY_TABS
-from maapetit.agent.cooking.names import recipe_key
-from maapetit.agent.cooking.vision.ingredients import (
+from obsyc.agent.cooking.catalog import INVENTORY_TABS
+from obsyc.agent.cooking.names import recipe_key
+from obsyc.agent.cooking.vision.ingredients import (
     SWATCHES,
     IngredientAtlas,
     category_index,
@@ -36,7 +36,7 @@ from maapetit.agent.cooking.vision.ingredients import (
     stack_count,
     stack_stars,
 )
-from maapetit.agent.cooking.ingredient_pictures import ingredient_pictures
+from obsyc.agent.cooking.ingredient_pictures import ingredient_pictures
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "resource" / "data"
@@ -306,9 +306,9 @@ class NativeInputTest(unittest.TestCase):
             runtime.sent.append(("wheel", data))
             return True
 
-        with patch("maapetit.agent.daily.runtime.Runtime", FakeRuntime), \
-                patch("maapetit.agent.layers.l1.native_input.sys.platform", platform), \
-                patch("maapetit.agent.navigation.controller.send_mouse", wheel, create=True):
+        with patch("obsyc.agent.daily.runtime.Runtime", FakeRuntime), \
+                patch("obsyc.agent.layers.l1.native_input.sys.platform", platform), \
+                patch("obsyc.agent.navigation.controller.send_mouse", wheel, create=True):
             return native_input(runtime, *args, **kwargs)
 
     def test_click_and_wheel_are_sent_where_the_cursor_was_put(self):

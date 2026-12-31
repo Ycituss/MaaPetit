@@ -10,7 +10,7 @@
           "name": "unlimited",
           "label": "$option.CoastalFishing_MaxCatches.case.unlimited",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "max_catches": 0
               }
@@ -21,7 +21,7 @@
           "name": "20",
           "label": "$option.Fishing_Catches.case.20",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "max_catches": 20
               }
@@ -32,7 +32,7 @@
           "name": "50",
           "label": "$option.Fishing_Catches.case.50",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "max_catches": 50
               }
@@ -43,7 +43,7 @@
           "name": "100",
           "label": "$option.Fishing_Catches.case.100",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "max_catches": 100
               }
@@ -66,7 +66,7 @@
             "CoastalFishing_CustomStopLimits"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "custom_stop": true
               }
@@ -77,7 +77,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "custom_stop": false
               }
@@ -115,7 +115,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_CoastalFishing": {
+        "Obsyc_CoastalFishing": {
           "custom_action_param": {
             "custom_target_catches": "{target_catches}",
             "custom_max_duration_minutes": "{max_duration_minutes}"
@@ -190,7 +190,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_CoastalFishing": {
+        "Obsyc_CoastalFishing": {
           "custom_action_param": {
             "no_catch_stop_minutes": "{minutes}"
           }
@@ -208,7 +208,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -219,7 +219,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -239,7 +239,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -250,7 +250,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "record_harvest": false
               }
@@ -272,7 +272,7 @@
             "CoastalFishing_UseStarCode"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_recover": true
               }
@@ -283,7 +283,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_recover": false
               }
@@ -305,7 +305,7 @@
             "CoastalFishing_StarCode"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "use_star_code": true
               }
@@ -316,7 +316,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "use_star_code": false
               }
@@ -338,7 +338,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_CoastalFishing": {
+        "Obsyc_CoastalFishing": {
           "custom_action_param": {
             "star_code": "{star_code}"
           }
@@ -360,7 +360,7 @@
             "CoastalFishing_RadiantScreenshotMaskUid"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_radiant_screenshot": true
               }
@@ -371,7 +371,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_radiant_screenshot": false
               }
@@ -394,7 +394,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_CoastalFishing": {
+        "Obsyc_CoastalFishing": {
           "custom_action_param": {
             "radiant_screenshot_dir": "{directory}"
           }
@@ -411,7 +411,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "radiant_screenshot_mask_uid": true
               }
@@ -422,7 +422,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "radiant_screenshot_mask_uid": false
               }
@@ -445,7 +445,7 @@
             "CoastalFishing_AutoClaimFootprintsMode"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints": true
               }
@@ -456,7 +456,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints": false
               }
@@ -475,7 +475,7 @@
           "name": "realtime",
           "label": "$option.Fishing_AutoClaimFootprintsMode.case.realtime",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "realtime"
               }
@@ -489,7 +489,7 @@
             "CoastalFishing_AutoClaimFootprintsTime"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "scheduled"
               }
@@ -503,7 +503,7 @@
             "CoastalFishing_AutoClaimFootprintsInterval"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "periodic"
               }
@@ -529,7 +529,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_CoastalFishing": {
+        "Obsyc_CoastalFishing": {
           "custom_action_param": {
             "auto_claim_footprints_time": "{time}"
           }
@@ -546,7 +546,7 @@
           "name": "hourly",
           "label": "$option.Fishing_AutoClaimFootprintsInterval.case.hourly",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_interval_minutes": 60
               }
@@ -557,7 +557,7 @@
           "name": "half_hourly",
           "label": "$option.Fishing_AutoClaimFootprintsInterval.case.half_hourly",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_interval_minutes": 30
               }
@@ -576,7 +576,7 @@
           "name": "all",
           "label": "$option.Fishing_TargetQuality.case.all",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "target_quality": "all"
               }
@@ -587,7 +587,7 @@
           "name": "gold_priority",
           "label": "$option.Fishing_TargetQuality.case.gold_priority",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "target_quality": "gold_priority"
               }
@@ -598,7 +598,7 @@
           "name": "gold_only",
           "label": "$option.CoastalFishing_TargetQuality.case.gold_only",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "target_quality": "gold_only"
               }
@@ -617,7 +617,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "motion_lead": true
               }
@@ -628,7 +628,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "motion_lead": false
               }
@@ -647,7 +647,7 @@
           "name": "flick_cast",
           "label": "$option.CoastalFishing_CastStrategy.case.flick_cast",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_strategy": "flick_cast"
               }
@@ -658,7 +658,7 @@
           "name": "center_recheck",
           "label": "$option.CoastalFishing_CastStrategy.case.center_recheck",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_strategy": "center_recheck"
               }
@@ -670,7 +670,7 @@
           "label": "$option.CoastalFishing_CastStrategy.case.adaptive_flick",
           "option": ["CoastalFishing_MotionLead"],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_strategy": "adaptive_flick"
               }
@@ -685,7 +685,7 @@
             "CoastalFishing_CastAimAdaptivePredict"
           ],
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_strategy": "independent_reticle"
               }
@@ -705,7 +705,7 @@
           "name": "contour_2d",
           "label": "$option.CoastalFishing_PierBypassMode.case.contour_2d",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "pier_bypass_mode": "contour_2d"
               }
@@ -716,7 +716,7 @@
           "name": "3dof",
           "label": "$option.CoastalFishing_PierBypassMode.case.3dof",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "pier_bypass_mode": "3dof"
               }
@@ -735,7 +735,7 @@
           "name": "smart",
           "label": "$option.CoastalFishing_SprintMode.case.smart",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "always_sprint": false
               }
@@ -746,7 +746,7 @@
           "name": "always",
           "label": "$option.CoastalFishing_SprintMode.case.always",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "always_sprint": true
               }
@@ -765,7 +765,7 @@
           "name": "unlimited",
           "label": "$option.BazaarFishing_MaxCatches.case.unlimited",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "max_catches": 0
               }
@@ -776,7 +776,7 @@
           "name": "20",
           "label": "$option.Fishing_Catches.case.20",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "max_catches": 20
               }
@@ -787,7 +787,7 @@
           "name": "50",
           "label": "$option.Fishing_Catches.case.50",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "max_catches": 50
               }
@@ -798,7 +798,7 @@
           "name": "100",
           "label": "$option.Fishing_Catches.case.100",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "max_catches": 100
               }
@@ -817,7 +817,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -828,7 +828,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -881,7 +881,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -892,7 +892,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "record_harvest": false
               }
@@ -911,7 +911,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "avoid_competition": true
               }
@@ -922,7 +922,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_BazaarBridgeFishing": {
+            "Obsyc_BazaarBridgeFishing": {
               "custom_action_param": {
                 "avoid_competition": false
               }
@@ -941,7 +941,7 @@
           "name": "unlimited",
           "label": "$option.CoastalFishing_MaxCatches.case.unlimited",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "max_catches": 0
               }
@@ -952,7 +952,7 @@
           "name": "20",
           "label": "$option.Fishing_Catches.case.20",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "max_catches": 20
               }
@@ -963,7 +963,7 @@
           "name": "50",
           "label": "$option.Fishing_Catches.case.50",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "max_catches": 50
               }
@@ -974,7 +974,7 @@
           "name": "100",
           "label": "$option.Fishing_Catches.case.100",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "max_catches": 100
               }
@@ -997,7 +997,7 @@
             "InlandLakeFishing_CustomStopLimits"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "custom_stop": true
               }
@@ -1008,7 +1008,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "custom_stop": false
               }
@@ -1046,7 +1046,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "custom_target_catches": "{target_catches}",
             "custom_max_duration_minutes": "{max_duration_minutes}"
@@ -1104,7 +1104,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "no_catch_stop_minutes": "{minutes}"
           }
@@ -1121,7 +1121,7 @@
           "name": "all",
           "label": "$option.Fishing_TargetQuality.case.all",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "target_quality": "all"
               }
@@ -1132,7 +1132,7 @@
           "name": "gold_priority",
           "label": "$option.Fishing_TargetQuality.case.gold_priority",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "target_quality": "gold_priority"
               }
@@ -1143,7 +1143,7 @@
           "name": "gold_only",
           "label": "$option.CoastalFishing_TargetQuality.case.gold_only",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "target_quality": "gold_only"
               }
@@ -1162,7 +1162,7 @@
           "name": "white_line",
           "label": "$option.InlandLakeFishing_PatrolStrategy.case.white_line",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "patrol_strategy": "white_line"
               }
@@ -1173,7 +1173,7 @@
           "name": "white_line_legacy",
           "label": "$option.InlandLakeFishing_PatrolStrategy.case.white_line_legacy",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "patrol_strategy": "white_line_legacy"
               }
@@ -1184,7 +1184,7 @@
           "name": "water_edge",
           "label": "$option.InlandLakeFishing_PatrolStrategy.case.water_edge",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "patrol_strategy": "water_edge"
               }
@@ -1195,7 +1195,7 @@
           "name": "inner_bank",
           "label": "$option.InlandLakeFishing_PatrolStrategy.case.inner_bank",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "patrol_strategy": "inner_bank"
               }
@@ -1214,7 +1214,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "motion_lead": true
               }
@@ -1225,7 +1225,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "motion_lead": false
               }
@@ -1244,7 +1244,7 @@
           "name": "predictive_flick",
           "label": "$option.InlandLakeFishing_CastStrategy.case.predictive_flick",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_strategy": "predictive_flick"
               }
@@ -1255,7 +1255,7 @@
           "name": "flick_cast",
           "label": "$option.CoastalFishing_CastStrategy.case.flick_cast",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_strategy": "flick_cast"
               }
@@ -1266,7 +1266,7 @@
           "name": "center_recheck",
           "label": "$option.CoastalFishing_CastStrategy.case.center_recheck",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_strategy": "center_recheck"
               }
@@ -1278,7 +1278,7 @@
           "label": "$option.CoastalFishing_CastStrategy.case.adaptive_flick",
           "option": ["InlandLakeFishing_MotionLead"],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_strategy": "adaptive_flick"
               }
@@ -1293,7 +1293,7 @@
             "InlandLakeFishing_CastAimAdaptivePredict"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_strategy": "independent_reticle"
               }
@@ -1313,7 +1313,7 @@
           "name": "v7",
           "label": "$option.InlandLakeFishing_LineModel.case.v7",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "line_model": "v7"
               }
@@ -1324,7 +1324,7 @@
           "name": "v6",
           "label": "$option.InlandLakeFishing_LineModel.case.v6",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "line_model": "v6"
               }
@@ -1335,7 +1335,7 @@
           "name": "v4",
           "label": "$option.InlandLakeFishing_LineModel.case.v4",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "line_model": "v4"
               }
@@ -1354,7 +1354,7 @@
           "name": "turnaround",
           "label": "$option.InlandLakeFishing_RouteEndMode.case.turnaround",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "route_end_mode": "turnaround"
               }
@@ -1365,7 +1365,7 @@
           "name": "stop",
           "label": "$option.InlandLakeFishing_RouteEndMode.case.stop",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "route_end_mode": "stop"
               }
@@ -1385,7 +1385,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "fast_bite": true
               }
@@ -1396,7 +1396,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "fast_bite": false
               }
@@ -1415,7 +1415,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "enable_sprint": true
               }
@@ -1426,7 +1426,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "enable_sprint": false
               }
@@ -1445,7 +1445,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_jump": true
               }
@@ -1456,7 +1456,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_jump": false
               }
@@ -1489,7 +1489,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "sunrise": "{sunrise}",
             "sunset": "{sunset}"
@@ -1508,7 +1508,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -1519,7 +1519,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -1539,7 +1539,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -1550,7 +1550,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "record_harvest": false
               }
@@ -1574,7 +1574,7 @@
             "InlandLakeFishing_RadiantScreenshotMaskUid"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_radiant_screenshot": true
               }
@@ -1585,7 +1585,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_radiant_screenshot": false
               }
@@ -1608,7 +1608,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "radiant_screenshot_dir": "{directory}"
           }
@@ -1625,7 +1625,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "radiant_screenshot_mask_uid": true
               }
@@ -1636,7 +1636,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "radiant_screenshot_mask_uid": false
               }
@@ -1659,7 +1659,7 @@
             "InlandLakeFishing_KnockSoundWait"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "knock_sound_gate": true
               }
@@ -1670,7 +1670,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "knock_sound_gate": false
               }
@@ -1695,7 +1695,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "knock_silence_seconds": "{seconds}"
           }
@@ -1716,7 +1716,7 @@
             "InlandLakeFishing_VisitWhitelist"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_accept_visit": true
               }
@@ -1727,7 +1727,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_accept_visit": false
               }
@@ -1749,7 +1749,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "visit_whitelist": "{keywords}"
           }
@@ -1770,7 +1770,7 @@
             "InlandLakeFishing_AutoClaimFootprintsMode"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints": true
               }
@@ -1781,7 +1781,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints": false
               }
@@ -1800,7 +1800,7 @@
           "name": "realtime",
           "label": "$option.Fishing_AutoClaimFootprintsMode.case.realtime",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "realtime"
               }
@@ -1814,7 +1814,7 @@
             "InlandLakeFishing_AutoClaimFootprintsTime"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "scheduled"
               }
@@ -1828,7 +1828,7 @@
             "InlandLakeFishing_AutoClaimFootprintsInterval"
           ],
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_mode": "periodic"
               }
@@ -1854,7 +1854,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InlandLakeFishing": {
+        "Obsyc_InlandLakeFishing": {
           "custom_action_param": {
             "auto_claim_footprints_time": "{time}"
           }
@@ -1871,7 +1871,7 @@
           "name": "hourly",
           "label": "$option.Fishing_AutoClaimFootprintsInterval.case.hourly",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_interval_minutes": 60
               }
@@ -1882,7 +1882,7 @@
           "name": "half_hourly",
           "label": "$option.Fishing_AutoClaimFootprintsInterval.case.half_hourly",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "auto_claim_footprints_interval_minutes": 30
               }
@@ -1901,7 +1901,7 @@
           "name": "contour_2d",
           "label": "$option.CoastalPatrolTest_Profile.case.contour_2d",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "contour_2d",
@@ -1916,7 +1916,7 @@
           "name": "contour_2d_walk",
           "label": "$option.CoastalPatrolTest_Profile.case.contour_2d_walk",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "contour_2d_walk",
@@ -1931,7 +1931,7 @@
           "name": "current",
           "label": "$option.CoastalPatrolTest_Profile.case.current",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "current",
@@ -1946,7 +1946,7 @@
           "name": "no_sprint",
           "label": "$option.CoastalPatrolTest_Profile.case.no_sprint",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "no_sprint",
@@ -1961,7 +1961,7 @@
           "name": "v0118",
           "label": "$option.CoastalPatrolTest_Profile.case.v0118",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "v0118",
@@ -1976,7 +1976,7 @@
           "name": "v0117",
           "label": "$option.CoastalPatrolTest_Profile.case.v0117",
           "pipeline_override": {
-            "MaaPetit_CoastalPatrolTest": {
+            "Obsyc_CoastalPatrolTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "patrol_profile": "v0117",
@@ -1999,7 +1999,7 @@
           "name": "contour_2d",
           "label": "$option.CoastalFishing_PierBypassMode.case.contour_2d",
           "pipeline_override": {
-            "MaaPetit_PierBypassTest": {
+            "Obsyc_PierBypassTest": {
               "custom_action_param": {
                 "pier_bypass_mode": "contour_2d"
               }
@@ -2010,7 +2010,7 @@
           "name": "3dof",
           "label": "$option.CoastalFishing_PierBypassMode.case.3dof",
           "pipeline_override": {
-            "MaaPetit_PierBypassTest": {
+            "Obsyc_PierBypassTest": {
               "custom_action_param": {
                 "pier_bypass_mode": "3dof"
               }
@@ -2029,7 +2029,7 @@
           "name": "short",
           "label": "$option.PierBypassTest_PostPassDistance.case.short",
           "pipeline_override": {
-            "MaaPetit_PierBypassTest": {
+            "Obsyc_PierBypassTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "pier_shuttle_test": true,
@@ -2046,7 +2046,7 @@
           "name": "normal",
           "label": "$option.PierBypassTest_PostPassDistance.case.normal",
           "pipeline_override": {
-            "MaaPetit_PierBypassTest": {
+            "Obsyc_PierBypassTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "pier_shuttle_test": true,
@@ -2063,7 +2063,7 @@
           "name": "long",
           "label": "$option.PierBypassTest_PostPassDistance.case.long",
           "pipeline_override": {
-            "MaaPetit_PierBypassTest": {
+            "Obsyc_PierBypassTest": {
               "custom_action_param": {
                 "patrol_only": true,
                 "pier_shuttle_test": true,
@@ -2090,7 +2090,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_InspectUI": {
+        "Obsyc_InspectUI": {
           "custom_action_param": {
             "tag": "{tag}"
           }
@@ -2108,7 +2108,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_aim_auto_calibrate": true
               }
@@ -2119,7 +2119,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_aim_auto_calibrate": false
               }
@@ -2139,7 +2139,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_aim_auto_calibrate": true
               }
@@ -2150,7 +2150,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_aim_auto_calibrate": false
               }
@@ -2170,7 +2170,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_aim_adaptive_predict": true
               }
@@ -2181,7 +2181,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_CoastalFishing": {
+            "Obsyc_CoastalFishing": {
               "custom_action_param": {
                 "cast_aim_adaptive_predict": false
               }
@@ -2201,7 +2201,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_aim_adaptive_predict": true
               }
@@ -2212,7 +2212,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_InlandLakeFishing": {
+            "Obsyc_InlandLakeFishing": {
               "custom_action_param": {
                 "cast_aim_adaptive_predict": false
               }
@@ -2231,7 +2231,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_CoastalFishing",
+      "entry": "Obsyc_CoastalFishing",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -2263,7 +2263,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_BazaarBridgeFishing",
+      "entry": "Obsyc_BazaarBridgeFishing",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -2287,7 +2287,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_InlandLakeFishing",
+      "entry": "Obsyc_InlandLakeFishing",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -2326,7 +2326,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_CoastalPatrolTest",
+      "entry": "Obsyc_CoastalPatrolTest",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -2346,7 +2346,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_PierBypassTest",
+      "entry": "Obsyc_PierBypassTest",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -2367,7 +2367,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_InspectUI",
+      "entry": "Obsyc_InspectUI",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

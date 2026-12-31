@@ -1,0 +1,352 @@
+//! # ObsycFramework Rust Bindings
+//!
+//! High-performance, safe Rust bindings for [ObsycFramework](https://github.com/ObsycXYZ/ObsycFramework),
+//! a game automation framework based on image recognition.
+//!
+//! ## Quick Start
+//!
+//! ```no_run
+//! use obsyc_framework::toolkit::Toolkit;
+//! use obsyc_framework::controller::Controller;
+//! use obsyc_framework::resource::Resource;
+//! use obsyc_framework::tasker::Tasker;
+//!
+//! fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     // 0. Load library (Dynamic only)
+//!     #[cfg(feature = "dynamic")]
+//!     obsyc_framework::load_library(std::path::Path::new("ObsycFramework.dll"))?;
+//!
+//!     // 1. Find devices
+//!     let devices = Toolkit::find_adb_devices()?;
+//!     let device = devices.first().expect("No device found");
+//!
+//!     // 2. Create controller (agent_path: "" to use OBSYC_AGENT_PATH or current dir)
+//!     let adb_path = device.adb_path.to_str().ok_or_else(|| {
+//!         std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid ADB path")
+//!     })?;
+//!     let controller = Controller::new_adb(adb_path, &device.address, "{}", "")?;
+//!
+//!     // 3. Create resource and tasker
+//!     let resource = Resource::new()?;
+//!     let tasker = Tasker::new()?;
+//!
+//!     // 4. Bind and run
+//!     tasker.bind(&resource, &controller)?;
+//!     let job = tasker.post_task("StartTask", "{}")?;
+//!     job.wait();
+//!
+//!     Ok(())
+//! }
+//! ```
+//!
+//! ## Core Modules
+//!
+//! | Module | Description |
+//! |--------|-------------|
+//! | [`tasker`] | Task execution and pipeline management |
+//! | [`resource`] | Resource loading (images, models, pipelines) |
+//! | [`controller`] | Device control (ADB, Win32, macOS, Android Native, PlayCover, Linux) |
+//! | [`context`] | Task execution context for custom components |
+//! | [`toolkit`] | Device discovery utilities |
+//! | [`pipeline`] | Pipeline configuration types |
+//! | [`job`] | Asynchronous job management |
+//! | [`event_sink`] | Event sink system for typed callbacks |
+//! | [`buffer`] | Safe data buffers for FFI |
+//! | [`custom`] | Custom recognizer and action traits |
+//! | [`custom_controller`] | Custom controller implementation |
+//! | [`notification`] | Structured event notification parsing |
+//! | [`common`] | Common types and data structures |
+//! | [`error`] | Error types and handling |
+//! | [`util`] | Miscellaneous utility functions |
+//! | [`agent_client`] | Remote custom component client |
+//! | [`agent_server`] | Remote custom component server |
+//!
+//! ## Feature Flags
+//!
+//! - `adb` - ADB controller support (default)
+//! - `win32` - Win32 controller support (Windows only)
+//! - `custom` - Custom recognizer/action/controller support
+//! - `toolkit` - Device discovery utilities
+//! - `image` - Integration with the `image` crate
+
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(non_snake_case)]
+
+pub mod agent_client;
+pub mod agent_server;
+pub mod buffer;
+pub mod callback;
+pub mod common;
+pub mod context;
+pub mod controller;
+pub mod custom;
+pub mod custom_controller;
+pub mod error;
+pub mod event_sink;
+pub mod job;
+pub mod notification;
+pub mod pipeline;
+pub mod resource;
+pub mod tasker;
+pub mod toolkit;
+pub mod util;
+
+pub use common::AndroidNativeControllerConfig;
+pub use common::AndroidScreenResolution;
+pub use common::ControllerFeature;
+pub use common::LinuxControllerConfig;
+pub use common::LinuxInputMethod;
+pub use common::LinuxScreencapMethod;
+pub use common::ObsycStatus;
+pub use error::{ObsycError, ObsycResult};
+
+pub use obsyc_framework_sys as sys;
+
+use std::ffi::CString;
+use std::sync::atomic::{AtomicU8, Ordering};
+
+const RUNTIME_CONTEXT_UNKNOWN: u8 = 0;
+#[cfg(feature = "dynamic")]
+const RUNTIME_CONTEXT_FRAMEWORK: u8 = 1;
+const RUNTIME_CONTEXT_AGENT_SERVER: u8 = 2;
+
+static RUNTIME_CONTEXT: AtomicU8 = AtomicU8::new(RUNTIME_CONTEXT_UNKNOWN);
+
+/// Get the ObsycFramework version string.
+///
+/// # Example
+/// ```no_run
+/// println!("ObsycFramework version: {}", obsyc_framework::obsyc_version());
+/// ```
+pub fn obsyc_version() -> &'static str {
+    unsafe {
+        std::ffi::CStr::from_ptr(sys::ObsycVersion())
+            .to_str()
+            .unwrap_or("unknown")
+    }
+}
+
+/// Set a global framework option.
+///
+/// Low-level function for setting global options. Consider using the
+/// convenience wrappers like [`configure_logging`], [`set_debug_mode`], etc.
+pub fn set_global_option(
+    key: sys::ObsycGlobalOption,
+    value: *mut std::ffi::c_void,
+    size: u64,
+) -> ObsycResult<()> {
+    let ret = unsafe { sys::ObsycGlobalSetOption(key, value, size) };
+    common::check_bool(ret)
+}
+
+/// Configure the log output directory.
+///
+/// # Arguments
+/// * `log_dir` - Path to the directory where logs should be stored
+pub fn configure_logging(log_dir: &str) -> ObsycResult<()> {
+    let c_dir = CString::new(log_dir)?;
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_LogDir as i32,
+        c_dir.as_ptr() as *mut _,
+        c_dir.as_bytes().len() as u64,
+    )
+}
+
+/// Enable or disable debug mode.
+///
+/// In debug mode:
+/// - Recognition details include raw images and draws
+/// - All tasks are treated as focus tasks and produce callbacks
+///
+/// # Arguments
+/// * `enable` - `true` to enable debug mode
+pub fn set_debug_mode(enable: bool) -> ObsycResult<()> {
+    let mut val_bool = if enable { 1u8 } else { 0u8 };
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_DebugMode as i32,
+        &mut val_bool as *mut _ as *mut _,
+        std::mem::size_of::<u8>() as u64,
+    )
+}
+
+/// Set the log level for stdout output.
+///
+/// # Arguments
+/// * `level` - Logging level (use `sys::ObsycLoggingLevel*` constants)
+pub fn set_stdout_level(level: sys::ObsycLoggingLevel) -> ObsycResult<()> {
+    let mut val = level;
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_StdoutLevel as i32,
+        &mut val as *mut _ as *mut _,
+        std::mem::size_of::<sys::ObsycLoggingLevel>() as u64,
+    )
+}
+
+/// Enable/disable saving recognition visualizations to log directory.
+pub fn set_save_draw(enable: bool) -> ObsycResult<()> {
+    let mut val: u8 = if enable { 1 } else { 0 };
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_SaveDraw as i32,
+        &mut val as *mut _ as *mut _,
+        std::mem::size_of::<u8>() as u64,
+    )
+}
+
+/// Enable/disable saving screenshots on error.
+pub fn set_save_on_error(enable: bool) -> ObsycResult<()> {
+    let mut val: u8 = if enable { 1 } else { 0 };
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_SaveOnError as i32,
+        &mut val as *mut _ as *mut _,
+        std::mem::size_of::<u8>() as u64,
+    )
+}
+
+/// Set JPEG quality for saved draw images (0-100, default 85).
+pub fn set_draw_quality(quality: i32) -> ObsycResult<()> {
+    let mut val = quality;
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_DrawQuality as i32,
+        &mut val as *mut _ as *mut _,
+        std::mem::size_of::<i32>() as u64,
+    )
+}
+
+/// Set the recognition image cache limit (default 4096).
+pub fn set_reco_image_cache_limit(limit: u64) -> ObsycResult<()> {
+    let mut val = limit;
+    set_global_option(
+        sys::ObsycGlobalOptionEnum_ObsycGlobalOption_RecoImageCacheLimit as i32,
+        &mut val as *mut _ as *mut _,
+        std::mem::size_of::<u64>() as u64,
+    )
+}
+
+/// Load a plugin from the specified path.
+pub fn load_plugin(path: &str) -> ObsycResult<()> {
+    let c_path = CString::new(path)?;
+    let ret = unsafe { sys::ObsycGlobalLoadPlugin(c_path.as_ptr()) };
+    common::check_bool(ret)
+}
+
+/// Loads the ObsycFramework dynamic library.
+///
+/// You **must** call this function successfully before using any other APIs when the `dynamic`
+/// feature is enabled.
+///
+/// # Arguments
+///
+/// * `path` - Path to the dynamic library file (e.g., `ObsycFramework.dll`, `libObsycFramework.so`).
+///
+/// # Errors
+///
+/// Returns an error if:
+/// * The library file cannot be found or loaded.
+/// * The library has already been loaded (multiple initialization is not supported).
+/// * Required symbols are missing from the library.
+///
+/// # Panics
+///
+/// Subsequent calls to any ObsycFramework API will panic if the library has not been initialized.
+///
+/// # Safety
+///
+/// This function is `unsafe` because:
+/// * It executes arbitrary initialization code (e.g., `DllMain`) inside the loaded library.
+/// * The caller must ensure `path` points to a valid ObsycFramework binary compatible with these bindings.
+#[cfg(feature = "dynamic")]
+pub fn load_library(path: &std::path::Path) -> Result<(), String> {
+    let context = runtime_context_from_library_path(path);
+    unsafe { sys::load_library(path) }?;
+    RUNTIME_CONTEXT.store(context, Ordering::Relaxed);
+    Ok(())
+}
+
+/// Finds and loads the ObsycFramework dynamic library when using the `dynamic` feature.
+///
+/// Tries, in order: `OBSYC_SDK_PATH` (bin/lib), project `OBSYC-*` dirs (from `CARGO_MANIFEST_DIR`
+/// or current dir), `target/debug` or `target/release`, then current dir. Use this in examples
+/// or apps so that `cargo run --example main` works without setting env vars.
+///
+/// # Errors
+///
+/// Returns an error if no library file is found or loading fails.
+#[cfg(feature = "dynamic")]
+pub fn ensure_library_loaded() -> Result<(), String> {
+    let lib_name = if cfg!(target_os = "windows") {
+        "ObsycFramework.dll"
+    } else if cfg!(target_os = "macos") {
+        "libObsycFramework.dylib"
+    } else {
+        "libObsycFramework.so"
+    };
+
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+
+    if let Ok(sdk) = std::env::var("OBSYC_SDK_PATH") {
+        let sdk = std::path::PathBuf::from(sdk);
+        candidates.push(sdk.join("bin").join(lib_name));
+        candidates.push(sdk.join("lib").join(lib_name));
+    }
+
+    let search_roots: Vec<std::path::PathBuf> = std::env::var("CARGO_MANIFEST_DIR")
+        .map(std::path::PathBuf::from)
+        .into_iter()
+        .chain(std::env::current_dir().ok())
+        .collect();
+
+    for root in &search_roots {
+        if let Ok(entries) = std::fs::read_dir(root) {
+            for e in entries.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    if let Some(name) = p.file_name() {
+                        if name.to_string_lossy().starts_with("OBSYC-") {
+                            candidates.push(p.join("bin").join(lib_name));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("target/debug").join(lib_name));
+        candidates.push(cwd.join("target/release").join(lib_name));
+        candidates.push(cwd.join(lib_name));
+    }
+
+    let chosen = candidates.into_iter().find(|p| p.exists());
+    match chosen {
+        Some(path) => load_library(&path),
+        None => Err(
+            "ObsycFramework library not found. Set OBSYC_SDK_PATH or place SDK (e.g. OBSYC-*/bin/)."
+                .to_string(),
+        ),
+    }
+}
+
+pub(crate) fn mark_agent_server_context() {
+    RUNTIME_CONTEXT.store(RUNTIME_CONTEXT_AGENT_SERVER, Ordering::Relaxed);
+}
+
+pub(crate) fn is_agent_server_context() -> bool {
+    RUNTIME_CONTEXT.load(Ordering::Relaxed) == RUNTIME_CONTEXT_AGENT_SERVER
+}
+
+#[cfg(feature = "dynamic")]
+fn runtime_context_from_library_path(path: &std::path::Path) -> u8 {
+    let Some(file_name) = path.file_name() else {
+        return RUNTIME_CONTEXT_UNKNOWN;
+    };
+    let file_name = file_name.to_string_lossy();
+    if file_name.is_empty() {
+        return RUNTIME_CONTEXT_UNKNOWN;
+    }
+    if file_name.contains("ObsycAgentServer") {
+        RUNTIME_CONTEXT_AGENT_SERVER
+    } else {
+        RUNTIME_CONTEXT_FRAMEWORK
+    }
+}

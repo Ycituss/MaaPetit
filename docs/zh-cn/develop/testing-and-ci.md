@@ -74,7 +74,7 @@ cargo test --workspace --locked
 
 ### 灵动岛时间线与 Windows 基线
 
-诊断默认关闭。在启动桌面宿主前设置 `$env:MAAPETIT_ISLAND_DIAGNOSTICS = '1'`，退出后用 `Remove-Item Env:MAAPETIT_ISLAND_DIAGNOSTICS` 清除再重启即可关闭。诊断开启时，在数据目录的 `debug/island-timeline.jsonl` 写入时间线，启动时覆盖，单文件 4 MiB，保留一份轮转文件。队列上限 1024 条，满时丢弃，不等待写盘。仅在本机分析，分享前复核脱敏。按实际位置执行 `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island`；统计页使用 `--source stats`。
+诊断默认关闭。在启动桌面宿主前设置 `$env:OBSYC_ISLAND_DIAGNOSTICS = '1'`，退出后用 `Remove-Item Env:OBSYC_ISLAND_DIAGNOSTICS` 清除再重启即可关闭。诊断开启时，在数据目录的 `debug/island-timeline.jsonl` 写入时间线，启动时覆盖，单文件 4 MiB，保留一份轮转文件。队列上限 1024 条，满时丢弃，不等待写盘。仅在本机分析，分享前复核脱敏。按实际位置执行 `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island`；统计页使用 `--source stats`。
 
 使用同机 UTC 微秒时间戳，按进程内匿名场次和版本关联。`recognition` 为收获识别阶段入口（可能含对话等待），`confirmed` 为确认点，`written` 为成功提交后返回，`sent` 为准备序列化发送，`receive` 为 Rust 取到消息，`commit` 为 React 布局提交，`frame` 为下一次动画回调，不能证明 GPU 已呈现。只统计能配对的阶段；缺失阶段显示 `null`。负时差计为无效，校时跳变、丢弃、截断均应单独核查。重复与乱序合计在 `host.duplicate`；`host.gap` 包括首包版本大于 1。`recovery` 包括兜底轮询，`read` 是逻辑刷新而非文件打开次数。未匹配到界面提交可能由隐藏、切换或合并造成，不能直接当作丢包。
 
@@ -91,7 +91,7 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions 工作流一览
 
-工作流定义见 [`.github/workflows/`](https://github.com/architect9331/MaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
+工作流定义见 [`.github/workflows/`](https://github.com/Ycituss/Obsyc/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
 
 | 工作流文件 | 触发条件 | 用途与对 PR 的影响 |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
 
 为减少用户在线更新的下载体积，发布任务调用 `scripts/incremental.py` 基于完整运行包生成文件级差分补丁：
 
-- **生成产物**：随 Release 额外发布逐文件快照清单 `MaaPetit-v<版本>-update.json` 与直达增量包 `MaaPetit-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
+- **生成产物**：随 Release 额外发布逐文件快照清单 `Obsyc-v<版本>-update.json` 与直达增量包 `Obsyc-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
 - **最近 10 版单跳直达**：版本清单保留最近 `HISTORY_LIMIT = 10` 个历史版本的文件 SHA-256 快照，分别为每个起始版本打包一步直达当前版的 `.patch.zip`（内含变更/新增文件以及 `changes.json` 删除清单）。首次接入时从上一版完整运行包建立基准，后续直接复用上一版的 `-update.json`。若某个起始版本算出的增量包体积不小于完整运行包，则自动舍弃该增量包，仅保留完整包。
 - **用户目录保护与事务回滚**：`PROTECTED` 集合（`config`、`cache`、`logs`、`debug`、`.git`、`.build`、`artifacts`）被严格禁止出现在运行包和补丁路径中，确保更新绝不触碰用户的配置文件与钓获统计。客户端应用增量包前先校验本地全部基准文件哈希；替换过程中按原路径备份旧文件，一旦任意文件写入或校验失败即完整回滚，`interface.json` 中的新项目版本号固定在最后一步落盘；若本地文件曾被改动导致增量包不适用，客户端会自动切换下载完整运行包。旧版客户端继续识别原有的完整运行包，升级到支持增量更新的客户端后自动优先匹配增量包。
 

@@ -1,16 +1,16 @@
 # MCP Tool Protocol
 
-`src/maapetit/mcp/` (`python -m maapetit.mcp`) implements a self-contained Model Context Protocol (MCP) server using only the Python 3.12 standard library. It enables a user's own AI client to inspect first-time setup status, read the user manual, and edit task queues or options in `config/mxu-MaaPetit.json`. (A deprecated shim remains at `ai/mcp_server.py` until `v0.4.0`.)
+`src/obsyc/mcp/` (`python -m obsyc.mcp`) implements a self-contained Model Context Protocol (MCP) server using only the Python 3.12 standard library. It enables a user's own AI client to inspect first-time setup status, read the user manual, and edit task queues or options in `config/mxu-Obsyc.json`. (A deprecated shim remains at `ai/mcp_server.py` until `v0.4.0`.)
 
 > [!IMPORTANT]
-> `src/maapetit/mcp/` (`python -m maapetit.mcp`) exposes **12 tools over `stdio` and zero `resources/*` or `prompts/*` endpoints**. It never starts tasks, manipulates the game window, or makes network requests.
+> `src/obsyc/mcp/` (`python -m obsyc.mcp`) exposes **12 tools over `stdio` and zero `resources/*` or `prompts/*` endpoints**. It never starts tasks, manipulates the game window, or makes network requests.
 
 ## Transport & Protocol Metadata
 
 - **Transport**: Line-delimited JSON-RPC 2.0 over `stdin` and `stdout` (`UTF-8` encoding, `\n` line endings). The server skips blank lines, malformed JSON, non-object JSON values, and notifications without an `"id"` field.
 - **Request parameters**: Top-level `params` must be an object. The server treats missing or `null` parameters as an empty object. For other types, it returns JSON-RPC error `-32602` with the original request ID and continues reading requests.
 - **Protocol version**: `PROTOCOL_VERSION = "2025-06-18"`
-- **Server info**: `{"name": "maapetit", "version": "<interface.json version>"}`
+- **Server info**: `{"name": "obsyc", "version": "<interface.json version>"}`
 - **Capabilities**: `{"tools": {}}`
 - **Supported JSON-RPC methods**:
   - `initialize`: returns `protocolVersion`, `capabilities`, `serverInfo`, and onboarding `instructions`.
@@ -23,8 +23,8 @@
 
 | Mode | Command | Exposed Tools | Config Mutation |
 | --- | --- | --- | --- |
-| Read-only (default) | `./python/python.exe -m maapetit.mcp` (`./python/bin/python3` on Linux) | 5 read tools (`READ_TOOLS`) | Blocked (`WRITE_TOOLS` omitted from `tools/list` and rejected by `writable_config()`) |
-| Write-enabled | `./python/python.exe -m maapetit.mcp --allow-write` (`./python/bin/python3` on Linux) | 5 read tools + 7 write tools (12 total) | Requires an existing `config/mxu-MaaPetit.json`, a closed desktop client and exclusive access to the data directory's writer lock |
+| Read-only (default) | `./python/python.exe -m obsyc.mcp` (`./python/bin/python3` on Linux) | 5 read tools (`READ_TOOLS`) | Blocked (`WRITE_TOOLS` omitted from `tools/list` and rejected by `writable_config()`) |
+| Write-enabled | `./python/python.exe -m obsyc.mcp --allow-write` (`./python/bin/python3` on Linux) | 5 read tools + 7 write tools (12 total) | Requires an existing `config/mxu-Obsyc.json`, a closed desktop client and exclusive access to the data directory's writer lock |
 
 ## Tool Reference (All 12 Tools)
 
@@ -44,7 +44,7 @@ Call first before inspecting or modifying tasks.
 - **Returns**:
   - `version` (`string`): project version from `interface.json`.
   - `app_running` (`boolean`) is `true` if the desktop client is running, the current configuration's writer lock is busy, or detection fails. A status check neither creates a lock file nor reserves a later write.
-  - `config_exists` (`boolean`): whether `config/mxu-MaaPetit.json` exists.
+  - `config_exists` (`boolean`): whether `config/mxu-Obsyc.json` exists.
   - `write_enabled` (`boolean`): whether `--allow-write` was passed on startup.
   - `can_write` (`boolean`): `write_enabled and not app_running and config_exists`.
   - `first_run_notice_confirmed` (`boolean`): `bool(config["settings"]["setupVersion"])`.
@@ -54,7 +54,7 @@ Call first before inspecting or modifying tasks.
 
 #### 2. `list_tasks`
 
-Lists all user-visible tasks and pretasks after filtering out `HIDDEN_GROUPS` (`{"developer", "developer_zhaoxi", "developer_xinghai"}`), `developer_only: true` tasks, and `MaaPetit_RouteTest`.
+Lists all user-visible tasks and pretasks after filtering out `HIDDEN_GROUPS` (`{"developer", "developer_zhaoxi", "developer_xinghai"}`), `developer_only: true` tasks, and `Obsyc_RouteTest`.
 
 - **Arguments**: `{}`
 - **Returns**: array of task descriptors:
@@ -118,7 +118,7 @@ Enables or disables an existing task entry on a configuration page.
   - `task` (`string`, **required**): `taskName` already present on `page`.
   - `task_id` (`string`) or `index` (zero-based `integer`) selects a visible task. Include at least one for duplicate names. All selectors must agree.
   - `enabled` (`boolean`, **required**): `true` or `false` (non-booleans raise `ToolError`).
-- **Returns**: `{"task": "<task>", "enabled": true|false, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`
+- **Returns**: `{"task": "<task>", "enabled": true|false, "backup": "config/ai-backups/mxu-Obsyc-...json"}`
 
 #### 7. `add_task`
 
@@ -127,7 +127,7 @@ Appends a visible task to the end of a configuration page with `enabled: true` a
 - **Arguments**:
   - `page` (`string`, **required**): page `name` or `id`.
   - `task` (`string`, **required**): visible task name from `list_tasks`.
-- **Returns**: `{"task": "<task>", "backup": "config/ai-backups/mxu-MaaPetit-...json"}`
+- **Returns**: `{"task": "<task>", "backup": "config/ai-backups/mxu-Obsyc-...json"}`
 - **Errors**: rejects unknown tasks, hidden developer tasks, or tasks already present on `page`.
 
 #### 8. `remove_task`
@@ -158,7 +158,7 @@ Reorders the visible task queue of a configuration page using one of two mutuall
     - canonical task name strings (only when the page has no duplicate `taskName`s).
   - `from_index` (`integer`, optional, min `0`): current 0-based index of the task to move (must be paired with `to_index`).
   - `to_index` (`integer`, optional, min `0`): target 0-based index (matches desktop `moveItem` semantics).
-- **Returns**: `{"page": "<page>", "tasks": [{"index": 0, "id": "...", "task": "...", "enabled": true}, ...], "backup": "config/ai-backups/mxu-MaaPetit-...json"}`
+- **Returns**: `{"page": "<page>", "tasks": [{"index": 0, "id": "...", "task": "...", "enabled": true}, ...], "backup": "config/ai-backups/mxu-Obsyc-...json"}`
 - **Errors**: both or neither mode provided, missing `from_index`/`to_index` pair, duplicate/missing/unknown/out-of-bounds entries, mixed element types, ordering by `taskName` on a page with duplicate task names, or empty queue.
 
 #### 10. `apply_preset`
@@ -196,7 +196,7 @@ Updates one option value on a task within a configuration page.
   - `merge` (optional boolean, default `false`) can be `true` only for `input` and `hotkey`. First check that `tools/list` includes `merge` in this tool's `inputSchema.properties`. Older servers may ignore the argument.
     - Supply at least one field. Omitted fields keep their saved strings for the same option type and otherwise use their defaults. An explicit empty string clears a field if validation and the group's `min_filled` rule allow it. Correct any invalid non-empty saved values in the same call.
     - To change the catch target in `CoastalFishing_CustomStopLimits` and keep the saved time limit, pass `"value": {"target_catches": "50"}, "merge": true`.
-- **Returns**: `{"option": "<option>", "stored": {...}, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`
+- **Returns**: `{"option": "<option>", "stored": {...}, "backup": "config/ai-backups/mxu-Obsyc-...json"}`
 
 #### 12. `set_game_keys`
 
@@ -206,7 +206,7 @@ Updates global game keybind options in `config["globalOptionValues"]`.
   - `option` (`string`, **required**) must be a global option starting with `GameKey`. The current keys are `GameKey_Skip`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, and `GameKey_Interact`.
   - Provide exactly one of `value` and `values`. A `null` argument counts as omitted. All current keys use `select`, so pass the case name in `value`, for example `{"option":"GameKey_Map","value":"g"}`. For `input` and `hotkey`, pass a field object in either `value` or `values`.
   - `merge` (optional boolean, default `false`) follows the same rules as `set_task_option`. Passing `true` for a `select` option such as `GameKey_Skip` returns an error.
-- **Returns**: `{"option": "<option>", "stored": {...}, "backup": "config/ai-backups/mxu-MaaPetit-...json"}`
+- **Returns**: `{"option": "<option>", "stored": {...}, "backup": "config/ai-backups/mxu-Obsyc-...json"}`
 
 ## Write Safeguards & Atomic Backups
 
@@ -215,10 +215,10 @@ If a legacy configuration still contains password inputs in ordinary values, MCP
 `writable_config()` and `save_config()` enforce four sequential guards on every write call:
 
 1. **Permission gate**: `ALLOW_WRITE` must be `True` (`--allow-write` CLI flag). Otherwise the tool aborts and instructs the user to enable write access under `Settings -> AI Assistant`.
-2. **Exclusive access**. MCP checks for a desktop client using `tasklist` on Windows, `/proc` on Linux or `ps` on macOS. Before loading the configuration for a change, MCP also tries to hold the current data directory's `config/host.lock` through backup and atomic replacement. If the desktop client, headless service (`maapetitd`) or another writer holds the lock, the write fails immediately. Detection or locking errors also block writes. Read tools remain available. The lock file may remain after exit and does not need to be deleted.
-3. **Initialized config check**: `config/mxu-MaaPetit.json` must already exist from at least one normal app launch so first-run defaults and instance IDs are intact.
+2. **Exclusive access**. MCP checks for a desktop client using `tasklist` on Windows, `/proc` on Linux or `ps` on macOS. Before loading the configuration for a change, MCP also tries to hold the current data directory's `config/host.lock` through backup and atomic replacement. If the desktop client, headless service (`obsycd`) or another writer holds the lock, the write fails immediately. Detection or locking errors also block writes. Read tools remain available. The lock file may remain after exit and does not need to be deleted.
+3. **Initialized config check**: `config/mxu-Obsyc.json` must already exist from at least one normal app launch so first-run defaults and instance IDs are intact.
 4. **Rolling backup + atomic replace**:
-   - After the backup privacy checks, MCP writes the updated JSON (`indent=2`, `ensure_ascii=False`, UTF-8) to a temporary `.mxu-ai-*.json` file in `config/`. It then creates a snapshot of `config/mxu-MaaPetit.json` at `config/ai-backups/mxu-MaaPetit-YYYYMMDD-HHMMSS-<6-hex>.json`. If that name already exists, the save fails.
+   - After the backup privacy checks, MCP writes the updated JSON (`indent=2`, `ensure_ascii=False`, UTF-8) to a temporary `.mxu-ai-*.json` file in `config/`. It then creates a snapshot of `config/mxu-Obsyc.json` at `config/ai-backups/mxu-Obsyc-YYYYMMDD-HHMMSS-<6-hex>.json`. If that name already exists, the save fails.
    - MCP replaces the configuration with `os.replace(temp, CONFIG)`. If writing or replacing fails, MCP preserves the original configuration and all prior backups and tries to remove only the newly created files.
-   - After a successful replacement, MCP keeps the current snapshot and the 19 most recently modified `mxu-MaaPetit-*.json` backups, breaking ties by filename. If an old backup cannot be removed, the save still succeeds. The count may exceed `MAX_BACKUPS = 20` until MCP retries cleanup on the next successful save.
-   - Formats the returned `backup` path relative to `ROOT` when possible, falling back to `DATA_DIR`-relative or full path when `MAAPETIT_DATA_DIR` / macOS `.app` stores data outside `ROOT`.
+   - After a successful replacement, MCP keeps the current snapshot and the 19 most recently modified `mxu-Obsyc-*.json` backups, breaking ties by filename. If an old backup cannot be removed, the save still succeeds. The count may exceed `MAX_BACKUPS = 20` until MCP retries cleanup on the next successful save.
+   - Formats the returned `backup` path relative to `ROOT` when possible, falling back to `DATA_DIR`-relative or full path when `OBSYC_DATA_DIR` / macOS `.app` stores data outside `ROOT`.

@@ -5,7 +5,7 @@ import math
 import cv2
 import numpy as np
 
-from maapetit.agent.navigation.odometry import (
+from obsyc.agent.navigation.odometry import (
     MotionVerdict,
     OnlineSpeedEstimator,
     SparseLkMotionMonitor,

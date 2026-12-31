@@ -22,8 +22,8 @@ export function buildAiAssistantPaths(
     : basePath.replace(/[\\/]+$/, '').replace(/\//g, '\\');
   const python = isPosix ? `${root}/python/bin/python3` : `${root}\\python\\python.exe`;
   const skillPath = isPosix
-    ? `${root}/ai/skills/maapetit-setup`
-    : `${root}\\ai\\skills\\maapetit-setup`;
+    ? `${root}/ai/skills/obsyc-setup`
+    : `${root}\\ai\\skills\\obsyc-setup`;
   return { isPosix, root, python, skillPath };
 }
 
@@ -87,9 +87,9 @@ export function AiAssistantSection({ embedded = false }: { embedded?: boolean } 
   const flag = allowWrite ? ' --allow-write' : '';
   const toml = (value: string) => value.replace(/\\/g, '\\\\');
   const codex = [
-    `[mcp_servers.maapetit]`,
+    `[mcp_servers.obsyc]`,
     `command = "${toml(python)}"`,
-    `args = ["-m", "maapetit.mcp"${allowWrite ? ', "--allow-write"' : ''}]`,
+    `args = ["-m", "obsyc.mcp"${allowWrite ? ', "--allow-write"' : ''}]`,
   ].join('\n');
 
   const Heading = embedded ? 'h3' : 'h2';
@@ -135,7 +135,7 @@ export function AiAssistantSection({ embedded = false }: { embedded?: boolean } 
       <div hidden={!show('aiAssistantSection.title')} className="p-4 border-t border-border space-y-4">
         <CopyBlock
           title="Claude Code"
-          text={`claude mcp add maapetit -- "${python}" -m maapetit.mcp${flag}`}
+          text={`claude mcp add obsyc -- "${python}" -m obsyc.mcp${flag}`}
         />
         <CopyBlock title={t('aiAssistantSection.codexTitle')} text={codex} />
         <CopyBlock title={t('aiAssistantSection.skillTitle')} text={skillPath} />

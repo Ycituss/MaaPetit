@@ -1,7 +1,7 @@
 """A task that a page of the client starts, from what the page sends to what it gets back.
 
 ``fixtures/tasks`` has one case for each. The page is held to the same cases
-(``client/tests/taskCases.test.ts``) and so is the host in between (``maapetit-web/src/cases.rs``). Where the agent is
+(``client/tests/taskCases.test.ts``) and so is the host in between (``obsyc-web/src/cases.rs``). Where the agent is
 right and the case is not, change the case: the tests of the other two then name what has to follow there.
 """
 
@@ -13,9 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent import registration
-from maapetit.agent.layers.l1 import runtime_adapter
-from maapetit.agent.layers.l4 import task_report
+from obsyc.agent import registration
+from obsyc.agent.layers.l1 import runtime_adapter
+from obsyc.agent.layers.l4 import task_report
 from tests._packages import NO_SETTING, registered_tasks, start
 from tests.task_cases import names_in
 from tests.test_layers_wiring import OnlyLogs
@@ -48,7 +48,7 @@ def test_every_task_has_a_case_and_the_node_the_page_starts_runs_it():
 
 def test_every_task_reports_what_it_read_and_its_node_says_that_it_takes_a_session():
     """The host puts it into the record, for the next task of the queue as well as for a page. To a task that comes without a session, as
-    out of the queue, it gives one when the node says so (``maapetit-maa/src/session.rs``), and else the task does not start."""
+    out of the queue, it gives one when the node says so (``obsyc-obsyc/src/session.rs``), and else the task does not start."""
     assert set(CASES) - set(REPORTING) == WRITES_AS_IT_GOES, (
         "what a task read goes into its report (AccountReport, KeptReport), and its case says so in runs")
     without = {CASES[name]["entry"] for name in REPORTING if "session" not in NODES[CASES[name]["entry"]].get("custom_action_param", {})}
@@ -62,18 +62,18 @@ def test_a_task_is_found_wherever_it_is_registered_and_whatever_its_functions_ar
         def run(self, context, argv):
             return True
 
-    Tidy.__module__ = "maapetit.agent.crafting.workbench"
-    monkeypatch.setitem(registration._ACTION_TYPES, "maapetit.tidy", Tidy)
+    Tidy.__module__ = "obsyc.agent.crafting.workbench"
+    monkeypatch.setitem(registration._ACTION_TYPES, "obsyc.tidy", Tidy)
     with pytest.raises(AssertionError, match="each task has a case"):
         test_every_task_has_a_case_and_the_node_the_page_starts_runs_it()
     # One of the stable edition stands outside the features: it is asked for nothing.
-    Tidy.__module__ = "maapetit.agent.action.tidy"
+    Tidy.__module__ = "obsyc.agent.action.tidy"
     test_every_task_has_a_case_and_the_node_the_page_starts_runs_it()
 
 
 @pytest.fixture
 def elsewhere(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("OBSYC_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(task_report, "write_message", lambda *_: None)
     return tmp_path
 

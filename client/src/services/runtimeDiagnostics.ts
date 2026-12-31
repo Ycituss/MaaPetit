@@ -100,7 +100,7 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
         : 'unknown';
 
   // 尚未运行任务时 store 里的版本为空，回退查询已加载的框架版本。
-  const maafwVersion = state?.maaVersion || (await safeInvoke<string>('maa_get_version'));
+  const obsycfwVersion = state?.obsycVersion || (await safeInvoke<string>('obsyc_get_version'));
 
   let integrityStatus: string | undefined;
   let integritySummary: string | undefined;
@@ -122,7 +122,7 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
     projectVersion: projectInterface?.version,
     clientVersion: typeof __MXU_VERSION__ === 'undefined' ? undefined : __MXU_VERSION__,
     mode: import.meta.env.DEV ? 'dev' : 'prod',
-    maafwVersion,
+    obsycfwVersion,
     os,
     osVersion: systemInfo?.os_version,
     arch: systemInfo?.arch ?? state?.backendArch,

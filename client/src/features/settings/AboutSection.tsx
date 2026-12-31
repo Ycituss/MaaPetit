@@ -62,7 +62,7 @@ export function AboutSection() {
 
   const projectName =
     resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'MXU';
-  const officialRepositoryUrl = 'https://github.com/architect9331/MaaPetit';
+  const officialRepositoryUrl = 'https://github.com/Ycituss/Obsyc';
   const repositoryUrl = projectInterface?.github || officialRepositoryUrl;
   const docsCenterUrl = buildDocsUrl('', language);
   //   const version = projectInterface?.version || '0.1.0';
@@ -325,13 +325,13 @@ export function AboutSection() {
       <footer hidden={!show()} className="mt-auto pt-4 border-t border-border text-center text-xs text-text-muted">
         Powered by{' '}
         <a
-          href="https://maafw.xyz"
+          href="https://obsycfw.xyz"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => handleOpenExternalLink(e, 'https://maafw.xyz')}
+          onClick={(e) => handleOpenExternalLink(e, 'https://obsycfw.xyz')}
           className="text-accent font-medium hover:underline"
         >
-          MaaFramework
+          ObsycFramework
         </a>
         {' & '}
         <a

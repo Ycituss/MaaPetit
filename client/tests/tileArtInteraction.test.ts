@@ -22,7 +22,7 @@ vi.mock('react-i18next', () => {
 });
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), info: vi.fn() }) }));
 vi.mock('@/utils/paths', () => ({ isTauri: () => true, detectPlatform: () => 'windows' }));
-vi.mock('@/services/maaService', () => ({ maaService: { isElevated: async () => true } }));
+vi.mock('@/services/obsycService', () => ({ obsycService: { isElevated: async () => true } }));
 vi.mock('@tauri-apps/api/webview', () => ({
   getCurrentWebview: () => ({ onDragDropEvent: async () => () => {} }),
 }));

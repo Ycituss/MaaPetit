@@ -89,9 +89,9 @@ export function buildFishingStatsExportFilename(
   const key = accountKey?.trim();
   if (key && key !== 'default') {
     const safe = key.replace(/[^A-Za-z0-9_-]/g, '-');
-    return `maapetit-fishing-stats-${safe}-${todayKey}.json`;
+    return `obsyc-fishing-stats-${safe}-${todayKey}.json`;
   }
-  return `maapetit-fishing-stats-${todayKey}.json`;
+  return `obsyc-fishing-stats-${todayKey}.json`;
 }
 
 export interface FishingClearTarget {
@@ -129,7 +129,7 @@ export interface RemovableUidTarget {
 }
 
 // 统计页当前展示的账号。它在页面切换后仍需保留，供 Bot 查询等页面外功能使用。
-const SELECTED_FISHING_ACCOUNT_STORAGE_KEY = 'maapetit.selectedFishingAccountKey';
+const SELECTED_FISHING_ACCOUNT_STORAGE_KEY = 'obsyc.selectedFishingAccountKey';
 
 function selectedAccountStorage(): Storage | null {
   try {

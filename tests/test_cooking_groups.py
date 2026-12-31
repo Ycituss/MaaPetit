@@ -7,16 +7,16 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent.cooking.groups import IngredientGroup, IngredientGroupError, groups_path, read_ingredient_groups
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.plans.l4.groups import Groups, needs_stored
-from maapetit.agent.cooking.plans.l4.limits import Limits, Reserve
-from maapetit.agent.cooking.plans.l4.options import Settings
-from maapetit.agent.cooking.plans.l4.plan import parse_plan
-from maapetit.agent.cooking.plans.l4.plan_run import PlanRun
-from maapetit.agent.cooking.free.l4.free_dish import FreeDishes
+from obsyc.agent.cooking.groups import IngredientGroup, IngredientGroupError, groups_path, read_ingredient_groups
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking.stock.units import StackKey
+from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from obsyc.agent.cooking.plans.l4.groups import Groups, needs_stored
+from obsyc.agent.cooking.plans.l4.limits import Limits, Reserve
+from obsyc.agent.cooking.plans.l4.options import Settings
+from obsyc.agent.cooking.plans.l4.plan import parse_plan
+from obsyc.agent.cooking.plans.l4.plan_run import PlanRun
+from obsyc.agent.cooking.free.l4.free_dish import FreeDishes
 from tests import test_cooking_auto_cook as kitchen_tests
 from tests.cooking_task_parts import logged, plan_run
 
@@ -146,7 +146,7 @@ class BlockedDishTest(unittest.TestCase):
 
         recipe_list.select_dish = follow
         unlocker = SimpleNamespace(run=lambda *args, **kwargs: self.fail("explored a dish that is not to be cooked"))
-        with patch("maapetit.agent.cooking.stove.l4.cooker.guard_slots",
+        with patch("obsyc.agent.cooking.stove.l4.cooker.guard_slots",
                    side_effect=lambda stove, recipe, choices, portions, *args: (choices, portions)):
             result = plan_run(recipe_list, stove, RECIPES, Settings(limits=limits),
                               unlocker=unlocker).run(entries)
@@ -185,7 +185,7 @@ class StoredGroupsTest(unittest.TestCase):
                     read_ingredient_groups(Path(folder))
 
     def test_what_the_host_stores_is_read_as_it_was_saved(self):
-        """The host writes the same file for this change (``maapetit-web/src/cases.rs``)."""
+        """The host writes the same file for this change (``obsyc-web/src/cases.rs``)."""
         cases = Path(__file__).with_name("fixtures") / "records" / "ingredient_groups.json"
         for case in json.loads(cases.read_text(encoding="utf-8")):
             (_, change), *_ = case["asked"]

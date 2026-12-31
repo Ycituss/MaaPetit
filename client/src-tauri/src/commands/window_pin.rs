@@ -8,7 +8,7 @@
 //!    这是 Windows 的硬限制，不是本模块能绕过的。
 //! 2. `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` —— 把主窗口排除在 `ScreenDC` /
 //!    `DXGI_DesktopDup` 这类「抓桌面」的采集之外。游戏识别走的是按窗口采集，本身不受遮挡影响，
-//!    但 MaaFramework 的截图方法可回退到桌面级采集，此时置顶窗口会直接污染识别帧。
+//!    但 ObsycFramework 的截图方法可回退到桌面级采集，此时置顶窗口会直接污染识别帧。
 //! 3. `WS_EX_LAYERED + LWA_ALPHA` —— 整窗不透明度。Tauri 没有跨平台窗口透明度 API，
 //!    这是 Windows 上唯一无需重建窗口的运行时方案。透明度 100% 且不开穿透时完全不动窗口样式，
 //!    避免给 WebView2 引入不必要的合成路径风险；但只要开了穿透，就必须挂 `WS_EX_LAYERED`
@@ -461,7 +461,7 @@ fn ensure_tracker_running(app: &AppHandle) {
     let app_handle = app.clone();
     let thread_flag = stop_flag.clone();
     std::thread::Builder::new()
-        .name("maapetit-window-pin".into())
+        .name("obsyc-window-pin".into())
         .spawn(move || {
             #[cfg(windows)]
             let mut z_order = super::overlay::z_order::Tracker::default();

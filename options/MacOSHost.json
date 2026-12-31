@@ -21,7 +21,7 @@
           "label": "$option.MacOSHost.case.macgacha",
           "option": ["MacGacha"],
           "pipeline_override": {
-            "MaaPetit_MacOSHost": {
+            "Obsyc_MacOSHost": {
               "custom_action_param": {
                 "provider": "macgacha"
               }
@@ -41,7 +41,7 @@
         {"name": "data_dir", "label": "$option.MacGacha.input.data_dir.label", "default": ""}
       ],
       "pipeline_override": {
-        "MaaPetit_MacOSHost": {
+        "Obsyc_MacOSHost": {
           "custom_action_param": {
             "app": "{app}",
             "game_id": "{game_id}",

@@ -12,11 +12,11 @@
    - **Cooking Limit** (shown with Selected dish): `Unlimited (stop when out of mats or quality exceeds limit)` (default), `5`, `10`, `20`, `50`, `Custom`, or `By portions`. Choose `Custom` to enter 1–999 rounds; each batch counts as one round, regardless of portion count. Choose `By portions` to enter how many portions to cook in all (1–999): each round makes up to 5 and the last is set to what is left. Auto-max then has no effect.
    - **Stop when today's proficiency is full** is off by default. When on, a dish that shows its proficiency is full for the day is not cooked further, and a recipe list moves on to the next dish. To fill the day's proficiency, see [Checks and Portions](#checks-and-portions).
 3. Inside *Petit Planet*, interact with a stove to open the cooking screen and click the recipe you want to make. With a recipe list you do not have to select one.
-4. Check **Auto-Cooking** in MaaPetit and click **Start Tasks** (default hotkey `F10`).
+4. Check **Auto-Cooking** in Obsyc and click **Start Tasks** (default hotkey `F10`).
 
 ## Continuous Cooking Flow
 
-- **Batch size** — With auto-max enabled, MaaPetit tries to cook as many portions as the available ingredients allow, up to 5 per round. It drags the slider to the right and uses `+` if dragging is unavailable or falls short. After adjusting the quantity, it checks the ingredient slots again before cooking.
+- **Batch size** — With auto-max enabled, Obsyc tries to cook as many portions as the available ingredients allow, up to 5 per round. It drags the slider to the right and uses `+` if dragging is unavailable or falls short. After adjusting the quantity, it checks the ingredient slots again before cooking.
 - **Auto-save Miracle Feast Screenshots**: Off by default. The task looks for the tilted fork beside the Chinese or English result title. It also recognizes the English title if the fork is obscured. When it detects a Miracle Feast, the task waits 1.5 seconds and saves one PNG at the original game resolution. If the original size is unavailable, it takes a regular screenshot after the same pause. When the window is not 16:9, screenshots exclude any black bars around the game. UID masking is on by default. Leave the folder blank to use `screenshots/cooking/miracle_feast/`.
 - **Fast cutscene & settlement skipping**: After each round starts, the agent skips the cooking animation, clears the dish and mastery summary screen, closes the *Item Obtained* popup, and returns to the recipe screen for the next round. When the skip button is never recognised during the cutscene, it presses Esc once and says so in the log.
 - **Counting and stopping**: a round counts once the cooking screen is back, without needing to see the reward page. When the backpack-full toast appears, the task stops without counting that round.
@@ -25,13 +25,13 @@
 
 Game stoves automatically fill ingredient slots with higher-rarity items once lower-rarity stacks run dry. Auto-Cooking enforces your chosen quality cap on every round:
 
-1. **Two-Frame Slot Quality Verification**: Before clicking *Start Cooking*, MaaPetit samples the quality background color of every active ingredient slot on the right across two consecutive frames. If any slot exceeds your chosen quality cap—or shows an ambiguous/occluded background—the task halts immediately without starting the stove.
+1. **Two-Frame Slot Quality Verification**: Before clicking *Start Cooking*, Obsyc samples the quality background color of every active ingredient slot on the right across two consecutive frames. If any slot exceeds your chosen quality cap—or shows an ambiguous/occluded background—the task halts immediately without starting the stove.
 2. **High-Quality Confirmation Popup Handling**: When the game opens the *"This cooking session will use high-quality ingredients. Confirm?"* dialog:
-   - Under **White Only (Normal)** or **Blue & Below (Default)**, MaaPetit immediately clicks **Cancel** and stops safely (also catching mixed stacks in multi-portion batches).
-   - Under **Purple & Below** or **Gold & Below**, MaaPetit automatically clicks **Start Cooking** inside the popup to continue cooking.
+   - Under **White Only (Normal)** or **Blue & Below (Default)**, Obsyc immediately clicks **Cancel** and stops safely (also catching mixed stacks in multi-portion batches).
+   - Under **Purple & Below** or **Gold & Below**, Obsyc automatically clicks **Start Cooking** inside the popup to continue cooking.
 
 > [!NOTE]
-> With **Purple & Below**, the game may fill a shortfall in a multi-portion batch with gold ingredients. MaaPetit automatically accepts the same confirmation for both qualities. To reduce this risk, turn off **Auto-Max Batch Quantity per Round (5x)** and select **1 portion** in the game before starting.
+> With **Purple & Below**, the game may fill a shortfall in a multi-portion batch with gold ingredients. Obsyc automatically accepts the same confirmation for both qualities. To reduce this risk, turn off **Auto-Max Batch Quantity per Round (5x)** and select **1 portion** in the game before starting.
 
 > [!TIP]
 > Looking for dishes that restore plenty of Strength for AFK fishing without using rare ingredients? Open the **Recipes** tab of the Cooking Recipe Workbench, turn on **In stock** and sort by Strength.
@@ -97,10 +97,10 @@ Ingredients are sorted into steps by how hard they are to come by, the hardest a
 When stocking up on Meat, Egg, and Milk in the grocery shop before a batch cooking session, add `shop_bulk_buy` (**Shop Bulk Buy Ingredients**) from **Add Task -> Fishing & Cooking**:
 
 1. Open the grocery shop screen (on the **Groceries** tab) in *Petit Planet*.
-2. Expand the task options in MaaPetit:
+2. Expand the task options in Obsyc:
    - **Ingredients to Buy** (`ShopBuy_Items`): Check any combination of `Meat`, `Egg`, and `Milk` (all three selected by default).
    - **Loops Per Ingredient** (`ShopBuy_Loops`): Pick `5`, `10` (default), `20`, `30`, `50`, or `Custom Loop Count` (`1` to `999`). Each loop drags the quantity slider to maximum (10 units), confirms the purchase, and dismisses the *Item Obtained* overlay.
-3. Every round strictly verifies the dialog header (*Purchase Item*), preview icon, exact item name, gold coin total bar, and max slider state before clicking Buy. If a non-grocery tab, forbidden keyword (such as recharge/exchange/insufficient funds), or unconfirmed settlement is detected, MaaPetit cancels safely and aborts cleanly with an error status.
+3. Every round strictly verifies the dialog header (*Purchase Item*), preview icon, exact item name, gold coin total bar, and max slider state before clicking Buy. If a non-grocery tab, forbidden keyword (such as recharge/exchange/insufficient funds), or unconfirmed settlement is detected, Obsyc cancels safely and aborts cleanly with an error status.
 
 ## Recipe discovery and hints
 

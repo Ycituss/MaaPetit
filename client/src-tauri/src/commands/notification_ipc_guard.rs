@@ -1,6 +1,6 @@
 //! IPC checks window access, rate and UTF-8 bytes (1 KiB title, 64 KiB body).
 //! The executor independently bounds concurrent deliveries within each batch.
-use maapetit_notification::{weixin, NotificationConfig};
+use obsyc_notification::{weixin, NotificationConfig};
 use std::{
     collections::VecDeque,
     sync::{LazyLock, Mutex},

@@ -22,8 +22,8 @@ vi.mock('../src/services/explorationService', () => ({ dailyWindowReserved: () =
 vi.mock('../src/services/taskStopService', () => ({
   stopInstanceTasks: async (_instance: string, _run: string, cleanup?: string) => { host.cleanup.push(cleanup); return true; },
 }));
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
     getAllStates: async () => ({ instances: {} }),
     init: async () => undefined,
     createInstance: async () => undefined,

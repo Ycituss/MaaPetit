@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-const KEY_PREFIX = 'maapetit.dirtyResource.';
+const KEY_PREFIX = 'obsyc.dirtyResource.';
 
 /**
- * Tracks instances whose backend MaaFramework resource may hold partially loaded or
+ * Tracks instances whose backend ObsycFramework resource may hold partially loaded or
  * unreleased paths (e.g. WebUI partial load where destroyResource is a no-op, or Tauri
  * destroyResource / destroyInstance failure).
  *
- * Uses one localStorage key per instance (`maapetit.dirtyResource.<id>`) so multiple
+ * Uses one localStorage key per instance (`obsyc.dirtyResource.<id>`) so multiple
  * open WebUI tabs never overwrite each other's locks, reads live storage state on every
  * check, and listens to `storage` events to keep open UI controls synchronized.
  *

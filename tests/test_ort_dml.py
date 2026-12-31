@@ -11,21 +11,21 @@ import unittest
 from unittest.mock import Mock, patch
 from weakref import WeakKeyDictionary
 
-from maapetit.agent import ort_ctypes
+from obsyc.agent import ort_ctypes
 
 
 class TestDmlGating(unittest.TestCase):
     def test_dml_disabled_by_default(self):
-        with patch.dict(os.environ, {"MAAPETIT_ORT_DML": ""}):
-            os.environ.pop("MAAPETIT_ORT_DML", None)
+        with patch.dict(os.environ, {"OBSYC_ORT_DML": ""}):
+            os.environ.pop("OBSYC_ORT_DML", None)
             self.assertFalse(ort_ctypes._dml_enabled())
 
     def test_dml_enabled_by_env(self):
-        with patch.dict(os.environ, {"MAAPETIT_ORT_DML": "1"}):
+        with patch.dict(os.environ, {"OBSYC_ORT_DML": "1"}):
             self.assertTrue(ort_ctypes._dml_enabled())
 
     def test_dml_explicit_disable(self):
-        with patch.dict(os.environ, {"MAAPETIT_ORT_DML": "0"}):
+        with patch.dict(os.environ, {"OBSYC_ORT_DML": "0"}):
             self.assertFalse(ort_ctypes._dml_enabled())
 
     def test_ui_switch_supplies_task_setting_and_env_can_override(self):
@@ -35,21 +35,21 @@ class TestDmlGating(unittest.TestCase):
         self.assertIn("DirectMLAcceleration", config["setting"][0]["option"])
         option = config["option"]["DirectMLAcceleration"]
         self.assertEqual(option["default_case"], "No")
-        from maapetit.agent import task_control
+        from obsyc.agent import task_control
 
         carriers = json.loads((root / "resource/pipeline/runtime_options.json").read_text(encoding="utf-8"))
-        self.assertFalse(carriers["MaaPetit_DirectMLAcceleration"]["custom_action_param"]["enabled"])
+        self.assertFalse(carriers["Obsyc_DirectMLAcceleration"]["custom_action_param"]["enabled"])
         for case in option["cases"]:
-            params = case["pipeline_override"]["MaaPetit_DirectMLAcceleration"]["custom_action_param"]
+            params = case["pipeline_override"]["Obsyc_DirectMLAcceleration"]["custom_action_param"]
             context = SimpleNamespace(get_node_data=lambda _name: {"action": {"param": {"custom_action_param": params}}})
             foreground = task_control.ForegroundSession(context)
-            with patch.object(task_control, "active_session", return_value=foreground), patch.dict(os.environ, {"MAAPETIT_ORT_DML": ""}):
+            with patch.object(task_control, "active_session", return_value=foreground), patch.dict(os.environ, {"OBSYC_ORT_DML": ""}):
                 self.assertEqual(ort_ctypes._dml_enabled(), case["name"] == "Yes")
-                with patch.dict(os.environ, {"MAAPETIT_ORT_DML": "0"}):
+                with patch.dict(os.environ, {"OBSYC_ORT_DML": "0"}):
                     self.assertFalse(ort_ctypes._dml_enabled())
 
     def test_switch_does_not_reuse_model_from_other_backend(self):
-        from maapetit.agent import coastal_ai
+        from obsyc.agent import coastal_ai
 
         cpu = SimpleNamespace(ready=True)
         gpu = SimpleNamespace(ready=True)
@@ -79,7 +79,7 @@ class TestDmlGating(unittest.TestCase):
                              "aff85b8472b8a0acf8e4e5571f5d4890091a73f30e8e34f23ce033fe7d946690")
 
     def test_failed_pnp_query_keeps_adapter_for_auto_selection_only(self):
-        with patch.object(ctypes, "windll", create=True) as dll, patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": ""}):
+        with patch.object(ctypes, "windll", create=True) as dll, patch.dict(os.environ, {"OBSYC_DML_DEVICE": ""}):
             dll.user32.DisplayConfigGetDeviceInfo.side_effect = OSError("PCI#PRIVATE")
             with self.assertLogs(ort_ctypes._LOG, level="DEBUG") as logs:
                 identity = ort_ctypes._adapter_id(SimpleNamespace(AdapterLuid=123))
@@ -156,25 +156,25 @@ class TestDmlGating(unittest.TestCase):
             ort_ctypes._Adapter(4, intel, "second-physical"),
             ort_ctypes._Adapter(5, "Unknown", None),
         ]
-        with patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": ""}):
+        with patch.dict(os.environ, {"OBSYC_DML_DEVICE": ""}):
             self.assertEqual(ort_ctypes._dml_device_candidates(adapters), [1, 4, 5, 0, 3])
             self.assertEqual(ort_ctypes._dml_device_candidates(adapters[:1]), [0])
             self.assertEqual(ort_ctypes._dml_device_candidates([]), [0, 1, 2, 3])
-        with patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": "3"}):
+        with patch.dict(os.environ, {"OBSYC_DML_DEVICE": "3"}):
             self.assertEqual(ort_ctypes._dml_device_candidates(adapters), [3, 1, 4, 5, 0])
             self.assertEqual(ort_ctypes._matching_indices(adapters, "remote"), [0])
 
     def test_device_candidates_respects_env(self):
-        with patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": "2"}):
+        with patch.dict(os.environ, {"OBSYC_DML_DEVICE": "2"}):
             cands = ort_ctypes._dml_device_candidates()
         self.assertEqual(cands[0], 2)
 
     def test_device_candidates_excludes_software_fallback_when_dxgi_succeeds(self):
         with (
-            patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": ""}),
+            patch.dict(os.environ, {"OBSYC_DML_DEVICE": ""}),
             patch.object(ort_ctypes, "_dxgi_hardware_adapters", return_value=[ort_ctypes._Adapter(0, "GPU", "a")]),
         ):
-            os.environ.pop("MAAPETIT_DML_DEVICE", None)
+            os.environ.pop("OBSYC_DML_DEVICE", None)
             self.assertEqual(ort_ctypes._dml_device_candidates(), [0])
 
     def test_append_dml_dxgi_fatal_sets_dml_fatal(self):
@@ -230,7 +230,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
         return session
 
     def manual_task(self):
-        from maapetit.agent import task_control
+        from obsyc.agent import task_control
 
         params = {"enabled": True, "device": "selected"}
         context = SimpleNamespace(get_node_data=lambda _: {"action": {"param": {"custom_action_param": params}}})
@@ -240,7 +240,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
 
     def test_manual_tracks_identity_not_name_index_or_env_and_logs_device(self):
         self.manual_task()
-        with patch.dict(os.environ, {"MAAPETIT_DML_DEVICE": "0"}), self.assertLogs(ort_ctypes._LOG) as logs:
+        with patch.dict(os.environ, {"OBSYC_DML_DEVICE": "0"}), self.assertLogs(ort_ctypes._LOG) as logs:
             session = self.session(model_id="fish")
         self.assertEqual(session.backend_device, "dml:2")
         self.assertIn("fish · 手动指定 · 当前设备：DirectML GPU 2 - Twin", " ".join(logs.output))
@@ -271,7 +271,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
         self.assertEqual(self.adapters.call_count, 3)
 
     def test_manual_initialization_failure_is_suppressed_only_for_this_task(self):
-        from maapetit.agent import coastal_ai
+        from obsyc.agent import coastal_ai
 
         self.manual_task()
         self.append_dml.side_effect = [False, True]
@@ -350,7 +350,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
             self.append_dml.assert_called_once()
 
     def test_cv_fallback_logs_actual_use_once_and_does_not_leak_to_other_actions(self):
-        from maapetit.agent.coastal_ai import _Cv2ModelNet
+        from obsyc.agent.coastal_ai import _Cv2ModelNet
 
         self.manual_task()
         model = _Cv2ModelNet("fish", Mock())
@@ -414,7 +414,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
         self.rt.ReleaseSession.assert_called_once()
 
     def test_cache_replaces_failed_rebuild_only_on_next_lookup(self):
-        from maapetit.agent import coastal_ai
+        from obsyc.agent import coastal_ai
 
         failed = self.session()
         replacement = self.session()
@@ -441,7 +441,7 @@ class TestDmlRuntimeFallback(unittest.TestCase):
             self.assertEqual(load.call_count, 2)
 
     def test_cache_preserves_successful_fallback_and_missing_model(self):
-        from maapetit.agent import coastal_ai
+        from obsyc.agent import coastal_ai
 
         session = self.session()
         session._run_impl = Mock(side_effect=[self.hung, 1])
@@ -459,8 +459,8 @@ class TestDmlRuntimeFallback(unittest.TestCase):
             self.assertEqual(load.call_count, 2)
 
     def test_other_segmenters_reload_closed_sessions_and_keep_settings_separate(self):
-        from maapetit.agent import coastal_ai, inland_ai
-        from maapetit.agent.tree_chopping import tile_ai as chop_tile_ai, viewgen_ai as chop_viewgen_ai
+        from obsyc.agent import coastal_ai, inland_ai
+        from obsyc.agent.tree_chopping import tile_ai as chop_tile_ai, viewgen_ai as chop_viewgen_ai
 
         for module, cache, getter, empty in (
             (chop_tile_ai, "_chop_tile_seg_singletons", chop_tile_ai.get_chop_tile_segmenter, {}),
@@ -721,22 +721,22 @@ class TestOrtPublicDeviceLabel(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            maafw = root / "maafw"
-            maafw.mkdir()
+            obsycfw = root / "obsycfw"
+            obsycfw.mkdir()
             name = ort_ctypes._onnxruntime_library_names()[0]
-            dll = maafw / name
+            dll = obsycfw / name
             dll.write_bytes(b"placeholder")
-            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": ""}):
+            with patch.dict(os.environ, {"OBSYCFW_BINARY_PATH": ""}):
                 self.assertEqual(ort_ctypes.find_onnxruntime_dll(root=root), dll)
 
 class TestEnvManualDeviceSelection(unittest.TestCase):
     def test_env_device_id_uses_manual_identity_matching(self):
-        from maapetit.agent import task_control
+        from obsyc.agent import task_control
 
         with (
             patch.object(task_control, "active_session", return_value=None),
             patch.object(ort_ctypes, "_ENV_MANUAL_DEVICES", {}),
-            patch.dict(os.environ, {"MAAPETIT_DML_DEVICE_ID": "gpu-id-xyz"}),
+            patch.dict(os.environ, {"OBSYC_DML_DEVICE_ID": "gpu-id-xyz"}),
         ):
             first = ort_ctypes.dml_cache_key(True)
             second = ort_ctypes.dml_cache_key(True)
@@ -747,12 +747,12 @@ class TestEnvManualDeviceSelection(unittest.TestCase):
             self.assertEqual(ort_ctypes._matching_indices(adapters, first.id), [1])
 
     def test_task_manual_device_takes_precedence_over_env(self):
-        from maapetit.agent import task_control
+        from obsyc.agent import task_control
 
         task_device = ort_ctypes.ManualDevice("task-gpu")
         task = SimpleNamespace(directml_device=task_device)
         with (
             patch.object(task_control, "active_session", return_value=task),
-            patch.dict(os.environ, {"MAAPETIT_DML_DEVICE_ID": "env-gpu"}),
+            patch.dict(os.environ, {"OBSYC_DML_DEVICE_ID": "env-gpu"}),
         ):
             self.assertIs(ort_ctypes.dml_cache_key(True), task_device)

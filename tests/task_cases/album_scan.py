@@ -1,9 +1,9 @@
 """「同步万象收藏」: the report, filled in with what the case says was read."""
 
-from maapetit.agent.album.l2.album import ALBUM_SECTIONS
-from maapetit.agent.album.l3.album import AlbumReading
-from maapetit.agent.album.l4.album_scan import AlbumPlan, AlbumReport
-from maapetit.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.album.l2.album import ALBUM_SECTIONS
+from obsyc.agent.album.l3.album import AlbumReading
+from obsyc.agent.album.l4.album_scan import AlbumPlan, AlbumReport
+from obsyc.agent.layers.l3.coverage import Part, Whole
 
 
 def report(params, said):

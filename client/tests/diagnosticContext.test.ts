@@ -14,7 +14,7 @@ import type { FileLoggerStatus } from '../src/utils/fileLogWriter';
 
 const projectInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'Obsyc',
   version: '0.2.2',
   controller: [
     { name: 'win', type: 'Win32' },
@@ -68,11 +68,11 @@ const logFileStatus: FileLoggerStatus = {
 
 const input: ClientConfigSnapshotInput = {
   projectInterface,
-  projectName: 'MaaPetit',
+  projectName: 'Obsyc',
   projectVersion: '0.2.2',
   clientVersion: '0.2.2',
   mode: 'prod',
-  maafwVersion: '5.0.0',
+  obsycfwVersion: '5.0.0',
   os: 'windows',
   osVersion: 'Windows 11',
   arch: 'x86_64',
@@ -232,7 +232,7 @@ describe('whitelisted client snapshot', () => {
     const payload = toExportClientContext(buildClientConfigSnapshot(input));
 
     expect(payload.clientVersion).toBe('0.2.2');
-    expect(payload.maafwVersion).toBe('5.0.0');
+    expect(payload.obsycfwVersion).toBe('5.0.0');
     expect(payload.currentLogFile).toBe('2026-12-10-1.log');
     expect(payload.locale).toBe('zh-CN');
     expect(payload.timezone).toBe('Asia/Shanghai');
@@ -244,7 +244,7 @@ describe('whitelisted client snapshot', () => {
     for (const key of [
       'os:',
       'clientVersion:',
-      'maafwVersion:',
+      'obsycfwVersion:',
       'fileLoggerStatus:',
       'currentLogFile:',
     ]) {

@@ -7,11 +7,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.stock.units import QUALITIES
-from maapetit.agent.cooking.stove.l3.cook import CookEnded, CookOrder, CookRules, CookRun, RoundAgain
-from maapetit.agent.cooking.stove.l3.cook_policy import CookPolicy
-from maapetit.agent.cooking.stove.l3.cook_start import SlotCheck
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking.stock.units import QUALITIES
+from obsyc.agent.cooking.stove.l3.cook import CookEnded, CookOrder, CookRules, CookRun, RoundAgain
+from obsyc.agent.cooking.stove.l3.cook_policy import CookPolicy
+from obsyc.agent.cooking.stove.l3.cook_start import SlotCheck
 from tests.cooking_stock_parts import slot_choice
 
 CHOICE = slot_choice(0, "鲑鱼", ("鲑鱼",))

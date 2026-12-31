@@ -54,7 +54,7 @@ describe('HandbookLink long label wrapping', () => {
 describe('floating page-header window controls alignment', () => {
   it('aligns custom desktop window controls inside the floating header island when no banner is shown', () => {
     const titleBar = read('../src/components/TitleBar.tsx');
-    const css = read('../src/maapetit.css');
+    const css = read('../src/obsyc.css');
 
     // Utility classes `right-0 top-0` must not override the @layer components floating alignment rule.
     expect(titleBar).toContain('className="mp-window-controls absolute z-30 flex"');

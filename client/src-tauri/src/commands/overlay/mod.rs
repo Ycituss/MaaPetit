@@ -1278,7 +1278,7 @@ mod win32_overlay {
 fn mouse_guard_armed() -> bool {
     #[cfg(windows)]
     {
-        use maapetit_platform::mouse_guard_is_armed;
+        use obsyc_platform::mouse_guard_is_armed;
         mouse_guard_is_armed()
     }
     #[cfg(not(windows))]

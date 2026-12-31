@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, call, patch
 
-from maapetit.agent.action import custom_movement
-from maapetit.agent.action.custom_movement import CustomMovementAction
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from obsyc.agent.action import custom_movement
+from obsyc.agent.action.custom_movement import CustomMovementAction
+from obsyc.agent.action.movement_steps import parse_movement_steps, run_movement_steps
 
 
 class MovementStepsTests(TestCase):

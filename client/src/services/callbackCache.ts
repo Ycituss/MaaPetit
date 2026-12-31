@@ -1,7 +1,7 @@
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { loggers } from '@/utils/logger';
 
-const log = loggers.maa;
+const log = loggers.obsyc;
 
 // 回调结果类型
 export type CallbackResult = 'succeeded' | 'failed';
@@ -38,7 +38,7 @@ export function startGlobalCallbackListener(): Promise<void> {
     return globalListenerPromise;
   }
 
-  globalListenerPromise = maaService
+  globalListenerPromise = obsycService
     .onCallback((message, details) => {
       // 缓存控制器连接结果
       if (details.ctrl_id !== undefined) {

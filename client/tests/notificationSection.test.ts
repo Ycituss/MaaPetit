@@ -372,10 +372,10 @@ it('matches the host language fallback and omits disabled statistics', () => {
   }
 
   expect(reportPreview('zh-CN', 'compact', false).content).toBe(
-    '09:00–09:35 · 约 35 分钟\n✗ 失败：#2 领取飞件箱\n✓ 成功 1/2：#1 星空街市绕桥自动钓鱼\n\nMaaPetit 敬上',
+    '09:00–09:35 · 约 35 分钟\n✗ 失败：#2 领取飞件箱\n✓ 成功 1/2：#1 星空街市绕桥自动钓鱼\n\nObsyc 敬上',
   );
   expect(reportPreview('en-US', 'compact', false).content).toBe(
-    '09:00–09:35 · about 35 min\n✗ Failed: #2 Claim Mailbox\n✓ Succeeded 1/2: #1 Galactic Bazaar Bridge Auto-Fishing\n\nRegards, MaaPetit',
+    '09:00–09:35 · about 35 min\n✗ Failed: #2 Claim Mailbox\n✓ Succeeded 1/2: #1 Galactic Bazaar Bridge Auto-Fishing\n\nRegards, Obsyc',
   );
   expect(reportPreview('system', 'compact', false)).toEqual(
     reportPreview(detectSystemLanguage(), 'compact', false),
@@ -417,7 +417,7 @@ it('validates Telegram IDs and keeps the collapsed target private', () => {
 });
 
 it('validates Bark fields and keeps the collapsed device key private', () => {
-  const target = { type: 'bark' as const, deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive' };
+  const target = { type: 'bark' as const, deviceKey: 'SyntheticBarkDeviceKey22', group: 'Obsyc', level: 'timeSensitive' };
   expect(inspectChannel(target)).toEqual({ summary: undefined });
   expect(inspectChannel({ ...target, deviceKey: 'https://api.day.app/SyntheticBarkDeviceKey22' }).issue).toBe('badBarkDeviceKey');
   expect(inspectChannel({ ...target, deviceKey: 'push' }).issue).toBe('badBarkDeviceKey');
@@ -536,9 +536,9 @@ it('uses host-rendered QQ Markdown for each report layout', () => {
     const md = detailed.markdown;
     expect(md).toMatch(/^### /);
     expect(md).not.toContain('\\#');
-    expect(md).toMatch(/\n\nMaaPetit 敬上$/);
+    expect(md).toMatch(/\n\nObsyc 敬上$/);
     const compact = reportPreview('zh-CN', 'compact', true, event);
-    expect(compact.markdown).toMatch(/\n\nMaaPetit 敬上$/);
+    expect(compact.markdown).toMatch(/\n\nObsyc 敬上$/);
   }
   const rendered = renderToStaticMarkup(createElement(QqMarkdownPreview, {
     markdown: reportPreview('zh-CN', 'detailed', true, 'failure').markdown,

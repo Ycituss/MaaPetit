@@ -1,0 +1,45 @@
+[package]
+name = "obsyc-web"
+version.workspace = true
+edition = "2021"
+publish = false
+
+[dependencies]
+obsyc-update.workspace = true
+obsyc-app.workspace = true
+obsyc-notification.workspace = true
+obsyc-assets.workspace = true
+rand = "0.8"
+sha2.workspace = true
+subtle = "2"
+obsyc-account.workspace = true
+obsyc-aggregator.workspace = true
+obsyc-config.workspace = true
+obsyc-core.workspace = true
+obsyc-obsyc.workspace = true
+obsyc-platform.workspace = true
+obsyc-storage.workspace = true
+obsyc-telemetry.workspace = true
+axum = { workspace = true, features = ["ws", "http2"] }
+base64.workspace = true
+log.workspace = true
+reqwest.workspace = true
+rust-embed = "8"
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.5", features = ["cors", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }

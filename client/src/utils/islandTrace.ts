@@ -5,7 +5,7 @@ type Source = 'island' | 'stats' | 'resident';
 type Stage = 'read' | 'coalesced' | 'unchanged' | 'recovery' | 'timeout' | 'commit' | 'frame' | 'fish' | 'insect' | 'shore';
 
 // Injected by the desktop host only when explicitly enabled at process start.
-export const tracing = (globalThis as { __MAAPETIT_ISLAND_TRACE__?: boolean }).__MAAPETIT_ISLAND_TRACE__ === true;
+export const tracing = (globalThis as { __OBSYC_ISLAND_TRACE__?: boolean }).__OBSYC_ISLAND_TRACE__ === true;
 
 export function mark(source: Source, stage: Stage, session?: string, revision?: number) {
   if (!tracing) return;

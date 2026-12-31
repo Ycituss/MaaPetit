@@ -478,7 +478,7 @@ export default {
     "sharedCreatures": "共有 {{count}} 种",
     "cookingLevel": "烹饪能力 {{level}}",
     "stamina": "力气 +{{value}}",
-    "recipeSource": "MaaPetit 菜谱记录",
+    "recipeSource": "Obsyc 菜谱记录",
     "unlocked": "已收集到图鉴",
     "markUnlocked": "标记图鉴已收集",
     "ingredients": "食材与配方",
@@ -812,8 +812,8 @@ export default {
       "hotkeyUpdated": "读取快捷键已设置为 {{hotkey}}",
       "hotkeyFailed": "全局快捷键 {{hotkey}} 注册失败（可能与其他软件冲突），请点击修改。",
       "errors": {
-        "maaUnavailable": "识别组件尚未初始化，请稍后再试。",
-        "toolkitUnavailable": "窗口查找组件不可用（缺少 MaaToolkit 运行库）。",
+        "obsycUnavailable": "识别组件尚未初始化，请稍后再试。",
+        "toolkitUnavailable": "窗口查找组件不可用（缺少 ObsycToolkit 运行库）。",
         "windowNotFound": "未找到运行中的《星布谷地》游戏窗口。",
         "captureFailed": "无法截取游戏画面，请确认游戏窗口未最小化。",
         "resourceNotFound": "未找到内置 OCR 模型目录，请检查程序文件是否完整。",
@@ -1179,12 +1179,12 @@ export default {
     hotkeysConflict: '请为开始任务、结束任务和切换常驻辅助设置不同的快捷键。',
     hotkeysGlobal: '全局快捷键',
     hotkeysGlobalHint:
-      '默认关闭，键盘快捷键仅在 MaaPetit 窗口获得焦点时生效。开启后，即使游戏在前台或 MaaPetit 已最小化，也能启停任务、切换常驻辅助。Windows 下使用鼠标中键或侧键也需开启此项。',
+      '默认关闭，键盘快捷键仅在 Obsyc 窗口获得焦点时生效。开启后，即使游戏在前台或 Obsyc 已最小化，也能启停任务、切换常驻辅助。Windows 下使用鼠标中键或侧键也需开启此项。',
     hotkeysMouseKeysUnsupported: '当前系统只支持键盘按键与组合键；鼠标侧键与中键仅 Windows 可用',
     hotkeysWaylandWarning: '当前是 Wayland 会话：全局快捷键走 X11 抓键，可能显示已启用但实际不触发。建议改用应用内按钮或托盘菜单启停。',
     hotkeysGlobalOnlyStart: '同一按键只执行列表中排在最前的操作',
     hotkeysGlobalConflict:
-      '{{combo}} 已被占用，无法在后台使用。其他已注册的快捷键仍有效。请换键，或退出占用该键的程序（包括其他 MaaPetit 实例）后重新开启全局快捷键。',
+      '{{combo}} 已被占用，无法在后台使用。其他已注册的快捷键仍有效。请换键，或退出占用该键的程序（包括其他 Obsyc 实例）后重新开启全局快捷键。',
     hotkeysGlobalRegisterFailed: '无法注册全局快捷键 {{combo}}。其他已注册的快捷键仍有效。错误信息：{{error}}',
     minimizeToTray: '关闭时最小化到托盘',
     minimizeToTrayHint: '点击关闭按钮时隐藏到系统托盘而非退出程序',
@@ -1675,17 +1675,17 @@ export default {
     uinputSizeRequired: 'UInput 需要填写屏幕宽高（像素），例如 1920 × 1080。',
     playcover: 'PlayCover (macOS)',
     macos: 'macOS 窗口',
-    macosPermissionsHint: '点击“授予权限”申请两项权限；在系统设置中开启 MaaPetit，必要时重启应用。',
+    macosPermissionsHint: '点击“授予权限”申请两项权限；在系统设置中开启 Obsyc，必要时重启应用。',
     macosScreenCapture: '屏幕录制',
     macosAccessibility: '辅助功能',
     macosGrantPermissions: '授予权限',
     macosPermissionsRequired:
-      '屏幕录制和辅助功能权限尚未齐全。点击“授予权限”打开对应设置，授权后重启 MaaPetit。',
+      '屏幕录制和辅助功能权限尚未齐全。点击“授予权限”打开对应设置，授权后重启 Obsyc。',
     macosUnsupportedPlatform: 'macOS 原生窗口控制器仅可在 macOS 上使用。',
-    macosVersionRequired: 'macOS 原生窗口控制器需要 MaaFramework v5.10.0-beta.1 或更高版本。',
+    macosVersionRequired: 'macOS 原生窗口控制器需要 ObsycFramework v5.10.0-beta.1 或更高版本。',
     macosSystemVersionRequired: 'macOS 原生窗口控制器需要 macOS 14.0 或更高版本。',
     macosSystemVersionDetectionFailed: '无法识别当前 macOS 系统版本，请查看日志了解详情。',
-    linuxVersionRequired: 'Linux 控制器需要 MaaFramework v5.13.0-beta.3 或更高版本。',
+    linuxVersionRequired: 'Linux 控制器需要 ObsycFramework v5.13.0-beta.3 或更高版本。',
     gamepad: '游戏手柄',
     connecting: '连接中...',
     connected: '已连接',
@@ -1734,9 +1734,9 @@ export default {
     incompatibleController: '不支持当前控制器',
   },
 
-  // MaaFramework
-  maa: {
-    notInitialized: 'MaaFramework 未初始化',
+  // ObsycFramework
+  obsyc: {
+    notInitialized: 'ObsycFramework 未初始化',
     initFailed: '初始化失败',
     version: '版本',
     needConnection: '请先连接设备',
@@ -1769,7 +1769,7 @@ export default {
     collapse: '折叠上方面板',
     scrollToLogs: '查看日志',
     freeOpenSourceNotice:
-      '【免费开源声明】MaaPetit 完全免费开源，官方从未在闲鱼/淘宝等任何平台售卖，如您是付费购买请立即申请退款并举报商家！官方仓库：https://github.com/architect9331/MaaPetit · 官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '【免费开源声明】Obsyc 完全免费开源，官方从未在闲鱼/淘宝等任何平台售卖，如您是付费购买请立即申请退款并举报商家！官方仓库：https://github.com/Ycituss/Obsyc · 官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     // 日志消息
     messages: {
       // 连接消息
@@ -1841,7 +1841,7 @@ export default {
     supportProjectHint: '在 GitHub 上给 {{projectName}} 点个 Star',
     freeNoticeTitle: '免费开源防骗声明',
     freeNoticeBody:
-      'MaaPetit 完全免费开源，官方从未在闲鱼、淘宝、拼多多等任何平台售卖，也不存在付费卡密或激活码。如果你是通过付费购买获得的本软件，请立即申请退款并举报商家！',
+      'Obsyc 完全免费开源，官方从未在闲鱼、淘宝、拼多多等任何平台售卖，也不存在付费卡密或激活码。如果你是通过付费购买获得的本软件，请立即申请退款并举报商家！',
     freeNoticeChannels: '官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135 · 官方仓库：',
     freeNoticeMirrorNote:
       '注：Mirror酱 仅为可选第三方高速下载通道，软件本体 100% 免费，与任何收费商家无关。',
@@ -1959,7 +1959,7 @@ export default {
     title: '调试',
     versions: '版本信息',
     interfaceVersion: '{{name}} 版本',
-    maafwVersion: 'maafw 版本',
+    obsycfwVersion: 'obsycfw 版本',
     mxuVersion: 'mxu 版本',
     environment: '运行环境',
     envTauri: 'Tauri 桌面端',
@@ -2142,10 +2142,10 @@ export default {
     portHint: '自定义 Web 服务器监听端口（默认 12701，重启生效）',
     allowLanAccess: '允许局域网访问',
     publicOrigin: '公网访问域名（反向代理）',
-    publicOriginHint: '经可信反向代理 / 隧道访问时填写对外域名（如 https://maa.example.com），仅放行该域名对应的 Host 与 Origin；与「允许局域网访问」相互独立，反代直连本机监听地址即可，无需开放 LAN；留空即显式关闭且不回退环境变量（重启生效）',
-    publicOriginFromEnv: '当前公网信任来自环境变量 MAAPETIT_PUBLIC_ORIGIN；点右侧「关闭公网信任」即可忽略环境变量并显式关闭（重启生效）',
+    publicOriginHint: '经可信反向代理 / 隧道访问时填写对外域名（如 https://obsyc.example.com），仅放行该域名对应的 Host 与 Origin；与「允许局域网访问」相互独立，反代直连本机监听地址即可，无需开放 LAN；留空即显式关闭且不回退环境变量（重启生效）',
+    publicOriginFromEnv: '当前公网信任来自环境变量 OBSYC_PUBLIC_ORIGIN；点右侧「关闭公网信任」即可忽略环境变量并显式关闭（重启生效）',
     publicOriginDisableEnv: '关闭公网信任（忽略环境变量）',
-    publicOriginPlaceholder: 'https://maa.example.com',
+    publicOriginPlaceholder: 'https://obsyc.example.com',
     publicOriginInvalid: '请填写 http(s)://域名，不要带路径或参数',
     publicOriginWarning: '仅信任此域名，请自行在反代层配置 HTTPS 与访问控制。',
     publicOriginPendingRestart: '待重启生效',
@@ -2162,9 +2162,9 @@ export default {
     originForbidden: '访问来源未获允许，请检查主机地址或“允许局域网访问”设置。',
     allowLanAccessHint: 'HTTP 明文传输，仅限可信网络。',
     lanWarningTitle: '允许局域网通过 HTTP 访问？',
-    lanWarning: '同一网络中的其他人可能截获配对码、会话和游戏截图，甚至控制 MaaPetit。请只在可信的家庭网络中开启，切勿暴露到公网。',
+    lanWarning: '同一网络中的其他人可能截获配对码、会话和游戏截图，甚至控制 Obsyc。请只在可信的家庭网络中开启，切勿暴露到公网。',
     enableLanHttp: '开启局域网 HTTP',
-    localSettings: '请在运行 MaaPetit 的电脑上修改监听设置。',
+    localSettings: '请在运行 Obsyc 的电脑上修改监听设置。',
     restartMessage: '重启后生效',
     restartHintShort: '修改端口或启停后需重启生效',
     restartLater: '稍后重启',
@@ -2187,7 +2187,7 @@ export default {
     qrCameraHint: '请使用手机系统相机或默认浏览器扫码；微信内扫码后再跳转外部浏览器会丢失配对码。',
     qrError: '生成二维码失败',
     inviteDetected: '已识别配对邀请',
-    inviteHint: '确认连接到当前地址的 MaaPetit Web 服务：',
+    inviteHint: '确认连接到当前地址的 Obsyc Web 服务：',
     enterManually: '改用手动输入',
     copyLink: '复制配对链接',
     copyLinkHint: '链接包含一次性配对码，仅用于可信设备，请勿分享给他人。',
@@ -2203,7 +2203,7 @@ export default {
     connectionAddress: '连接地址',
     localOnlyTag: '仅本机',
     showQrButton: '显示二维码',
-    localOnlyPairingHint: '如需手机扫码配对，请先开启「允许局域网访问」并重启 MaaPetit。',
+    localOnlyPairingHint: '如需手机扫码配对，请先开启「允许局域网访问」并重启 Obsyc。',
     lanNoNicHint: '当前未检测到可用的局域网网卡，可先使用本机链接，或检查网络连接。',
     lanUnsupportedNicHint: '当前所选网卡地址不支持局域网配对，请切换其他网卡或改用配对码。',
     pairStatusError: '无法获取服务或会话状态，已暂停二维码与配对链接功能。',
@@ -2345,7 +2345,7 @@ export default {
     githubToken: 'GitHub Token（可选）',
     githubTokenPlaceholder: 'ghp_... 或 github_pat_...',
     githubTokenHint:
-      'GitHub Token 仅用于 GitHub 更新 API 请求，并由操作系统凭据库（Windows 凭据管理器 / macOS 钥匙串 / Linux Secret Service）安全管理。MaaPetit 的配置文件、备份和导出中不再保存完整 Token 或 CDK。',
+      'GitHub Token 仅用于 GitHub 更新 API 请求，并由操作系统凭据库（Windows 凭据管理器 / macOS 钥匙串 / Linux Secret Service）安全管理。Obsyc 的配置文件、备份和导出中不再保存完整 Token 或 CDK。',
     githubTokenSaved: '已保存 Token（末四位 {{last4}}）',
     cdkSaved: 'CDK 已保存（末四位 {{last4}}）',
     credentialConfigured: '已配置',
@@ -2371,7 +2371,7 @@ export default {
       '点击「Personal access tokens」（个人访问令牌），再点击「Fine-grained tokens」（精细化令牌）。',
     githubTokenGuideFineStep4: '点击「Generate new token」（生成新令牌）。',
     githubTokenGuideFineStep5:
-      '「Token name」（令牌名称）填任意名称，例如 MaaPetit-Update；「Expiration」（过期时间）建议选 90 天或 1 年；「Repository access」（存储库访问权限）选「Public repositories」（公共存储库，只读）。',
+      '「Token name」（令牌名称）填任意名称，例如 Obsyc-Update；「Expiration」（过期时间）建议选 90 天或 1 年；「Repository access」（存储库访问权限）选「Public repositories」（公共存储库，只读）。',
     githubTokenGuideFineStep6:
       '「Permissions」（权限）无需勾选任何项目：读取公开存储库的发布信息属于公开只读范围，不需要额外权限。最后点击「Generate token」（生成令牌），复制以 github_pat_ 开头的字符串——该值只显示一次，请立即复制。',
     githubTokenGuideOpenLink: '打开 GitHub 创建页面（已预填名称）',
@@ -2379,7 +2379,7 @@ export default {
     githubTokenGuideClassicStep1:
       '「Developer settings」→「Personal access tokens」→「Tokens (classic)」（令牌（经典））→「Generate new token (classic)」（生成新令牌（经典））。',
     githubTokenGuideClassicStep2:
-      '「Note」（备注）填 MaaPetit-Update；「Expiration」（过期时间）建议选 90 天。',
+      '「Note」（备注）填 Obsyc-Update；「Expiration」（过期时间）建议选 90 天。',
     githubTokenGuideClassicStep3:
       '「Scopes」（作用域）一个都不要勾：无作用域的令牌只能读取公开信息，正好够用。切勿勾选 repo，那会授予全部私有存储库的读写权限。',
     githubTokenGuideNotesTitle: '注意事项',
@@ -2583,10 +2583,10 @@ export default {
 
   // 版本警告
   versionWarning: {
-    title: 'MaaFramework 版本过低',
+    title: 'ObsycFramework 版本过低',
     message:
-      '当前 MaaFramework 版本 ({{current}}) 低于最低支持版本 ({{minimum}})，部分功能可能无法正常工作。',
-    suggestion: '请联系项目开发者更新 MaaFramework 版本。',
+      '当前 ObsycFramework 版本 ({{current}}) 低于最低支持版本 ({{minimum}})，部分功能可能无法正常工作。',
+    suggestion: '请联系项目开发者更新 ObsycFramework 版本。',
     understand: '我已了解',
     downloadFullPackage: '下载完整运行包',
     dismiss: '忽略',
@@ -2615,7 +2615,7 @@ export default {
     downloadingFile: "正在下载 {{filename}}",
     downloadBlockedHint: "若下载受阻，可点击下方按钮手动重试或前往微软官方页面获取。",
     title: '缺少运行库或版本过旧',
-    description: 'MaaFramework 需要最新版本的 Microsoft Visual C++ 运行库才能正常工作。',
+    description: 'ObsycFramework 需要最新版本的 Microsoft Visual C++ 运行库才能正常工作。',
     downloading: '正在下载运行库...',
     downloadFailed: '下载失败',
     waitingInstall: '正在等待安装完成，请在弹出的安装程序中完成安装...',
@@ -2658,16 +2658,16 @@ export default {
       '增量包（.patch.zip）只包含版本差异文件，缺少核心框架和 Python 运行环境，直接解压会出现无法连接游戏窗口等问题。请重新下载完整包并完整解压后再运行。',
     incompleteTitle: '缺少核心框架或运行环境文件',
     incompleteDescription:
-      '未在程序目录找到完整的核心框架（maafw）或内置 Python 运行环境，可能是只解压了一部分、单独拖出了主程序，或被安全软件误删隔离。请重新下载完整包解压到独立文件夹。',
+      '未在程序目录找到完整的核心框架（obsycfw）或内置 Python 运行环境，可能是只解压了一部分、单独拖出了主程序，或被安全软件误删隔离。请重新下载完整包解压到独立文件夹。',
     linuxIncompleteDescription:
-      '未在程序目录找到 MaaFramework 动态库（maafw/libMaaFramework.so）。请重新下载并完整解压 Linux 发行包，或将 Linux 版 MaaFramework 动态库放入 maafw 目录后重试。',
+      '未在程序目录找到 ObsycFramework 动态库（obsycfw/libObsycFramework.so）。请重新下载并完整解压 Linux 发行包，或将 Linux 版 ObsycFramework 动态库放入 obsycfw 目录后重试。',
     packageGuideTitle: '请认准正确的文件名：',
-    packageFullLine: '✅ 完整包：MaaPetit-vX.X.X-win-x86_64.zip（首次或重装请下这个）',
+    packageFullLine: '✅ 完整包：Obsyc-vX.X.X-win-x86_64.zip（首次或重装请下这个）',
     packagePatchLine: '❌ 增量包：*-from-v*.patch.zip（仅供软件内自动更新，无需手动下载）',
     patchOverlayToast:
       '检测到目录残留增量包文件（changes.json），请使用软件内自动更新或下载完整包覆盖，避免文件错乱。',
     downloadFull: '前往下载完整包',
-    hint: '小提示：建议解压到一个专门的文件夹，比如「D:\\MaaXXX」，别放桌面或者下载文件夹，那样更方便管理。',
+    hint: '小提示：建议解压到一个专门的文件夹，比如「D:\\ObsycXXX」，别放桌面或者下载文件夹，那样更方便管理。',
     exit: '退出程序',
   },
 
@@ -2867,7 +2867,7 @@ export default {
       AssistFlowerPairs: {
         label: '花卉杂交助手',
         shortLabel: '杂交',
-        hint: '同时开启物品名浮窗。先翻看背包花种，再看岛建植物，按 Ctrl+D 在 MaaPetit 查看配对。',
+        hint: '同时开启物品名浮窗。先翻看背包花种，再看岛建植物，按 Ctrl+D 在 Obsyc 查看配对。',
       },
       AssistHarvestStats: {
         label: '常驻收获统计',
@@ -2976,16 +2976,16 @@ export default {
     stepPrepare: '准备游戏',
     freeNoticeTitle: '免费开源防骗声明',
     freeNoticeBody:
-      'MaaPetit 完全免费开源，官方从未在闲鱼、淘宝、拼多多等任何平台售卖，也不存在付费卡密或激活码。如果你是通过付费购买获得的本软件，请立即申请退款并举报商家！',
+      'Obsyc 完全免费开源，官方从未在闲鱼、淘宝、拼多多等任何平台售卖，也不存在付费卡密或激活码。如果你是通过付费购买获得的本软件，请立即申请退款并举报商家！',
     freeNoticeChannels:
-      '官方仓库：https://github.com/architect9331/MaaPetit · 官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '官方仓库：https://github.com/Ycituss/Obsyc · 官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     freeNoticeMirrorNote:
       '注：Mirror酱 仅为可选第三方高速下载通道，软件本体 100% 免费，与任何收费商家无关。',
     disclaimerBody:
-      'MaaPetit 是非官方的开源工具，与游戏开发商无关。它只通过截图和模拟键鼠操作《星布谷地》，不修改游戏文件，也不读写内存，但第三方工具仍可能不符合游戏规则。',
+      'Obsyc 是非官方的开源工具，与游戏开发商无关。它只通过截图和模拟键鼠操作《星布谷地》，不修改游戏文件，也不读写内存，但第三方工具仍可能不符合游戏规则。',
     disclaimerRisk: '使用风险由你自行承担。',
     acceptNotice: '我已知晓本软件完全免费开源及上述使用风险，继续使用',
-    goalsPrompt: '选择想让 MaaPetit 处理的内容，之后也可以随时在任务列表中增减或调整。',
+    goalsPrompt: '选择想让 Obsyc 处理的内容，之后也可以随时在任务列表中增减或调整。',
     groupDailyTitle: '日常一条龙（T0 + T1）',
     groupDailyDetail:
       '每日 06:00 刷新：月卡、活动签到、免费转盘券、守耕稻草人、星订单、今日菜市、星空街市、小街角、飞件箱与络米足迹领奖',
@@ -2994,14 +2994,14 @@ export default {
     preparePrompt: '开始前请确认：',
     prepareItem1: '游戏画面保持 16:9（推荐 1920×1080 或 1280×720 窗口/无边框），关闭 HDR 与滤镜覆盖层。',
     prepareItem2: '已在任务选项中核对「手机键 / 地图键 / 背包键 / 交互键」与游戏内一致。',
-    prepareItem3: '以管理员权限运行 MaaPetit，以便正常截图与向游戏窗口发送键鼠输入。',
+    prepareItem3: '以管理员权限运行 Obsyc，以便正常截图与向游戏窗口发送键鼠输入。',
     prepareItem4: '《星布谷地》每日 06:00 刷新日常，今日菜市于每日 12:00 / 20:00 刷新菜价。',
     prev: '上一步',
     next: '下一步',
     start: '开始使用',
     stepSelectTasks: '选择日常任务',
     stepConnectWindow: '检测并连接窗口',
-    welcomeTitle: '欢迎使用 MaaPetit',
+    welcomeTitle: '欢迎使用 Obsyc',
     welcomeSubtitle: '《星布谷地》桌面自动化与种植规划伴侣，完成 {{count}} 步即可开始日常挂机。',
     githubRepo: 'GitHub 官方仓库',
     qqGroup: '官方 QQ 群：1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
@@ -3081,12 +3081,12 @@ export default {
       '让你自己的 Codex 或 Claude Code 帮你完成配置。它们通过 MCP 读取任务、选项和手册；软件不会调用任何模型，也不会上传内容。',
     allowWrite: '允许 AI 修改配置',
     allowWriteHint:
-      '开启后生成的命令可以写入任务勾选和选项。写入前自动备份，关闭 MaaPetit 后才能写入；AI 无法启动任务或操作游戏。',
+      '开启后生成的命令可以写入任务勾选和选项。写入前自动备份，关闭 Obsyc 后才能写入；AI 无法启动任务或操作游戏。',
     codexTitle: 'Codex（~/.codex/config.toml）',
     skillTitle: 'Skill：复制到 ~/.claude/skills 或 ~/.codex/skills',
     promptTitle: '然后可以这样说',
     promptSample:
-      '请用 maapetit 帮我完成 MaaPetit 的首次配置，我想每天跑完《星布谷地》日常并开启常驻自动对话。',
+      '请用 obsyc 帮我完成 Obsyc 的首次配置，我想每天跑完《星布谷地》日常并开启常驻自动对话。',
     copy: '复制',
     copied: '已复制',
     copyAria: '复制{{title}}',
@@ -4234,7 +4234,7 @@ export default {
     errorScanFailed: '扫描本地相册失败：{{error}}',
     errorExportInsideGameDir: '请选择游戏目录和截图目录以外的导出位置。',
     desktopOnlyTitle: '仅桌面客户端可用',
-    desktopOnlyDesc: '本地相册导出需要直接读取本机游戏目录，请在 Windows 桌面端 MaaPetit 中使用。',
+    desktopOnlyDesc: '本地相册导出需要直接读取本机游戏目录，请在 Windows 桌面端 Obsyc 中使用。',
   },
 
   minimap: {
@@ -5364,7 +5364,7 @@ export default {
     connecting: '正在准备并连接游戏...',
     stopped: '已停止家具制作',
     failed: '家具制作未完成，请检查游戏画面',
-    notSaved: '没能在本机记下这次制作，没有开始。请关掉其他打开着的 MaaPetit 页面，或检查存储空间后再试。',
+    notSaved: '没能在本机记下这次制作，没有开始。请关掉其他打开着的 Obsyc 页面，或检查存储空间后再试。',
     changed: '制作队列在其他页面有改动，没有开始。请核对队列后重新点「开始制作」。',
     account: {
       other: '制作时登录的不是客户端现在的账号，已标在制作时那个账号的图鉴里。',
@@ -5670,8 +5670,8 @@ export default {
     },
     "autoPlay": {
       "title": "笛子自动演奏",
-      "hint": "把上面的地砖序列交给 MaaPetit 的游戏内操作。请先把游戏切到笛子演奏界面，并保持窗口在前台。",
-      "desktopOnly": "自动演奏仅在 MaaPetit 桌面客户端中可用，且需要先连接游戏窗口。",
+      "hint": "把上面的地砖序列交给 Obsyc 的游戏内操作。请先把游戏切到笛子演奏界面，并保持窗口在前台。",
+      "desktopOnly": "自动演奏仅在 Obsyc 桌面客户端中可用，且需要先连接游戏窗口。",
       "start": "在游戏内自动演奏",
       "stop": "停止自动演奏",
       "starting": "正在准备游戏窗口…",
@@ -5687,7 +5687,7 @@ export default {
       "noPlan": "先识别一段旋律，或使用下方音乐模板，即可在这里自动演奏。",
       "tip": "先在游戏内打开笛子演奏界面；约 1.8 秒准备后开始演奏，期间不要切换窗口，离开游戏窗口会自动停止并松开按键。",
       "titleDynamic": "{{instrument}}自动演奏",
-      "hintDynamic": "把上面识别出的地砖序列交给 MaaPetit 的游戏内操作，自动演奏{{instrument}}。请先把游戏切到对应乐器的演奏界面，并保持窗口在前台。",
+      "hintDynamic": "把上面识别出的地砖序列交给 Obsyc 的游戏内操作，自动演奏{{instrument}}。请先把游戏切到对应乐器的演奏界面，并保持窗口在前台。",
       "doneDynamic": "{{instrument}}自动演奏完成",
       "instrumentLabel": "演奏乐器",
       "instrumentNames": {

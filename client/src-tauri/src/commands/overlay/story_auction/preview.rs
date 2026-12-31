@@ -46,7 +46,7 @@ async fn create(app: &AppHandle) -> Result<WebviewWindow, &'static str> {
     .resizable(false)
     .skip_taskbar(true)
     .always_on_top(true);
-    if let Ok(data) = maapetit_storage::get_app_data_dir() {
+    if let Ok(data) = obsyc_storage::get_app_data_dir() {
         builder = builder.data_directory(data.join("cache/webview_data"));
     }
     let window = builder.build().map_err(|_| FAILED)?;

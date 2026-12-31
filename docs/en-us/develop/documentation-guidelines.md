@@ -1,6 +1,6 @@
 # Documentation Guidelines
 
-MaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://maapetit.com](https://maapetit.com) (`MaaPetit-website`), and the local AI setup tool `read_manual` in `src/maapetit/mcp/`.
+Obsyc's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://www.ycitus.cn](https://www.ycitus.cn) (`Obsyc-website`), and the local AI setup tool `read_manual` in `src/obsyc/mcp/`.
 
 ## Three-Tier Directory Layout
 
@@ -27,7 +27,7 @@ docs/
 
 ## Strict `zh-cn` / `en-us` Parity & `docs/nav.json`
 
-1. **1:1 file mirroring**: Every `.md` file inside `docs/zh-cn/` must have an exact counterpart at the identical relative path inside `docs/en-us/`, with zero orphan files in either locale. On `https://maapetit.com`, clicking the language switcher navigates directly between `/docs/<slug>/` and `/en/docs/<slug>/`.
+1. **1:1 file mirroring**: Every `.md` file inside `docs/zh-cn/` must have an exact counterpart at the identical relative path inside `docs/en-us/`, with zero orphan files in either locale. On `https://www.ycitus.cn`, clicking the language switcher navigates directly between `/docs/<slug>/` and `/en/docs/<slug>/`.
 2. **Single source of navigation (`docs/nav.json`)**:
    - Adding, renaming, or reordering a page requires updating `docs/nav.json` (`sections[].items`, plus optional nested `children`).
    - Every item defines `slug` (URL path segment under `/docs/` and `/en/docs/`), `file` (relative path inside `docs/zh-cn/` and `docs/en-us/`), bilingual `title`, and bilingual `description`.
@@ -39,7 +39,7 @@ docs/
 > [!WARNING]
 > Never place raw HTML tags (such as `<div>`, `<details>`, `<summary>`, `<br>`, `<img>`, `<table>`, or `<span>`) outside backticks inside `docs/zh-cn/**` or `docs/en-us/**`.
 
-The website builder (`build.mjs` in `MaaPetit-website`) configures `marked` to pass all raw HTML tokens through `escapeHtml()` to prevent build-time XSS injection. Any raw HTML block in `docs/{zh-cn,en-us}/**` will render as escaped literal tags on the live website instead of HTML elements, and `tests/test_docs_and_mcp.py` will fail CI.
+The website builder (`build.mjs` in `Obsyc-website`) configures `marked` to pass all raw HTML tokens through `escapeHtml()` to prevent build-time XSS injection. Any raw HTML block in `docs/{zh-cn,en-us}/**` will render as escaped literal tags on the live website instead of HTML elements, and `tests/test_docs_and_mcp.py` will fail CI.
 
 Use standard GitHub Flavored Markdown constructs instead:
 
@@ -82,4 +82,4 @@ uv run --frozen pytest tests/test_docs_and_mcp.py -v
 2. Every relative link and image path across `README.md`, `README.en.md`, `ai/README.md`, and `docs/**/*.md` (outside fenced code blocks and inline code spans) points to an existing file, and every `#anchor` fragment matches a real heading slug computed with GitHub/website rules.
 3. Inline backticked source file and repository directory paths across `README.md`, `README.en.md`, `AGENTS.md`, `DESIGN.md`, `ai/README.md`, and `docs/**/*.md` resolve to existing files or directories (excluding allowlisted tutorial placeholders), and the deprecated `ai/mcp_server.py` shim is not documented as an active entry point.
 4. Every file under `docs/{zh-cn,en-us}/**/*.md` is UTF-8 without BOM and free of raw HTML block tags.
-5. `src/maapetit/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.
+5. `src/obsyc/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.

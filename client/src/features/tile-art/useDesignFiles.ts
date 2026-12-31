@@ -41,7 +41,7 @@ export function useDesignFiles(active: boolean, onLoad: (data: Incoming) => void
   useEffect(() => {
     initial();
     if (desktop && detectPlatform() === 'windows') {
-      void import('@/services/maaService').then(({ maaService }) => maaService.isElevated())
+      void import('@/services/obsycService').then(({ obsycService }) => obsycService.isElevated())
         .then(setAdmin).catch(() => { /* The native picker still works without the hint. */ });
     }
     return () => { serial.current++; };

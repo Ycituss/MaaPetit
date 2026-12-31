@@ -7,22 +7,22 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
-from maapetit.agent.cooking.stock.shares import slots_out
-from maapetit.agent.cooking.stock.units import QUALITIES, StackKey
-from maapetit.agent.cooking.stove.l3.cook import CookEnded, CookRules, CookRun
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.dish.l4.cooker import DishOrder, NotCooked, SlotPick
-from maapetit.agent.cooking.dish.l4.endings import GOES_ON, outcome, then
-from maapetit.agent.cooking.plans.l4.limits import Limit, Limits, Reserve
-from maapetit.agent.cooking.plans.l4.options import Settings
-from maapetit.agent.cooking.plans.l4.plan import PlanEntry, parse_plan
-from maapetit.agent.cooking.plans.l4.reserve import log_reserve
-from maapetit.agent.cooking.stove.l4.rotation import MAX_MISSES, Rotation, enough, listed
-from maapetit.agent.cooking.free.l4.free_dish import FreeDishes
-from maapetit.agent.cooking.stove.l4.cooker import StoveCooker
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
+from obsyc.agent.cooking.stock.shares import slots_out
+from obsyc.agent.cooking.stock.units import QUALITIES, StackKey
+from obsyc.agent.cooking.stove.l3.cook import CookEnded, CookRules, CookRun
+from obsyc.agent.cooking.dish.l4.account import Account
+from obsyc.agent.cooking.dish.l4.cooker import DishOrder, NotCooked, SlotPick
+from obsyc.agent.cooking.dish.l4.endings import GOES_ON, outcome, then
+from obsyc.agent.cooking.plans.l4.limits import Limit, Limits, Reserve
+from obsyc.agent.cooking.plans.l4.options import Settings
+from obsyc.agent.cooking.plans.l4.plan import PlanEntry, parse_plan
+from obsyc.agent.cooking.plans.l4.reserve import log_reserve
+from obsyc.agent.cooking.stove.l4.rotation import MAX_MISSES, Rotation, enough, listed
+from obsyc.agent.cooking.free.l4.free_dish import FreeDishes
+from obsyc.agent.cooking.stove.l4.cooker import StoveCooker
+from obsyc.agent.task_control import TaskStopped
 from tests import test_cooking_auto_cook as kitchen_tests
 from tests.cooking_task_parts import FakeAccount, at_stove
 
@@ -406,7 +406,7 @@ class RecordUnitsTest(unittest.TestCase):
         recipes = Recipes.load()
         ids = {name: mid for mid, name in recipes.materials.items()}
         with tempfile.TemporaryDirectory() as folder, \
-                patch("maapetit.agent.shared.account_files._root", lambda root=None: Path(folder)):
+                patch("obsyc.agent.shared.account_files._root", lambda root=None: Path(folder)):
             account = Account(SimpleNamespace(account_key=lambda: self.KEY))  # type: ignore[arg-type]
 
             def units(name, *held, **options):
@@ -424,7 +424,7 @@ class RecordUnitsTest(unittest.TestCase):
                               root=Path(folder))
             self.assertEqual(units(SALMON), ({1: 5, 2: 3, 3: 2}, False))
             self.assertEqual(units(BLUE), ({}, False))
-            with patch("maapetit.agent.cooking.record.read_record", side_effect=TaskStopped("任务已停止")), \
+            with patch("obsyc.agent.cooking.record.read_record", side_effect=TaskStopped("任务已停止")), \
                     self.assertRaises(TaskStopped):
                 units(SALMON)
 

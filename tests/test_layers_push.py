@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from maapetit.agent.layers.l1 import NOT_SENT, STALE, Command, Observation, Sent
-from maapetit.agent.layers.l2.closed_loop import STALE_LOOKS, DetectionFailed
-from maapetit.agent.layers.l2.paging import Move, NotSent, Way, push
+from obsyc.agent.layers.l1 import NOT_SENT, STALE, Command, Observation, Sent
+from obsyc.agent.layers.l2.closed_loop import STALE_LOOKS, DetectionFailed
+from obsyc.agent.layers.l2.paging import Move, NotSent, Way, push
 
 SENT, UNCERTAIN = Command(Sent.SENT), Command(Sent.UNCERTAIN)
 DRAG, WHEEL = Move.about(275, 30), Move.about(130, 60)

@@ -10,7 +10,7 @@
           "name": "pano",
           "label": "$option.MapSource.case.pano",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "pano"
               }
@@ -21,7 +21,7 @@
           "name": "flat",
           "label": "$option.MapSource.case.flat",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "flat"
               }
@@ -32,7 +32,7 @@
           "name": "game_cache",
           "label": "$option.MapSource.case.game_cache",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "game_cache"
               }
@@ -43,7 +43,7 @@
           "name": "flat_cache",
           "label": "$option.MapSource.case.flat_cache",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "flat_cache"
               }
@@ -65,7 +65,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_IslandMapInit": {
+        "Obsyc_IslandMapInit": {
           "custom_action_param": {
             "flat_map_dir": "{path}"
           }
@@ -85,7 +85,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_IslandMapInit": {
+        "Obsyc_IslandMapInit": {
           "custom_action_param": {
             "game_cache_root": "{path}"
           }
@@ -102,7 +102,7 @@
           "name": "Yes",
           "label": "$option.IslandMap_PreserveOverrides.case.Yes",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "preserve_overrides": true
               }
@@ -113,7 +113,7 @@
           "name": "No",
           "label": "$option.IslandMap_PreserveOverrides.case.No",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "preserve_overrides": false
               }
@@ -132,12 +132,12 @@
           "name": "Yes",
           "label": "$option.IslandMap_ExportDiagnostic.case.Yes",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "export_diagnostic": true
               }
             },
-            "MaaPetit_IslandMapUpdate": {
+            "Obsyc_IslandMapUpdate": {
               "custom_action_param": {
                 "export_diagnostic": true
               }
@@ -148,12 +148,12 @@
           "name": "No",
           "label": "$option.IslandMap_ExportDiagnostic.case.No",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "Obsyc_IslandMapInit": {
               "custom_action_param": {
                 "export_diagnostic": false
               }
             },
-            "MaaPetit_IslandMapUpdate": {
+            "Obsyc_IslandMapUpdate": {
               "custom_action_param": {
                 "export_diagnostic": false
               }

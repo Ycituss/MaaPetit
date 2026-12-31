@@ -21,7 +21,7 @@ def _make_stage(tmp_path: Path, platform: str = "windows-x86_64") -> Path:
     (root / "options").mkdir(parents=True)
     (root / "resource" / "pipeline").mkdir(parents=True)
     (root / "resource" / "image").mkdir(parents=True)
-    (root / "maafw").mkdir(parents=True)
+    (root / "obsycfw").mkdir(parents=True)
     (root / "ai").mkdir(parents=True)
     (root / "docs").mkdir(parents=True)
     (root / "licenses").mkdir(parents=True)
@@ -35,7 +35,7 @@ def _make_stage(tmp_path: Path, platform: str = "windows-x86_64") -> Path:
         if platform.startswith("windows")
         else root / "python" / "lib" / "python3.12" / "site-packages"
     )
-    pkg = site_packages / "maapetit"
+    pkg = site_packages / "obsyc"
     (pkg / "__pycache__").mkdir(parents=True)
     (pkg / "config").mkdir(parents=True)
     (pkg / "agent.py").write_text("print('ok')\n", encoding="utf-8")
@@ -45,8 +45,8 @@ def _make_stage(tmp_path: Path, platform: str = "windows-x86_64") -> Path:
     # Third-party wheel + dist-info/licenses inside site-packages (must enter Tier 2, NOT be skipped)
     (site_packages / "numpy" / "core").mkdir(parents=True)
     (site_packages / "numpy" / "core" / "__init__.py").write_text("v = 1\n", encoding="utf-8")
-    (site_packages / "maafw-5.0.dist-info" / "licenses").mkdir(parents=True)
-    (site_packages / "maafw-5.0.dist-info" / "licenses" / "LICENSE.md").write_text("LGPL\n", encoding="utf-8")
+    (site_packages / "obsycfw-5.0.dist-info" / "licenses").mkdir(parents=True)
+    (site_packages / "obsycfw-5.0.dist-info" / "licenses" / "LICENSE.md").write_text("LGPL\n", encoding="utf-8")
 
     if platform.startswith("windows"):
         (root / "python" / "python312._pth").write_text("python312.zip\n.\nLib/site-packages\n", encoding="utf-8")
@@ -57,15 +57,15 @@ def _make_stage(tmp_path: Path, platform: str = "windows-x86_64") -> Path:
     (root / "options" / "Runtime.json").write_text("{}\n", encoding="utf-8")
     (root / "resource" / "pipeline" / "core.json").write_text("{}\n", encoding="utf-8")
     (root / "resource" / "image" / "icon.png").write_bytes(b"\x89PNG\r\n")
-    (root / "maafw" / "integrity.json").write_text("{}\n", encoding="utf-8")
-    (root / "maafw" / "libmaa.so").write_bytes(b"ELF")
+    (root / "obsycfw" / "integrity.json").write_text("{}\n", encoding="utf-8")
+    (root / "obsycfw" / "libobsyc.so").write_bytes(b"ELF")
     (root / "ai" / "mcp_server.py").write_text("pass\n", encoding="utf-8")
     (root / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
     (root / "licenses" / "LICENSE.md").write_text("AGPL\n", encoding="utf-8")
     if platform.startswith("windows"):
-        (root / "MaaPetit.exe").write_bytes(b"MZ")
+        (root / "Obsyc.exe").write_bytes(b"MZ")
     elif platform.startswith("linux"):
-        (root / "MaaPetit").write_bytes(b"\x7fELF")
+        (root / "Obsyc").write_bytes(b"\x7fELF")
     (root / "Uninstall.exe").write_bytes(b"UNINST")
     (root / "Desktop.INI").write_text("[.ShellClassInfo]\n", encoding="utf-8")
     (site_packages / "bundled.pth").write_text("./extra\n", encoding="utf-8")
@@ -80,31 +80,31 @@ def test_build_manifest_option_b_tiers_and_blacklist(tmp_path: Path):
         root,
         platform="windows-x86_64",
         version="1.0.0",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="abc1234",
     )
     assert manifest["schema_version"] == 1
     assert manifest["hash_alg"] == "sha256"
 
-    # Tier 1 core + nested maapetit/config + python312._pth + ai/mcp_server.py
+    # Tier 1 core + nested obsyc/config + python312._pth + ai/mcp_server.py
     assert "interface.json" in manifest["tier1"]
     assert "tasks/main.json" in manifest["tier1"]
     assert "options/Runtime.json" in manifest["tier1"]
     assert "resource/pipeline/core.json" in manifest["tier1"]
-    assert "maafw/integrity.json" in manifest["tier1"]
+    assert "obsycfw/integrity.json" in manifest["tier1"]
     assert "ai/mcp_server.py" in manifest["tier1"]
     assert "python/python312._pth" in manifest["tier1"]
-    assert "python/Lib/site-packages/maapetit/agent.py" in manifest["tier1"]
-    assert "python/Lib/site-packages/maapetit/config/defaults.py" in manifest["tier1"]
+    assert "python/Lib/site-packages/obsyc/agent.py" in manifest["tier1"]
+    assert "python/Lib/site-packages/obsyc/config/defaults.py" in manifest["tier1"]
     assert not any("__pycache__" in k or k.endswith(".pyc") for k in manifest["tier1"])
 
     # Tier 2 full-package coverage (including python stdlib/wheels, docs, licenses, dist-info/licenses)
-    assert "MaaPetit.exe" in manifest["tier2"]
+    assert "Obsyc.exe" in manifest["tier2"]
     assert "resource/image/icon.png" in manifest["tier2"]
-    assert "maafw/libmaa.so" in manifest["tier2"]
+    assert "obsycfw/libobsyc.so" in manifest["tier2"]
     assert "python/python312.zip" in manifest["tier2"]
     assert "python/Lib/site-packages/numpy/core/__init__.py" in manifest["tier2"]
-    assert "python/Lib/site-packages/maafw-5.0.dist-info/licenses/LICENSE.md" in manifest["tier2"]
+    assert "python/Lib/site-packages/obsycfw-5.0.dist-info/licenses/LICENSE.md" in manifest["tier2"]
     assert "docs/guide.md" in manifest["tier2"]
     assert "licenses/LICENSE.md" in manifest["tier2"]
 
@@ -116,14 +116,14 @@ def test_build_manifest_option_b_tiers_and_blacklist(tmp_path: Path):
     for excluded in ("config/", "cache/", "logs/", "debug/", "debug_exports/", "assets/", "exports/", "screenshots/"):
         assert not any(k.startswith(excluded) for k in manifest["tier2"]), f"Unexpected {excluded} in tier2"
 
-    # Non-recursive site-packages watcher + native extension watcher on maapetit
+    # Non-recursive site-packages watcher + native extension watcher on obsyc
     watched_by_dir = {w["dir"]: w for w in manifest["watched_dirs"]}
     assert watched_by_dir["python/Lib/site-packages"]["recursive"] is False
     assert "pth" in watched_by_dir["python/Lib/site-packages"]["extensions"]
     assert "pyc" in watched_by_dir["python/Lib/site-packages"]["extensions"]
     assert "sitecustomize.py" in watched_by_dir["python/Lib/site-packages"]["filenames"]
-    assert "pyd" in watched_by_dir["python/Lib/site-packages/maapetit"]["extensions"]
-    assert "so" in watched_by_dir["python/Lib/site-packages/maapetit"]["extensions"]
+    assert "pyd" in watched_by_dir["python/Lib/site-packages/obsyc"]["extensions"]
+    assert "so" in watched_by_dir["python/Lib/site-packages/obsyc"]["extensions"]
     assert watched_by_dir["python"]["recursive"] is False
     assert watched_by_dir["python/Lib"]["recursive"] is False
     assert "sitecustomize.py" in watched_by_dir["python/Lib"]["filenames"]
@@ -146,7 +146,7 @@ def test_generate_and_sign_with_openssl3(tmp_path: Path, monkeypatch: pytest.Mon
         root,
         platform="linux-x86_64",
         version="1.0.0",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="deadbeef",
         require_signature=True,
         verify_embedded_pubkey=False,
@@ -183,14 +183,14 @@ def test_generate_and_sign_with_openssl3(tmp_path: Path, monkeypatch: pytest.Mon
 
 def test_generate_without_key_skips_or_fails_when_required(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("INTEGRITY_SIGNING_KEY", raising=False)
-    monkeypatch.delenv("MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE", raising=False)
+    monkeypatch.delenv("OBSYC_REQUIRE_INTEGRITY_SIGNATURE", raising=False)
     root = _make_stage(tmp_path)
 
     manifest_path, sig_path = gim.generate_and_sign(
         root,
         platform="windows-x86_64",
         version="1.0.0",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
     )
     assert manifest_path.is_file()
     assert sig_path is None
@@ -201,7 +201,7 @@ def test_generate_without_key_skips_or_fails_when_required(tmp_path: Path, monke
             root,
             platform="windows-x86_64",
             version="1.0.0",
-            client_version="2.7.1-maapetit.29",
+            client_version="2.7.1-obsyc.29",
             require_signature=True,
         )
 
@@ -219,7 +219,7 @@ def test_symlinks_are_recorded_and_escaping_symlinks_rejected(tmp_path: Path) ->
         stage,
         platform="linux-x86_64",
         version="0.2.6-beta.7",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="abc123def456",
     )
     assert manifest["symlinks"]["python/bin/python3"] == "python3.12"
@@ -234,7 +234,7 @@ def test_symlinks_are_recorded_and_escaping_symlinks_rejected(tmp_path: Path) ->
             stage,
             platform="linux-x86_64",
             version="0.2.6-beta.7",
-            client_version="2.7.1-maapetit.29",
+            client_version="2.7.1-obsyc.29",
             commit="abc123def456",
         )
 
@@ -247,7 +247,7 @@ def test_strict_validation_rejects_missing_core_files(tmp_path: Path) -> None:
             stage,
             platform="windows-x86_64",
             version="0.2.6-beta.7",
-            client_version="2.7.1-maapetit.29",
+            client_version="2.7.1-obsyc.29",
             commit="abc123def456",
         )
 
@@ -255,7 +255,7 @@ def test_strict_validation_rejects_missing_core_files(tmp_path: Path) -> None:
         stage,
         platform="windows-x86_64",
         version="0.2.6-beta.7",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="abc123def456",
         strict=False,
     )
@@ -290,21 +290,21 @@ def test_signing_key_embedded_pubkey_self_check(tmp_path: Path) -> None:
     gim.verify_signing_key_matches_embedded(key_pem, integrity_rs_path=match_rs, openssl_bin=openssl)
 
 
-def test_archive_coverage_assertion_and_maapetit_pyc_watcher(tmp_path: Path) -> None:
+def test_archive_coverage_assertion_and_obsyc_pyc_watcher(tmp_path: Path) -> None:
     stage = _make_stage(tmp_path / "stage", "windows-x86_64")
-    (stage / "python" / "Lib" / "site-packages" / "maapetit" / "bare.pyc").write_bytes(b"pyc")
+    (stage / "python" / "Lib" / "site-packages" / "obsyc" / "bare.pyc").write_bytes(b"pyc")
     manifest_path, _ = gim.generate_and_sign(
         stage,
         platform="windows-x86_64",
         version="0.2.6-beta.7",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="abc123def456",
         signing_key_pem="",
     )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     watched_by_dir = {w["dir"]: w for w in manifest["watched_dirs"]}
-    assert "pyc" in watched_by_dir["python/Lib/site-packages/maapetit"]["extensions"]
-    assert "pyo" in watched_by_dir["python/Lib/site-packages/maapetit"]["extensions"]
+    assert "pyc" in watched_by_dir["python/Lib/site-packages/obsyc"]["extensions"]
+    assert "pyo" in watched_by_dir["python/Lib/site-packages/obsyc"]["extensions"]
 
     all_rels = {
         gim.MANIFEST_FILENAME,
@@ -316,7 +316,7 @@ def test_archive_coverage_assertion_and_maapetit_pyc_watcher(tmp_path: Path) -> 
     with pytest.raises(RuntimeError, match="missing 1 manifest-tracked"):
         gim.assert_archive_covers_manifest(
             manifest_path,
-            all_rels - {"python/Lib/site-packages/maapetit/bare.pyc"},
+            all_rels - {"python/Lib/site-packages/obsyc/bare.pyc"},
         )
 
 
@@ -339,7 +339,7 @@ def test_dist_watched_dir_and_rust_u8_literal_parsing(tmp_path: Path) -> None:
         stage,
         platform="windows-x86_64",
         version="0.2.6-beta.7",
-        client_version="2.7.1-maapetit.29",
+        client_version="2.7.1-obsyc.29",
         commit="abc123def456",
     )
     watched_by_dir = {w["dir"]: w for w in manifest["watched_dirs"]}

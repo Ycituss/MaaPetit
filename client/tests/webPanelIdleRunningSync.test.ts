@@ -17,8 +17,8 @@ vi.mock('@/stores/appStore', () => ({
   useAppStore: { getState: () => mocks.state },
 }));
 
-vi.mock('@/services/maaService', () => ({
-  maaService: {
+vi.mock('@/services/obsycService', () => ({
+  obsycService: {
     getAllStates: mocks.getAllStates,
   },
 }));

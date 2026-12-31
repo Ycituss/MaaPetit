@@ -17,7 +17,7 @@ const event = {
   event_id: '1d8ee7b79ce34f92bbf2281c64ec93ab',
   kind: 'fishing.radiant_catch',
   occurred_at: '2026-12-12T16:08:01.284+08:00',
-  instance_id: 'maapetit',
+  instance_id: 'obsyc',
   data: { mode: 'coastal', fish_name: '青鱼', cast_index: 12 },
 };
 

@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from maapetit.agent import client_events as ce
-from maapetit.agent import fishing_shared as fs
-from maapetit.agent import fishing_vision as fv
-from maapetit.agent.action import coastal_fishing as cf
-from maapetit.agent.action.coastal_patrol import casting as casting_mod
-from maapetit.agent.network_recovery import NetworkReconnectGuard
+from obsyc.agent import client_events as ce
+from obsyc.agent import fishing_shared as fs
+from obsyc.agent import fishing_vision as fv
+from obsyc.agent.action import coastal_fishing as cf
+from obsyc.agent.action.coastal_patrol import casting as casting_mod
+from obsyc.agent.network_recovery import NetworkReconnectGuard
 from tests._fishing_fakes import FakeDialogueDetector, FakeFishingVision
 
 

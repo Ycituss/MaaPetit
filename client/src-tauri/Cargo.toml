@@ -1,48 +1,48 @@
 [workspace]
 members = [
     ".",
-    "crates/maapetit-app",
-    "crates/maapetit-assets",
-    "crates/maapetit-account",
-    "crates/maapetit-aggregator",
-    "crates/maapetit-config",
-    "crates/maapetit-core",
-    "crates/maapetit-daemon",
-    "crates/maapetit-game-time",
-    "crates/maapetit-island",
-    "crates/maapetit-maa",
-    "crates/maapetit-notification",
+    "crates/obsyc-app",
+    "crates/obsyc-assets",
+    "crates/obsyc-account",
+    "crates/obsyc-aggregator",
+    "crates/obsyc-config",
+    "crates/obsyc-core",
+    "crates/obsyc-daemon",
+    "crates/obsyc-game-time",
+    "crates/obsyc-island",
+    "crates/obsyc-obsyc",
+    "crates/obsyc-notification",
     # Leaf adapters for OS facilities and native SDKs. They do not depend on host policy.
     "crates/system/credentials",
     "crates/system/hdr",
     "crates/system/platform",
     "crates/system/storage",
-    "crates/maapetit-routes",
-    "crates/maapetit-telemetry",
-    "crates/maapetit-update",
-    "crates/maapetit-web",
+    "crates/obsyc-routes",
+    "crates/obsyc-telemetry",
+    "crates/obsyc-update",
+    "crates/obsyc-web",
 ]
 resolver = "2"
 
 [workspace.dependencies]
-maapetit-app = { path = "crates/maapetit-app" }
-maapetit-assets = { path = "crates/maapetit-assets" }
-maapetit-account = { path = "crates/maapetit-account" }
-maapetit-aggregator = { path = "crates/maapetit-aggregator" }
-maapetit-config = { path = "crates/maapetit-config" }
-maapetit-core = { path = "crates/maapetit-core" }
-maapetit-credentials = { path = "crates/system/credentials" }
-maapetit-hdr = { path = "crates/system/hdr" }
-maapetit-game-time = { path = "crates/maapetit-game-time" }
-maapetit-island = { path = "crates/maapetit-island" }
-maapetit-maa = { path = "crates/maapetit-maa" }
-maapetit-notification = { path = "crates/maapetit-notification" }
-maapetit-platform = { path = "crates/system/platform" }
-maapetit-routes = { path = "crates/maapetit-routes" }
-maapetit-storage = { path = "crates/system/storage" }
-maapetit-telemetry = { path = "crates/maapetit-telemetry" }
-maapetit-update = { path = "crates/maapetit-update" }
-maapetit-web = { path = "crates/maapetit-web" }
+obsyc-app = { path = "crates/obsyc-app" }
+obsyc-assets = { path = "crates/obsyc-assets" }
+obsyc-account = { path = "crates/obsyc-account" }
+obsyc-aggregator = { path = "crates/obsyc-aggregator" }
+obsyc-config = { path = "crates/obsyc-config" }
+obsyc-core = { path = "crates/obsyc-core" }
+obsyc-credentials = { path = "crates/system/credentials" }
+obsyc-hdr = { path = "crates/system/hdr" }
+obsyc-game-time = { path = "crates/obsyc-game-time" }
+obsyc-island = { path = "crates/obsyc-island" }
+obsyc-obsyc = { path = "crates/obsyc-obsyc" }
+obsyc-notification = { path = "crates/obsyc-notification" }
+obsyc-platform = { path = "crates/system/platform" }
+obsyc-routes = { path = "crates/obsyc-routes" }
+obsyc-storage = { path = "crates/system/storage" }
+obsyc-telemetry = { path = "crates/obsyc-telemetry" }
+obsyc-update = { path = "crates/obsyc-update" }
+obsyc-web = { path = "crates/obsyc-web" }
 
 axum = "0.7"
 base64 = "0.22"
@@ -52,7 +52,7 @@ flate2 = "1"
 futures-util = "0.3"
 libc = "0.2.180"
 log = "0.4"
-maa-framework = { version = "1.22.0", features = ["dynamic"] }
+obsyc-framework = { path = "crates/obsyc-framework", features = ["dynamic"] }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 regex = "1.10"
 reqwest = "0.12"
@@ -70,13 +70,13 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-maapetit.36-yc-20261231-163812"
+version = "2.7.1-obsyc.36-yc-20261231-163812"
 
 [package]
 name = "mxu"
 version.workspace = true
-description = "MaaPetit desktop client for Petit Planet automation, based on MXU"
-authors = ["MaaPetit contributors"]
+description = "Obsyc desktop client for Petit Planet automation, based on MXU"
+authors = ["Obsyc contributors"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -90,7 +90,7 @@ name = "mxu_lib"
 crate-type = ["rlib"]
 
 [features]
-island-replay = ["maapetit-island/island-replay", "maapetit-maa/island-replay"]
+island-replay = ["obsyc-island/island-replay", "obsyc-obsyc/island-replay"]
 
 [[example]]
 name = "island_baseline"
@@ -99,31 +99,35 @@ required-features = ["island-replay"]
 [build-dependencies]
 tauri-build = { version = "2", features = ["codegen"] }
 
+[[bin]]
+name = "obsyc"
+path = "src/main.rs"
+
 [dependencies]
 chrono.workspace = true
-maapetit-assets.workspace = true
-maapetit-app.workspace = true
-maapetit-account.workspace = true
-maapetit-config.workspace = true
-maapetit-game-time.workspace = true
-maapetit-maa.workspace = true
-maapetit-notification.workspace = true
-maapetit-platform.workspace = true
-maapetit-routes.workspace = true
-maapetit-storage.workspace = true
-maapetit-telemetry.workspace = true
-maapetit-update.workspace = true
-maapetit-web.workspace = true
+obsyc-assets.workspace = true
+obsyc-app.workspace = true
+obsyc-account.workspace = true
+obsyc-config.workspace = true
+obsyc-game-time.workspace = true
+obsyc-obsyc.workspace = true
+obsyc-notification.workspace = true
+obsyc-platform.workspace = true
+obsyc-routes.workspace = true
+obsyc-storage.workspace = true
+obsyc-telemetry.workspace = true
+obsyc-update.workspace = true
+obsyc-web.workspace = true
 base64.workspace = true
 qrcode.workspace = true
-maapetit-aggregator.workspace = true
-maapetit-core.workspace = true
+obsyc-aggregator.workspace = true
+obsyc-core.workspace = true
 # 2.11.4+ requires tauri-runtime-wry with the undecorated resize GDI leak fixed.
 tauri = { version = "2.11.4", features = ["image-png", "image-ico", "tray-icon", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.maapetit.desktop\.cookies
+# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.obsyc.desktop\.cookies
 # 执行磁盘读写而在受限环境（如 Win11 26H2 管理员保护/目录权限异常）下触发 os error 5 启动崩溃；
 # 客户端前端仅用该插件请求无状态的更新与远端资源接口，不依赖持久化 Cookie。
 tauri-plugin-http = { version = "2", default-features = false, features = [
@@ -165,7 +169,7 @@ wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
 wayland-protocols-plasma = { version = "0.3.12", features = ["client"] }
 
 [target.'cfg(windows)'.dependencies]
-maapetit-island.workspace = true
+obsyc-island.workspace = true
 windows-version = "0.1.7"
 windows = { workspace = true, features = ["UI_Notifications", "Data_Xml_Dom", "Win32_System_WinRT", "Win32_System_Threading", "Win32_Foundation",
     "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi",

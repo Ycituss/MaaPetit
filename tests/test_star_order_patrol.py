@@ -1,7 +1,7 @@
 """Read-only order scanning at a fishing patrol boundary."""
 import numpy as np
 
-from maapetit.agent import star_orders as so
+from obsyc.agent import star_orders as so
 
 
 def test_hidden_item_is_eligible_but_finished_order_is_not(monkeypatch):
@@ -143,7 +143,7 @@ def test_unknown_account_never_creates_a_shared_quota(tmp_path, monkeypatch):
 
 def test_ultrawide_panel_and_swipe_use_inverse_coordinates(monkeypatch):
     from unittest.mock import Mock
-    from maapetit.agent.game_view import GameViewport
+    from obsyc.agent.game_view import GameViewport
     viewport = GameViewport((3440, 1440), 0, 1440)
     raw = np.zeros((1440, 3440, 3), np.uint8)
     raw[180:600, 440+2478:440+2490] = 200
@@ -177,7 +177,7 @@ def test_dim_order_panel_restores_contrast_without_touching_normal_frames():
 def test_dim_phone_reuses_capture_and_returns_verified_label():
     from types import SimpleNamespace
     from unittest.mock import Mock
-    from maapetit.agent.daily.runtime import OCRHit
+    from obsyc.agent.daily.runtime import OCRHit
     frame = np.full((720, 1280, 3), 165, np.uint8)
     frame[:40] = 40
 
@@ -252,7 +252,7 @@ def test_wide_hdr_corrects_both_edges_before_testing_without_aliasing(monkeypatc
 
 def test_traditional_order_labels_and_dishes_share_the_simplified_path(monkeypatch):
     from types import SimpleNamespace
-    from maapetit.agent.daily.runtime import OCRHit
+    from obsyc.agent.daily.runtime import OCRHit
     frame = np.zeros((720,1280,3), np.uint8)
     hits = [OCRHit(label,(100+i*80,230,60,25)) for i,label in
             enumerate(["星訂單","備忘錄","活動中心"])]
@@ -291,8 +291,8 @@ def test_footprints_wait_for_a_real_order_request_then_resume(tmp_path, monkeypa
     from datetime import datetime
     from types import SimpleNamespace
     from unittest.mock import Mock
-    from maapetit.agent import claim_assist as fp
-    from maapetit.agent.daily.clock import SERVER_TIMEZONE
+    from obsyc.agent import claim_assist as fp
+    from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
     monkeypatch.setattr(so, "_mailbox", lambda: tmp_path)
     clock = [3602.0]

@@ -129,7 +129,7 @@ mod tests {
     #[test]
     fn only_confirmed_exports_are_removed() -> io::Result<()> {
         let root =
-            std::env::temp_dir().join(format!("maapetit-replay-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("obsyc-replay-test-{}", std::process::id()));
         fs::create_dir(&root)?;
         assert_eq!(catalog(&root, &[])?.bytes, 0);
         assert!(!root.join("recordings").exists());

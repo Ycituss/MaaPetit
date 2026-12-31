@@ -1,5 +1,5 @@
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.shared.l2.backpack_panel import BackpackPanel
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.shared.l2.backpack_panel import BackpackPanel
 from tests import test_backpack_scan as bags
 from tests.drawn_lists import Drawn
 

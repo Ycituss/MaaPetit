@@ -128,7 +128,7 @@ function createMemoryStorage(): Storage {
 }
 
 const TEST_INTERFACE: ProjectInterface = {
-  name: 'MaaPetit',
+  name: 'Obsyc',
   version: '0.2.2',
   controller: [{ name: 'win32_ctrl', type: 'Win32' }],
   resource: [{ name: 'default_res', path: 'resource' }],
@@ -222,8 +222,8 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
 
     useAppStore.setState({
       projectInterface: TEST_INTERFACE,
-      dataPath: 'D:/MaaPetit',
-      basePath: 'D:/MaaPetit',
+      dataPath: 'D:/Obsyc',
+      basePath: 'D:/Obsyc',
     });
   });
 
@@ -305,18 +305,18 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     await flushSaveConfigAsync();
     h.saved.length = 0;
 
-    store.setPublicOrigin('https://maa.example.com');
+    store.setPublicOrigin('https://obsyc.example.com');
     await vi.advanceTimersByTimeAsync(600);
     expect(h.saved).toHaveLength(1);
     expect((h.saved[0].config.settings as Record<string, unknown>).publicOrigin)
-      .toBe('https://maa.example.com');
+      .toBe('https://obsyc.example.com');
   });
 
   it('keeps explicit empty publicOrigin on disk when cleared (no env fallback after restart)', async () => {
     setTauriEnv(true);
     const store = useAppStore.getState();
     const base = makeConfig();
-    (base.settings as Record<string, unknown>).publicOrigin = 'https://maa.example.com';
+    (base.settings as Record<string, unknown>).publicOrigin = 'https://obsyc.example.com';
     store.importConfig(base);
     store.setConfigPersistenceReady(true);
     await flushSaveConfigAsync();
@@ -602,7 +602,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     setTauriEnv(true);
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Obsyc_CloseGame' }],
     } });
     const config = makeConfig();
     const flow = config.instances[0];
@@ -699,7 +699,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
   ])('migrates schedules using the active controller (spot=$spotOn, work=$workOn)', ({ savedSpot, spotOn, workOn, keep }) => {
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Obsyc_CloseGame' }],
     } });
     const config = makeConfig();
     const flow = config.instances[0];
@@ -729,7 +729,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     config.instances[0].schedulePolicies = [policy];
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Obsyc_CloseGame' }],
     } });
     useAppStore.getState().importConfig(config);
     const migrated = useAppStore.getState().instances[0];

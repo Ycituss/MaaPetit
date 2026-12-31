@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/stores/appStore', () => ({ useAppStore: { getState: () => mocks.state } }));
-vi.mock('@/services/maaService', () => ({ maaService: mocks }));
+vi.mock('@/services/obsycService', () => ({ obsycService: mocks }));
 
 import { beginTaskStart, reconcileStartError, refreshBackendStates, registerSubmittedTaskNames } from '@/services/taskRuntimeSync';
 

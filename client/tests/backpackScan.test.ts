@@ -145,7 +145,7 @@ describe('running a scan', () => {
     toggleBackpackSection('clothing');
     await startBackpackScan();
     const run = mocks.runWorkbenchTask.mock.calls[0][0] as Run;
-    expect(run.entry).toBe('MaaPetit_BagScanNext');
+    expect(run.entry).toBe('Obsyc_BagScanNext');
     expect(run.params.tabs).toEqual(['clothing', 'furniture']);
     expect(run.params.session).toMatch(/^[a-f0-9]{32}$/);
     expect(mocks.apiGet).toHaveBeenCalledWith(`/scan-report?report=bag-scan&session=${run.params.session}`);
@@ -259,7 +259,7 @@ describe('running a scan', () => {
     expect(mocks.runWorkbenchTask).toHaveBeenCalledOnce();
     expect(useBackpackScan.getState().sections).toEqual(['furniture']);
     const run = mocks.runWorkbenchTask.mock.calls[0][0] as Run;
-    expect(run).toMatchObject({ instanceId: 'maapetit-bag-scan', taskName: 'bag_scan', label: 'bag.task', allowWeb: true, pollIntervalMs: 750 });
+    expect(run).toMatchObject({ instanceId: 'obsyc-bag-scan', taskName: 'bag_scan', label: 'bag.task', allowWeb: true, pollIntervalMs: 750 });
     page.dispatchEvent(new Event('mxu-stop-tasks'));
     expect([run.signal.aborted, useBackpackScan.getState().stopping]).toEqual([true, true]);
     end();

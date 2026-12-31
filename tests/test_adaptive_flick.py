@@ -10,11 +10,11 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent import coastal_vision as cv
-from maapetit.agent import fishing_vision as fv
-from maapetit.agent.adaptive_flick import AdaptiveProfile, AxisResponse, camera_shift, raw_size, scene_sample
-from maapetit.agent.flick_calibration import AdaptiveCalibration, FlickCalibration, FlickModel, Sample
-from maapetit.agent.game_view import GameViewport
+from obsyc.agent import coastal_vision as cv
+from obsyc.agent import fishing_vision as fv
+from obsyc.agent.adaptive_flick import AdaptiveProfile, AxisResponse, camera_shift, raw_size, scene_sample
+from obsyc.agent.flick_calibration import AdaptiveCalibration, FlickCalibration, FlickModel, Sample
+from obsyc.agent.game_view import GameViewport
 
 
 def ring(x: int, y: int, state: str = 'miss') -> cv.CastReticle:
@@ -33,7 +33,7 @@ class AdaptiveFlickTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        local = patch('maapetit.agent.flick_calibration.app_root', return_value=Path(temp.name))
+        local = patch('obsyc.agent.flick_calibration.app_root', return_value=Path(temp.name))
         local.start()
         self.addCleanup(local.stop)
         self.runtime = SimpleNamespace(
@@ -42,7 +42,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         )
 
     def test_diagonal_pond_edge_and_no_false_bank_in_open_water(self):
-        from maapetit.agent.adaptive_flick import bank_offset
+        from obsyc.agent.adaptive_flick import bank_offset
         y, x = np.indices((720, 1280))
         # Like the reported slope: grass below-left, water above-right.
         water = (x - y >= 300).astype(np.uint8)
@@ -64,7 +64,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertIsNone(bank_offset(pond, 710, 400))
 
     def test_endpoint_water_exception_does_not_cross_land(self):
-        from maapetit.agent.inland_fishing_vision import is_fish_separated_by_land_barrier as blocked
+        from obsyc.agent.inland_fishing_vision import is_fish_separated_by_land_barrier as blocked
         mask = np.zeros((720, 1280), np.uint8)
         mask[:, 780:] = 255
         fish = cv.FishShadow(781, 420, 500, 90, (760, 400, 42, 40), 141)
@@ -76,7 +76,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertTrue(blocked(replace(fish, cx=810), mask, player_xy=(640, 420), bank_aware=True))
 
     def test_bank_exception_is_opt_in_during_patrol_selection(self):
-        from maapetit.agent.action.inland_lake_fishing import _select_ready_inland_fishes
+        from obsyc.agent.action.inland_lake_fishing import _select_ready_inland_fishes
         mask = np.zeros((720, 1280), np.uint8)
         mask[:, 780:] = 255
         fish = cv.FishShadow(781, 420, 500, 90, (760, 400, 42, 40), 141)
@@ -97,7 +97,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertTrue(servo.awaiting_response(ring(435, 320), bg_shift=(35, 0)))
 
     def test_pond_scan_preserves_real_fish_and_updates_bank_after_camera_pan(self):
-        from maapetit.agent.action.inland_lake_fishing import _make_pond_aim_scan
+        from obsyc.agent.action.inland_lake_fishing import _make_pond_aim_scan
         mask = np.zeros((720, 1280), np.uint8)
         mask[:, 780:] = 255
         fish = cv.FishShadow(787, 430, 500, 90, (767, 415, 40, 30), 147)
@@ -121,7 +121,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertIsNone(servo.bank)
 
     def test_straight_burst_stops_without_coasting_and_can_restart(self):
-        from maapetit.agent.adaptive_flick import SwimTrack
+        from obsyc.agent.adaptive_flick import SwimTrack
         track = SwimTrack()
         for travel in (0, 2, -1):
             track.update(travel, 0, .3, latency=.3, inferred=False)
@@ -140,7 +140,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertEqual(track.samples, 0)
 
     def test_inferred_swim_requires_calibration_and_does_not_train_gain(self):
-        from maapetit.agent.adaptive_flick import SwimTrack
+        from obsyc.agent.adaptive_flick import SwimTrack
         profile = AdaptiveProfile('pond', None)
         servo = cv._AdaptiveReticleServo(cv.CoastalAdaptiveTracker(), 1, profile)
         self.assertIsNone(servo.swim)
@@ -178,7 +178,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertEqual(servo.swim.samples, 0)
 
     def test_recheck_uses_observation_time_and_keeps_straight_swim_until_stop(self):
-        from maapetit.agent.adaptive_flick import SwimTrack
+        from obsyc.agent.adaptive_flick import SwimTrack
         profile = AdaptiveProfile('pond', None)
         profile.x, profile.y = AxisResponse(4, True), AxisResponse(6, True)
         servo = cv._AdaptiveReticleServo(cv.CoastalAdaptiveTracker(), 1, profile)
@@ -213,7 +213,7 @@ class AdaptiveFlickTests(unittest.TestCase):
                 self.assertEqual(servo.lead, (0, 0))
 
     def test_twentieth_cast_jump_is_not_a_swimming_velocity(self):
-        from maapetit.agent.adaptive_flick import SwimTrack
+        from obsyc.agent.adaptive_flick import SwimTrack
         profile = AdaptiveProfile('pond', None)
         profile.x, profile.y = AxisResponse(4.31, True), AxisResponse(5.46, True)
         servo = cv._AdaptiveReticleServo(cv.CoastalAdaptiveTracker(), 1, profile)
@@ -232,7 +232,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertIn('预判跳过', self.runtime.log.call_args.args[0])
 
     def test_prediction_requires_water_along_the_whole_path(self):
-        from maapetit.agent.adaptive_flick import safe_lead
+        from obsyc.agent.adaptive_flick import safe_lead
         wet = np.ones((720, 1280), np.uint8)
         self.assertEqual(safe_lead(wet, 500, 300, (50, 0)), (50, 0))
         wet[:, 525:529] = 0
@@ -248,7 +248,7 @@ class AdaptiveFlickTests(unittest.TestCase):
                 self.assertEqual(key in case.get('option', []), case['name'] == 'adaptive_flick')
             self.assertEqual(opts[key]['default_case'], 'No')
             for case in opts[key]['cases']:
-                params = case['pipeline_override']['MaaPetit_'+action]['custom_action_param']
+                params = case['pipeline_override']['Obsyc_'+action]['custom_action_param']
                 self.assertIs(params['motion_lead'], case['name'] == 'Yes')
 
     def test_background_pan_and_unreliable_texture(self):
@@ -440,7 +440,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.assertEqual(servo.lead, (0, 0))
 
     def test_mask_reused_only_for_same_camera_and_fresh_fish_detection(self):
-        from maapetit.agent.action.inland_lake_fishing import _make_pond_aim_scan
+        from obsyc.agent.action.inland_lake_fishing import _make_pond_aim_scan
         segment = Mock(return_value=SimpleNamespace(water_px=3000, water_mask=np.ones((720, 1280))))
         detect = Mock(return_value=[])
         scan = _make_pond_aim_scan(segment, detect)
@@ -497,7 +497,7 @@ class AdaptiveFlickTests(unittest.TestCase):
             self.assertEqual(isinstance(result, cv._ExitNeedCancelPull), should_stop)
 
     def test_high_gain_nudge_waits_for_delayed_solid_ring_without_resending(self):
-        from maapetit.agent.task_control import task_time
+        from obsyc.agent.task_control import task_time
 
         tracker = cv.CoastalAdaptiveTracker()
         profile = tracker.adaptive_profile = AdaptiveProfile('pond', (1920, 1080))
@@ -524,7 +524,7 @@ class AdaptiveFlickTests(unittest.TestCase):
         self.runtime.capture = lambda: frame
         with (
             patch.object(task_time, 'monotonic', side_effect=lambda: now),
-            patch('maapetit.agent.navigation.controller.relative_camera', side_effect=send),
+            patch('obsyc.agent.navigation.controller.relative_camera', side_effect=send),
             patch.object(fv, 'set_left_hold'),
         ):
             result = cv.aim_and_cast_reticle(
@@ -653,7 +653,7 @@ class AdaptiveFlickTests(unittest.TestCase):
             position[0] = 500
             moves.clear()
             with (
-                patch('maapetit.agent.navigation.controller.relative_camera', side_effect=send),
+                patch('obsyc.agent.navigation.controller.relative_camera', side_effect=send),
                 patch.object(fv, 'set_left_hold') as hold,
             ):
                 result = cv.aim_and_cast_reticle(

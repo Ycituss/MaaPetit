@@ -10,7 +10,7 @@ function validName(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 64;
 }
 
-const corrections = createDeviceRecord('maapetit-album-corrections-v1', listOf((stored): Correction | null => {
+const corrections = createDeviceRecord('obsyc-album-corrections-v1', listOf((stored): Correction | null => {
   const { tab, raw, label } = stored as Correction;
   return ALBUM_TABS.includes(tab) && validName(raw) && validName(label) ? stored as Correction : null;
 }), 'album.memoryFailed');

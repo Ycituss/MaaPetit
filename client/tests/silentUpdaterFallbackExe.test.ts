@@ -79,7 +79,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     mocks.openPath.mockResolvedValue(undefined);
     mocks.invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'begin_update_install') return true;
-      if (cmd === 'get_data_dir') return 'C:/MaaPetit';
+      if (cmd === 'get_data_dir') return 'C:/Obsyc';
       if (cmd === 'get_arch') return 'x86_64';
       return undefined;
     });
@@ -88,16 +88,16 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
       ...initialStore,
       backendOS: 'windows',
       backendArch: 'x86_64',
-      basePath: 'C:/MaaPetit',
+      basePath: 'C:/Obsyc',
       instances: [],
       projectInterface: {
-        name: 'MaaPetit',
+        name: 'Obsyc',
         version: '0.2.1',
-        github: 'https://github.com/example/MaaPetit',
+        github: 'https://github.com/example/Obsyc',
       } as never,
       downloadStatus: 'completed',
       installStatus: 'idle',
-      downloadSavePath: 'C:/MaaPetit/cache/MaaPetit-v0.2.2-from-v0.2.1.patch.zip',
+      downloadSavePath: 'C:/Obsyc/cache/Obsyc-v0.2.2-from-v0.2.1.patch.zip',
       updateInfo: {
         hasUpdate: true,
         versionName: 'v0.2.2',
@@ -105,8 +105,8 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
         channel: 'stable',
         updateType: 'incremental',
         fullPackage: {
-          url: 'https://example.invalid/MaaPetit-v0.2.2-win-x86_64-setup.exe',
-          filename: 'MaaPetit-v0.2.2-win-x86_64-setup.exe',
+          url: 'https://example.invalid/Obsyc-v0.2.2-win-x86_64-setup.exe',
+          filename: 'Obsyc-v0.2.2-win-x86_64-setup.exe',
           size: 4096,
         },
       },
@@ -120,13 +120,13 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
 
   it('handles incremental .patch.zip falling back to full .exe without restarting the app', async () => {
     mocks.assistBusy = true;
-    const exePath = 'C:/MaaPetit/cache/MaaPetit-v0.2.2-win-x86_64-setup.exe';
+    const exePath = 'C:/Obsyc/cache/Obsyc-v0.2.2-win-x86_64-setup.exe';
     mocks.invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'begin_update_install') return true;
-      if (cmd === 'get_data_dir') return 'C:/MaaPetit';
+      if (cmd === 'get_data_dir') return 'C:/Obsyc';
       if (cmd === 'get_arch') return 'x86_64';
       if (cmd === 'check_changes_json') {
-        return { maapetit_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+        return { obsyc_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
       }
       if (cmd === 'apply_project_patch') {
         throw new Error('patch verification failed');
@@ -136,7 +136,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     mocks.downloadWithProxy.mockResolvedValueOnce({
       session_id: 10,
       actual_save_path: exePath,
-      detected_filename: 'MaaPetit-v0.2.2-win-x86_64-setup.exe',
+      detected_filename: 'Obsyc-v0.2.2-win-x86_64-setup.exe',
     });
 
     await expect(applyUpdateAndRestart()).resolves.toBe(true);
@@ -160,9 +160,9 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
 
   it('handles MirrorChyan incremental .zip falling back to GitHub .exe without restarting the app', async () => {
     mocks.assistBusy = true;
-    const exePath = 'C:/MaaPetit/cache/MaaPetit-v0.2.2-win-x86_64-setup.exe';
+    const exePath = 'C:/Obsyc/cache/Obsyc-v0.2.2-win-x86_64-setup.exe';
     useAppStore.setState({
-      downloadSavePath: 'C:/MaaPetit/cache/update.zip',
+      downloadSavePath: 'C:/Obsyc/cache/update.zip',
       updateInfo: {
         hasUpdate: true,
         versionName: 'v0.2.2',
@@ -173,7 +173,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     });
     mocks.invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'begin_update_install') return true;
-      if (cmd === 'get_data_dir') return 'C:/MaaPetit';
+      if (cmd === 'get_data_dir') return 'C:/Obsyc';
       if (cmd === 'get_arch') return 'x86_64';
       if (cmd === 'check_changes_json') {
         return { added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
@@ -190,9 +190,9 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
           draft: false,
           assets: [
             {
-              name: 'MaaPetit-v0.2.2-win-x86_64-setup.exe',
+              name: 'Obsyc-v0.2.2-win-x86_64-setup.exe',
               size: 4096,
-              browser_download_url: 'https://example.invalid/MaaPetit-v0.2.2-win-x86_64-setup.exe',
+              browser_download_url: 'https://example.invalid/Obsyc-v0.2.2-win-x86_64-setup.exe',
             },
           ],
         };
@@ -202,7 +202,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     mocks.downloadWithProxy.mockResolvedValueOnce({
       session_id: 11,
       actual_save_path: exePath,
-      detected_filename: 'MaaPetit-v0.2.2-win-x86_64-setup.exe',
+      detected_filename: 'Obsyc-v0.2.2-win-x86_64-setup.exe',
     });
 
     await expect(applyUpdateAndRestart()).resolves.toBe(true);
@@ -223,7 +223,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
   });
 
   it('restarts with requireVersionCheck=false when incremental .patch.zip falls back to full .zip archive', async () => {
-    const fullZipPath = 'C:/MaaPetit/cache/MaaPetit-v0.2.2-win-x86_64.zip';
+    const fullZipPath = 'C:/Obsyc/cache/Obsyc-v0.2.2-win-x86_64.zip';
     useAppStore.setState({
       updateInfo: {
         hasUpdate: true,
@@ -232,8 +232,8 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
         channel: 'stable',
         updateType: 'incremental',
         fullPackage: {
-          url: 'https://example.invalid/MaaPetit-v0.2.2-win-x86_64.zip',
-          filename: 'MaaPetit-v0.2.2-win-x86_64.zip',
+          url: 'https://example.invalid/Obsyc-v0.2.2-win-x86_64.zip',
+          filename: 'Obsyc-v0.2.2-win-x86_64.zip',
           size: 8192,
         },
       },
@@ -241,7 +241,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     let extractCalls = 0;
     mocks.invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'begin_update_install') return true;
-      if (cmd === 'get_data_dir') return 'C:/MaaPetit';
+      if (cmd === 'get_data_dir') return 'C:/Obsyc';
       if (cmd === 'get_arch') return 'x86_64';
       if (cmd === 'extract_zip') {
         extractCalls += 1;
@@ -249,7 +249,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
       }
       if (cmd === 'check_changes_json') {
         return extractCalls === 1
-          ? { maapetit_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] }
+          ? { obsyc_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] }
           : null;
       }
       if (cmd === 'apply_project_patch') {
@@ -260,7 +260,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     mocks.downloadWithProxy.mockResolvedValueOnce({
       session_id: 12,
       actual_save_path: fullZipPath,
-      detected_filename: 'MaaPetit-v0.2.2-win-x86_64.zip',
+      detected_filename: 'Obsyc-v0.2.2-win-x86_64.zip',
     });
 
     await expect(applyUpdateAndRestart()).resolves.toBe(true);
@@ -277,7 +277,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
 
   it('restarts with requireVersionCheck=false for a normal .zip install', async () => {
     useAppStore.setState({
-      downloadSavePath: 'C:/MaaPetit/cache/MaaPetit-v0.2.2-win-x86_64.zip',
+      downloadSavePath: 'C:/Obsyc/cache/Obsyc-v0.2.2-win-x86_64.zip',
       updateInfo: {
         hasUpdate: true,
         versionName: 'v0.2.2',
@@ -288,7 +288,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
     });
     mocks.invoke.mockImplementation(async (cmd: string) => {
       if (cmd === 'begin_update_install') return true;
-      if (cmd === 'get_data_dir') return 'C:/MaaPetit';
+      if (cmd === 'get_data_dir') return 'C:/Obsyc';
       if (cmd === 'check_changes_json') return null;
       return undefined;
     });
@@ -307,7 +307,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
 
   it('treats direct .exe install as external installer without restarting', async () => {
     mocks.assistBusy = true;
-    const exePath = 'C:/MaaPetit/cache/MaaPetit-v0.2.2-win-x86_64-setup.exe';
+    const exePath = 'C:/Obsyc/cache/Obsyc-v0.2.2-win-x86_64-setup.exe';
     useAppStore.setState({
       downloadSavePath: exePath,
       updateInfo: {

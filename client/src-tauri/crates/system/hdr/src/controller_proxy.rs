@@ -1,19 +1,19 @@
-//! 基于 `maa_framework::sys::MaaCustomControllerCreate` 的零 PNG 编解码 HDR 代理控制器。
+//! 基于 `obsyc_framework::sys::ObsycCustomControllerCreate` 的零 PNG 编解码 HDR 代理控制器。
 //!
 //! 关键设计：
-//! 1. **零编解码**：直接使用 `MaaImageBufferSetRawData(..., CV_8UC3=16)`（FP16 路径）与
-//!    `MaaImageBufferGetRawData -> SetRawData`（SDR 透传路径），绕过高层 `CustomControllerCallback` 的强制 PNG 编解码；
+//! 1. **零编解码**：直接使用 `ObsycImageBufferSetRawData(..., CV_8UC3=16)`（FP16 路径）与
+//!    `ObsycImageBufferGetRawData -> SetRawData`（SDR 透传路径），绕过高层 `CustomControllerCallback` 的强制 PNG 编解码；
 //! 2. **零二次缩放**：内层 `inner: Win32Controller` 强制启用 `set_screenshot_use_raw_size(true)`（原生 1:1 客户区坐标），
 //!    仅在外层 `CustomController` 设置 `set_screenshot_target_short_side(display_short_side)`；
 //! 3. **零内存泄漏 / 零 UAF**：`HdrControllerHandle::drop` 严格按
-//!    `ClearSinks -> MaaControllerDestroy -> 释放 sink 回调 -> drop(Box::from_raw(ctx_ptr))` 顺序释放；
+//!    `ClearSinks -> ObsycControllerDestroy -> 释放 sink 回调 -> drop(Box::from_raw(ctx_ptr))` 顺序释放；
 //! 4. **零 FFI panic UB**：所有 `extern "C"` trampoline 均用 `catch_unwind` 兜底。
 
 use super::display::{query_window_hdr_info, window_monitor_handle, MonitorHdrInfo};
 use super::wgc_capture::{CaptureError, WgcHdrCapturer};
 use super::{compute_exposure_scale, global_config, HdrCaptureMode};
-use maa_framework::controller::Controller;
-use maa_framework::sys;
+use obsyc_framework::controller::Controller;
+use obsyc_framework::sys;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(test)]
@@ -241,7 +241,7 @@ impl SplitCaptureState<CaptureState> {
         }
     }
 
-    fn capture_hdr(&self, out_buf: *mut sys::MaaImageBuffer) -> bool {
+    fn capture_hdr(&self, out_buf: *mut sys::ObsycImageBuffer) -> bool {
         let mode = global_config().mode();
         let brightness = global_config().brightness();
 
@@ -297,7 +297,7 @@ impl SplitCaptureState<CaptureState> {
         &self,
         st: &mut CaptureState,
         exposure: f32,
-        out_buf: *mut sys::MaaImageBuffer,
+        out_buf: *mut sys::ObsycImageBuffer,
     ) -> Result<(), CaptureError> {
         if st.capturer.is_none() {
             let cap = WgcHdrCapturer::new(self.hwnd as isize)?;
@@ -319,7 +319,7 @@ impl SplitCaptureState<CaptureState> {
             return Err(CaptureError::Transient("BGR 缓冲尺寸校验失败".into()));
         }
         let ok = unsafe {
-            sys::MaaImageBufferSetRawData(
+            sys::ObsycImageBufferSetRawData(
                 out_buf,
                 bgr_buf.as_ptr() as *mut c_void,
                 w as i32,
@@ -331,7 +331,7 @@ impl SplitCaptureState<CaptureState> {
             Ok(())
         } else {
             Err(CaptureError::Transient(
-                "MaaImageBufferSetRawData 写入失败".into(),
+                "ObsycImageBufferSetRawData 写入失败".into(),
             ))
         }
     }
@@ -373,7 +373,7 @@ impl ProxyContext {
         }
     }
 
-    pub(super) fn screencap_into(&self, out_buf: *mut sys::MaaImageBuffer) -> bool {
+    pub(super) fn screencap_into(&self, out_buf: *mut sys::ObsycImageBuffer) -> bool {
         if out_buf.is_null() {
             return false;
         }
@@ -381,7 +381,7 @@ impl ProxyContext {
     }
 
     /// 零 PNG 编解码透传内层原生 `Win32Controller` 截屏裸像素。
-    fn screencap_inner_raw(&self, out_buf: *mut sys::MaaImageBuffer) -> bool {
+    fn screencap_inner_raw(&self, out_buf: *mut sys::ObsycImageBuffer) -> bool {
         let Ok(id) = self.inner.post_screencap() else {
             return false;
         };
@@ -392,14 +392,14 @@ impl ProxyContext {
             return false;
         };
         unsafe {
-            let ptr = sys::MaaImageBufferGetRawData(img.as_ptr());
-            let w = sys::MaaImageBufferWidth(img.as_ptr());
-            let h = sys::MaaImageBufferHeight(img.as_ptr());
-            let ty = sys::MaaImageBufferType(img.as_ptr());
+            let ptr = sys::ObsycImageBufferGetRawData(img.as_ptr());
+            let w = sys::ObsycImageBufferWidth(img.as_ptr());
+            let h = sys::ObsycImageBufferHeight(img.as_ptr());
+            let ty = sys::ObsycImageBufferType(img.as_ptr());
             if ptr.is_null() || w <= 0 || h <= 0 {
                 return false;
             }
-            sys::MaaImageBufferSetRawData(out_buf, ptr, w, h, ty) != 0
+            sys::ObsycImageBufferSetRawData(out_buf, ptr, w, h, ty) != 0
         }
     }
 
@@ -407,7 +407,7 @@ impl ProxyContext {
         let mode = global_config().mode();
         let brightness = global_config().brightness();
         let info = self.state.read_info();
-        // `MaaControllerGetInfo` 会将 `type` 覆写为 `"custom"`，因此务必保留整数 `hwnd` 与 `screencap_method`。
+        // `ObsycControllerGetInfo` 会将 `type` 覆写为 `"custom"`，因此务必保留整数 `hwnd` 与 `screencap_method`。
         serde_json::json!({
             "hwnd": self.state.hwnd,
             "screencap_method": self.screencap_method,

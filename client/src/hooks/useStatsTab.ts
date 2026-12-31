@@ -6,7 +6,7 @@ export function useStatsTab<const T extends string>(
   choices: readonly T[],
   fallback: NoInfer<T>,
 ): [T, (value: T) => void] {
-  const key = `maapetit.stats.v1.${name}`;
+  const key = `obsyc.stats.v1.${name}`;
   const [active, setActive] = useState<T>(() => {
     try {
       const saved = window.localStorage.getItem(key);

@@ -1,7 +1,7 @@
 """Sync gameta.gg item ID -> Simplified Chinese and 6-locale market name tables.
 
 Builds:
-1. ``client/src/data/gametaItemNames.json`` (embedded by Rust ``maapetit-aggregator`` via ``include_str!``)
+1. ``client/src/data/gametaItemNames.json`` (embedded by Rust ``obsyc-aggregator`` via ``include_str!``)
    mapping numeric gameta.gg item IDs to Simplified Chinese names from ``data/zh-hans/mcnames.json``.
 2. ``client/src/data/aggregator/locales/{en,zh-TW,ja,ko}.json`` mapping Simplified Chinese names
    to official English, Traditional Chinese, Japanese, and Korean market item names.

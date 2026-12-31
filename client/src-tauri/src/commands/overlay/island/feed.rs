@@ -1,7 +1,7 @@
 //! One outstanding read per business host. The popup never waits for disk.
 use super::super::fishing::FishingOverlayOptions;
 use chrono::Utc;
-use maapetit_island::data::{self, Selection};
+use obsyc_island::data::{self, Selection};
 use serde_json::Value;
 use std::{
     sync::{
@@ -20,19 +20,19 @@ fn read(
     task: Option<u64>,
     server: Option<&str>,
 ) -> Result<Value, String> {
-    let day = maapetit_game_time::game_day(Utc::now(), server);
+    let day = obsyc_game_time::game_day(Utc::now(), server);
     if scene == "beachcombing" {
-        let keys = maapetit_account::island_harvest_keys()?;
+        let keys = obsyc_account::island_harvest_keys()?;
         let single = keys.len() == 1;
         for key in keys {
-            let Ok(doc) = maapetit_account::build_harvest_stats_readonly(&key) else {
+            let Ok(doc) = obsyc_account::build_harvest_stats_readonly(&key) else {
                 continue;
             };
             let Some(id) = run else {
                 return Ok(doc);
             };
             if data::owned_task(&doc["stats"]["kinds"]["shore"]["days"][&day], id, task)
-                .is_some_and(|row| single || row["meta"]["maa_run_id"] == id)
+                .is_some_and(|row| single || row["meta"]["obsyc_run_id"] == id)
             {
                 return Ok(doc);
             }
@@ -43,18 +43,18 @@ fn read(
             Err("harvest ledger unavailable".into())
         };
     }
-    let keys = maapetit_account::island_fishing_keys()?;
+    let keys = obsyc_account::island_fishing_keys()?;
     // Only a single ledger can safely supply an untagged legacy session.
     let single = keys.len() == 1;
     for key in keys {
-        let Ok(doc) = maapetit_account::build_fishing_stats_readonly(&key) else {
+        let Ok(doc) = obsyc_account::build_fishing_stats_readonly(&key) else {
             continue;
         };
         let Some(id) = run else {
             return Ok(doc);
         };
         if data::owned_task(&doc["stats"]["days"][&day], id, task)
-            .is_some_and(|row| single || row["meta"]["maa_run_id"] == id)
+            .is_some_and(|row| single || row["meta"]["obsyc_run_id"] == id)
         {
             return Ok(doc);
         }
@@ -123,7 +123,7 @@ impl Feed {
     ) -> Option<&Value> {
         let now = Instant::now();
         let scene = config["scene"].as_str().unwrap_or("fish");
-        let day = maapetit_game_time::game_day(Utc::now(), o.game_server.as_deref());
+        let day = obsyc_game_time::game_day(Utc::now(), o.game_server.as_deref());
         let same_source = self.scene == scene
             && self.day == day
             && self.config.as_ref().is_some_and(|c| {
@@ -287,7 +287,7 @@ mod tests {
                 scene: "fish".into(),
                 run: Some("a".into()),
                 task: Some(1),
-                day: maapetit_game_time::game_day(Utc::now(), None),
+                day: obsyc_game_time::game_day(Utc::now(), None),
                 active: true,
                 config: Some(Arc::new(json!({"ownerInstance":"first"}))),
                 frame: Some(json!({"values":["previous session"]})),
@@ -312,7 +312,7 @@ mod tests {
             scene: "fish".into(),
             run: Some("ended".into()),
             task: Some(1),
-            day: maapetit_game_time::game_day(Utc::now(), None),
+            day: obsyc_game_time::game_day(Utc::now(), None),
             active: true,
             config: Some(Arc::new(c.clone())),
             frame: Some(json!({"values":["last catch"]})),

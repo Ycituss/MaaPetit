@@ -24,7 +24,7 @@ export default {
   openNeighborHandbook: 'Open Neighbor Handbook',
   customizeTitle: 'Customize Daily Checklist',
   customizeDesc: 'Show or hide items, add personal dailies, and configure task auto-sync.',
-  autoSyncLabel: 'Auto-check when MaaPetit tasks succeed',
+  autoSyncLabel: 'Auto-check when Obsyc tasks succeed',
   autoSyncHint: 'Automatically ticks matching items after mail, events, footprints, omnidex, or bazaar tasks finish.',
   addCustomTitle: 'Add custom item',
   customNameLabel: 'Item name',

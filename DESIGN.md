@@ -1,4 +1,4 @@
-# MaaPetit 设计约定
+# Obsyc 设计约定
 
 我们希望代码尽可能容易推理。每一个额外的状态、分支、抽象、依赖和兼容性承诺，都应该能够解释它为什么值得被维护。
 
@@ -66,7 +66,7 @@ uvx ruff@0.17.8 check --select C901,PLR0911,PLR0912,PLR0913,PLR0915
 
 ### Python 条件判断
 
-Python & Manifest Checks 在常规 `ty check` 通过后单独报告两类警告（[#358](https://github.com/architect9331/MaaPetit/issues/358)）。摘要按规则计数，展开 Report Python condition warnings 可查看文件和行号。可在命令末尾追加文件路径，只看正在修改的模块。
+Python & Manifest Checks 在常规 `ty check` 通过后单独报告两类警告（[#358](https://github.com/Ycituss/Obsyc/issues/358)）。摘要按规则计数，展开 Report Python condition warnings 可查看文件和行号。可在命令末尾追加文件路径，只看正在修改的模块。
 
 ```sh
 uv run --frozen ty check --warn redundant-condition-strict --warn truthiness-test-of-none-union --exit-zero-on-warning --output-format concise

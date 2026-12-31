@@ -1,6 +1,6 @@
 """The modules of the host that keep the records of an account lean one way, and each keeps its own.
 
-Each has one thing (``maapetit-account/src/<thing>.rs``). When two lean on each other, whoever changes one has to know both. What
+Each has one thing (``obsyc-account/src/<thing>.rs``). When two lean on each other, whoever changes one has to know both. What
 both need goes to a module below them, as ``materials.rs`` and ``reading.rs`` are. What only one needs lies in a folder of its name,
 where the compiler keeps the others out (``backpack/``).
 
@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / "client/src-tauri/crates/maapetit-account/src"
+SOURCES = ROOT / "client/src-tauri/crates/obsyc-account/src"
 STORAGE = ROOT / "client/src-tauri/crates/system/storage/src"
 
 

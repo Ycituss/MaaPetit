@@ -27,7 +27,7 @@ import { installControlMotion } from './utils/controlMotion';
 import i18n from './i18n';
 import { useTranslation } from 'react-i18next';
 import './index.css';
-import './maapetit.css';
+import './obsyc.css';
 
 // The overlay WebViews share this entry but never mount the desktop workspace.
 // Keep its page modules and their data out of the overlay startup graph.
@@ -101,8 +101,8 @@ class MinimapErrorBoundary extends React.Component<
 }
 
 if (isFishingOverlay) {
-  document.documentElement.classList.add('maapetit-overlay-window');
-  document.body.classList.add('maapetit-overlay-window');
+  document.documentElement.classList.add('obsyc-overlay-window');
+  document.body.classList.add('obsyc-overlay-window');
 } else if (isMinimapWindow) {
   document.documentElement.classList.add('minimap-transparent');
 } else if (!isDebugOverlay) {
@@ -263,7 +263,7 @@ function BrowserSession() {
   return (
     <main className="grid min-h-screen place-items-center bg-bg-primary p-4 text-text-primary">
       <div className="mp-card w-full max-w-sm space-y-4 rounded-2xl p-6">
-        <h1 className="text-xl font-bold text-text-primary">MaaPetit Web</h1>
+        <h1 className="text-xl font-bold text-text-primary">Obsyc Web</h1>
         {status === 'error' || status === 'forbidden' ? <>
           <p role="alert" className="rounded-lg bg-error/10 p-3 text-xs leading-5 text-red-700 dark:text-error">
             {t(status === 'forbidden' ? 'webserver.originForbidden' : 'webserver.unavailable')}

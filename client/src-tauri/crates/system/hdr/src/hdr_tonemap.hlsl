@@ -61,7 +61,7 @@ void main(uint3 pixel : SV_DispatchThreadID) {
     float ratio = peak > 0.0 ? (mapped / peak) : 0.0;
     rgb = saturate(rgb * ratio);
 
-    // 写入 (b, g, r, 1.0) 使 R8G8B8A8_UNORM 内存字节序直接匹配 OpenCV/MaaFramework BGR。
+    // 写入 (b, g, r, 1.0) 使 R8G8B8A8_UNORM 内存字节序直接匹配 OpenCV/ObsycFramework BGR。
     sdrFrame[pixel.xy] = float4(
         encodeSrgb(rgb.b),
         encodeSrgb(rgb.g),

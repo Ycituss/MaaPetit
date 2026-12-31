@@ -3,11 +3,11 @@ written as (stars, quality rank, units)."""
 
 from dataclasses import replace
 
-from maapetit.agent.cooking.free.l3.free_units import FreeDish
-from maapetit.agent.cooking.plans.l4.limits import Limit, Reserve
-from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
-from maapetit.agent.cooking.stock.ledger import Badge, Ledger, Survey
-from maapetit.agent.cooking.stock.units import Stack, StackKey
+from obsyc.agent.cooking.free.l3.free_units import FreeDish
+from obsyc.agent.cooking.plans.l4.limits import Limit, Reserve
+from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
+from obsyc.agent.cooking.stock.ledger import Badge, Ledger, Survey
+from obsyc.agent.cooking.stock.units import Stack, StackKey
 
 
 def stacks(name: str, *found: tuple[int, int, int | None]) -> tuple[Stack, ...]:

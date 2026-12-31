@@ -1,5 +1,5 @@
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.neighbors.l2.faces import FaceRow
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.neighbors.l2.faces import FaceRow
 from tests import test_neighbor_scan as stars
 from tests.drawn_lists import Drawn
 

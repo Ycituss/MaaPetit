@@ -22,7 +22,7 @@ import i18n, { getInterfaceLangKey } from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 import { startGlobalCallbackListener, waitForCtrlResult, waitForResResult } from './callbackCache';
-import { maaService } from './maaService';
+import { obsycService } from './obsycService';
 import { syncDisplayProfile } from './displayProfileService';
 import { stopInstanceTasks } from './taskStopService';
 
@@ -91,7 +91,7 @@ async function stop(destroy = false, cause?: CleanupCause) {
   // Controller 仍在连接池中：日常结束后重连不会再次弹出 Portal 授权框。
   if (!destroy) portalConnectArmed = true;
   if (destroy) {
-    await maaService.destroyInstance(instanceId);
+    await obsycService.destroyInstance(instanceId);
     created = false;
     resourceKey = '';
   }
@@ -155,7 +155,7 @@ async function reconcile() {
     useExplorationStore.setState({ status: 'paused', pauseReason: 'task' });
     return;
   }
-  const backend = await maaService.getAllStates();
+  const backend = await obsycService.getAllStates();
   const state = useAppStore.getState();
   // A settings edit during the query belongs to the next monitor pass.
   if (state.explorationSettings !== settings) return;
@@ -219,7 +219,7 @@ async function reconcile() {
     useExplorationStore.setState({ status: 'waiting', pauseReason: null, error: '' });
     return;
   }
-  if (!useAppStore.getState().maaInitialized) await maaService.init();
+  if (!useAppStore.getState().obsycInitialized) await obsycService.init();
   check();
   // This runs every second while waiting, so nothing visible or costly happens before a window exists.
   const preConnect = useAppStore.getState();
@@ -238,29 +238,29 @@ async function reconcile() {
   if (linuxNeeds?.isPortal) portalConnectArmed = false;
   check();
   useExplorationStore.setState({ status: 'starting', pauseReason: null, error: '' });
-  if (requiresUnlockedWorkstation(controller.type) && await maaService.isWorkstationLocked()) {
+  if (requiresUnlockedWorkstation(controller.type) && await obsycService.isWorkstationLocked()) {
     throw new Error(i18n.t('residentAssist.error.workstationLocked'));
   }
   await startGlobalCallbackListener();
   if (!created) {
-    await maaService.createInstance(instanceId);
+    await obsycService.createInstance(instanceId);
     created = true;
   }
   check();
-  pendingRun = await maaService.beginManual(instanceId);
+  pendingRun = await obsycService.beginManual(instanceId);
   check();
-  const ctrlId = await maaService.connectController(instanceId, connection.config, pendingRun);
+  const ctrlId = await obsycService.connectController(instanceId, connection.config, pendingRun);
   useAppStore.getState().registerCtrlIdName(instanceId, ctrlId, connection.deviceName, connection.targetType);
   if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error(i18n.t('residentAssist.error.connectFailed'));
   await syncDisplayProfile(instanceId);
   check();
   // Re-read store after init() and syncDisplayProfile() so updated display profile
-  // globalOptionValues, maaVersion, and basePath are never lost to an earlier snapshot.
+  // globalOptionValues, obsycVersion, and basePath are never lost to an earlier snapshot.
   const postSyncState = useAppStore.getState();
   const paths = computeResourcePaths(resource, controller, postSyncState.basePath);
   const nextResourceKey = JSON.stringify(paths);
   if (resourceKey !== nextResourceKey) {
-    const ids = await maaService.loadResource(instanceId, paths, pendingRun);
+    const ids = await obsycService.loadResource(instanceId, paths, pendingRun);
     const results = await Promise.all(ids.map((id) => waitForResResult(id, 60000)));
     if (!ids.length || results.some((result) => result !== 'succeeded')) throw new Error(i18n.t('residentAssist.error.resourceFailed'));
     resourceKey = nextResourceKey;
@@ -274,11 +274,11 @@ async function reconcile() {
     optionValues: Object.fromEntries(agentExplorationFeatures.map(({ key }) => [key, { type: 'switch', value: settings[key] }])),
   };
   const runtimeInterface = { ...latestPi, task: [...latestPi.task, {
-    name: 'exploration', label: assistTaskLabel, entry: 'MaaPetit_Exploration', option: agentExplorationFeatures.map(({ key }) => key),
+    name: 'exploration', label: assistTaskLabel, entry: 'Obsyc_Exploration', option: agentExplorationFeatures.map(({ key }) => key),
   }] };
   const envs = buildPiEnvVars({
     projectInterface: latestPi, controllerName: controller.name, resourceName: resource.name,
-    language: latest.language, maaVersion: latest.maaVersion,
+    language: latest.language, obsycVersion: latest.obsycVersion,
     translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)],
   });
   const lockedBlocker = findLockedRunBlocker(
@@ -297,9 +297,9 @@ async function reconcile() {
     controllerKey,
     savedDevice,
   );
-  latest.registerEntryTaskName('MaaPetit_Exploration', assistTaskLabel);
-  const ids = await maaService.startTasks(instanceId, [{
-    entry: 'MaaPetit_Exploration', task_name: 'exploration', selected_task_id: instanceId,
+  latest.registerEntryTaskName('Obsyc_Exploration', assistTaskLabel);
+  const ids = await obsycService.startTasks(instanceId, [{
+    entry: 'Obsyc_Exploration', task_name: 'exploration', selected_task_id: instanceId,
     pipeline_override: generateTaskPipelineOverride(task, runtimeInterface, controller.name, resource.name, latest.globalOptionValues),
   }], normalizeAgentConfigs(latestPi.agent), latest.basePath, latest.tcpCompatMode, envs, { name: controller.name, type: controller.type }, undefined, pendingRun);
   ids.forEach((id) => latest.registerTaskIdName(id, assistTaskLabel));

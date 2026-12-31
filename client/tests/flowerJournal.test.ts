@@ -19,7 +19,7 @@ describe('what the observations add up to', () => {
   });
 });
 
-const KEY = 'maapetit-flower-journal-v1';
+const KEY = 'obsyc-flower-journal-v1';
 describe('the observations on this device', () => {
   const storage = new Map<string, string>();
   const kept = () => JSON.parse(storage.get(KEY)!) as Record<string, unknown>[];

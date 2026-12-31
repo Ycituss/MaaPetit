@@ -90,7 +90,7 @@ function market(endpoint: 'shop_items' | 'vegetable_prices') {
   const initial = shopping
     ? { id: 'due', itemName: '小麦', remindAt: boundary - 2000 }
     : { id: 'due', crop: '小麦', target: 12 };
-  const key = 'maapetit.aggregator.' + (shopping ? 'itemSubscriptions' : 'vegetablePriceSubscriptions');
+  const key = 'obsyc.aggregator.' + (shopping ? 'itemSubscriptions' : 'vegetablePriceSubscriptions');
   let saved = JSON.stringify([initial]);
   let full = false;
   const write = vi.fn();
@@ -549,7 +549,7 @@ it('checks the missing crop directly when the market exceeds the page budget', a
 });
 
 describe('a message goes out once', () => {
-  const REMINDERS = 'maapetit.aggregator.itemSubscriptions', ALERTS = 'maapetit.aggregator.vegetablePriceSubscriptions';
+  const REMINDERS = 'obsyc.aggregator.itemSubscriptions', ALERTS = 'obsyc.aggregator.vegetablePriceSubscriptions';
   const [a, b] = [{ id: 'a', itemName: '小麦', remindAt: 1 }, { id: 'b', itemName: '土豆', remindAt: 2 }];
   const NOW = Date.parse('2026-12-14T09:00:00+08:00');
   const always = () => true;

@@ -13,11 +13,11 @@ import pytest
 from tests._packages import ROOT
 
 HEAD = """
-from maapetit.agent.layers.l1 import BasicOps, Observation
-from maapetit.agent.layers.l3.coverage import Covered, Part, Whole
-from maapetit.agent.layers.task import Task
-from maapetit.agent.shared.account_files import LockedFiles, locked_files
-from maapetit.agent.shared.current_account import RunAccount
+from obsyc.agent.layers.l1 import BasicOps, Observation
+from obsyc.agent.layers.l3.coverage import Covered, Part, Whole
+from obsyc.agent.layers.task import Task
+from obsyc.agent.shared.account_files import LockedFiles, locked_files
+from obsyc.agent.shared.current_account import RunAccount
 """
 # What goes wrong, and then: how it is refused, and how it is written instead.
 PAIRS = {
@@ -45,75 +45,75 @@ PAIRS = {
         """def lacks(found: Covered[bool]) -> bool | None:
     return not found.all if isinstance(found, Whole) else None"""),
     "a list is looked for where the page that is open does not draw it": (
-        """from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
+        """from obsyc.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+from obsyc.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
 def turn(ingredients: IngredientListVision, seen: Observation) -> None:
     ingredients.stack_list.layout = EXPLORE_LIST
     ingredients.stack_list.to_top(seen)""",
-        """from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-from maapetit.agent.cooking.screen.l2.cooking_page import Page
-from maapetit.agent.cooking.screen.l3.cooking_page import NotOpened, go_to
+        """from obsyc.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+from obsyc.agent.cooking.screen.l2.cooking_page import Page
+from obsyc.agent.cooking.screen.l3.cooking_page import NotOpened, go_to
 def turn(ingredients: IngredientListVision) -> None:
     seen = go_to(ingredients.cooking_pages, Page.EXPLORE)
     if not isinstance(seen, NotOpened):
         ingredients.stack_list.to_top(seen)"""),
     "whoever fills a slot goes by a reason that he knows, and a new one is passed over": (
-        """from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
+        """from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
 def spare(choice: SlotChoice, there: int) -> int:
     return there - choice.allowed.reserve.total""",
-        """from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
-from maapetit.agent.cooking.stock.units import Stack
+        """from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
+from obsyc.agent.cooking.stock.units import Stack
 def spare(choice: SlotChoice, there: list[Stack]) -> int:
     return choice.allowed.of(there).usable"""),
     "a slot is filled, and nobody said what has to stay of it": (
-        """from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
+        """from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
 def fish(name: str) -> SlotChoice:
     return SlotChoice(0, name, (name,))""",
-        """from maapetit.agent.cooking.slots.l3.chosen_slot import SlotChoice
-from maapetit.agent.cooking.stock.allowance import Allowance
+        """from obsyc.agent.cooking.slots.l3.chosen_slot import SlotChoice
+from obsyc.agent.cooking.stock.allowance import Allowance
 def fish(name: str, allowed: Allowance) -> SlotChoice:
     return SlotChoice(0, name, (name,), allowed)"""),
     "a dish is cooked with the best that the player has, and nobody asked how good it may be": (
-        """from maapetit.agent.cooking.stock.allowance import Allowances
-from maapetit.agent.cooking.stove.l3.cook import CookOrder
+        """from obsyc.agent.cooking.stock.allowance import Allowances
+from obsyc.agent.cooking.stove.l3.cook import CookOrder
 def five(limits: Allowances) -> CookOrder:
     return CookOrder(5, keep=limits.kept)""",
-        """from maapetit.agent.cooking.stock.allowance import Allowances
-from maapetit.agent.cooking.stove.l3.cook import CookOrder
+        """from obsyc.agent.cooking.stock.allowance import Allowances
+from obsyc.agent.cooking.stove.l3.cook import CookOrder
 def five(limits: Allowances) -> CookOrder:
     return CookOrder(5, max_rank=limits.max_rank, keep=limits.kept)"""),
     "whoever cooks puts down himself what is left of the stock, and the next dish is filled by his number": (
-        """from maapetit.agent.cooking.stock.ledger import Ledger, Survey
+        """from obsyc.agent.cooking.stock.ledger import Ledger, Survey
 def cooked(stock: Ledger, left: Survey) -> None:
     stock.seen["草鱼"] = left""",
-        """from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stock.units import Used
+        """from obsyc.agent.cooking.stock.ledger import Ledger
+from obsyc.agent.cooking.stock.units import Used
 def cooked(stock: Ledger) -> None:
     stock.used(Used("草鱼", 0, 1, 5))"""),
     "a run goes by what one place to cook can do, and a dish that is made at another one ends it": (
-        """from maapetit.agent.cooking.plans.l4.places import Cooks
-from maapetit.agent.cooking.plans.l4.plan import PlanEntry
+        """from obsyc.agent.cooking.plans.l4.places import Cooks
+from obsyc.agent.cooking.plans.l4.plan import PlanEntry
 def over(cooks: Cooks, entry: PlanEntry) -> bool:
     cooker = cooks.of(entry)
     return cooker is not None and cooker.status() is None""",
-        """from maapetit.agent.cooking.plans.l4.limits import Limits
-from maapetit.agent.cooking.plans.l4.places import Cooks
-from maapetit.agent.cooking.plans.l4.plan import PlanEntry
+        """from obsyc.agent.cooking.plans.l4.limits import Limits
+from obsyc.agent.cooking.plans.l4.places import Cooks
+from obsyc.agent.cooking.plans.l4.plan import PlanEntry
 def over(cooks: Cooks, entry: PlanEntry) -> bool:
     cooker = cooks.of(entry)
     return cooker is not None and bool(cooker.make(entry, Limits(), print).stop_reason)"""),
     "a place to cook opens a page of its own, and the next dish is looked for on it": (
         """from collections.abc import Callable
-from maapetit.agent.cooking.dish.l4.cooker import Cooker, DishOrder, Made
-from maapetit.agent.cooking.stock.allowance import Allowances
+from obsyc.agent.cooking.dish.l4.cooker import Cooker, DishOrder, Made
+from obsyc.agent.cooking.stock.allowance import Allowances
 class Campfire:
     def make(self, order: DishOrder, limits: Allowances, say: Callable[[str], None]) -> Made:
         return Made("")
 def campfire() -> Cooker:
     return Campfire()""",
         """from collections.abc import Callable
-from maapetit.agent.cooking.dish.l4.cooker import Cooker, DishOrder, Made
-from maapetit.agent.cooking.stock.allowance import Allowances
+from obsyc.agent.cooking.dish.l4.cooker import Cooker, DishOrder, Made
+from obsyc.agent.cooking.stock.allowance import Allowances
 class Campfire:
     own_page = True
     def make(self, order: DishOrder, limits: Allowances, say: Callable[[str], None]) -> Made:

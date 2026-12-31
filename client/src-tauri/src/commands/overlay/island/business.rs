@@ -3,7 +3,7 @@ use super::super::{
     resolve_desktop_overlay_anchor, resolve_overlay_anchor, OverlayAnchor,
 };
 use super::Host;
-use maapetit_island::{harvest::harvest_panel, strategy, Capsule, Panel};
+use obsyc_island::{harvest::harvest_panel, strategy, Capsule, Panel};
 
 fn numbers<const N: usize>(v: &serde_json::Value, start: usize, count: usize) -> Vec<[f32; N]> {
     v.as_array()
@@ -162,7 +162,7 @@ pub(in crate::commands::overlay) fn tick(
     } else {
         if rich && o.fishing_active {
             if let Some(packet) = feed.telemetry() {
-                maapetit_island::data::live::apply(&mut f, packet, &config["words"]);
+                obsyc_island::data::live::apply(&mut f, packet, &config["words"]);
             }
         }
         host.apply_collapse(&mut f, &o.island_collapse_mode, o.island_auto_collapse_sec);
@@ -328,7 +328,7 @@ fn compose(
                         .unwrap_or(if beach { "物种" } else { "鱼种" })
                         .to_owned()];
                     if let Ok(mut sp) =
-                        serde_json::from_value::<maapetit_island::SpeciesPanel>(source["speciesPanel"].clone())
+                        serde_json::from_value::<obsyc_island::SpeciesPanel>(source["speciesPanel"].clone())
                     {
                         let active_filter = host.input.species_filter.min(3);
                         sp.filter = active_filter;
@@ -414,7 +414,7 @@ fn compose(
 
 #[test]
 fn current_assist_survives_cached_projections_and_live_updates() {
-    use maapetit_island::data;
+    use obsyc_island::data;
     use serde_json::json;
 
     let now = chrono::Utc::now();

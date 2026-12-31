@@ -1,6 +1,6 @@
 # Agent 扩展开发
 
-MaaPetit 的自动化任务由「JSON 入口声明 + Python 自定义动作/识别器」共同构成。JSON 清单负责把任务和可调选项暴露给客户端界面与 MCP 工具，Python Agent 负责画面识别、3D 移动、输入控制与异常恢复。
+Obsyc 的自动化任务由「JSON 入口声明 + Python 自定义动作/识别器」共同构成。JSON 清单负责把任务和可调选项暴露给客户端界面与 MCP 工具，Python Agent 负责画面识别、3D 移动、输入控制与异常恢复。
 
 本文以新增一个名为 `claim_demo` 的独立任务为例，说明从编写 Python 代码到接入界面的完整步骤与运行期约束。
 
@@ -10,20 +10,20 @@ MaaPetit 的自动化任务由「JSON 入口声明 + Python 自定义动作/识�
 
 先问放哪。是一个要走路、一直按着键、吃东西，或者在后台跑的任务吗？放 `action/`。分层的任务还做不了这些，L1 以后做得了再搬。写法如下。说的是游戏里某一处的别的任务，放那一处自己的包，写法见下文「游戏里某一处的任务：分层框架」。整张单子在[一个新文件放哪](layered-framework.md#一个新文件放哪)。
 
-在 `action/` 下新建模块（或并入职责相近的现有模块，例如领奖类逻辑统一放在 `action/claim_tasks.py`），继承 `CustomAction` 并使用 `maapetit.agent.registration` 提供的 `@agent_action` 装饰器注册名称。
+在 `action/` 下新建模块（或并入职责相近的现有模块，例如领奖类逻辑统一放在 `action/claim_tasks.py`），继承 `CustomAction` 并使用 `obsyc.agent.registration` 提供的 `@agent_action` 装饰器注册名称。
 
-自定义动作统一使用 `maapetit.<snake_case>` 命名空间：
+自定义动作统一使用 `obsyc.<snake_case>` 命名空间：
 
 ```python
 from __future__ import annotations
 
 import time as wall_time
-from maa.custom_action import CustomAction
+from obsyc.custom_action import CustomAction
 
-from maapetit.agent.client_config import parse_custom_param
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.registration import agent_action
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.client_config import parse_custom_param
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.registration import agent_action
+from obsyc.agent.task_control import TaskStopped
 
 
 def _sleep_stoppable(runtime: Runtime, seconds: float) -> None:
@@ -37,7 +37,7 @@ def _sleep_stoppable(runtime: Runtime, seconds: float) -> None:
         wall_time.sleep(min(0.05, remaining))
 
 
-@agent_action("maapetit.claim_demo")
+@agent_action("obsyc.claim_demo")
 class ClaimDemoAction(CustomAction):
     def run(self, context, argv) -> bool:
         runtime = Runtime(context)
@@ -59,24 +59,24 @@ class ClaimDemoAction(CustomAction):
 ```
 
 > [!IMPORTANT]
-> 仅当该动作是后续所有任务的前置硬依赖（如 `maapetit.start_game`）时，才在装饰器上设置 `@agent_action("...", stop_on_failure=True)`。普通业务任务保持默认的 `stop_on_failure=False`，单项失败后装饰器会自动保存失败现场截图并放行队列中的下一个任务。
+> 仅当该动作是后续所有任务的前置硬依赖（如 `obsyc.start_game`）时，才在装饰器上设置 `@agent_action("...", stop_on_failure=True)`。普通业务任务保持默认的 `stop_on_failure=False`，单项失败后装饰器会自动保存失败现场截图并放行队列中的下一个任务。
 
 ### 第二步：（按需）编写或复用识别器
 
 绝大多数界面判定可直接复用以下两种现成能力，无需新建识别器：
 
 1. **内置 OCR**：在 Pipeline 节点中声明 `"recognition": "OCR"`、`"expected"` 正则与 `"roi"`，或在 Python 动作中直接调用 `runtime.ocr(frame=frame)`。
-2. **亮色/色彩过滤模板匹配（`maapetit.ui_template`）**：适合背景半透明变化但图标高亮或具备固定 HSV 色调的游戏 HUD 元素，支持 `gray_limit`、`color` 与 Alpha `mask` 参数，详见 [Pipeline 与模型约定](../protocol/pipeline-schema.md)。
+2. **亮色/色彩过滤模板匹配（`obsyc.ui_template`）**：适合背景半透明变化但图标高亮或具备固定 HSV 色调的游戏 HUD 元素，支持 `gray_limit`、`color` 与 Alpha `mask` 参数，详见 [Pipeline 与模型约定](../protocol/pipeline-schema.md)。
 
-当现有识别方式确实无法表达目标特征时，可在 `recognition/` 下新建类，继承 `CustomRecognition` 并使用 `@agent_recognition("maapetit.<name>")` 装饰：
+当现有识别方式确实无法表达目标特征时，可在 `recognition/` 下新建类，继承 `CustomRecognition` 并使用 `@agent_recognition("obsyc.<name>")` 装饰：
 
 ```python
-from maa.custom_recognition import CustomRecognition
-from maapetit.agent.client_config import parse_custom_param
-from maapetit.agent.registration import agent_recognition
+from obsyc.custom_recognition import CustomRecognition
+from obsyc.agent.client_config import parse_custom_param
+from obsyc.agent.registration import agent_recognition
 
 
-@agent_recognition("maapetit.demo_badge")
+@agent_recognition("obsyc.demo_badge")
 class DemoBadgeRecognition(CustomRecognition):
     def analyze(self, context, argv):
         del context
@@ -95,21 +95,21 @@ class DemoBadgeRecognition(CustomRecognition):
 `@agent_action` 与 `@agent_recognition` 只有在模块被 Python 解释器导入时才会写入注册表并挂载到 `AgentServer`。新建独立文件后，必须在 `main.py` 顶部的导入区显式加入：
 
 ```python
-import maapetit.agent.action.claim_demo
-import maapetit.agent.recognition.demo_badge
+import obsyc.agent.action.claim_demo
+import obsyc.agent.recognition.demo_badge
 ```
 
-如果漏掉这一步，客户端执行任务时 MaaFramework 会报告找不到对应的 `custom_action` 或 `custom_recognition`，且 `scripts/build.ps1 -Action Runtime` 阶段可能无法提前发现未引用的孤立文件。
+如果漏掉这一步，客户端执行任务时 ObsycFramework 会报告找不到对应的 `custom_action` 或 `custom_recognition`，且 `scripts/build.ps1 -Action Runtime` 阶段可能无法提前发现未引用的孤立文件。
 
 ### 第四步：在 `resource/pipeline/` 声明入口节点
 
 在 `resource/pipeline/common.json` 中添加任务入口节点，填入默认参数与毫秒级 `timeout`：
 
 ```json
-"MaaPetit_ClaimDemo": {
+"Obsyc_ClaimDemo": {
   "recognition": "DirectHit",
   "action": "Custom",
-  "custom_action": "maapetit.claim_demo",
+  "custom_action": "obsyc.claim_demo",
   "custom_action_param": {
     "max_retries": 3
   },
@@ -134,7 +134,7 @@ import maapetit.agent.recognition.demo_badge
           "name": "3",
           "label": "$option.Demo_MaxRetries.case.3",
           "pipeline_override": {
-            "MaaPetit_ClaimDemo": {
+            "Obsyc_ClaimDemo": {
               "custom_action_param": { "max_retries": 3 }
             }
           }
@@ -143,7 +143,7 @@ import maapetit.agent.recognition.demo_badge
           "name": "5",
           "label": "$option.Demo_MaxRetries.case.5",
           "pipeline_override": {
-            "MaaPetit_ClaimDemo": {
+            "Obsyc_ClaimDemo": {
               "custom_action_param": { "max_retries": 5 }
             }
           }
@@ -158,7 +158,7 @@ import maapetit.agent.recognition.demo_badge
       "description": "$task.claim_demo.description",
       "group": ["routine"],
       "default_check": false,
-      "entry": "MaaPetit_ClaimDemo",
+      "entry": "Obsyc_ClaimDemo",
       "controller": ["petit_windows"],
       "option": ["Demo_MaxRetries"]
     }
@@ -171,16 +171,16 @@ import maapetit.agent.recognition.demo_badge
 
 ## 游戏里某一处的任务：分层框架
 
-`src/maapetit/agent/layers/` 是智能体分层框架的公共部分。用它写的功能按游戏里的地方各自成包，层放在包里：`agent/cooking/` 是料理扫描、自动做菜和自动探索，`agent/album/` 是同步万象收藏，`agent/backpack/` 是扫描背包，`agent/crafting/` 是自动制作，`agent/neighbors/` 是扫描喜好，最小，可以照着写。它把「看画面」「操作」「决定做什么」分开，游戏改了界面只用改识别，流程可以脱离游戏测试。
+`src/obsyc/agent/layers/` 是智能体分层框架的公共部分。用它写的功能按游戏里的地方各自成包，层放在包里：`agent/cooking/` 是料理扫描、自动做菜和自动探索，`agent/album/` 是同步万象收藏，`agent/backpack/` 是扫描背包，`agent/crafting/` 是自动制作，`agent/neighbors/` 是扫描喜好，最小，可以照着写。它把「看画面」「操作」「决定做什么」分开，游戏改了界面只用改识别，流程可以脱离游戏测试。
 
 写在 `action/` 里的任务也能用 `agent/layers/` 和 `agent/shared/` 里现成的，例如翻完一份清单、打开背包的一个页签。把自己的 `Runtime` 交给 `RuntimeOps` 就行，自己照常用 `Runtime` 点和按。输入丢了、翻页没有反应，这些怎么处理已经在里面，没看全会说没看全：
 
 ```python
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l3.coverage import ListReader, Part
-from maapetit.agent.shared.backpack_grid import BackpackCells
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS
-from maapetit.agent.shared.l2.backpack_panel import BackpackPanel
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.layers.l3.coverage import ListReader, Part
+from obsyc.agent.shared.backpack_grid import BackpackCells
+from obsyc.agent.shared.backpack_tabs import BACKPACK_TABS
+from obsyc.agent.shared.l2.backpack_panel import BackpackPanel
 
 tab = BACKPACK_TABS[0]  # 消耗品
 panel = BackpackPanel(RuntimeOps(runtime))
@@ -242,7 +242,7 @@ if isinstance(cells, Part):
 
 ### 5. 调用 `ort_ctypes` 推理与诊断图脱敏约定
 
-- **零新增推理依赖**：Python 运行包不打包 `onnxruntime`、`torch` 或 `onnx` wheel。加载和运行 `.onnx` 模型统一调用 `ort_ctypes.py`（自动探测并绑定 `maafw/onnxruntime_maa.dll`）。
+- **零新增推理依赖**：Python 运行包不打包 `onnxruntime`、`torch` 或 `onnx` wheel。加载和运行 `.onnx` 模型统一调用 `ort_ctypes.py`（自动探测并绑定 `obsycfw/onnxruntime_obs.dll`）。
 - **并发与回退保护**：跨函数缓存模型实例时须配合 `threading.Lock`，在锁内检查会话实例是否为 `None` 后再执行推理，并处理非 Windows 开发机或 DLL 缺失时的 `cv2.dnn` 回退或明确报错（可参考 `coastal_ai.py` 与 `tests/test_coastal_ai.py`）。
 - **UID 遮黑红线**：在动作中保存任何调试截图或采样帧前，必须先通过 `diagnostics.diagnostic_image(frame, full_frame=True)` 遮黑画面右下角和游戏内手机标题处的 UID，禁止直接把原始游戏帧写入磁盘或上报队列。游戏四周可能有黑边，函数不看像素判断，凡是游戏可能占的位置都遮这两处。任务拿到的画面是压成 `1280x720` 的，黑边没被认出来时会一起压进去，函数会向正在运行的任务取原截图的尺寸来补上。在自己开的线程里调用时取不到，要传入 `capture_size`。遮黑后的画面只用来保存和上报，不要再拿去识别。留给玩家的截图（例如焕彩鱼获）用 `capture_original_frame` 取得，没有黑边，拍下时手机也关着，传入 `phone_closed=True` 即可只遮右下角。
 

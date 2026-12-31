@@ -11,11 +11,11 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
-from maapetit.agent.navigation.game_cache import (
+from obsyc.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
+from obsyc.agent.navigation.game_cache import (
     BtidLayerMask, NavGrid, WorldGrid,
 )
-from maapetit.agent.navigation.game_cache_map import (
+from obsyc.agent.navigation.game_cache_map import (
     AmbiguousGameCacheAccountError, account_cache_tag, attach_game_cache,
     build_cache_bundle, compute_btid_inland_water_mask, flat_cell_to_world,
     make_cache_island_id, resolve_active_cache_uid, select_cache_set, world_grid_meta,
@@ -56,7 +56,7 @@ class TestGameCacheMap(unittest.TestCase):
                 grid=WorldGrid(width=192, height=144), layers={}, polygon_count=0, nav_coverage=0.0,
             ),
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("obsyc.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             with self.assertRaises(ValueError):
                 attach_game_cache(bundle, "unused")
 
@@ -69,7 +69,7 @@ class TestGameCacheMap(unittest.TestCase):
             root=Path("C:/cache"), uid="1", scene=2, map_id=10000040, prefix="2_10000040",
             to_world_grid=lambda **_: world,
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("obsyc.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             out, got_world, chosen = attach_game_cache(bundle, "unused")
         self.assertIs(out, bundle)
         self.assertIs(got_world, world)
@@ -96,7 +96,7 @@ class TestGameCacheMap(unittest.TestCase):
             root=Path("C:/cache"), uid="1", scene=2, map_id=10000040, prefix="2_10000040",
             to_world_grid=lambda **_: world,
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("obsyc.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             bundle, got_world, chosen = build_cache_bundle("unused", cell_px=16)
         self.assertIs(got_world, world)
         self.assertEqual(chosen.prefix, "2_10000040")
@@ -171,7 +171,7 @@ class TestGameCacheMap(unittest.TestCase):
 
     def _build_two_account_fixture(self, root: Path):
         import os
-        from maapetit.agent.navigation.game_cache import GameCacheSet
+        from obsyc.agent.navigation.game_cache import GameCacheSet
 
         uid_old = "101111111"
         uid_new = "102222222"
@@ -215,7 +215,7 @@ class TestGameCacheMap(unittest.TestCase):
             root = Path(tmp)
             uid_old, uid_new, cs_old, cs_new, cid_old, cid_new = self._build_two_account_fixture(root)
 
-            with patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]):
+            with patch("obsyc.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]):
                 # 1. 绑定当前账号 UID 时严格命中账号 B，绝不跨账号回退
                 picked_new = select_cache_set(root, uid=f"CN:{uid_new}", strict_multi_account=True)
                 self.assertIsNotNone(picked_new)
@@ -258,15 +258,15 @@ class TestGameCacheMap(unittest.TestCase):
             )
             self.assertEqual(resolve_active_cache_uid(root=root), uid_new)
             pipeline = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-            self.assertTrue(bool(pipeline["MaaPetit_MinimapGoto"]["custom_action_param"].get("use_game_cache")))
+            self.assertTrue(bool(pipeline["Obsyc_MinimapGoto"]["custom_action_param"].get("use_game_cache")))
 
     def test_multi_account_minimap_goto_and_coastal_isolation(self):
         import tempfile
-        from maapetit.agent.action.coastal_route_test import run_coastal_route_test
-        from maapetit.agent.action.minimap_goto import run_minimap_goto
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
-        from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-        from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+        from obsyc.agent.action.coastal_route_test import run_coastal_route_test
+        from obsyc.agent.action.minimap_goto import run_minimap_goto
+        from obsyc.agent.navigation.island_cache import IslandCacheStore
+        from obsyc.agent.navigation.terrain_cost import TERRAIN_FLAT
+        from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -274,8 +274,8 @@ class TestGameCacheMap(unittest.TestCase):
             logs: list[str] = []
             fake_rt = SimpleNamespace(stopped=False, log=lambda m, **_: logs.append(str(m)), sleep=lambda _s: None)
 
-            with patch("maapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("obsyc.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
+                "obsyc.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 res_amb = run_minimap_goto(
                     fake_rt,
@@ -298,7 +298,7 @@ class TestGameCacheMap(unittest.TestCase):
                 None,
             )
             logs.clear()
-            with patch("maapetit.agent.action.minimap_goto._build_grid_from_game_cache", return_value=fake_built):
+            with patch("obsyc.agent.action.minimap_goto._build_grid_from_game_cache", return_value=fake_built):
                 res_mis = run_minimap_goto(
                     fake_rt,
                     island_id=cid_old,
@@ -353,8 +353,8 @@ class TestGameCacheMap(unittest.TestCase):
                 self.assertTrue(all(uid_old not in m and uid_new not in m for m in logs))
 
             logs.clear()
-            with patch("maapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("obsyc.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
+                "obsyc.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 res_store_amb = run_minimap_goto(
                     fake_rt,
@@ -395,8 +395,8 @@ class TestGameCacheMap(unittest.TestCase):
     def test_multi_account_flat_import_persistence_and_reload_isolation(self):
         from dataclasses import dataclass
         import tempfile
-        from maapetit.agent.action._island_flat import run_flat_map_import, try_flat_map_source
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
+        from obsyc.agent.action._island_flat import run_flat_map_import, try_flat_map_source
+        from obsyc.agent.navigation.island_cache import IslandCacheStore
 
         @dataclass(frozen=True)
         class _FlatRes:
@@ -423,8 +423,8 @@ class TestGameCacheMap(unittest.TestCase):
             fake_rt = SimpleNamespace(stopped=False, log=lambda m, **_: logs.append(str(m)), sleep=lambda _s: None)
             store = IslandCacheStore(root / "islands")
 
-            with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("obsyc.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""), patch(
+                "obsyc.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 flat_amb = try_flat_map_source(
                     fake_rt,
@@ -452,10 +452,10 @@ class TestGameCacheMap(unittest.TestCase):
                 self.assertTrue(strict_multi_account)
                 return _bundle(), SimpleNamespace(layers={"OpenArea": None}, polygon_count=1), cs_new
 
-            with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=uid_new), patch(
-                "maapetit.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_fake_build_for_flat
+            with patch("obsyc.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=uid_new), patch(
+                "obsyc.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_fake_build_for_flat
             ), patch(
-                "maapetit.agent.action._island_flat.run_flat_map_import",
+                "obsyc.agent.action._island_flat.run_flat_map_import",
                 return_value=_FlatRes(True, "flat_map_imported"),
             ):
                 flat_ok = try_flat_map_source(
@@ -550,13 +550,13 @@ class TestGameCacheMap(unittest.TestCase):
     def test_task_stopped_propagation_and_path_redaction_in_cache_flow(self):
         from dataclasses import dataclass
         import tempfile
-        from maapetit.agent.action._island_flat import try_flat_map_source
-        from maapetit.agent.navigation.game_cache_map import (
+        from obsyc.agent.action._island_flat import try_flat_map_source
+        from obsyc.agent.navigation.game_cache_map import (
             check_existing_cache_account,
             redact_sensitive_path_text,
         )
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.navigation.island_cache import IslandCacheStore
+        from obsyc.agent.task_control import TaskStopped
 
         @dataclass(frozen=True)
         class _FlatRes:
@@ -575,13 +575,13 @@ class TestGameCacheMap(unittest.TestCase):
                 ocr=lambda **_kw: [],
                 capture=lambda: np.zeros((720, 1280, 3), dtype=np.uint8),
             )
-            with patch("maapetit.agent.stats_accounts.detect_account_key", side_effect=TaskStopped("stopped")):
+            with patch("obsyc.agent.stats_accounts.detect_account_key", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     resolve_active_cache_uid(stop_rt)
-            with patch("maapetit.agent.account_state.load_account_state", side_effect=TaskStopped("stopped")):
+            with patch("obsyc.agent.account_state.load_account_state", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     resolve_active_cache_uid(None)
-            with patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=TaskStopped("stopped")):
+            with patch("obsyc.agent.navigation.game_cache_map.discover_game_cache", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     check_existing_cache_account(
                         {"game_cache": {"root": str(root), "uid": uid_old}},
@@ -600,7 +600,7 @@ class TestGameCacheMap(unittest.TestCase):
 
             logs.clear()
             with patch(
-                "maapetit.agent.navigation.game_cache_map.build_cache_bundle",
+                "obsyc.agent.navigation.game_cache_map.build_cache_bundle",
                 side_effect=OSError(leaked_err),
             ):
                 flat_err = try_flat_map_source(

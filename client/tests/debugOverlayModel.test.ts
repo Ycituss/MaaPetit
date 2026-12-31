@@ -165,7 +165,7 @@ describe('debugOverlayModel', () => {
 
   it('builds a complete diagnostic text snapshot for developers', () => {
     const state: DebugTelemetryState = {
-      action: 'MaaPetit_CoastalFishing',
+      action: 'Obsyc_CoastalFishing',
       mode: 'coastal',
       running: false,
       outcome: 'stopped',
@@ -210,7 +210,7 @@ describe('debugOverlayModel', () => {
     )!;
 
     const snap = buildDiagnosticCopyText(state, [log]);
-    expect(snap).toContain('MaaPetit_CoastalFishing');
+    expect(snap).toContain('Obsyc_CoastalFishing');
     expect(snap).toContain('stall_streak=1');
     expect(snap).toContain('line=red_danger');
     expect(snap).toContain('lmb=RELEASE');

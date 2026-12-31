@@ -50,7 +50,7 @@ it('does not save Telegram or Bark credentials in browser storage on a failed de
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
   try {
     const telegram = { type: 'telegram' as const, id: 'tg', enabled: false, botToken: 'private', chatId: '123', messageThreadId: '' };
-    const bark = { type: 'bark' as const, id: 'bk', enabled: false, deviceKey: '', group: 'MaaPetit', level: 'active' as const };
+    const bark = { type: 'bark' as const, id: 'bk', enabled: false, deviceKey: '', group: 'Obsyc', level: 'active' as const };
     const { defaultExternalNotificationSettings } = await import('@/types/config');
     for (const channel of [telegram, bark]) {
       const externalNotification = { ...defaultExternalNotificationSettings, configs: [channel] };

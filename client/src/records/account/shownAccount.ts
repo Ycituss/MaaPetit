@@ -4,7 +4,7 @@
  * the backpack of another.
  *
  * As long as nobody is picked the pages go along with the game: they show the account in use. The host knows which that is, the same one for every
- * record (`account_in_use` in `maapetit-account/src/account_files.rs`), and after a task it may be another. Whoever is picked, on whichever page,
+ * record (`account_in_use` in `obsyc-account/src/account_files.rs`), and after a task it may be another. Whoever is picked, on whichever page,
  * stays, whoever signs in to the game.
  */
 import { create } from 'zustand';
@@ -106,7 +106,7 @@ export function showAccount(account: string | null): void {
  * `in_use`: whether it is, where the host has said so with the task. Only `runs/` tells this, for every task in the same way.
  *
  * It does not have the records read again: before anybody hears that a task has ended, the host says that records were written, and every store that is
- * open reads its own (`handle_task_callback` in `maapetit-maa/src/commands/utils.rs`).
+ * open reads its own (`handle_task_callback` in `obsyc-obsyc/src/commands/utils.rs`).
  */
 export function taskEnded({ account = null, in_use: inUse = account === null || account === useAccounts.getState().inUse }: { account?: string | null; in_use?: boolean }): void {
   showAccount(inUse ? null : account);

@@ -106,7 +106,7 @@ function belongsToActiveRun(
   activeRunStartedAt: number | undefined,
   activeTaskIds: readonly number[],
 ): boolean {
-  const taskId = session.meta?.maa_task_id;
+  const taskId = session.meta?.obsyc_task_id;
   if (
     activeTaskIds.length > 0 &&
     typeof taskId === 'number' &&
@@ -114,11 +114,11 @@ function belongsToActiveRun(
   ) {
     return false;
   }
-  const owner = session.meta?.maa_run_id;
+  const owner = session.meta?.obsyc_run_id;
   if (typeof owner === 'string' && owner.trim() !== '') {
     return owner === activeRunId;
   }
-  // 旧版 Python agent 不写 maa_run_id。此时仍以当前 run 的开始时间为边界，
+  // 旧版 Python agent 不写 obsyc_run_id。此时仍以当前 run 的开始时间为边界，
   // 排除更早遗留的 running 场次，避免退回“所有 running 场次”的混算。
   if (activeRunStartedAt === undefined) return false;
   const started = Date.parse(session.started_at);

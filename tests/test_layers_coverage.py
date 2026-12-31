@@ -18,9 +18,9 @@ import re
 
 import pytest
 
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l3.cards import MAX_UNREAD, UnreadCards
-from maapetit.agent.layers.l3.coverage import SEEN, Coverage, End, ListReader, Part, Walk, Whole, mapped
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+from obsyc.agent.layers.l3.cards import MAX_UNREAD, UnreadCards
+from obsyc.agent.layers.l3.coverage import SEEN, Coverage, End, ListReader, Part, Walk, Whole, mapped
 from tests._packages import AGENT, FEATURES, modules
 from tests._report import report
 from tests._shelf import PITCH, SHOWN, Row, Shelf, different
@@ -510,7 +510,7 @@ def test_a_scan_says_whether_it_saw_the_whole_list(capfd):
     found = {path.relative_to(AGENT).as_posix() for path in modules("l4") if path.stem.endswith("_scan")
              if not {"Whole", "Part"} & {node.id for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
                                          if isinstance(node, ast.Name)}}
-    report([(f"src/maapetit/agent/{file}", f"{file}: does the report say whether the whole list was seen? What the walk hands on is a Whole or a Part "
+    report([(f"src/obsyc/agent/{file}", f"{file}: does the report say whether the whole list was seen? What the walk hands on is a Whole or a Part "
              "(layers/l3/coverage.py)") for file in sorted(found)], capfd)
 
 

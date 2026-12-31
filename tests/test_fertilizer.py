@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action.assist.kinds import fertilizer as fert
-from maapetit.agent.game_view import REFERENCE_VIEWPORT, GameViewport, scale_bottom_anchored_roi
-from maapetit.agent.img_types import OCRHit
+from obsyc.agent.action.assist.kinds import fertilizer as fert
+from obsyc.agent.game_view import REFERENCE_VIEWPORT, GameViewport, scale_bottom_anchored_roi
+from obsyc.agent.img_types import OCRHit
 
 
 @pytest.mark.parametrize(('materials', 'summary', 'expected'), [
@@ -37,7 +37,7 @@ def test_foreground_click_must_be_followed_by_closure(width, height, monkeypatch
     make_sampler = Mock(return_value=sampler)
     monkeypatch.setattr(fert, 'ButtonSampler', make_sampler)
     sent = []
-    monkeypatch.setattr('maapetit.agent.client_events._write_event_line', sent.append)
+    monkeypatch.setattr('obsyc.agent.client_events._write_event_line', sent.append)
     monkeypatch.setattr(fert.time, 'monotonic', lambda: 100.0)
     watcher = fert.FertilizerWatcher(runtime)
     scene = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -74,7 +74,7 @@ def test_foreground_click_must_be_followed_by_closure(width, height, monkeypatch
     watcher.observe(scene, 99.95)
     watcher.observe(scene, 100.0)
     assert len(sent) == 1
-    payload = json.loads(sent[0].removeprefix('__MAAPETIT_FERTILIZER_V1__'))
+    payload = json.loads(sent[0].removeprefix('__OBSYC_FERTILIZER_V1__'))
     assert (payload['startedAt'], payload['minutes'], payload['bags']) == (3000, 800, 50)
     assert watcher.batch is None
 

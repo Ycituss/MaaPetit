@@ -1,7 +1,7 @@
 /** The planting level and the pity of the kings, as the player notes them, on this device (`records/cropNotes`) */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const KEY = 'maapetit-crop-meta-v1';
+const KEY = 'obsyc-crop-meta-v1';
 const storage = new Map<string, string>();
 let window: EventTarget;
 

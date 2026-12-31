@@ -26,7 +26,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             stage = root / "stage"
             for name in (
                 "interface.json", "tasks/a.json", "options/a.json", "resource/pipeline/a.json",
-                "python/lib/python3.12/site-packages/maapetit/__init__.py",
+                "python/lib/python3.12/site-packages/obsyc/__init__.py",
             ):
                 (stage / name).parent.mkdir(parents=True, exist_ok=True)
                 (stage / name).touch()
@@ -36,7 +36,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
                 ["cc", "-g", "-x", "c", "-o", executable, "-"],
                 input=b"int main(void) { return 0; }\n", check=True,
             )
-            shutil.copy2(executable, root / "maapetitd")
+            shutil.copy2(executable, root / "obsycd")
             original = executable.read_bytes()
             self.assertIn(b".debug_info\0", original)
 
@@ -52,7 +52,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
             manifest = json.loads((unpacked / "integrity-manifest.json").read_bytes())
-            for source, name in ((executable, "MaaPetit"), (root / "maapetitd", "maapetitd")):
+            for source, name in ((executable, "Obsyc"), (root / "obsycd", "obsycd")):
                 with self.subTest(name=name):
                     self.assertEqual(source.read_bytes(), original)
                     binary = unpacked / name
@@ -62,41 +62,41 @@ class TestPackageLinuxHelpers(unittest.TestCase):
                     self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
                     self.assertEqual(manifest["tier2"][name]["sha256"], release.sha256(binary))
 
-    def test_stage_maafw_from_wheels_moves_libs_agent_binary_and_license(self) -> None:
+    def test_stage_obsycfw_from_wheels_moves_libs_agent_binary_and_license(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             site = root / "site-packages"
-            (site / "maa/bin/plugins").mkdir(parents=True)
-            (site / "maa/bin/libMaaFramework.so").write_bytes(b"fake-so")
-            (site / "maa/bin/libonnxruntime.so.1").write_bytes(b"fake-ort")
-            (site / "maa/bin/plugins/MaaPluginDemo.dll").write_bytes(b"demo")
-            (site / "MaaAgentBinary").mkdir(parents=True)
-            (site / "MaaAgentBinary/agent_bin").write_bytes(b"bin-data")
-            (site / "maafw-5.14.2.dist-info/licenses").mkdir(parents=True)
-            (site / "maafw-5.14.2.dist-info/licenses/LICENSE.md").write_bytes(b"LGPL-3.0")
+            (site / "obsyc/bin/plugins").mkdir(parents=True)
+            (site / "obsyc/bin/libObsycFramework.so").write_bytes(b"fake-so")
+            (site / "obsyc/bin/libonnxruntime.so.1").write_bytes(b"fake-ort")
+            (site / "obsyc/bin/plugins/ObsycPluginDemo.dll").write_bytes(b"demo")
+            (site / "ObsycAgentBinary").mkdir(parents=True)
+            (site / "ObsycAgentBinary/agent_bin").write_bytes(b"bin-data")
+            (site / "obsycfw-5.14.2.dist-info/licenses").mkdir(parents=True)
+            (site / "obsycfw-5.14.2.dist-info/licenses/LICENSE.md").write_bytes(b"LGPL-3.0")
 
             out = root / "stage"
-            release.stage_maafw_from_wheels(site, out, "5.14.2")
+            release.stage_obsycfw_from_wheels(site, out, "5.14.2")
 
-            self.assertFalse((site / "maa/bin").exists())
-            self.assertFalse((site / "MaaAgentBinary").exists())
-            self.assertFalse((out / "maafw/plugins").exists())
-            self.assertEqual((out / "maafw/libMaaFramework.so").read_bytes(), b"fake-so")
-            self.assertEqual((out / "maafw/libonnxruntime.so.1").read_bytes(), b"fake-ort")
-            self.assertEqual((out / "maafw/MaaAgentBinary/agent_bin").read_bytes(), b"bin-data")
-            self.assertEqual((out / "licenses/MaaFramework-LGPL-3.0.md").read_bytes(), b"LGPL-3.0")
-            integrity = json.loads((out / "maafw/integrity.json").read_text(encoding="utf-8"))
-            self.assertEqual(integrity["maafw_version"], "5.14.2")
-            self.assertEqual(sorted(integrity["files"]), ["libMaaFramework.so", "libonnxruntime.so.1"])
+            self.assertFalse((site / "obsyc/bin").exists())
+            self.assertFalse((site / "ObsycAgentBinary").exists())
+            self.assertFalse((out / "obsycfw/plugins").exists())
+            self.assertEqual((out / "obsycfw/libObsycFramework.so").read_bytes(), b"fake-so")
+            self.assertEqual((out / "obsycfw/libonnxruntime.so.1").read_bytes(), b"fake-ort")
+            self.assertEqual((out / "obsycfw/ObsycAgentBinary/agent_bin").read_bytes(), b"bin-data")
+            self.assertEqual((out / "licenses/ObsycFramework-LGPL-3.0.md").read_bytes(), b"LGPL-3.0")
+            integrity = json.loads((out / "obsycfw/integrity.json").read_text(encoding="utf-8"))
+            self.assertEqual(integrity["obsycfw_version"], "5.14.2")
+            self.assertEqual(sorted(integrity["files"]), ["libObsycFramework.so", "libonnxruntime.so.1"])
 
-    def test_stage_maafw_from_wheels_requires_license_file(self) -> None:
+    def test_stage_obsycfw_from_wheels_requires_license_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             site = root / "site-packages"
-            (site / "maa/bin").mkdir(parents=True)
-            (site / "maa/bin/libMaaFramework.so").write_bytes(b"fake-so")
+            (site / "obsyc/bin").mkdir(parents=True)
+            (site / "obsyc/bin/libObsycFramework.so").write_bytes(b"fake-so")
             with self.assertRaises(FileNotFoundError):
-                release.stage_maafw_from_wheels(site, root / "stage", "5.14.2")
+                release.stage_obsycfw_from_wheels(site, root / "stage", "5.14.2")
 
     def test_collect_tar_entries_and_write_tar_gz_excludes_runtime_junk(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,27 +107,27 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             (stage / "debug_exports").mkdir(parents=True)
             (stage / "cache").mkdir(parents=True)
             (stage / "screenshots/fishing").mkdir(parents=True)
-            (stage / "maafw").mkdir(parents=True)
+            (stage / "obsycfw").mkdir(parents=True)
 
-            (stage / "MaaPetit").write_bytes(b"elf")
-            (stage / "MaaPetit.sh").write_text(package_linux.LAUNCHER_SCRIPT, encoding="utf-8", newline="\n")
+            (stage / "Obsyc").write_bytes(b"elf")
+            (stage / "Obsyc.sh").write_text(package_linux.LAUNCHER_SCRIPT, encoding="utf-8", newline="\n")
             (stage / "interface.json").write_text('{"version": "0.2.5-beta.1"}', encoding="utf-8")
             (stage / "agent/main.py").write_text("print('ok')\n", encoding="utf-8")
             (stage / "agent/__pycache__/main.cpython-312.pyc").write_bytes(b"pyc")
-            (stage / "debug/maa.log").write_text("log", encoding="utf-8")
+            (stage / "debug/obsyc.log").write_text("log", encoding="utf-8")
             (stage / "debug_exports/bundle.zip").write_bytes(b"zip")
             (stage / "cache/tmp.dat").write_text("tmp", encoding="utf-8")
             (stage / "screenshots/fishing/shot.png").write_bytes(b"png")
-            (stage / "maafw/libMaaFramework.so").write_bytes(b"so")
+            (stage / "obsycfw/libObsycFramework.so").write_bytes(b"so")
 
             entries = package_linux.collect_tar_entries(stage)
             rel_names = [p.relative_to(stage).as_posix() for p in entries]
             self.assertEqual(
                 rel_names,
-                ["MaaPetit", "MaaPetit.sh", "agent/main.py", "interface.json", "maafw/libMaaFramework.so"],
+                ["Obsyc", "Obsyc.sh", "agent/main.py", "interface.json", "obsycfw/libObsycFramework.so"],
             )
 
-            tar_path = root / "artifacts/MaaPetit-v0.2.5-beta.1-linux-x86_64.tar.gz"
+            tar_path = root / "artifacts/Obsyc-v0.2.5-beta.1-linux-x86_64.tar.gz"
             package_linux.write_tar_gz(tar_path, entries, stage)
             self.assertTrue(tar_path.is_file())
             with tarfile.open(tar_path, "r:gz") as tar:

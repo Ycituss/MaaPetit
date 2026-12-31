@@ -8,18 +8,18 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from maa.custom_action import CustomAction
+from obsyc.custom_action import CustomAction
 import numpy as np
 
-from maapetit.agent import fishing_shared as fs
-from maapetit.agent import fishing_vision as fv
-from maapetit.agent.stamina import engine as food_v
-from maapetit.agent import protocols as agent_protocols
-from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
-from maapetit.agent.action import coastal_fishing as cf_mod
-from maapetit.agent.fishing_vision import NO_STAMINA_KEYWORDS
-from maapetit.agent.navigation import controller as nav_ctrl
-from maapetit.agent.network_recovery import NetworkFatal, NetworkOk
+from obsyc.agent import fishing_shared as fs
+from obsyc.agent import fishing_vision as fv
+from obsyc.agent.stamina import engine as food_v
+from obsyc.agent import protocols as agent_protocols
+from obsyc.agent.action import bazaar_bridge_fishing as bf_mod
+from obsyc.agent.action import coastal_fishing as cf_mod
+from obsyc.agent.fishing_vision import NO_STAMINA_KEYWORDS
+from obsyc.agent.navigation import controller as nav_ctrl
+from obsyc.agent.network_recovery import NetworkFatal, NetworkOk
 from tests._fishing_fakes import (
     FakeCoastalVision,
     FakeDialogueDetector,
@@ -389,7 +389,7 @@ class FishingSharedTests(unittest.TestCase):
             # FoodVision is ready + toast_ready (zh-CN template misses English text).
             import cv2
             import numpy as np
-            from maapetit.agent.stamina.vision import FoodVision
+            from obsyc.agent.stamina.vision import FoodVision
 
             fv_real = FoodVision()
             bright_frame = np.full((720, 1280, 3), 210, dtype=np.uint8)
@@ -714,7 +714,7 @@ class FishingSharedTests(unittest.TestCase):
             self.assertFalse(hasattr(mod, "_runtime_hooks"), mod.__name__)
 
     def test_coastal_first_cast_stop_during_settlement_binds_aim_extra_meta(self) -> None:
-        from maapetit.agent.game_keys import GameKeys
+        from obsyc.agent.game_keys import GameKeys
 
         class _CoastalFakeAdapter(_FakeAdapter):
             capture_requires_foreground = False
@@ -881,7 +881,7 @@ class FishingSharedTests(unittest.TestCase):
                 patch.object(action, "_finish_cast_and_reel", side_effect=_fake_finish_cast_and_reel),
                 patch.object(cf_mod, "ensure_stamina", return_value=fs.StaminaReady(frame=dummy_frame)),
                 patch.object(nav_ctrl, "relative_camera"),
-                patch("maapetit.agent.telemetry.record_task_metrics"),
+                patch("obsyc.agent.telemetry.record_task_metrics"),
             ):
                 stack.enter_context(cm)
             result = action.run(object(), argv)
@@ -965,7 +965,7 @@ class FishingSharedTests(unittest.TestCase):
             ),
             patch.object(bf_mod, "submit_aim_samples"),
             patch.object(action, "_finish_cast_and_reel", side_effect=_finish_and_stop),
-            patch("maapetit.agent.client_events._write_event_line") as emit,
+            patch("obsyc.agent.client_events._write_event_line") as emit,
             patch.object(bf_mod, "active_clock", return_value=lambda: 301.0),
             patch.object(bf_mod.task_time, "monotonic", return_value=301.0) as blocking,
         ):
@@ -982,7 +982,7 @@ class FishingSharedTests(unittest.TestCase):
             )
 
         self.assertEqual(
-            [json.loads(call.args[0].removeprefix("__MAAPETIT_FISHING_NO_CATCH_V2__"))
+            [json.loads(call.args[0].removeprefix("__OBSYC_FISHING_NO_CATCH_V2__"))
              for call in emit.call_args_list],
             [{"task": 53, "cycle": 1, "active": active} for active in (True, False)],
         )

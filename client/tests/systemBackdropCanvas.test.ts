@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('system backdrop floating-island canvas contract (#1864)', () => {
   it('transparentizes .mp-page on desktop >= 768px under system backdrop and provides unified tint fallbacks', () => {
-    const css = read('../src/maapetit.css');
+    const css = read('../src/obsyc.css');
     expect(css).toMatch(
       /html\[data-system-backdrop\]\s+\[data-window-platform\]:not\(\.has-background-image\):has\(\.mp-nav-rail\)\s*\{\s*background-color:\s*color-mix\(in srgb,\s*var\(--color-bg-canvas\)\s*var\(--mp-backdrop-tint,\s*0%\),\s*transparent\);/s,
     );
@@ -50,7 +50,7 @@ describe('system backdrop floating-island canvas contract (#1864)', () => {
     );
   });
 
-  const browser = process.env.MAAPETIT_TEST_BROWSER;
+  const browser = process.env.OBSYC_TEST_BROWSER;
   it.runIf(browser)(
     'computes transparent .mp-page on desktop system backdrop while preserving islands, narrow panes, and fallbacks',
     () => {
@@ -129,7 +129,7 @@ describe('system backdrop floating-island canvas contract (#1864)', () => {
       });
 
       const runAtWidth = (width: number) => {
-        const dir = mkdtempSync(join(tmpdir(), 'maapetit-backdrop-'));
+        const dir = mkdtempSync(join(tmpdir(), 'obsyc-backdrop-'));
         try {
           const page = join(dir, 'backdrop.html');
           writeFileSync(

@@ -3,7 +3,7 @@ use super::super::{
     resolve_anchor_rect, resolve_desktop_overlay_anchor, OverlayAnchor,
 };
 use super::{input::Action, Host};
-use maapetit_island::{Capsule, Panel};
+use obsyc_island::{Capsule, Panel};
 use serde_json::Value;
 
 fn is_issue(event: &Value) -> bool {
@@ -34,7 +34,7 @@ fn matches_success(e: &Value, failed: &Value) -> bool {
         && ["instance", "source", "kind", "action"]
             .iter()
             .all(|k| e[*k] == failed[*k])
-        && (e["source"] != "Maa" || family(e) == family(failed))
+        && (e["source"] != "Obsyc" || family(e) == family(failed))
         && !is_issue(e)
         && e["outcome"] != "stopped"
         && (e["message"]
@@ -360,8 +360,8 @@ mod tests {
 
     #[test]
     fn compare_is_instance_and_operation_specific() {
-        let failure = json!({"instance":"a","node":"cast","source":"Maa","message":"Node.Recognition.Failed"});
-        let ok = json!({"instance":"a","node":"cast","source":"Maa","message":"Node.Recognition.Succeeded"});
+        let failure = json!({"instance":"a","node":"cast","source":"Obsyc","message":"Node.Recognition.Failed"});
+        let ok = json!({"instance":"a","node":"cast","source":"Obsyc","message":"Node.Recognition.Succeeded"});
         assert!(is_issue(&failure));
         assert!(matches_success(&ok, &failure));
         for (k, v) in [

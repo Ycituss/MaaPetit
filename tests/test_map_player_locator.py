@@ -7,8 +7,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import beacon_nav as _bn
-from maapetit.agent.navigation.map_player_locator import (
+from obsyc.agent.navigation import beacon_nav as _bn
+from obsyc.agent.navigation.map_player_locator import (
     MapPlayerLocateState,
     _make_runtime_ocr_reader,
     _pan_map,
@@ -487,9 +487,9 @@ def test_pan_map_prefers_semantic_hold_key_and_passes_duration_ms_to_swipe() -> 
 
 def test_reprobe_player_on_map_uses_pure_cv_white_arrow_fallback_without_ocr() -> None:
     from contextlib import contextmanager
-    from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
-    from maapetit.agent.navigation.map_rectify import build_trapezoid_homography
-    from maapetit.agent.navigation.pose_fusion import reprobe_player_on_map
+    from obsyc.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
+    from obsyc.agent.navigation.map_rectify import build_trapezoid_homography
+    from obsyc.agent.navigation.pose_fusion import reprobe_player_on_map
 
     rng = np.random.default_rng(77)
     world = cv2.GaussianBlur(rng.integers(60, 175, size=(720, 1800, 3), dtype=np.uint8), (7, 7), 1.4)
@@ -553,7 +553,7 @@ def test_reprobe_player_on_map_uses_pure_cv_white_arrow_fallback_without_ocr() -
 
 def test_plan_pan_direction_bounds_min_zoom_and_damps_reversals() -> None:
     """zoom=0.0 离屏拉回/盲扫时长受控防乒乓，且所有缩放层级均启用反转阻尼。"""
-    from maapetit.agent.navigation.map_player_locator import (
+    from obsyc.agent.navigation.map_player_locator import (
         MapPlayerDetection,
         MapPlayerLocateFrameResult,
         MapWhiteArrowInfo,
@@ -700,7 +700,7 @@ def test_16x10_normalized_frame_desquashes_position_heading_ocr_and_closed_loop(
     expected_compass: float,
 ) -> None:
     """16:10 全屏原始帧经 parse_game_frame 归一化（vertical_scale=0.90）后，去纵向压扁须还原精确坐标、斜向航向与 OCR ROI。"""
-    from maapetit.agent.game_view import DisplayProfile, parse_game_frame
+    from obsyc.agent.game_view import DisplayProfile, parse_game_frame
 
     raw_16x10 = _blank_map(1920, 1200)
     # 16:10 MatchWidth 下 UI 与 1920x1080 同像素尺度 (scale=1.0)

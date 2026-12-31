@@ -1,6 +1,6 @@
 # Rhythm audio templates
 
-Fixed host demo sounds used by `src/maapetit/agent/rhythm_audio.py`:
+Fixed host demo sounds used by `src/obsyc/agent/rhythm_audio.py`:
 
 | file | length | content |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ calibration needs to be re-derived against a hand-verified chart.
 
 The song card ("本场曲目") that shows before each song has a sound of its own: a few
 knocks, then a record spinning up. `SongCardCue` in
-`src/maapetit/agent/rhythm_song_card.py` listens for it to know when to read the card.
+`src/obsyc/agent/rhythm_song_card.py` listens for it to know when to read the card.
 The template is float32 of shape (60, 32): 60 frames of 20 ms (1.2 s, starting 0.1 s
 before the card shows) by 32 log-spaced bands from 200 Hz to 12 kHz. Each value is the
 band's energy in dB, `10 * log10(power + 1e-3)`, of a 2048-sample Hann-windowed spectrum

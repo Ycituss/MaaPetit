@@ -1,7 +1,7 @@
 """Which ingredients the scan at the stove rules out, by the marks of the account whose game it is.
 
 ``fixtures/records/marks.json`` has the marks as the host leaves them in the file (``stored``); it is played on the real host
-(``maapetit-web/src/cases.rs``) and by the pages (``client/tests/recordCases.test.ts``). That a thing in the handbooks of the client has the
+(``obsyc-web/src/cases.rs``) and by the pages (``client/tests/recordCases.test.ts``). That a thing in the handbooks of the client has the
 number of the material that it is, and a flower the one in ``resource/data/flower_ids.json``, is held by the client's ``handbookIds.test.ts``.
 """
 
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from maapetit.agent.cooking.collected import not_collected
-from maapetit.agent.cooking.record import merge_inventory_levels, read_record, record_path
-from maapetit.agent.shared.account_files import account_file
-from maapetit.agent.shared.marks import load_flower_ids, read_marks
-from maapetit.agent.shared.materials import load_materials
+from obsyc.agent.cooking.collected import not_collected
+from obsyc.agent.cooking.record import merge_inventory_levels, read_record, record_path
+from obsyc.agent.shared.account_files import account_file
+from obsyc.agent.shared.marks import load_flower_ids, read_marks
+from obsyc.agent.shared.materials import load_materials
 
 CASE = json.loads((Path(__file__).parent / "fixtures/records/marks.json").read_text(encoding="utf-8"))
 SAVED, MORE, _WITH_OLD_LISTS, LATER = (exchange["stored"] for exchange in CASE if "stored" in exchange)

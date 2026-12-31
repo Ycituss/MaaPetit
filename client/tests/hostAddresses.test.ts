@@ -10,7 +10,7 @@ import { report } from './report';
 
 const host = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 /** What stands in `protected_routes!`. `both`: on a list `for Host`, so the desktop is answered as well */
-const ADDRESSES = ['../src-tauri/crates/maapetit-web/src/lib.rs', '../src-tauri/crates/maapetit-web/src/maa/mod.rs']
+const ADDRESSES = ['../src-tauri/crates/obsyc-web/src/lib.rs', '../src-tauri/crates/obsyc-web/src/obsyc/mod.rs']
   .flatMap((file) => [...host(file).matchAll(/^protected_routes! \{\n[^\n]* for (\w+);\n([\s\S]*?)^\}/gm)])
   .flatMap(([, state, rows]) => [...rows.matchAll(/^ {4}(\w+) "([^"]+)" =>/gm)].map(([, method, path]) => ({ method, path, both: state === 'Host' })));
 const COMMANDS = new Set([...host('../src-tauri/src/commands/mod.rs').matchAll(/^ {8}(?:\w+::)+(\w+),$/gm)].map(([, name]) => name));
@@ -94,7 +94,7 @@ function wrongIn(file: string, source: string): string[] {
 
   /** `place`: where it is asked, if nothing else keeps the desktop from it. `both`: in a way that the desktop has as well, and not by a `fetch` of one's own */
   const ask = (written: string, method?: string, place?: ts.Node, both = false) => {
-    // Something right behind a word is a query, or nothing at all: `/maa/windows${query ? `?${query}` : ''}`
+    // Something right behind a word is a query, or nothing at all: `/obsyc/windows${query ? `?${query}` : ''}`
     const address = written.split('?')[0].replace(/(?<=\w)\*$/, '');
     if (!address.startsWith('/')) return;
     const parts = address.split('/');
@@ -164,19 +164,19 @@ it('looks at each question, and not at the file it is in', () => {
     "const List = ({ desktop }) => { if (desktop) return null; apiGet('/sessions'); };", "const load = () => apiGet('/sessions');\nif (!isTauri()) load();",
     "function List() { useEffect(() => { void apiGet('/sessions'); }); }\nconst Page = () => (isTauri() ? null : <List />);", 'const url = isTauri() ? null : `${getApiBase()}/sessions`;']) expect(only(kept), kept).toBe(0);
   // The file that asks most has `isTauri` all over, and each of these questions behind it. One more that is not is seen
-  const service = readFileSync('src/services/maaService.ts', 'utf8');
-  expect(wrongIn('services/maaService.ts', service)).toEqual([]);
-  expect(wrongIn('services/maaService.ts', service + "\nexport const again = (id: string) => apiPost(`/maa/instances/${id}/tasks/run`, {});"))
-    .toEqual(['services/maaService.ts: only a browser is answered at post /maa/instances/*/tasks/run']);
+  const service = readFileSync('src/services/obsycService.ts', 'utf8');
+  expect(wrongIn('services/obsycService.ts', service)).toEqual([]);
+  expect(wrongIn('services/obsycService.ts', service + "\nexport const again = (id: string) => apiPost(`/obsyc/instances/${id}/tasks/run`, {});"))
+    .toEqual(['services/obsycService.ts: only a browser is answered at post /obsyc/instances/*/tasks/run']);
 });
 
 it('says so when a word is wrong', () => {
   const wrong = (source: string) => wrongIn('a.ts', source);
   // As the pages write it
   expect(wrong("apiPost('/fertilizer-timer/clear', { id });")).toEqual([]);
-  expect(wrong("apiGet<A | null>(`/maa/windows${query ? `?${query}` : ''}`);")).toEqual([]);
+  expect(wrong("apiGet<A | null>(`/obsyc/windows${query ? `?${query}` : ''}`);")).toEqual([]);
   expect(wrong("const path = '/notifications/qq/botkey/';\napiPost(path + 'poll', { sessionId });")).toEqual([]);
-  expect(wrong("apiDelete('/maa/instances/' + encodeURIComponent(id) + '/resource' + (run ? '?run_id=' + run : ''));")).toEqual([]);
+  expect(wrong("apiDelete('/obsyc/instances/' + encodeURIComponent(id) + '/resource' + (run ? '?run_id=' + run : ''));")).toEqual([]);
   expect(wrong("if (!isTauri()) load(`${getApiBase()}/background-image${suffix}`);")).toEqual([]);
   expect(wrong("const row = await query('read_config', '/config');")).toEqual([]);
   // One letter, the wrong method, a list the desktop is not answered from, and a command that has gone
@@ -186,13 +186,13 @@ it('says so when a word is wrong', () => {
   expect(wrong("fetch(getApiBase() + '/background-images');")).toHaveLength(1);
   expect(wrong("apiGet('/sessions');")).toEqual(['a.ts: only a browser is answered at get /sessions']);
   expect(wrong("query('get_account_record', '/account-record?record=mail');")).toEqual(['a.ts: the desktop has no command get_account_record']);
-  expect(wrong("invoke('maa_get_all_states');")).toHaveLength(1);
+  expect(wrong("invoke('obsyc_get_all_states');")).toHaveLength(1);
 });
 
 it('waits for no event that the host does not send', () => {
   const names = (file: string, sent: RegExp) => [...host(file).matchAll(sent)].map(([, name]) => name);
   // Those that say only that something was changed: to a browser over the socket, to the desktop by Tauri
-  const sent = [names('../src-tauri/crates/maapetit-maa/src/events.rs', /#\[serde\(rename = "([\w-]+)"\)\]\n +\w+,/g), names('../src-tauri/src/lib.rs', /\.emit\("([\w-]+)", \(\)\)/g)];
+  const sent = [names('../src-tauri/crates/obsyc-obsyc/src/events.rs', /#\[serde\(rename = "([\w-]+)"\)\]\n +\w+,/g), names('../src-tauri/src/lib.rs', /\.emit\("([\w-]+)", \(\)\)/g)];
   const inVain = (waited: Iterable<string>) => [...waited].filter((name) => !sent.every((side) => side.includes(name)));
   expect(inVain(journal.keys())).toEqual([]);
   // Nobody would hear of a change, on both sides or on one, and nothing would say so

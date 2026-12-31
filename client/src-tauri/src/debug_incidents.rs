@@ -431,7 +431,7 @@ mod tests {
     fn task_failure_keeps_normal_lines_without_inventory_in_saved_context() {
         let mut capture = Capture::default();
         let mut entries = VecDeque::new();
-        let batch = "ready\n__MAAPETIT_LABELS_V1__{\"stock\":{\"青月季株\":106}}\nretry";
+        let batch = "ready\n__OBSYC_LABELS_V1__{\"stock\":{\"青月季株\":106}}\nretry";
         let mut event = crate::debug_trace::agent_entry("a", "mixed", batch).unwrap();
         event["at"] = json!(100);
         event["cursor"] = json!(1);
@@ -445,7 +445,7 @@ mod tests {
         write_batch(dir.path(), incident).unwrap();
         let text = fs::read_to_string(path).unwrap();
         assert!(text.contains("ready") && text.contains("retry"));
-        assert!(!text.contains("__MAAPETIT_LABELS") && !text.contains("青月季株"));
+        assert!(!text.contains("__OBSYC_LABELS") && !text.contains("青月季株"));
     }
 
     #[test]

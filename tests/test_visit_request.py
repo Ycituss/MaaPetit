@@ -10,12 +10,12 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent.action import inland_lake_fishing as ilf
-from maapetit.agent.action.inland import overlays as ov
-from maapetit.agent import fishing_shared as fs
-from maapetit.agent.stamina import StaminaReady
-from maapetit.agent.passive_poll import has_passive_frame_poll, poll_passive_frame
-from maapetit.agent.visit_request import (
+from obsyc.agent.action import inland_lake_fishing as ilf
+from obsyc.agent.action.inland import overlays as ov
+from obsyc.agent import fishing_shared as fs
+from obsyc.agent.stamina import StaminaReady
+from obsyc.agent.passive_poll import has_passive_frame_poll, poll_passive_frame
+from obsyc.agent.visit_request import (
     VisitRequest,
     detect_visit_request,
     has_visit_whitelist,
@@ -155,7 +155,7 @@ class VisitNicknameReadTests(unittest.TestCase):
         return frame
 
     def test_reads_nickname_from_crop_and_normalizes(self) -> None:
-        from maapetit.agent import local_ocr
+        from obsyc.agent import local_ocr
 
         request = VisitRequest(
             capsule_box=(873, 147, 404, 106),
@@ -171,7 +171,7 @@ class VisitNicknameReadTests(unittest.TestCase):
         self.assertEqual(crop.shape[:2], (25, 120))
 
     def test_unreadable_nickname_returns_empty_string(self) -> None:
-        from maapetit.agent import local_ocr
+        from obsyc.agent import local_ocr
 
         request = VisitRequest(
             capsule_box=(873, 147, 404, 106),
@@ -254,7 +254,7 @@ class _DialogueStub:
 
 class _NetworkStub:
     def check_and_recover(self, _runtime, frame, **_kwargs):
-        from maapetit.agent.network_recovery import NetworkOk
+        from obsyc.agent.network_recovery import NetworkOk
 
         return NetworkOk(frame=frame)
 
@@ -393,7 +393,7 @@ class VisitRequestPhaseHookTests(unittest.TestCase):
         self.assertEqual(calls, [frame])
 
     def test_runtime_poll_passive_frame_defaults_to_false(self) -> None:
-        from maapetit.agent.daily.runtime import Runtime
+        from obsyc.agent.daily.runtime import Runtime
 
         runtime = Runtime.__new__(Runtime)
         runtime.passive_frame_poll = None
@@ -485,12 +485,12 @@ class VisitOptionWiringTests(unittest.TestCase):
         cases = {case["name"]: case for case in switch["cases"]}
         self.assertEqual(cases["Yes"]["option"], ["InlandLakeFishing_VisitWhitelist"])
         self.assertIs(
-            cases["Yes"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]
+            cases["Yes"]["pipeline_override"]["Obsyc_InlandLakeFishing"]
             ["custom_action_param"]["auto_accept_visit"],
             True,
         )
         self.assertIs(
-            cases["No"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]
+            cases["No"]["pipeline_override"]["Obsyc_InlandLakeFishing"]
             ["custom_action_param"]["auto_accept_visit"],
             False,
         )
@@ -499,7 +499,7 @@ class VisitOptionWiringTests(unittest.TestCase):
         option = self._fishing()["option"]["InlandLakeFishing_VisitWhitelist"]
         self.assertEqual(option["inputs"][0]["name"], "keywords")
         self.assertEqual(
-            option["pipeline_override"]["MaaPetit_InlandLakeFishing"]
+            option["pipeline_override"]["Obsyc_InlandLakeFishing"]
             ["custom_action_param"]["visit_whitelist"],
             "{keywords}",
         )

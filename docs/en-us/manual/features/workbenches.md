@@ -38,19 +38,19 @@ The marks in the handbooks are kept for each game account in `config/marks/CN/<U
 
 | Local storage key | Contents |
 | --- | --- |
-| `maapetit-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
-| `maapetit-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
-| `maapetit-creature-owned-v1`, `maapetit-crop-owned-v1`, `maapetit-flower-owned-v1`, `maapetit-furniture-owned-v1`, `maapetit-clothing-owned-v1`, `maapetit-neighbor-met-v1`, `maapetit-starsea-visited-v1`, `maapetit-starsea-chest-v1`, `maapetit-creature-from-bag-v1` | Marks from earlier versions, shared by all accounts. Once they were added to an account they are neither updated nor deleted |
-| `maapetit-marks-for-accounts-v1` | Whether the marks from earlier versions on this device were added to an account, or you chose not to be asked again |
-| `maapetit-flower-max-count-v1` | Layout plant-limit preference |
-| `maapetit-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
-| `maapetit-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
-| `maapetit-flower-journal-v1` | Optional observations and layouts |
-| `maapetit-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
-| `maapetit-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
-| `maapetit-crop-meta-v1` | Planting level and Dream King pity counters |
-| `maapetit-craft-queue-v1` | Furniture **Auto-Craft** queue, how much was ever taken off it, and how much of that for the latest run |
-| `maapetit-craft-run-v1` | Which **Auto-Craft** run was started last, and how much was taken off the queue before it |
+| `obsyc-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
+| `obsyc-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
+| `obsyc-creature-owned-v1`, `obsyc-crop-owned-v1`, `obsyc-flower-owned-v1`, `obsyc-furniture-owned-v1`, `obsyc-clothing-owned-v1`, `obsyc-neighbor-met-v1`, `obsyc-starsea-visited-v1`, `obsyc-starsea-chest-v1`, `obsyc-creature-from-bag-v1` | Marks from earlier versions, shared by all accounts. Once they were added to an account they are neither updated nor deleted |
+| `obsyc-marks-for-accounts-v1` | Whether the marks from earlier versions on this device were added to an account, or you chose not to be asked again |
+| `obsyc-flower-max-count-v1` | Layout plant-limit preference |
+| `obsyc-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
+| `obsyc-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
+| `obsyc-flower-journal-v1` | Optional observations and layouts |
+| `obsyc-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
+| `obsyc-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
+| `obsyc-crop-meta-v1` | Planting level and Dream King pity counters |
+| `obsyc-craft-queue-v1` | Furniture **Auto-Craft** queue, how much was ever taken off it, and how much of that for the latest run |
+| `obsyc-craft-run-v1` | Which **Auto-Craft** run was started last, and how much was taken off the queue before it |
 
 When a record that is kept for each account is still being read, cannot be read or could not be saved, a line under the page header says which one. As long as it is not known what is collected, the number is **?**, and the icons are pale and cannot be clicked.
 

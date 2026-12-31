@@ -1,5 +1,5 @@
 /**
- * The records the host keeps and the clients edit (`maapetit-account/src/account_records.rs`), all in one way. `Row` is what a
+ * The records the host keeps and the clients edit (`obsyc-account/src/account_records.rs`), all in one way. `Row` is what a
  * record holds, without its account.
  *
  * Most have a file for each account, `config/<record>/CN/<uid>.json`. In which one it is, what becomes of what was recorded before

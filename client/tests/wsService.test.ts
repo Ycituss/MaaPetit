@@ -197,7 +197,7 @@ describe('wsService (Issue #208)', () => {
     sock.emit('open');
     const payload = { v: 1, kind: 'fishing.radiant_catch' };
     sock.emit('message', {
-      data: JSON.stringify({ type: 'maa-agent-event', payload }),
+      data: JSON.stringify({ type: 'obsyc-agent-event', payload }),
     });
 
     expect(received).toEqual([payload]);

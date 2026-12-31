@@ -11,8 +11,8 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.metric_field import bearing_deg as map_bearing_deg
-from maapetit.agent.navigation.metric_field import MetricField
+from obsyc.agent.navigation.metric_field import bearing_deg as map_bearing_deg
+from obsyc.agent.navigation.metric_field import MetricField
 
 
 class MetricFieldTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class MetricFieldTests(unittest.TestCase):
 class MetricFieldGridTests(unittest.TestCase):
     def _field(self) -> MetricField:
         import numpy as np
-        from maapetit.agent.navigation._metric_export import metric_jacobian_to_meta
+        from obsyc.agent.navigation._metric_export import metric_jacobian_to_meta
 
         grid = np.zeros((2, 2, 2, 2), dtype=np.float32)
         grid[..., 0, 0] = 1.0

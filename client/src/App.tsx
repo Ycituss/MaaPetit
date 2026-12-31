@@ -12,7 +12,7 @@ import { DebugOverlaySyncBridge } from '@/components/DebugOverlaySyncBridge';
 import { RadiantCatchAurora } from '@/components/RadiantCatchAurora';
 import { SETUP_VERSION, useAppBindings } from '@/hooks/app/useAppBindings';
 import { useRuntimeMonitors } from '@/hooks/app/useRuntimeMonitors';
-import { useMaaLogListeners } from '@/hooks/app/useMaaLogListeners';
+import { useObsycLogListeners } from '@/hooks/app/useObsycLogListeners';
 import { useQqCommands } from '@/hooks/app/useQqCommands';
 import { useBackgroundBlobUrl } from '@/hooks/app/useBackgroundBlobUrl';
 import { useStartupNotices } from '@/hooks/app/useStartupNotices';
@@ -78,7 +78,7 @@ function App() {
     loadingState,
   } = bindings;
   useRuntimeMonitors(bindings);
-  useMaaLogListeners();
+  useObsycLogListeners();
   useQqCommands();
   const { backgroundImageDataUrl, onBackgroundError } = useBackgroundBlobUrl(bindings);
   const notices = useStartupNotices(bindings);
@@ -107,7 +107,7 @@ function App() {
 
   // 计算显示标题（根据 ProjectInterface V2 协议）
   const getDisplayTitle = () => {
-    if (!projectInterface) return { title: 'MXU', subtitle: 'MaaFramework 下一代通用 GUI' };
+    if (!projectInterface) return { title: 'MXU', subtitle: 'ObsycFramework 下一代通用 GUI' };
 
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
@@ -125,7 +125,7 @@ function App() {
     // 副标题：使用 description（支持国际化）或默认
     const subtitle = projectInterface.description
       ? resolveI18nText(projectInterface.description, translations)
-      : 'MaaFramework 下一代通用 GUI';
+      : 'ObsycFramework 下一代通用 GUI';
 
     return { title, subtitle };
   };
@@ -154,7 +154,7 @@ function App() {
   // 统一使用新版桌面壳层，不再切回旧版 UI。
   // 窗口下限由 tauri.conf.json 的 minWidth/minHeight(850×525) 与 windowUtils 的
   // MIN_WINDOW_WIDTH/HEIGHT(800×500) 约束；壳层内部没有横向滚动兜底。
-  // 侧边栏展开态在宽窗与窄窗恒为 180px（maapetit.css 的 959px / 1179px 断点只收窄
+  // 侧边栏展开态在宽窗与窄窗恒为 180px（obsyc.css 的 959px / 1179px 断点只收窄
   // 队列宽度与页边距），因此跨断点缩放时展开态宽度不会跳变，导航名称也不会被截断。
   const globalModals = (
     <>

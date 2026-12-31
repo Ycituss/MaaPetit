@@ -62,7 +62,7 @@ def named(file: str, text: str) -> Iterator[list[str]]:
 
 
 SOURCES = {
-    "python": r"(src/maapetit|tests)/.*\.py",
+    "python": r"(src/obsyc|tests)/.*\.py",
     "client": r"client/(src|tests)/.*\.tsx?",
     "rust": r"client/src-tauri/.*\.rs",
 }

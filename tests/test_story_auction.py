@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import story_auction as auction
+from obsyc.agent import story_auction as auction
 
 
 def scene(*, solo=True, locked=False, filled=False, clock=True, icon=True):
@@ -225,8 +225,8 @@ def test_render_gaps_and_single_bright_frame_do_not_trigger_enter(monkeypatch):
 
 
 def test_run_worker_maps_navigation_error_by_focus_state(monkeypatch, capsys):
-    from maapetit.agent.game_view import GameFrameSizeError
-    from maapetit.agent.navigation.models import NavigationError
+    from obsyc.agent.game_view import GameFrameSizeError
+    from obsyc.agent.navigation.models import NavigationError
 
     class BrokenRuntime(FakeRuntime):
         def __init__(self, *, stopped: bool, error: Exception):

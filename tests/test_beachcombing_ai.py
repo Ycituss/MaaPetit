@@ -10,11 +10,11 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent import beachcombing_ai as ai
-from maapetit.agent import ort_ctypes
-from maapetit.agent.beachcombing.navigation import path_hits_deep_ocean, plan_sand_edge_route
-from maapetit.agent.beachcombing.reef import ReefOrbiter, compute_reef_avoidance, reef_apf_avoidance_deg
-from maapetit.agent.beachcombing.tracking import (
+from obsyc.agent import beachcombing_ai as ai
+from obsyc.agent import ort_ctypes
+from obsyc.agent.beachcombing.navigation import path_hits_deep_ocean, plan_sand_edge_route
+from obsyc.agent.beachcombing.reef import ReefOrbiter, compute_reef_avoidance, reef_apf_avoidance_deg
+from obsyc.agent.beachcombing.tracking import (
     CLAWED_FRONT,
     CLAWED_LOBSTER,
     CLAWED_RAISED,
@@ -32,15 +32,15 @@ from maapetit.agent.beachcombing.tracking import (
     select_priority_target,
     should_preempt_target,
 )
-from maapetit.agent.beachcombing_ai import (
+from obsyc.agent.beachcombing_ai import (
     SEG_BEACH_SAND,
     SEG_DEEP_OCEAN,
     SEG_OTHER,
     SEG_SHALLOW_SHOAL,
     BeachDetection,
 )
-from maapetit.agent.game_view import REFERENCE_SIZE
-from maapetit.agent.img_types import Frame
+from obsyc.agent.game_view import REFERENCE_SIZE
+from obsyc.agent.img_types import Frame
 
 
 def _predictions(*rows: tuple[float, float, float, float, int, float]) -> np.ndarray:
@@ -126,7 +126,7 @@ class TestBeachDetector(unittest.TestCase):
         self.assertTrue(ai.BEACH_MODEL_PATH.is_file())
         self.assertTrue(ai.BEACH_SEG_MODEL_PATH.is_file())
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
-        with patch.dict(os.environ, {"MAAPETIT_ORT_DML": "0"}):
+        with patch.dict(os.environ, {"OBSYC_ORT_DML": "0"}):
             detector = ai.BeachDetectorAI()
             segmenter = ai.BeachSegmenterAI()
         with patch.object(ai, "create_ort_session", return_value=None):
@@ -158,14 +158,14 @@ class TestBeachDetector(unittest.TestCase):
             self.assertIsNone(seg.segment(frame))
 
     def test_beach_models_follow_global_backend_and_reuse_its_session_cache(self) -> None:
-        from maapetit.agent import task_control
+        from obsyc.agent import task_control
 
         session = Mock(directml_enabled=False)
         with (
             patch.object(ai, "_DETECTORS", {}),
             patch.object(ai, "_SEGMENTERS", {}),
             patch.object(task_control, "active_session", return_value=session),
-            patch.dict(os.environ, {"MAAPETIT_ORT_DML": ""}),
+            patch.dict(os.environ, {"OBSYC_ORT_DML": ""}),
             patch.object(ai, "create_ort_session", return_value=Mock()) as load,
         ):
             for getter in (ai.get_beach_detector, ai.get_beach_segmenter):
@@ -177,7 +177,7 @@ class TestBeachDetector(unittest.TestCase):
                 gpu = getter()
                 self.assertIsNotNone(gpu)
                 self.assertIsNot(cpu, gpu)
-                with patch.dict(os.environ, {"MAAPETIT_ORT_DML": "0"}):
+                with patch.dict(os.environ, {"OBSYC_ORT_DML": "0"}):
                     self.assertIs(getter(), cpu)
                 self.assertIs(getter(), gpu)
             self.assertEqual(load.call_count, 4)
@@ -185,7 +185,7 @@ class TestBeachDetector(unittest.TestCase):
                 self.assertNotIn("use_dml", call.kwargs)
 
     def test_beach_models_attribute_model_id_for_ort_and_cv2_fallback(self) -> None:
-        from maapetit.agent.model_metrics import model_metrics_scope
+        from obsyc.agent.model_metrics import model_metrics_scope
 
         with patch.object(ai, "create_ort_session", return_value=Mock()) as load:
             ai.BeachDetectorAI()
@@ -201,7 +201,7 @@ class TestBeachDetector(unittest.TestCase):
         self.addCleanup(det_fb.close)
         self.addCleanup(seg_fb.close)
         with (
-            patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "1"}),
+            patch.dict(os.environ, {"OBSYC_MODEL_METRICS": "1"}),
             model_metrics_scope(flush=lambda _: None) as scope,
         ):
             det_fb.detect(frame)
@@ -614,7 +614,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertGreater(sea_route.bearing_deg, 0.0)
 
     def test_coastal_seg_pier_mask_erases_wooden_planks_and_blocks_ahead(self) -> None:
-        from maapetit.agent.beachcombing.navigation import is_pier_blocking_oblique
+        from obsyc.agent.beachcombing.navigation import is_pier_blocking_oblique
 
         # Simulated 1280x720 wooden pier ahead in oblique view (~180k ahead_px, ~20k near_feet_px).
         pier_m = np.zeros((720, 1280), dtype=np.uint8)
@@ -639,8 +639,8 @@ class TestBeachTracking(unittest.TestCase):
         self.assertGreaterEqual(route.bearing_deg, 30.0)
 
         # Dry flank remains usable when wood occludes the forward lane.
-        from maapetit.agent.beachcombing.navigation import compute_pier_bypass_step, pier_sand_flank
-        from maapetit.agent.coastal_ai import PierAbsent
+        from obsyc.agent.beachcombing.navigation import compute_pier_bypass_step, pier_sand_flank
+        from obsyc.agent.coastal_ai import PierAbsent
 
         pier_m[:, :555] = 0
         self.assertTrue(pier_sand_flank(seg[:, ::-1].copy(), pier_m, "ccw"))
@@ -676,7 +676,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertTrue(orb.maybe_start([reef], seg, "cw", now=27.0))
 
     def test_heading_tracker_counts_cw_ccw_laps_and_detects_post_chase_reversal(self) -> None:
-        from maapetit.agent.beachcombing.navigation import PatrolHeadingTracker
+        from obsyc.agent.beachcombing.navigation import PatrolHeadingTracker
 
         ht = PatrolHeadingTracker()
         self.assertTrue(ht.lock("cw"))
@@ -698,7 +698,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertEqual(ht.reversals_corrected, 1)
 
     def test_inland_dusk_grass_rejected_even_with_false_coastal_ocean_mask(self) -> None:
-        from maapetit.agent.beachcombing.navigation import (
+        from obsyc.agent.beachcombing.navigation import (
             infer_patrol_dir,
             is_forward_ground_beach,
             score_coastal_water_view,
@@ -735,7 +735,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertGreater(score_coastal_water_view(sunset_shore, ocean_mask=real_ocean), 5000)
 
     def test_twilight_sand_healing_and_bottom_sand_border_preserve_shoreline_against_grass(self) -> None:
-        from maapetit.agent.beachcombing.navigation import heal_beach_seg_mask
+        from obsyc.agent.beachcombing.navigation import heal_beach_seg_mask
 
         # Round 24 regression: twilight purple beach flanked by green grass on left (x < 70)
         # and shallow/deep ocean on right (x >= 220), with Swiss-cheese SEG_OTHER holes in the purple sand
@@ -767,7 +767,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertLess(route.bearing_deg, 50.0)
 
     def test_sunset_sand_without_seeds_guides_only_recovery_and_ignores_grass_and_ui(self) -> None:
-        from maapetit.agent.beachcombing.navigation import detour_ground_clear, shore_recovery_hint
+        from obsyc.agent.beachcombing.navigation import detour_ground_clear, shore_recovery_hint
 
         m = np.full((192, 320), SEG_OTHER, dtype=np.uint8)
         m[94:107, :36] = SEG_BEACH_SAND  # left cliff mislabel
@@ -788,7 +788,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertIsNone(shore_recovery_hint(m, frame, ocean_mask=pier))
 
     def test_distant_open_sea_can_guide_a_probe_but_near_deep_water_blocks_it(self) -> None:
-        from maapetit.agent.beachcombing.navigation import shore_recovery_hint
+        from obsyc.agent.beachcombing.navigation import shore_recovery_hint
 
         m = np.full((192, 320), SEG_OTHER, dtype=np.uint8)
         m[55:85, 50:130] = SEG_DEEP_OCEAN
@@ -800,7 +800,7 @@ class TestBeachTracking(unittest.TestCase):
         self.assertIsNone(shore_recovery_hint(m, None))
 
     def test_coastal_path_memory_tracks_odometry_detour_heading_and_loop_traps(self) -> None:
-        from maapetit.agent.beachcombing.path_memory import CoastalPathMemory
+        from obsyc.agent.beachcombing.path_memory import CoastalPathMemory
 
         pm = CoastalPathMemory()
         pm.record_yaw(20.0)

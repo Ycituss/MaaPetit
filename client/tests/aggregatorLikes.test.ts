@@ -34,7 +34,7 @@ describe('aggregator likes', () => {
   });
 
   it('remembers so many, the newest', () => {
-    values.set('maapetit.aggregator.liked-items.token', JSON.stringify([...Array.from({ length: MAX_LIKES }, (_, i) => `shop:${i}`), 5, null]));
+    values.set('obsyc.aggregator.liked-items.token', JSON.stringify([...Array.from({ length: MAX_LIKES }, (_, i) => `shop:${i}`), 5, null]));
     keepLike('token', 'shop:new', true);
     const likes = [...savedLikes('token')];
     expect([likes.length, likes[0], likes.at(-1)]).toEqual([MAX_LIKES, 'shop:1', 'shop:new']);
@@ -43,7 +43,7 @@ describe('aggregator likes', () => {
   it('come along when the host gives the client a name of its own', async () => {
     vi.stubGlobal('window', { isSecureContext: true });
     keepLike('legacy-client', 'shop:a', true);
-    values.set('maapetit.aggregator.clientToken', '"legacy-client"');
+    values.set('obsyc.aggregator.clientToken', '"legacy-client"');
     const clientToken = 'a'.repeat(32), channels = ['shop_items', 'vegetable_prices', 'featured_flowers', 'consignment_items', 'wanted_items'];
     host.prepare.mockResolvedValue({ clientToken, owners: Object.fromEntries(channels.map((channel) => [channel, { windowKey: '', tokens: {} }])) });
     await preparePublicationStore();

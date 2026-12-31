@@ -14,14 +14,14 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent import rhythm_charts as rc
-from maapetit.agent import rhythm_vision as rv
-from maapetit.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
-from maapetit.agent.game_view import DisplayProfile, require_game_frame
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.rhythm_audio import Note as AudioNote
-from maapetit.agent.rhythm_song_card import SongCard
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent import rhythm_charts as rc
+from obsyc.agent import rhythm_vision as rv
+from obsyc.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from obsyc.agent.game_view import DisplayProfile, require_game_frame
+from obsyc.agent.navigation.models import GameWindowClosed
+from obsyc.agent.rhythm_audio import Note as AudioNote
+from obsyc.agent.rhythm_song_card import SongCard
+from obsyc.agent.task_control import TaskStopped
 
 
 def _make_samples(

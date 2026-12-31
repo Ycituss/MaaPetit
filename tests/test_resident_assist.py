@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.claim_assist import (
+from obsyc.agent.claim_assist import (
     _get_badge_matcher,
     CollectionAssistVision,
     ENCYCLOPEDIA_CAPSULE_ROI,
@@ -50,12 +50,12 @@ from maapetit.agent.claim_assist import (
     is_encyclopedia_main_header,
     is_encyclopedia_value_header,
 )
-from maapetit.agent.game_view import GameViewport, anchor_roi, hud_x, panel_x
-from maapetit.agent.navigation.controller import scroll_controller, swipe_controller
-from maapetit.agent.scheduling import PeriodicSchedule
-from maapetit.agent.shared.reward_page import PROMPTS_ROI
-from maapetit.agent.shared.world_hud import NAMES_ROI
-from maapetit.agent.tongs_vision import BugNetVision, TongsVision, extract_yellow_catch_candidates
+from obsyc.agent.game_view import GameViewport, anchor_roi, hud_x, panel_x
+from obsyc.agent.navigation.controller import scroll_controller, swipe_controller
+from obsyc.agent.scheduling import PeriodicSchedule
+from obsyc.agent.shared.reward_page import PROMPTS_ROI
+from obsyc.agent.shared.world_hud import NAMES_ROI
+from obsyc.agent.tongs_vision import BugNetVision, TongsVision, extract_yellow_catch_candidates
 
 from tests._reads import read_in_place
 
@@ -132,7 +132,7 @@ class TestResidentAssistSchedulingAndPerf(unittest.TestCase):
 
 class TestResidentCollectionClaimAssist(unittest.TestCase):
     def test_badge_detection_uses_current_horizontal_scale(self):
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.vision import anisotropic_scale
 
         tpl = cv2.imdecode(
             np.fromfile(str(ROOT / "resource" / "image" / "ui" / "gift_badge.png"), np.uint8),
@@ -416,7 +416,7 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         self.assertTrue(is_encyclopedia_main_header(rt, blank))
 
     def test_collection_value_page_waits_through_new_record_tally_and_clicks_confirm(self) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             ENCYCLOPEDIA_SETTLE_CONFIRM_ROI,
             ENCYCLOPEDIA_SETTLE_TEXT_ROI,
         )
@@ -618,7 +618,7 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
     def test_collection_value_page_advances_animated_splash_skips_record_card_with_esc_and_claims_multiple_milestones(
         self,
     ) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             ENCYCLOPEDIA_SETTLE_CARD_ROI,
             ENCYCLOPEDIA_SETTLE_SKIP_ROI,
             ENCYCLOPEDIA_SETTLE_TEXT_ROI,
@@ -809,7 +809,7 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         self.assertEqual(clicks, [(1122, 34), skip_pt, return_pt])
 
     def test_collection_value_page_waits_for_milestone_cards_after_header_appears(self) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             ENCYCLOPEDIA_SETTLE_SKIP_ROI,
         )
 
@@ -1001,8 +1001,8 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         exp_opts = json.loads((ROOT / "tasks" / "Exploration.json").read_text(encoding="utf-8"))
         exp_pipe = json.loads((ROOT / "resource" / "pipeline" / "exploration.json").read_text(encoding="utf-8"))
         for opt_key, node_key in (
-            ("AssistFootprints", "MaaPetit_Assist_Footprints"),
-            ("AssistEncyclopedia", "MaaPetit_Assist_Encyclopedia"),
+            ("AssistFootprints", "Obsyc_Assist_Footprints"),
+            ("AssistEncyclopedia", "Obsyc_Assist_Encyclopedia"),
         ):
             self.assertIn(opt_key, exp_opts["option"])
             self.assertEqual(exp_opts["option"][opt_key]["default_case"], "No")
@@ -1018,11 +1018,11 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         option = exp_opts["option"]["AssistRhythmAudio"]
         self.assertEqual(option["default_case"], "Yes")
         values = {
-            case["name"]: case["pipeline_override"]["MaaPetit_Assist_Rhythm_Audio"]["custom_action_param"]["value"]
+            case["name"]: case["pipeline_override"]["Obsyc_Assist_Rhythm_Audio"]["custom_action_param"]["value"]
             for case in option["cases"]
         }
         self.assertEqual(values, {"Yes": True, "No": False})
-        self.assertEqual(exp_pipe["MaaPetit_Assist_Rhythm_Audio"]["custom_action_param"], {"value": True})
+        self.assertEqual(exp_pipe["Obsyc_Assist_Rhythm_Audio"]["custom_action_param"], {"value": True})
 
     def test_rhythm_free_press_option_wired_and_off_by_default(self) -> None:
         exp_opts = json.loads((ROOT / "tasks" / "Exploration.json").read_text(encoding="utf-8"))
@@ -1032,11 +1032,11 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         self.assertEqual(option["type"], "switch")
         self.assertEqual(option["default_case"], "No")
         values = {
-            case["name"]: case["pipeline_override"]["MaaPetit_Assist_Rhythm_FreePress"]["custom_action_param"]["value"]
+            case["name"]: case["pipeline_override"]["Obsyc_Assist_Rhythm_FreePress"]["custom_action_param"]["value"]
             for case in option["cases"]
         }
         self.assertEqual(values, {"Yes": True, "No": False})
-        self.assertEqual(exp_pipe["MaaPetit_Assist_Rhythm_FreePress"]["custom_action_param"], {"value": False})
+        self.assertEqual(exp_pipe["Obsyc_Assist_Rhythm_FreePress"]["custom_action_param"], {"value": False})
 
     def test_swipe_controller_fast_ease_out_and_end_hold_suppresses_scrollrect_inertia(self) -> None:
         import math
@@ -1416,7 +1416,7 @@ class TestResidentCollectionClaimAssist(unittest.TestCase):
         tpl = self.vision.badge_template
         assert tpl is not None
 
-        # Simulate a 2560x1600 (16:10) screen captured via MaaFramework 1152x720 and normalized to 1280x720:
+        # Simulate a 2560x1600 (16:10) screen captured via ObsycFramework 1152x720 and normalized to 1280x720:
         # - Bright cream background above y=640, dark milestone track with bright golden ticket + stripes below.
         # - Circular gift badge at (747, 640) is vertically compressed by 0.9x (20x18) with bright cream/gold corners.
         hi_res = np.full((1600, 2560, 3), (218, 239, 243), dtype=np.uint8)
@@ -1945,7 +1945,7 @@ def _scale_bounce(frame: np.ndarray, scale: float) -> np.ndarray:
 
 class TestDialogueOnPictures(unittest.TestCase):
     def test_dialogue_detector_include_waiting_preserves_default_and_reports_dots(self) -> None:
-        from maapetit.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
+        from obsyc.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
 
         detector = DialogueDetector()
         if not detector.ready or detector._quote_template is None:
@@ -1971,9 +1971,9 @@ class TestDialogueOnPictures(unittest.TestCase):
         self.assertEqual(hit.kind, "waiting")
 
     def test_choice_pills_separate_from_dark_shaded_wall_and_protect_shop_menu(self) -> None:
-        from maapetit.agent.action.assist.kinds.dialogue import match_dialogue_choice_blacklist
-        from maapetit.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
-        from maapetit.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
+        from obsyc.agent.action.assist.kinds.dialogue import match_dialogue_choice_blacklist
+        from obsyc.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
+        from obsyc.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
 
         detector = DialogueDetector()
         if not detector.ready or detector._quote_template is None:
@@ -2019,8 +2019,8 @@ class TestDialogueOnPictures(unittest.TestCase):
             )
 
     def test_dialogue_detector_suppresses_overworld_f_interact_prompt_during_closing_bubble(self) -> None:
-        from maapetit.agent.action.assist.pickup_prompt import INTERACT_F_ROI, PICKUP_PILL_X
-        from maapetit.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
+        from obsyc.agent.action.assist.pickup_prompt import INTERACT_F_ROI, PICKUP_PILL_X
+        from obsyc.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
 
         detector = DialogueDetector()
         if not detector.ready or detector._quote_template is None or detector._interact_f_template is None:
@@ -2035,7 +2035,7 @@ class TestDialogueOnPictures(unittest.TestCase):
             quote_tpl, _, _ = detector._templates_for_scale(v_scale)
             assert quote_tpl is not None
             _, q_bgr, q_alpha = quote_tpl
-            from maapetit.agent.game_view import scale_bottom_anchored_roi
+            from obsyc.agent.game_view import scale_bottom_anchored_roi
 
             qx, qy, _, _ = scale_bottom_anchored_roi(QUOTE_ROI, v_scale, pad_y=4)
             qh, qw = q_bgr.shape[:2]
@@ -2069,8 +2069,8 @@ class TestDialogueOnPictures(unittest.TestCase):
             )
 
     def test_unpacked_neighbor_and_functional_dialogue_blacklist_coverage(self) -> None:
-        from maapetit.agent.action.assist.kinds.dialogue import match_dialogue_choice_blacklist
-        from maapetit.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
+        from obsyc.agent.action.assist.kinds.dialogue import match_dialogue_choice_blacklist
+        from obsyc.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
 
         # Every neighbor/functional menu variant observed in Issue #139 and unpacked game tables must be blocked.
         protected_menus = (
@@ -2110,9 +2110,9 @@ class TestDialogueOnPictures(unittest.TestCase):
             )
 
     def test_dialogue_detector_suppresses_fading_stacked_and_unscaled_16x10_interact_f(self) -> None:
-        from maapetit.agent.action.assist.pickup_prompt import PICKUP_PILL_X
-        from maapetit.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
-        from maapetit.agent.game_view import scale_bottom_anchored_roi
+        from obsyc.agent.action.assist.pickup_prompt import PICKUP_PILL_X
+        from obsyc.agent.shared.dialogue import DialogueDetector, QUOTE_ROI
+        from obsyc.agent.game_view import scale_bottom_anchored_roi
 
         detector = DialogueDetector()
         if not detector.ready or detector._quote_template is None or detector._interact_f_template is None:
@@ -2159,7 +2159,7 @@ class TestDialogueOnPictures(unittest.TestCase):
         self.assertIsNone(detector.detect(unscaled_16x10, include_waiting=True, vertical_scale=0.9))
 
     def test_bubble_text_sig_is_fade_invariant_yet_detects_typing_and_colored_text(self) -> None:
-        from maapetit.agent.action.assist.bubble_text import is_other_text, read_bubble
+        from obsyc.agent.action.assist.bubble_text import is_other_text, read_bubble
 
         split_bg = np.full((720, 1280, 3), (40, 50, 45), dtype=np.float32)
         split_bg[:, 640:] = (200, 215, 220)
@@ -2191,7 +2191,7 @@ class TestDialogueOnPictures(unittest.TestCase):
             self.assertTrue(is_other_text(sig_partial, sig_full))
 
     def test_bubble_text_sig_tolerates_closing_bounce_scale_yet_detects_new_text(self) -> None:
-        from maapetit.agent.action.assist.bubble_text import is_other_text, read_bubble
+        from obsyc.agent.action.assist.bubble_text import is_other_text, read_bubble
 
         def _render_multiline(line_counts: tuple[int, ...], *, glyph_offset: int = 0) -> np.ndarray:
             frame = np.full((720, 1280, 3), (60, 85, 72), dtype=np.uint8)
@@ -2313,7 +2313,7 @@ class _HudFootprintsCase(unittest.TestCase):
 
 class TestHudFootprintsAutoClaim(_HudFootprintsCase):
     def test_hud_badge_zero_ocr_when_absent_and_rejects_non_footprints(self) -> None:
-        from maapetit.agent.claim_assist import find_hud_footprints_badge
+        from obsyc.agent.claim_assist import find_hud_footprints_badge
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2342,7 +2342,7 @@ class TestHudFootprintsAutoClaim(_HudFootprintsCase):
         self.assertIsNone(find_hud_footprints_badge(_FakeRuntime(), activity_frame, self.vision.badge_template))
 
     def test_hud_badge_detects_standard_and_shifted_footprints_slot(self) -> None:
-        from maapetit.agent.claim_assist import find_hud_footprints_badge
+        from obsyc.agent.claim_assist import find_hud_footprints_badge
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2369,7 +2369,7 @@ class TestHudFootprintsAutoClaim(_HudFootprintsCase):
             self.assertAlmostEqual(pt[1], 39, delta=4)
 
     def test_maybe_claim_hud_footprints_claims_closes_and_respects_cooldowns(self) -> None:
-        from maapetit.agent.claim_assist import HudFootprintsClaimState, maybe_claim_hud_footprints
+        from obsyc.agent.claim_assist import HudFootprintsClaimState, maybe_claim_hud_footprints
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2436,7 +2436,7 @@ class TestHudFootprintsAutoClaim(_HudFootprintsCase):
         adapter = _StubAdapter()
 
         # 1. Happy path: opens with L, claims 2 perm + 1 daily, closes with Esc, enters 25s cooldown.
-        with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)):
+        with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)):
             res = maybe_claim_hud_footprints(
                 rt,
                 hud_badged,
@@ -2461,14 +2461,14 @@ class TestHudFootprintsAutoClaim(_HudFootprintsCase):
 
         # 3. After cooldown expires, 0-claim result sets a long 300s anti-loop cooldown.
         now[0] = 130.0
-        with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 0)):
+        with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 0)):
             res_zero = maybe_claim_hud_footprints(rt, hud_badged, self.vision, state, now_fn=lambda: now[0])
         self.assertTrue(res_zero.triggered)
         self.assertEqual(res_zero.reason, "nothing_claimed")
         self.assertGreaterEqual(state.cooldown_until, 429.0)
 
     def test_footprints_exit_waits_on_ocr_miss_and_only_clicks_x_on_confirmed_page(self) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_HEADER_ROI,
             FOOTPRINTS_HUD_CLOSE_X_FALLBACK,
             _close_footprints_to_main_hud,
@@ -2542,14 +2542,14 @@ class TestHudFootprintsAutoClaim(_HudFootprintsCase):
     (True, (5, 50, False)),
 ])
 def test_parse_footprints_claim_time(raw, expected):
-    from maapetit.agent.claim_assist import parse_footprints_claim_time
+    from obsyc.agent.claim_assist import parse_footprints_claim_time
 
     assert parse_footprints_claim_time(raw) == expected
 
 
 class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     def test_parse_mode_and_time_with_invalid_fallback(self) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             DEFAULT_FOOTPRINTS_CLAIM_TIME,
             FOOTPRINTS_CLAIM_MODE_REALTIME,
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
@@ -2584,8 +2584,8 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
 
     def test_scheduled_trigger_mapping_across_midnight_and_daily_reset(self) -> None:
         from datetime import datetime, timezone
-        from maapetit.agent.claim_assist import scheduled_claim_trigger_at
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE, server_day_key
+        from obsyc.agent.claim_assist import scheduled_claim_trigger_at
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE, server_day_key
 
         # Default 05:50 on game day 2026-04-10 (2026-04-10 06:00 .. 2026-04-11 05:59:59).
         t_evening = datetime(2026, 4, 10, 22, 0, 0, tzinfo=SERVER_TIMEZONE)
@@ -2625,15 +2625,15 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     def test_scheduled_claim_waits_claims_once_persists_per_account_and_resets_at_0600(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.account_state import load_account_state
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.account_state import load_account_state
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
             FOOTPRINTS_SCHEDULED_STATE_KEY,
             HudFootprintsClaimState,
             is_scheduled_footprints_claim_due,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2667,7 +2667,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
             # 2. At 05:50 (even without badge): opens Footprints, claims, closes, persists for CN:1001.
             cur_dt = datetime(2026, 4, 11, 5, 50, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_due(state))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)):
                 res_due = claim(hud_clean, self.vision, state)
             self.assertTrue(res_due.triggered)
             self.assertEqual(res_due.reason, "claimed")
@@ -2690,7 +2690,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
 
             # 4. Different account (CN:2002) on same game day -> isolated and still claims once.
             acct_b_state = HudFootprintsClaimState(mode=FOOTPRINTS_CLAIM_MODE_SCHEDULED, scheduled_time="05:50")
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
                 res_b = claim(hud_clean, self.vision, acct_b_state, account_key="CN:2002")
             self.assertTrue(res_b.triggered)
             self.assertEqual(res_b.reason, "claimed")
@@ -2699,7 +2699,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
             cur_dt = datetime(2026, 4, 11, 6, 0, 0, tzinfo=SERVER_TIMEZONE)
             self.assertFalse(is_due(state))
             cur_dt = datetime(2026, 4, 12, 5, 52, 0, tzinfo=SERVER_TIMEZONE)
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 2)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 2)):
                 res_next = claim(hud_clean, self.vision, state)
             self.assertTrue(res_next.triggered)
             self.assertEqual(res_next.reason, "claimed")
@@ -2708,14 +2708,14 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     def test_scheduled_claim_zero_rewards_marks_done_and_prunes_stale_days(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.account_state import load_account_state, save_account_state
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.account_state import load_account_state, save_account_state
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
             FOOTPRINTS_SCHEDULED_STATE_KEY,
             HudFootprintsClaimState,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import MAX_RETAINED_DAYS, SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import MAX_RETAINED_DAYS, SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2742,7 +2742,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
             )
 
             state = HudFootprintsClaimState(mode=FOOTPRINTS_CLAIM_MODE_SCHEDULED, scheduled_time="05:50")
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 0)):
                 res = maybe_claim_hud_footprints(
                     rt,
                     hud_clean,
@@ -2780,13 +2780,13 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     def test_scheduled_claim_open_and_close_failures_retry_with_cooldown_and_cap(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
             HudFootprintsClaimState,
             is_scheduled_footprints_claimed_today,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2840,7 +2840,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
                 scheduled_max_retries=2,
                 scheduled_retry_cooldown_s=60.0,
             )
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
                 rc1 = maybe_claim_hud_footprints(
                     rt_fail_close,
                     hud_clean,
@@ -2862,7 +2862,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
 
             mono[0] = 400.0
             rt_ok = self._make_stub_runtime(hud_clean=hud_clean, fp_screen=fp_screen)
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
                 rc2 = maybe_claim_hud_footprints(
                     rt_ok,
                     hud_clean,
@@ -2885,12 +2885,12 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     def test_scheduled_claim_background_input_uses_hud_ocr_entry_without_badge(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
             HudFootprintsClaimState,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -2902,7 +2902,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             state = HudFootprintsClaimState(mode=FOOTPRINTS_CLAIM_MODE_SCHEDULED, scheduled_time="05:50")
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
                 res = maybe_claim_hud_footprints(
                     rt_bg,
                     hud_clean,
@@ -2921,7 +2921,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
             self.assertTrue(rt_bg.clicks)
 
     def test_scheduled_claim_options_schema_mcp_and_i18n_parity(self) -> None:
-        from maapetit import mcp as mcp_server
+        from obsyc import mcp as mcp_server
 
         cfg = json.loads((ROOT / "tasks" / "Fishing.json").read_text(encoding="utf-8"))
         zh = json.loads((ROOT / "resource" / "i18n" / "zh_cn.json").read_text(encoding="utf-8"))
@@ -2929,8 +2929,8 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
         opts = cfg["option"]
 
         for prefix, entry in (
-            ("CoastalFishing", "MaaPetit_CoastalFishing"),
-            ("InlandLakeFishing", "MaaPetit_InlandLakeFishing"),
+            ("CoastalFishing", "Obsyc_CoastalFishing"),
+            ("InlandLakeFishing", "Obsyc_InlandLakeFishing"),
         ):
             sw = opts[f"{prefix}_AutoClaimFootprints"]
             self.assertEqual(sw["type"], "switch")
@@ -3016,7 +3016,7 @@ class TestHudFootprintsScheduledClaim(_HudFootprintsCase):
     (False, 60),
 ])
 def test_normalize_footprints_periodic_interval(raw, expected):
-    from maapetit.agent.claim_assist import normalize_footprints_periodic_interval
+    from obsyc.agent.claim_assist import normalize_footprints_periodic_interval
 
     assert normalize_footprints_periodic_interval(raw) == expected
 
@@ -3042,8 +3042,8 @@ def test_normalize_footprints_periodic_interval(raw, expected):
 ])
 def test_periodic_footprints_first_due_alignment(started, interval, expected_next):
     from datetime import datetime
-    from maapetit.agent.claim_assist import periodic_next_slot_after
-    from maapetit.agent.daily.clock import SERVER_TIMEZONE
+    from obsyc.agent.claim_assist import periodic_next_slot_after
+    from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
     cur = datetime(*started, tzinfo=SERVER_TIMEZONE)
     expected = datetime(*expected_next, tzinfo=SERVER_TIMEZONE)
@@ -3052,7 +3052,7 @@ def test_periodic_footprints_first_due_alignment(started, interval, expected_nex
 
 class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_mode_params_and_backward_compatibility(self) -> None:
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             FOOTPRINTS_CLAIM_MODE_REALTIME,
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
@@ -3087,13 +3087,13 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_2017_startup_alignment_and_missed_multi_slot_coalescing(self) -> None:
         from datetime import datetime, timezone
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             HudFootprintsClaimState,
             is_scheduled_footprints_claim_due,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -3128,7 +3128,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             # Miss BOTH 21:00 and 22:00 while busy; first idle window at 22:08 claims ONCE and advances to 22:00.
             cur_60 = datetime(2026, 12, 20, 22, 8, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_scheduled_footprints_claim_due(state_60, **timing_60))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)) as claim_mock:
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(2, 1)) as claim_mock:
                 res_coalesced = maybe_claim_hud_footprints(rt_60, hud_badged, self.vision, state_60, **timing_60)
             self.assertTrue(res_coalesced.triggered)
             self.assertEqual(res_coalesced.reason, "claimed")
@@ -3163,7 +3163,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
 
             cur_30 = datetime(2026, 12, 20, 20, 30, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_scheduled_footprints_claim_due(state_30, **timing_30))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
                 res_2030 = maybe_claim_hud_footprints(rt_30, hud_badged, self.vision, state_30, **timing_30)
             self.assertTrue(res_2030.triggered)
             self.assertEqual(res_2030.reason, "claimed")
@@ -3177,14 +3177,14 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_no_badge_skips_opening_and_template_none_degrades_gracefully(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             HudFootprintsClaimState,
             is_periodic_footprints_slot_handled,
             is_scheduled_footprints_claim_due,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -3235,7 +3235,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             # At 22:00 with gift badge -> opens Footprints, claims, closes cleanly.
             cur_dt = datetime(2026, 12, 20, 22, 0, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_scheduled_footprints_claim_due(state, **timing))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
                 res_2200 = maybe_claim_hud_footprints(rt, hud_badged, self.vision, state, **timing)
             self.assertTrue(res_2200.triggered)
             self.assertEqual(res_2200.reason, "claimed")
@@ -3246,7 +3246,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             rt_deg = self._make_stub_runtime(hud_clean=hud_clean, fp_screen=fp_screen)
             cur_dt = datetime(2026, 12, 20, 23, 0, 0, tzinfo=SERVER_TIMEZONE)
             degraded_vision = SimpleNamespace(ready=True, badge_template=None)
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
                 res_deg = maybe_claim_hud_footprints(rt_deg, hud_clean, degraded_vision, state, **timing)  # type: ignore[arg-type]
             self.assertTrue(res_deg.triggered)
             self.assertEqual(res_deg.reason, "claimed")
@@ -3255,8 +3255,8 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_persists_per_account_dedups_restart_and_isolates_scheduled(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.account_state import load_account_state, save_account_state
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.account_state import load_account_state, save_account_state
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             FOOTPRINTS_CLAIM_MODE_SCHEDULED,
             FOOTPRINTS_PERIODIC_STATE_KEY,
@@ -3265,7 +3265,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             is_scheduled_footprints_claim_due,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import MAX_RETAINED_DAYS, SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import MAX_RETAINED_DAYS, SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -3294,7 +3294,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
 
             # Exact boundary 21:00:00 triggers for CN:1001 despite scheduled key already present.
             state = HudFootprintsClaimState(mode=FOOTPRINTS_CLAIM_MODE_PERIODIC, periodic_interval_minutes=60)
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
                 res = maybe_claim_hud_footprints(
                     rt, hud_badged, self.vision, state,
                     now_fn=lambda: 100.0,
@@ -3337,7 +3337,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
                 periodic_interval_minutes=60,
                 periodic_started_at=datetime(2026, 12, 20, 20, 17, 0, tzinfo=SERVER_TIMEZONE),
             )
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 1)):
                 res_b = maybe_claim_hud_footprints(
                     rt, hud_badged, self.vision, acct_b,
                     now_fn=lambda: 100.0,
@@ -3372,13 +3372,13 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_0550_pre_reset_catchup_and_0600_new_game_day(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             HudFootprintsClaimState,
             is_scheduled_footprints_claim_due,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -3406,7 +3406,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
 
             cur_dt = datetime(2026, 12, 21, 5, 30, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_scheduled_footprints_claim_due(state, **timing))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 0)):
                 res_0530 = maybe_claim_hud_footprints(rt, hud_badged, self.vision, state, **timing)
             self.assertTrue(res_0530.triggered)
             self.assertEqual(res_0530.reason, "claimed")
@@ -3417,7 +3417,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             # At 05:50, pre-reset final catch-up triggers even though 05:30 already ran!
             cur_dt = datetime(2026, 12, 21, 5, 50, 0, tzinfo=SERVER_TIMEZONE)
             self.assertTrue(is_scheduled_footprints_claim_due(state, **timing))
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(0, 2)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(0, 2)):
                 res_0550 = maybe_claim_hud_footprints(rt, hud_badged, self.vision, state, **timing)
             self.assertTrue(res_0550.triggered)
             self.assertEqual(res_0550.reason, "claimed")
@@ -3450,13 +3450,13 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
     def test_periodic_failures_retry_with_cooldown_and_reset_on_next_slot(self) -> None:
         from datetime import datetime
         import tempfile
-        from maapetit.agent.claim_assist import (
+        from obsyc.agent.claim_assist import (
             FOOTPRINTS_CLAIM_MODE_PERIODIC,
             HudFootprintsClaimState,
             is_periodic_footprints_slot_handled,
             maybe_claim_hud_footprints,
         )
-        from maapetit.agent.daily.clock import SERVER_TIMEZONE
+        from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
         if not self.vision.ready:
             self.skipTest("gift_badge.png template missing")
@@ -3506,7 +3506,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             cur_dt[0] = datetime(2026, 12, 20, 22, 0, 0, tzinfo=SERVER_TIMEZONE)
             mono[0] = 310.0
             rt_ok = self._make_stub_runtime(hud_clean=hud_clean, fp_screen=fp_screen)
-            with patch("maapetit.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
+            with patch("obsyc.agent.claim_assist.claim_footprints_current_page", return_value=(1, 1)):
                 res_next = maybe_claim_hud_footprints(
                     rt_ok, hud_badged, self.vision, state,
                     now_fn=lambda: mono[0],
@@ -3526,7 +3526,7 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
             )
 
     def test_periodic_claim_options_schema_pipeline_mcp_and_i18n_parity(self) -> None:
-        from maapetit import mcp as mcp_server
+        from obsyc import mcp as mcp_server
 
         cfg = json.loads((ROOT / "tasks" / "Fishing.json").read_text(encoding="utf-8"))
         pipeline = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
@@ -3537,8 +3537,8 @@ class TestHudFootprintsPeriodicClaim(_HudFootprintsCase):
         opts = cfg["option"]
 
         for prefix, entry in (
-            ("CoastalFishing", "MaaPetit_CoastalFishing"),
-            ("InlandLakeFishing", "MaaPetit_InlandLakeFishing"),
+            ("CoastalFishing", "Obsyc_CoastalFishing"),
+            ("InlandLakeFishing", "Obsyc_InlandLakeFishing"),
         ):
             self.assertEqual(
                 pipeline[entry]["custom_action_param"]["auto_claim_footprints_interval_minutes"],

@@ -12,7 +12,7 @@ Also refreshes tree/material/crop variant coverage in ``client/src/data/handbook
 while preserving its existing structure.
 
 Entries are paired across locales by gameta's per-item URL slug / Nuxt data chunks and
-matched to MaaPetit's offline handbook data by Simplified Chinese name (falling back to
+matched to Obsyc's offline handbook data by Simplified Chinese name (falling back to
 English).
 
 Usage: uv run --no-project python scripts/sync_handbook_locales.py [--skip-descriptions]
@@ -641,7 +641,7 @@ def main() -> None:
             if zh in starsea_item_zh or zh in ("碎石", "石英", "铁矿石", "流金石", "贝壳", "竹子", "鸡蛋", "牛奶", "鲜奶"):
                 by_zh.setdefault(zh, loc_val)
 
-        # Alias Simplified Chinese names that differ between gameta and MaaPetit's offline catalog
+        # Alias Simplified Chinese names that differ between gameta and Obsyc's offline catalog
         for gameta_zh, catalog_zh in (("稻米", "水稻"), ("大花马齿苋", "马齿苋")):
             if gameta_zh in by_zh:
                 by_zh.setdefault(catalog_zh, by_zh[gameta_zh])

@@ -12,12 +12,12 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 import numpy as np
-from maapetit.agent.game_keys import Binding
-from maapetit.agent.mac import pointer, window
-from maapetit.agent.mac.controller import MacController
-from maapetit.agent.mac.input import MacForegroundInput
-from maapetit.agent.navigation.controller import adapt_controller, relative_camera
-from maapetit.agent.task_control import ForegroundSession, TaskStopped
+from obsyc.agent.game_keys import Binding
+from obsyc.agent.mac import pointer, window
+from obsyc.agent.mac.controller import MacController
+from obsyc.agent.mac.input import MacForegroundInput
+from obsyc.agent.navigation.controller import adapt_controller, relative_camera
+from obsyc.agent.task_control import ForegroundSession, TaskStopped
 
 
 class TestMacInput(TestCase):
@@ -34,8 +34,8 @@ class TestMacInput(TestCase):
         self.input = MacForegroundInput(self.controller, lambda: False)
 
     def test_cursor_click_uses_command_then_releases_it(self):
-        from maapetit.agent.daily.runtime import Runtime
-        from maapetit.agent.game_keys import GameKeys
+        from obsyc.agent.daily.runtime import Runtime
+        from obsyc.agent.game_keys import GameKeys
 
         self.controller.frame_size = (1280, 720)
         rt = Runtime.__new__(Runtime)
@@ -110,7 +110,7 @@ class TestMacInput(TestCase):
 
     def test_completed_swipe_reports_failed_release_and_retains_held_state(self):
         self.controller.frame_size = (1280, 720)
-        with mock.patch.object(pointer, "button", side_effect=[True, False]), mock.patch.object(pointer, "move", return_value=True), mock.patch("maapetit.agent.mac.controller.time.monotonic", side_effect=[0, 1]):
+        with mock.patch.object(pointer, "button", side_effect=[True, False]), mock.patch.object(pointer, "move", return_value=True), mock.patch("obsyc.agent.mac.controller.time.monotonic", side_effect=[0, 1]):
             self.assertFalse(self.controller.post_swipe(100, 200, 300, 400).succeeded)
             self.assertEqual(self.controller.buttons, {0})
         with mock.patch.object(pointer, "button", return_value=True):
@@ -166,7 +166,7 @@ class TestMacInput(TestCase):
             self.assertIs(adapt_controller(self.inner), self.inner)
 
     def test_focus_pause_uses_platform_contract_and_releases_input(self):
-        with mock.patch("maapetit.agent.task_control.display_profile", return_value="Windowed16x9"):
+        with mock.patch("obsyc.agent.task_control.display_profile", return_value="Windowed16x9"):
             session = ForegroundSession(SimpleNamespace(get_node_data=lambda _n: {}))
         session.mark_started()
         session.register(self.input)
@@ -174,7 +174,7 @@ class TestMacInput(TestCase):
         session.notify = mock.Mock()
         session._returns_to_game = lambda: False
         window.foreground.return_value = False
-        with mock.patch("maapetit.agent.task_control.FOCUS_LOST_DEBOUNCE", 0.0), \
+        with mock.patch("obsyc.agent.task_control.FOCUS_LOST_DEBOUNCE", 0.0), \
              mock.patch.object(self.input, "release") as release:
             with self.assertRaises(TaskStopped):
                 session.wait(self.input, require_foreground=True)
@@ -248,7 +248,7 @@ class TestMacFocus(TestCase):
         self.assertTrue(all(e[2]["held"] == 0 for e in events))
 
     def test_is_macos_controller_info_accepts_native_and_scstream_custom_proxy(self):
-        from maapetit.agent.navigation.controller import is_macos_controller_info
+        from obsyc.agent.navigation.controller import is_macos_controller_info
 
         self.assertTrue(is_macos_controller_info({"type": "macos", "window_id": 7683}))
         self.assertTrue(is_macos_controller_info({
@@ -260,7 +260,7 @@ class TestMacFocus(TestCase):
         self.assertFalse(is_macos_controller_info({"type": "macos", "window_id": 0}))
 
     def test_ort_default_intra_op_threads_tuned_for_macos(self):
-        from maapetit.agent import ort_ctypes
+        from obsyc.agent import ort_ctypes
 
         with mock.patch.object(ort_ctypes.sys, "platform", "darwin"), \
              mock.patch.object(ort_ctypes.os, "cpu_count", return_value=8):
@@ -273,32 +273,32 @@ class TestMacFocus(TestCase):
             self.assertFalse(ort_ctypes._default_use_coreml())
         with mock.patch.object(ort_ctypes.sys, "platform", "darwin"), \
              mock.patch.dict(ort_ctypes.os.environ, {}, clear=False):
-            ort_ctypes.os.environ.pop("MAAPETIT_ORT_DISABLE_COREML", None)
+            ort_ctypes.os.environ.pop("OBSYC_ORT_DISABLE_COREML", None)
             self.assertTrue(ort_ctypes._default_use_coreml())
         with mock.patch.object(ort_ctypes.sys, "platform", "darwin"), \
-             mock.patch.dict(ort_ctypes.os.environ, {"MAAPETIT_ORT_DISABLE_COREML": "1"}):
+             mock.patch.dict(ort_ctypes.os.environ, {"OBSYC_ORT_DISABLE_COREML": "1"}):
             self.assertFalse(ort_ctypes._default_use_coreml())
 
     def test_post_click_key_holds_briefly_before_key_up(self):
         events = []
-        with mock.patch("maapetit.agent.mac.controller.window.window_info", return_value={"kCGWindowOwnerPID": 42}), \
-             mock.patch("maapetit.agent.mac.controller.window.foreground", return_value=True), \
-             mock.patch("maapetit.agent.mac.controller.pointer.key", side_effect=lambda code, down: events.append((code, down)) or True), \
-             mock.patch("maapetit.agent.mac.controller.time.sleep", side_effect=lambda s: events.append(("sleep", s))):
+        with mock.patch("obsyc.agent.mac.controller.window.window_info", return_value={"kCGWindowOwnerPID": 42}), \
+             mock.patch("obsyc.agent.mac.controller.window.foreground", return_value=True), \
+             mock.patch("obsyc.agent.mac.controller.pointer.key", side_effect=lambda code, down: events.append((code, down)) or True), \
+             mock.patch("obsyc.agent.mac.controller.time.sleep", side_effect=lambda s: events.append(("sleep", s))):
             ctrl = MacController(SimpleNamespace(info={"type": "macos", "window_id": 1}))
             self.assertTrue(ctrl.post_click_key(ord("Z")).succeeded)
         self.assertEqual(events, [(6, True), ("sleep", 0.045), (6, False)])
 
     def test_set_left_hold_is_idempotent_and_bg_left_up_does_not_release_foreground_hold(self):
-        from maapetit.agent.fishing_vision import set_left_hold
+        from obsyc.agent.fishing_vision import set_left_hold
 
         events = []
         win_info = {"kCGWindowOwnerPID": 42, "kCGWindowName": "星布谷地"}
-        with mock.patch("maapetit.agent.mac.controller.window.window_info", return_value=win_info), \
-             mock.patch("maapetit.agent.mac.input.window.window_info", return_value=win_info), \
-             mock.patch("maapetit.agent.mac.controller.window.foreground", return_value=True), \
-             mock.patch("maapetit.agent.mac.input.window.foreground", return_value=True), \
-             mock.patch("maapetit.agent.mac.controller.pointer.button", side_effect=lambda btn, down: events.append((btn, down)) or True):
+        with mock.patch("obsyc.agent.mac.controller.window.window_info", return_value=win_info), \
+             mock.patch("obsyc.agent.mac.input.window.window_info", return_value=win_info), \
+             mock.patch("obsyc.agent.mac.controller.window.foreground", return_value=True), \
+             mock.patch("obsyc.agent.mac.input.window.foreground", return_value=True), \
+             mock.patch("obsyc.agent.mac.controller.pointer.button", side_effect=lambda btn, down: events.append((btn, down)) or True):
             ctrl = MacController(SimpleNamespace(info={"type": "macos", "window_id": 1}))
             adapter = MacForegroundInput(ctrl, stopped=lambda: False)
             for _ in range(5):
@@ -313,16 +313,16 @@ class TestMacFocus(TestCase):
 
     def test_mouse_down_invokes_verify_position_and_to_global_falls_back_to_cached_image(self):
         import numpy as np
-        from maapetit.agent.mac import window as mac_window
+        from obsyc.agent.mac import window as mac_window
 
         verified = []
         win_info = {"kCGWindowOwnerPID": 42, "kCGWindowName": "星布谷地", "kCGWindowIsOnscreen": True}
-        with mock.patch("maapetit.agent.mac.controller.window.window_info", return_value=win_info), \
-             mock.patch("maapetit.agent.mac.input.window.window_info", return_value=win_info), \
-             mock.patch("maapetit.agent.mac.controller.window.foreground", return_value=True), \
-             mock.patch("maapetit.agent.mac.input.window.foreground", return_value=True), \
-             mock.patch("maapetit.agent.mac.controller.window.bounds", return_value=(100.0, 50.0, 1440.0, 900.0)), \
-             mock.patch("maapetit.agent.mac.controller.pointer.button", return_value=True):
+        with mock.patch("obsyc.agent.mac.controller.window.window_info", return_value=win_info), \
+             mock.patch("obsyc.agent.mac.input.window.window_info", return_value=win_info), \
+             mock.patch("obsyc.agent.mac.controller.window.foreground", return_value=True), \
+             mock.patch("obsyc.agent.mac.input.window.foreground", return_value=True), \
+             mock.patch("obsyc.agent.mac.controller.window.bounds", return_value=(100.0, 50.0, 1440.0, 900.0)), \
+             mock.patch("obsyc.agent.mac.controller.pointer.button", return_value=True):
             cached = np.zeros((720, 1152, 3), dtype=np.uint8)
             ctrl = MacController(SimpleNamespace(info={"type": "macos", "window_id": 1}, cached_image=cached))
             self.assertIsNone(ctrl.frame_size)
@@ -335,12 +335,12 @@ class TestMacFocus(TestCase):
             self.assertEqual(verified, ["checked"])
 
         # Missing kCGWindowIsOnscreen must fail closed in foreground()
-        with mock.patch("maapetit.agent.mac.window.frontmost_pid", return_value=42), \
-             mock.patch("maapetit.agent.mac.window.window_info", return_value={"kCGWindowOwnerPID": 42, "kCGWindowName": None}):
+        with mock.patch("obsyc.agent.mac.window.frontmost_pid", return_value=42), \
+             mock.patch("obsyc.agent.mac.window.window_info", return_value={"kCGWindowOwnerPID": 42, "kCGWindowName": None}):
             self.assertFalse(mac_window.foreground(1))
 
     def test_click_recognized_uses_raw_capture_coordinates_without_viewport_retransform(self):
-        from maapetit.agent.action.game_key import ClickRecognizedAction
+        from obsyc.agent.action.game_key import ClickRecognizedAction
 
         clicked = []
         guarded = []
@@ -351,7 +351,7 @@ class TestMacFocus(TestCase):
             controller=fake_ctrl,
             _foreground_guard=lambda: guarded.append(True),
         )
-        with mock.patch("maapetit.agent.action.game_key.Runtime", return_value=fake_rt):
+        with mock.patch("obsyc.agent.action.game_key.Runtime", return_value=fake_rt):
             ok = ClickRecognizedAction().run(
                 object(),
                 SimpleNamespace(box=(100, 200, 40, 20), node_name="TestClick"),
@@ -361,7 +361,7 @@ class TestMacFocus(TestCase):
         self.assertEqual(clicked, [(120, 210)])
 
     def test_foreground_ignores_same_process_traffic_light_chrome_overlay(self):
-        from maapetit.agent.mac import window as mac_window
+        from obsyc.agent.mac import window as mac_window
 
         game_info = {
             "kCGWindowOwnerPID": 42,
@@ -395,15 +395,15 @@ class TestMacFocus(TestCase):
             "kCGWindowLayer": 3,
             "kCGWindowBounds": {"X": 379.0, "Y": 187.0, "Width": 66.0, "Height": 20.0},
         }
-        with mock.patch("maapetit.agent.mac.window.frontmost_pid", return_value=42), \
-             mock.patch("maapetit.agent.mac.window.window_info", return_value=game_info):
-            with mock.patch("maapetit.agent.mac.window.windows_above", return_value=[chrome_child]):
+        with mock.patch("obsyc.agent.mac.window.frontmost_pid", return_value=42), \
+             mock.patch("obsyc.agent.mac.window.window_info", return_value=game_info):
+            with mock.patch("obsyc.agent.mac.window.windows_above", return_value=[chrome_child]):
                 self.assertTrue(mac_window.foreground(791))
-            with mock.patch("maapetit.agent.mac.window.windows_above", return_value=[chrome_child, sibling_dialog]):
+            with mock.patch("obsyc.agent.mac.window.windows_above", return_value=[chrome_child, sibling_dialog]):
                 self.assertFalse(mac_window.foreground(791))
-            with mock.patch("maapetit.agent.mac.window.windows_above", return_value=[other_app]):
+            with mock.patch("obsyc.agent.mac.window.windows_above", return_value=[other_app]):
                 self.assertFalse(mac_window.foreground(791))
-            with mock.patch("maapetit.agent.mac.window.windows_above", return_value=[elevated_child]):
+            with mock.patch("obsyc.agent.mac.window.windows_above", return_value=[elevated_child]):
                 self.assertFalse(mac_window.foreground(791))
 
         # Missing or empty owner bounds must fail closed rather than ignoring overlays.
@@ -411,9 +411,9 @@ class TestMacFocus(TestCase):
             bad_info = {"kCGWindowOwnerPID": 42, "kCGWindowLayer": 0, "kCGWindowIsOnscreen": True}
             if bad_bounds is not None:
                 bad_info["kCGWindowBounds"] = bad_bounds
-            with mock.patch("maapetit.agent.mac.window.frontmost_pid", return_value=42), \
-                 mock.patch("maapetit.agent.mac.window.window_info", return_value=bad_info), \
-                 mock.patch("maapetit.agent.mac.window.windows_above", return_value=[chrome_child]):
+            with mock.patch("obsyc.agent.mac.window.frontmost_pid", return_value=42), \
+                 mock.patch("obsyc.agent.mac.window.window_info", return_value=bad_info), \
+                 mock.patch("obsyc.agent.mac.window.windows_above", return_value=[chrome_child]):
                 self.assertFalse(mac_window.foreground(791))
 
 

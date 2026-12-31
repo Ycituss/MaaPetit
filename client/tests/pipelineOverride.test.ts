@@ -7,7 +7,7 @@ import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'Obsyc',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'], controller: ['petit_windows'] }],
   task: [
@@ -70,8 +70,8 @@ describe('DirectML global device selection', () => {
       ...(device && { DirectMLDevice: { type: 'input', values: { device } } }),
     });
     const overrides = JSON.parse(generateTaskPipelineOverride(makeTask({}), project, 'petit_windows', 'default', values));
-    return overrides.filter((node: Record<string, unknown>) => node.MaaPetit_DirectMLAcceleration)
-      .at(-1).MaaPetit_DirectMLAcceleration.custom_action_param;
+    return overrides.filter((node: Record<string, unknown>) => node.Obsyc_DirectMLAcceleration)
+      .at(-1).Obsyc_DirectMLAcceleration.custom_action_param;
   }
 
   it('defaults legacy configs to auto and only forwards the saved identity while enabled', () => {
@@ -87,7 +87,7 @@ describe('auto-recovery movement options', () => {
   function parameters(values: SelectedTask['optionValues']) {
     const task = { ...makeTask(values), taskName: 'auto_recovery' };
     const overrides = JSON.parse(generateTaskPipelineOverride(task, project, 'petit_windows', 'default'));
-    return overrides.at(-1).MaaPetit_AutoRecovery.custom_action_param;
+    return overrides.at(-1).Obsyc_AutoRecovery.custom_action_param;
   }
 
   it('keeps the original route and migrates saved step overrides', () => {
@@ -206,7 +206,7 @@ describe('restoring saved tree routes', () => {
     const task = { ...makeTask(values), taskName: 'tree_chopping' };
     const errors = () => validateInstanceInputOptions([task], project, 'petit_windows', 'default');
     const params = () => JSON.parse(generateTaskPipelineOverride(task, project, 'petit_windows', 'default'))
-      .at(-1).MaaPetit_TreeChopping.custom_action_param;
+      .at(-1).Obsyc_TreeChopping.custom_action_param;
     expect(errors()).toEqual([]);
     expect(params()).toEqual({ route_style: 'orchard_select', orchard_code: '', orchard_heading: 'south', auto_eat: false });
     const code = '01234abcdef0|125,140;-51,-53|212,110';
@@ -230,7 +230,7 @@ describe('restoring saved tree routes', () => {
       expect(options.TreeChopping_AutoPickup).toEqual({ type: 'switch', value: saved ?? true });
       const task = { ...makeTask(options), taskName: 'tree_chopping' };
       const params = () => JSON.parse(generateTaskPipelineOverride(task, project, 'petit_windows', 'default'))
-        .at(-1).MaaPetit_TreeChopping.custom_action_param;
+        .at(-1).Obsyc_TreeChopping.custom_action_param;
       const initial = params();
       expect(initial).toMatchObject({ route_style: route, auto_pickup: saved ?? true, auto_eat: true });
       expect(initial.pickup_on_move).toBe(saved === false ? undefined : false);
@@ -253,7 +253,7 @@ describe('restoring saved tree routes', () => {
     expect(optionValues.TreeChopping_SunHours).toBeUndefined();
     const task = { id: 'tree', taskName: 'tree_chopping', enabled: true, expanded: false, optionValues };
     const overrides = JSON.parse(generateTaskPipelineOverride(task, project, 'petit_windows', 'default'));
-    const params = overrides.at(-1).MaaPetit_TreeChopping.custom_action_param;
+    const params = overrides.at(-1).Obsyc_TreeChopping.custom_action_param;
     expect(params.route_style).toBe('blind');
     expect(params.auto_eat).toBe(saved ?? true);
   });

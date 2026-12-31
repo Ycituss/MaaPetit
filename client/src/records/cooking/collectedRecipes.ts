@@ -2,16 +2,16 @@
  * 图鉴收集（已收集到图鉴的菜）。按账号存在料理记录的 `collected_recipes` 里，
  * 料理食谱工作台的勾选和「同步万象收藏」都读写这一份，做菜的任务探索出一道也加进去。
  *
- * 旧版本留在这台设备上，键是 `maapetit-cuisine-owned-v1`（不分账号）。第一次打开时，
+ * 旧版本留在这台设备上，键是 `obsyc-cuisine-owned-v1`（不分账号）。第一次打开时，
  * 如果当前账号的记录里还没有这个字段，就把本机的旧勾选迁移进去一次。
  */
 import type { CookingRecord } from './cookingRecord';
 import { RECIPES, LEGACY_RECIPE_ID_MAP } from '@/catalog/recipes';
 import { knownIds, marksIn, type Marks, type MarksDifference } from '@/records/marks';
 
-export const LEGACY_OWNED_STORAGE_KEY = 'maapetit-cuisine-owned-v1';
+export const LEGACY_OWNED_STORAGE_KEY = 'obsyc-cuisine-owned-v1';
 /** 本机旧勾选迁移进了哪个账号；迁移进 default 的，识别到游戏账号后再迁移一次 */
-export const OWNED_MIGRATED_STORAGE_KEY = 'maapetit-cuisine-owned-migrated-v1';
+export const OWNED_MIGRATED_STORAGE_KEY = 'obsyc-cuisine-owned-migrated-v1';
 
 /** 菜品图鉴。它的标记不在 `records/marks` 的记录里，所以这里没有名字：往那里写编译不过 */
 export const recipeHandbook = {

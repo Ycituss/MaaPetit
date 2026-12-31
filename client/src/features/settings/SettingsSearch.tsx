@@ -98,7 +98,7 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
     ],
     debug: [
       'debug.devMode', 'debug.saveDraw', 'settings.cards.envDiagnostics',
-      'debug.maafwVersion', 'debug.systemInfo',
+      'debug.obsycfwVersion', 'debug.systemInfo',
       ...(desktop && windows ? ['debug.debugOverlayTitle', ...(devMode ? ['debug.videoPreview', 'debug.saveReplay'] : [])] : []),
     ],
     feedback: ['docs.faq', 'feedback.problem', 'feedback.steps', 'feedback.expected', 'feedback.preview', 'feedback.includeLogs'],

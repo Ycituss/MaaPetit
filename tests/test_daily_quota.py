@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent import daily_quota as dq
+from obsyc.agent import daily_quota as dq
 
 
 class TestDailyQuotaStore(unittest.TestCase):
@@ -17,12 +17,12 @@ class TestDailyQuotaStore(unittest.TestCase):
         long_ver = "  0.1.23-beta.123456789012345678901234567890  "
         self.assertEqual(dq.normalize_app_version(long_ver, max_len=32), "0.1.23-beta.12345678901234567890")
         self.assertEqual(dq.normalize_app_version(long_ver, max_len=24), "0.1.23-beta.123456789012")
-        with patch.dict(os.environ, {"PI_MAAPETIT_APP_VERSION": long_ver}, clear=False):
+        with patch.dict(os.environ, {"PI_OBSYC_APP_VERSION": long_ver}, clear=False):
             self.assertEqual(len(dq.current_app_version(max_len=32)), 32)
             self.assertEqual(len(dq.current_app_version(max_len=24)), 24)
-        with patch.dict(os.environ, {"PI_MAAPETIT_APP_VERSION": "   "}, clear=False):
+        with patch.dict(os.environ, {"PI_OBSYC_APP_VERSION": "   "}, clear=False):
             self.assertEqual(dq.current_app_version(), "")
-        env_without_ver = {k: v for k, v in os.environ.items() if k != "PI_MAAPETIT_APP_VERSION"}
+        env_without_ver = {k: v for k, v in os.environ.items() if k != "PI_OBSYC_APP_VERSION"}
         with patch.dict(os.environ, env_without_ver, clear=True):
             self.assertEqual(dq.current_app_version(), "")
 

@@ -66,8 +66,8 @@ def archive_files(path: Path) -> dict[str, str]:
                 while chunk := stream.read(65536):
                     digest.update(chunk)
                 files[name] = digest.hexdigest()
-    if "interface.json" not in files or "MaaPetit.exe" not in files:
-        raise ValueError("Archive is not a MaaPetit Windows runtime")
+    if "interface.json" not in files or "Obsyc.exe" not in files:
+        raise ValueError("Archive is not a Obsyc Windows runtime")
     return dict(sorted(files.items()))
 
 
@@ -75,7 +75,7 @@ def validate_snapshot(snapshot):
     if not isinstance(snapshot, dict) or parse_semver_key(snapshot.get("version", "")) is None:
         raise ValueError("Invalid baseline version")
     files = snapshot.get("files")
-    if not isinstance(files, dict) or not {"interface.json", "MaaPetit.exe"} <= files.keys():
+    if not isinstance(files, dict) or not {"interface.json", "Obsyc.exe"} <= files.keys():
         raise ValueError("Invalid baseline files")
     seen = set()
     for name, checksum in files.items():
@@ -97,11 +97,11 @@ def build_updates(runtime: Path, version: str, baselines: list[dict[str, Any]], 
             deleted = sorted(before.keys() - after.keys())
             modified = sorted(name for name in before.keys() & after.keys() if before[name] != after[name])
             changes = {
-                "maapetit_patch": 1, "from_version": baseline["version"], "to_version": version,
+                "obsyc_patch": 1, "from_version": baseline["version"], "to_version": version,
                 "added": added, "modified": modified, "deleted": deleted,
                 "base_files": before, "target_files": after,
             }
-            path = output / f"MaaPetit-v{version}-from-v{baseline['version']}.patch.zip"
+            path = output / f"Obsyc-v{version}-from-v{baseline['version']}.patch.zip"
             with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as patch:
                 patch.writestr("changes.json", json.dumps(changes, ensure_ascii=False, separators=(",", ":")))
                 for name in sorted(added + modified):
@@ -114,7 +114,7 @@ def build_updates(runtime: Path, version: str, baselines: list[dict[str, Any]], 
             print(f"Incremental {baseline['version']} -> {version}: {path.stat().st_size / 1024**2:.2f} MiB "
                   f"({len(added)} added, {len(modified)} modified, {len(deleted)} deleted)", flush=True)
             patches.append(path)
-    manifest = output / f"MaaPetit-v{version}-update.json"
+    manifest = output / f"Obsyc-v{version}-update.json"
     manifest.write_text(json.dumps({"schema_version": 1, **current, "baselines": baselines},
                                    ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return [manifest, *patches]

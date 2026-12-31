@@ -1,7 +1,7 @@
 //! Record the controller cache for a run without posting extra capture requests.
 //! Only this worker writes to the encoder. Never wait on a child in the task callback.
-use maapetit_maa::MaaState;
-use maapetit_storage::{get_exe_directory, write_atomic};
+use obsyc_obsyc::ObsycState;
+use obsyc_storage::{get_exe_directory, write_atomic};
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -284,7 +284,7 @@ impl VideoHub {
     pub(crate) fn on_state(
         &self,
         app: &AppHandle,
-        maa: &Arc<MaaState>,
+        obsyc: &Arc<ObsycState>,
         instance: &str,
         kind: &str,
     ) {
@@ -298,7 +298,7 @@ impl VideoHub {
             sessions.finish(instance);
             return;
         }
-        if let Err(err) = Self::start_worker(&mut sessions, app, maa, Some(instance)) {
+        if let Err(err) = Self::start_worker(&mut sessions, app, obsyc, Some(instance)) {
             log::warn!("Could not start task video worker: {err}");
         }
     }
@@ -306,8 +306,8 @@ impl VideoHub {
     pub(crate) fn show_if_idle(&self, app: &AppHandle) -> Result<(), String> {
         let mut sessions = self.0.lock().map_err(|err| err.to_string())?;
         if cfg!(windows) && sessions.dev_mode && sessions.settings.preview {
-            let maa = app.state::<Arc<MaaState>>();
-            Self::start_worker(&mut sessions, app, maa.inner(), None)
+            let obsyc = app.state::<Arc<ObsycState>>();
+            Self::start_worker(&mut sessions, app, obsyc.inner(), None)
                 .map_err(|err| err.to_string())?;
         }
         Ok(())
@@ -316,10 +316,10 @@ impl VideoHub {
     fn start_worker(
         sessions: &mut Sessions,
         app: &AppHandle,
-        maa: &Arc<MaaState>,
+        obsyc: &Arc<ObsycState>,
         instance: Option<&str>,
     ) -> io::Result<()> {
-        let state = Arc::downgrade(maa);
+        let state = Arc::downgrade(obsyc);
         let handle = app.clone();
         sessions.start(instance, move |rx, mut feed, slot| {
             if let Err(err) = record(&handle, &state, rx, &mut feed, slot) {
@@ -439,7 +439,7 @@ fn preview_closed(handle: &AppHandle, id: u64) {
 fn spawn_encoder(app: &Path, language: &str) -> io::Result<Child> {
     super::recording_files::ensure_directory(app)?;
     let python =
-        maapetit_maa::resolve_agent_exec_path("./python/python.exe", &app.to_string_lossy());
+        obsyc_obsyc::resolve_agent_exec_path("./python/python.exe", &app.to_string_lossy());
     let mut command = Command::new(python);
     #[cfg(windows)]
     {
@@ -447,11 +447,11 @@ fn spawn_encoder(app: &Path, language: &str) -> io::Result<Child> {
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
     command
-        .args(["-m", "maapetit.agent.task_video"])
+        .args(["-m", "obsyc.agent.task_video"])
         .current_dir(app)
-        .env("MAAPETIT_ROOT", app)
+        .env("OBSYC_ROOT", app)
         .env("PYTHONUTF8", "1")
-        .env("MAAPETIT_VIDEO_LANGUAGE", language)
+        .env("OBSYC_VIDEO_LANGUAGE", language)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -479,7 +479,7 @@ fn run_encoder(
     feed: impl FnOnce(std::process::ChildStdin) -> io::Result<bool>,
 ) -> io::Result<bool> {
     #[cfg(windows)]
-    let job = maapetit_maa::child_process_job(&child)
+    let job = obsyc_obsyc::child_process_job(&child)
         .map_err(|err| {
             log::warn!("Could not group the task video encoder and its descendants: {err}");
         })
@@ -546,7 +546,7 @@ fn run_encoder(
 
 fn record(
     handle: &AppHandle,
-    state: &std::sync::Weak<MaaState>,
+    state: &std::sync::Weak<ObsycState>,
     rx: mpsc::Receiver<Feed>,
     feed: &mut Feed,
     slot: &Mutex<Encoder>,
@@ -568,7 +568,7 @@ fn record(
             continue;
         }
         let config = handle
-            .state::<Arc<maapetit_config::AppConfigState>>()
+            .state::<Arc<obsyc_config::AppConfigState>>()
             .snapshot();
         let language = config.value["settings"]["language"]
             .as_str()
@@ -600,7 +600,7 @@ fn record(
 }
 
 fn stream(
-    state: &std::sync::Weak<MaaState>,
+    state: &std::sync::Weak<ObsycState>,
     rx: &mpsc::Receiver<Feed>,
     feed: &mut Feed,
     mut pipe: impl Write,
@@ -615,7 +615,7 @@ fn stream(
             // The opaque channel name changes when the idle window adopts a run.
             // Never send controller identifiers or raw task payloads to the child.
             control["channel"] =
-                serde_json::json!(feed.instance.as_deref().map(MaaState::video_channel));
+                serde_json::json!(feed.instance.as_deref().map(ObsycState::video_channel));
             start = Instant::now();
         }
         writeln!(pipe, "{control}")?;
@@ -623,10 +623,10 @@ fn stream(
         let next = loop {
             let timeout = if let Some(id) = feed.instance.as_deref() {
                 let now = Instant::now();
-                let Some(maa) = state.upgrade() else {
+                let Some(obsyc) = state.upgrade() else {
                     return Ok(false);
                 };
-                if let Some((width, height, index, bgr)) = maa.debug_video_frame(id) {
+                if let Some((width, height, index, bgr)) = obsyc.debug_video_frame(id) {
                     let header = serde_json::json!({
                         "width":width,"height":height,"step":index+1,
                         "elapsed":now.duration_since(start).as_secs_f64(),"settings":feed.settings,
@@ -635,7 +635,7 @@ fn stream(
                     writeln!(pipe, "{header}")?;
                     pipe.write_all(&bgr)?;
                 }
-                drop(maa);
+                drop(obsyc);
                 Duration::from_millis(167).saturating_sub(now.elapsed())
             } else {
                 // No controller access or image traffic while waiting for a run.
@@ -722,7 +722,7 @@ mod tests {
 
     #[test]
     fn shutdown_reaps_stalled_export_after_task_completion() {
-        const STUB: &str = "MAAPETIT_TEST_STALLED_ENCODER";
+        const STUB: &str = "OBSYC_TEST_STALLED_ENCODER";
         const TEST: &str = "shutdown_reaps_stalled_export_after_task_completion";
         if let Ok(mode) = std::env::var(STUB) {
             if mode == "launcher" && cfg!(windows) {
@@ -785,7 +785,7 @@ mod tests {
 
     #[test]
     fn stopping_recording_keeps_preview_alive_even_without_a_frame() {
-        let maa = Arc::new(MaaState::default());
+        let obsyc = Arc::new(ObsycState::default());
         let opts = VideoSettings {
             preview: true,
             record: true,
@@ -804,7 +804,7 @@ mod tests {
         let mut out = Vec::new();
         let mut feed = Feed::new(Some("empty"), opts);
         assert!(!stream(
-            &Arc::downgrade(&maa),
+            &Arc::downgrade(&obsyc),
             &rx,
             &mut feed,
             &mut out,
@@ -816,7 +816,7 @@ mod tests {
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
         assert_eq!(headers.len(), 2);
-        assert_eq!(headers[0]["channel"], MaaState::video_channel("empty"));
+        assert_eq!(headers[0]["channel"], ObsycState::video_channel("empty"));
         let header = &headers[1];
         assert_eq!(header["settings"]["preview"], true);
         assert_eq!(header["settings"]["record"], false);

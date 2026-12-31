@@ -6,17 +6,17 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import network_recovery
-from maapetit.agent.action import start_game
-from maapetit.agent.navigation import map_session
-from maapetit.agent.shared import dialogue, phone, world_hud
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS, backpack_tab, panel_tab
-from maapetit.agent.shared.dialogue import shows_dialogue
-from maapetit.agent.shared.phone import phone_apps, shows_phone
-from maapetit.agent.shared.reward_page import shows_reward
-from maapetit.agent.shared.world_hud import shows_world, world_buttons
-from maapetit.agent.template_detector import read_template
-from maapetit.agent.video_annotations import Label
+from obsyc.agent import network_recovery
+from obsyc.agent.action import start_game
+from obsyc.agent.navigation import map_session
+from obsyc.agent.shared import dialogue, phone, world_hud
+from obsyc.agent.shared.backpack_tabs import BACKPACK_TABS, backpack_tab, panel_tab
+from obsyc.agent.shared.dialogue import shows_dialogue
+from obsyc.agent.shared.phone import phone_apps, shows_phone
+from obsyc.agent.shared.reward_page import shows_reward
+from obsyc.agent.shared.world_hud import shows_world, world_buttons
+from obsyc.agent.template_detector import read_template
+from obsyc.agent.video_annotations import Label
 
 from tests._reads import Says
 

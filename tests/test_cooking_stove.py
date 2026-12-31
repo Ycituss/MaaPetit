@@ -12,17 +12,17 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from maapetit.agent.cooking.slots.l2.picker import SlotIcon
-from maapetit.agent.cooking.vision.batch import Batch
-from maapetit.agent.cooking.stove.l2.stove import Quantity
-from maapetit.agent.cooking.stove.l3.cook import CookRun, StoveTimings
-from maapetit.agent.cooking.slots.l3.slots import SlotMacros, SlotShown
-from maapetit.agent.cooking.stove.l3.stove import StoveMacros
-from maapetit.agent.cooking.vision import CookStartButton, HighQualityWarningHit
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.shared.cutscene import CutsceneStep
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.slots.l2.picker import SlotIcon
+from obsyc.agent.cooking.vision.batch import Batch
+from obsyc.agent.cooking.stove.l2.stove import Quantity
+from obsyc.agent.cooking.stove.l3.cook import CookRun, StoveTimings
+from obsyc.agent.cooking.slots.l3.slots import SlotMacros, SlotShown
+from obsyc.agent.cooking.stove.l3.stove import StoveMacros
+from obsyc.agent.cooking.vision import CookStartButton, HighQualityWarningHit
+from obsyc.agent.layers.l1 import STALE, Command, Observation, Sent
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.shared.cutscene import CutsceneStep
+from obsyc.agent.task_control import TaskStopped
 from tests.cooking_stock_parts import slot_choice, survey
 from tests.cooking_stove_screens import cook_with
 

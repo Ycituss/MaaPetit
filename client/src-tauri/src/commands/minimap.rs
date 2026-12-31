@@ -8,7 +8,7 @@ pub use super::minimap_logic::{
     clamp_rect_to_monitors, merge_overrides_json, validate_island_id, MinimapOverridesPatch,
     MinimapSyncedSettings, MonitorRect, WindowRect,
 };
-use maapetit_storage::{get_app_data_dir, write_atomic};
+use obsyc_storage::{get_app_data_dir, write_atomic};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -202,7 +202,7 @@ fn ensure_minimap_window(app: &AppHandle, state: &Arc<MinimapState>, geom: Optio
     let is_windowed = window_mode == "windowed";
     #[cfg_attr(target_os = "macos", allow(unused_mut))]
     let mut builder = WebviewWindowBuilder::new(app, MINIMAP_WINDOW_LABEL, WebviewUrl::App("index.html?window=minimap".into()))
-        .title("MaaPetit Minimap")
+        .title("Obsyc Minimap")
         .decorations(is_windowed)
         .always_on_top(!is_windowed)
         .skip_taskbar(!is_windowed)
@@ -220,7 +220,7 @@ fn ensure_minimap_window(app: &AppHandle, state: &Arc<MinimapState>, geom: Optio
     }
 
     #[cfg(target_os = "windows")]
-    if let Some(data_dir) = maapetit_core::webview_data_dir() {
+    if let Some(data_dir) = obsyc_core::webview_data_dir() {
         log::info!("创建悬浮小地图窗口: rect=({:.1}, {:.1}, {:.1}x{:.1}), mode={}, data_dir={}", clamped.x, clamped.y, clamped.width, clamped.height, window_mode, data_dir.display());
         builder = builder.data_directory(data_dir.to_path_buf());
     }

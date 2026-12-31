@@ -1,8 +1,8 @@
 {
-  "MaaPetit_Beachcombing": {
+  "Obsyc_Beachcombing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.beachcombing",
+    "custom_action": "obsyc.beachcombing",
     "custom_action_param": {
       "max_catches": 20,
       "patrol_direction": "auto",

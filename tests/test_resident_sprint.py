@@ -8,8 +8,8 @@ import unittest
 import cv2
 import numpy as np
 
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.navigation.beacon_nav import sprint_button_state
+from obsyc.agent.game_view import GameViewport
+from obsyc.agent.navigation.beacon_nav import sprint_button_state
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,8 +38,8 @@ class TestResidentAutoSprint(unittest.TestCase):
         self.assertEqual(
             {case["name"]: case["pipeline_override"] for case in option["cases"]},
             {
-                "Yes": {"MaaPetit_Assist_AutoSprint": {"custom_action_param": {"value": True}}},
-                "No": {"MaaPetit_Assist_AutoSprint": {"custom_action_param": {"value": False}}},
+                "Yes": {"Obsyc_Assist_AutoSprint": {"custom_action_param": {"value": True}}},
+                "No": {"Obsyc_Assist_AutoSprint": {"custom_action_param": {"value": False}}},
             },
         )
 

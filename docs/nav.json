@@ -7,14 +7,14 @@
       "htmlLang": "zh-CN",
       "urlPrefix": "/docs",
       "indexTitle": "文档中心",
-      "indexDescription": "MaaPetit 完整文档：使用手册、功能详解、协议规范与开发者指南。"
+      "indexDescription": "Obsyc 完整文档：使用手册、功能详解、协议规范与开发者指南。"
     },
     "en-us": {
       "label": "English",
       "htmlLang": "en",
       "urlPrefix": "/en/docs",
       "indexTitle": "Documentation",
-      "indexDescription": "Complete MaaPetit docs: user manual, feature guides, protocol specs, and developer reference."
+      "indexDescription": "Complete Obsyc docs: user manual, feature guides, protocol specs, and developer reference."
     }
   },
   "sections": [
@@ -27,8 +27,8 @@
           "file": "manual/README.md",
           "title": { "zh-cn": "手册导览与主界面", "en-us": "Overview & Main Interface" },
           "description": {
-            "zh-cn": "MaaPetit 使用手册导览、主界面分区布局与核心入口说明。",
-            "en-us": "Overview of the MaaPetit user manual, interface layout, and quick entry points."
+            "zh-cn": "Obsyc 使用手册导览、主界面分区布局与核心入口说明。",
+            "en-us": "Overview of the Obsyc user manual, interface layout, and quick entry points."
           }
         },
         {
@@ -252,7 +252,7 @@
         {
           "slug": "manual/user-agreement",
           "file": "manual/user-agreement.md",
-          "title": { "zh-cn": "MaaPetit 用户协议", "en-us": "MaaPetit User Agreement" },
+          "title": { "zh-cn": "Obsyc 用户协议", "en-us": "Obsyc User Agreement" },
           "description": {
             "zh-cn": "官方客户端使用条件、开源许可边界、功能授权、自动更新与社区规则。",
             "en-us": "Terms for official builds, AGPL-3.0-only license boundaries, local operation scope, automatic updates, and community conduct."
@@ -261,7 +261,7 @@
         {
           "slug": "manual/risk-disclaimer",
           "file": "manual/risk-disclaimer.md",
-          "title": { "zh-cn": "MaaPetit 风险声明与免责协议", "en-us": "MaaPetit Risk Disclaimer" },
+          "title": { "zh-cn": "Obsyc 风险声明与免责协议", "en-us": "Obsyc Risk Disclaimer" },
           "description": {
             "zh-cn": "游戏账号处罚风险、自动操作不可逆后果、紧急停止说明、第三方工具警示与责任边界。",
             "en-us": "Game account penalty risks, irreversible automated actions, emergency stop shortcuts, third-party tool warnings, and liability boundaries."
@@ -270,7 +270,7 @@
         {
           "slug": "manual/privacy-policy",
           "file": "manual/privacy-policy.md",
-          "title": { "zh-cn": "MaaPetit 隐私与遥测信息采集政策", "en-us": "MaaPetit Privacy and Telemetry Policy" },
+          "title": { "zh-cn": "Obsyc 隐私与遥测信息采集政策", "en-us": "Obsyc Privacy and Telemetry Policy" },
           "description": {
             "zh-cn": "本机数据处理、三项可选遥测的实际范围与上限、联网接收方清单、境内留存期限及撤回删除途径。",
             "en-us": "Local data processing, scope and caps for the three optional telemetry channels, network recipient list, retention in mainland China, and deletion rights."
@@ -287,8 +287,8 @@
           "file": "protocol/README.md",
           "title": { "zh-cn": "协议规范总览", "en-us": "Protocol Overview" },
           "description": {
-            "zh-cn": "MaaPetit 任务接口、流水线节点与 MCP 协议文档索引。",
-            "en-us": "Index of MaaPetit task interface, pipeline node, and MCP protocol specs."
+            "zh-cn": "Obsyc 任务接口、流水线节点与 MCP 协议文档索引。",
+            "en-us": "Index of Obsyc task interface, pipeline node, and MCP protocol specs."
           }
         },
         {
@@ -314,8 +314,8 @@
           "file": "protocol/mcp-protocol.md",
           "title": { "zh-cn": "MCP 工具协议", "en-us": "MCP Tool Protocol" },
           "description": {
-            "zh-cn": "src/maapetit/mcp/ 的 JSON-RPC 2.0 通信、12 个工具参数与写入保护约束。",
-            "en-us": "JSON-RPC 2.0 stdio transport, all 12 tool schemas, and write-safety rules for src/maapetit/mcp/."
+            "zh-cn": "src/obsyc/mcp/ 的 JSON-RPC 2.0 通信、12 个工具参数与写入保护约束。",
+            "en-us": "JSON-RPC 2.0 stdio transport, all 12 tool schemas, and write-safety rules for src/obsyc/mcp/."
           }
         }
       ]

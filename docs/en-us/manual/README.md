@@ -1,11 +1,11 @@
 # Overview & Main Interface
 
-MaaPetit is a desktop automation and planning assistant for the *Petit Planet* PC client on Windows. It brings daily reward claims, 3D beacon navigation, auto-fishing modes, auto-cooking, background exploration helpers, and three offline planning workbenches into a single portable app.
+Obsyc is a desktop automation and planning assistant for the *Petit Planet* PC client on Windows. It brings daily reward claims, 3D beacon navigation, auto-fishing modes, auto-cooking, background exploration helpers, and three offline planning workbenches into a single portable app.
 
 > [!IMPORTANT]
-> **Free & Open-Source Statement**: MaaPetit is 100% free and open-source under `AGPL-3.0-only`. The authors never sell it on any marketplace or charge for activation keys. If you paid a third-party seller for this software, request a refund immediately and report the listing. MirrorChyan is only an optional third-party high-speed download mirror; MaaPetit itself is completely free.
+> **Free & Open-Source Statement**: Obsyc is 100% free and open-source under `AGPL-3.0-only`. The authors never sell it on any marketplace or charge for activation keys. If you paid a third-party seller for this software, request a refund immediately and report the listing. MirrorChyan is only an optional third-party high-speed download mirror; Obsyc itself is completely free.
 
-![MaaPetit main interface](../../images/overview-light-en.png)
+![Obsyc main interface](../../images/overview-light-en.png)
 
 ## Main Window Layout
 
@@ -37,8 +37,8 @@ Read the first two pages once during initial setup, then jump straight to the fe
 | [Planning Workbenches](features/workbenches.md) | 17 crops & N-P-K compost calculator, 13 flower families & layout solver, and 165 cooking recipes & pantry matcher |
 | [Notifications and Troubleshooting](notifications.md) | Channels, task alerts and delivery history |
 | [Settings, Themes & Updates](settings.md) | UI languages, 8 accent colors, game keybinds, local web server (`12701`), incremental updates, and diagnostics |
-| [AI Assistant & MCP Setup](ai-assistant.md) | Connect Claude Code or Codex via local stdio MCP (`python -m maapetit.mcp`) for setup inspection and backed-up edits |
+| [AI Assistant & MCP Setup](ai-assistant.md) | Connect Claude Code or Codex via local stdio MCP (`python -m obsyc.mcp`) for setup inspection and backed-up edits |
 | [FAQ & Troubleshooting](faq.md) | Solutions for runtime errors, black captures, blocked input, HDR color shifts, fishing misses, and log export |
-| [MaaPetit User Agreement](user-agreement.md) | Terms for official builds, `AGPL-3.0-only` license boundaries, local operation scope, automatic updates, and community rules |
-| [MaaPetit Risk Disclaimer](risk-disclaimer.md) | Account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability boundaries |
-| [MaaPetit Privacy and Telemetry Policy](privacy-policy.md) | Local processing, scope and caps of the three optional telemetry channels, network recipient list, retention, and deletion rights |
+| [Obsyc User Agreement](user-agreement.md) | Terms for official builds, `AGPL-3.0-only` license boundaries, local operation scope, automatic updates, and community rules |
+| [Obsyc Risk Disclaimer](risk-disclaimer.md) | Account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability boundaries |
+| [Obsyc Privacy and Telemetry Policy](privacy-policy.md) | Local processing, scope and caps of the three optional telemetry channels, network recipient list, retention, and deletion rights |

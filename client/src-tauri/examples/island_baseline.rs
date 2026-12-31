@@ -19,8 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("--rust-window") | None => true,
         _ => return Err("expected --ledger-only or Windows --rust-window".into()),
     };
-    maapetit_storage::set_runtime_dirs(Some(root.clone()), Some(root));
-    let _run = maapetit_account::track_fishing_run(RUN);
+    obsyc_storage::set_runtime_dirs(Some(root.clone()), Some(root));
+    let _run = obsyc_account::track_fishing_run(RUN);
     let mut driver = ledger::Driver::new();
     #[cfg(windows)]
     let mut surface = window::Surface::default();

@@ -103,7 +103,7 @@ def previous_baselines(version: str) -> list[dict[str, Any]]:
         return []
     previous = max(versions, key=lambda item: item[0])[1]
     tag = previous["tag_name"]
-    prefix = f"MaaPetit-{tag}"
+    prefix = f"Obsyc-{tag}"
     assets = {asset["name"]: asset for asset in previous["assets"]}
     manifest_name = f"{prefix}-update.json"
     name = manifest_name if manifest_name in assets else f"{prefix}-win-x86_64.zip"
@@ -136,9 +136,9 @@ def previous_baselines(version: str) -> list[dict[str, Any]]:
 
 
 def add_incremental_packages(version: str, packages: dict[str, str]):
-    runtime = ROOT / "artifacts" / f"MaaPetit-v{version}-win-x86_64.zip"
+    runtime = ROOT / "artifacts" / f"Obsyc-v{version}-win-x86_64.zip"
     extra = build_updates(runtime, version, previous_baselines(version), ROOT / "artifacts")
-    sums = ROOT / "artifacts" / f"MaaPetit-v{version}-SHA256SUMS.txt"
+    sums = ROOT / "artifacts" / f"Obsyc-v{version}-SHA256SUMS.txt"
     for path in extra:
         packages[path.name] = digest(path)
     sums.write_text("".join(f"{checksum}  {name}\n" for name, checksum in sorted(packages.items())
@@ -147,7 +147,7 @@ def add_incremental_packages(version: str, packages: dict[str, str]):
 
 
 def verify_packages(version: str) -> dict[str, str]:
-    prefix = f"MaaPetit-v{version}"
+    prefix = f"Obsyc-v{version}"
     names = [f"{prefix}-win-x86_64.zip", f"{prefix}-source.zip"]
     sums = ROOT / "artifacts" / f"{prefix}-SHA256SUMS.txt"
     entries: dict[str, str] = {}
@@ -189,8 +189,8 @@ def report(message: str):
             stream.write(message + "\n")
 
 
-DOWNLOAD_SECTION_START = "<!-- MAAPETIT-DOWNLOAD-TABLE:START -->"
-DOWNLOAD_SECTION_END = "<!-- MAAPETIT-DOWNLOAD-TABLE:END -->"
+DOWNLOAD_SECTION_START = "<!-- OBSYC-DOWNLOAD-TABLE:START -->"
+DOWNLOAD_SECTION_END = "<!-- OBSYC-DOWNLOAD-TABLE:END -->"
 DOWNLOAD_SECTION_RE = re.compile(
     rf"{re.escape(DOWNLOAD_SECTION_START)}.*?{re.escape(DOWNLOAD_SECTION_END)}",
     re.DOTALL,
@@ -254,7 +254,7 @@ def render_download_section(
     doc_ref = urllib.parse.quote(sha or tag, safe="/")
     macos_guide = f"{repo}/blob/{doc_ref}/docs/zh-cn/manual/macos.md"
     dl_base = f"{repo}/releases/download/{urllib.parse.quote(tag, safe='')}/"
-    prefix = f"MaaPetit-v{version}"
+    prefix = f"Obsyc-v{version}"
 
     def dl_url(filename: str) -> str:
         return dl_base + urllib.parse.quote(filename, safe="")
@@ -311,7 +311,7 @@ def render_download_section(
         linux_badges.append(_download_badge("Tar.gz", "x64", "e95420", "linux", dl_url(linux_tar)))
     if not linux_badges:
         linux_badges.append(_pending_badge("x64", "待上传", "linux"))
-    linux_note = "便携包，解压后运行 `./MaaPetit.sh`"
+    linux_note = "便携包，解压后运行 `./Obsyc.sh`"
 
     lines = [
         DOWNLOAD_SECTION_START,
@@ -924,7 +924,7 @@ def publish_release():
     packages = verify_packages(version)
     add_incremental_packages(version, packages)
     upload_assets = dict(packages)
-    card_path = ROOT / "artifacts" / f"MaaPetit-v{version}-release-card.png"
+    card_path = ROOT / "artifacts" / f"Obsyc-v{version}-release-card.png"
     if card_path.is_file():
         upload_assets[card_path.name] = digest(card_path)
     body = release_notes(version, tag, sha, assets=upload_assets)
@@ -933,7 +933,7 @@ def publish_release():
         release = api("releases", "POST", {
             "tag_name": tag,
             "target_commitish": sha,
-            "name": f"MaaPetit {tag}",
+            "name": f"Obsyc {tag}",
             "body": body,
             "draft": True,
             "prerelease": True,

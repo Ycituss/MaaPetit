@@ -13,7 +13,7 @@ The delivery API returns one result per channel. Use `status` to determine accep
 
 The command handlers and window checks are in `client/src-tauri/src/commands/core_bridge.rs`. All send and test commands require the main desktop window, and calls involving `clawbotLive` also require a build without `VITE_CLAWBOT_LAB=1`. A failed window, size or rate check rejects the command before any per-channel result is returned.
 
-Authorized web clients can read sanitized history with `GET /api/notifications/history` and test a complete configuration using `POST /api/notifications/test`. The test endpoint never fills in saved secrets. It returns HTTP 403 for `clawbotLive` and `systemNotification`. See `maapetit-web/src/notifications.rs`.
+Authorized web clients can read sanitized history with `GET /api/notifications/history` and test a complete configuration using `POST /api/notifications/test`. The test endpoint never fills in saved secrets. It returns HTTP 403 for `clawbotLive` and `systemNotification`. See `obsyc-web/src/notifications.rs`.
 
 The legacy batch command `send_external_notifications` returns only `id`, `type`, `success` and `error` and shares the main-window, channel-count, payload-size and rate limits. The legacy test command `test_external_notification` enforces the same main-window and rate limits, ignores caller-supplied titles and bodies in favor of the host-generated fixed sample, returns success or an error and rejects `clawbotLive`, `telegram`, `bark` and `systemNotification`. Use the fixed v2 sample for WeChat, Telegram and Bark tests. Automatic Telegram and Bark delivery require a host grant. Direct batch commands return `not_attempted` for both channels.
 
@@ -146,7 +146,7 @@ The main window calls `subscription_notification_available` to check for eligibl
 | Fewer results than expected | `useNotificationHistory.ts` refreshes every 15 seconds while the page is visible. Only a missing command or HTTP 404 falls back to `LatestDelivery`, which excludes host reports. Check authorization on HTTP 401 or 403 |
 | Accepted but not visible | Check the channel, segment counts and recipient. A WeChat candidate still needs confirmation |
 
-See `maapetit-notification/src/lib.rs`, `executor.rs`, `submission.rs`, `serverchan_max.rs`, `telegram.rs`, `bark.rs` and `maapetit-app/src/delivery_history.rs` for implementation details and `client/src/notifications/delivery.ts` for client types.
+See `obsyc-notification/src/lib.rs`, `executor.rs`, `submission.rs`, `serverchan_max.rs`, `telegram.rs`, `bark.rs` and `obsyc-app/src/delivery_history.rs` for implementation details and `client/src/notifications/delivery.ts` for client types.
 
 ## Delivery evidence and diagnostics
 

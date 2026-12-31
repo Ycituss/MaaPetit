@@ -268,7 +268,7 @@ export function saveText(key: string, text: string | null): void {
 }
 
 /** What the parts of one window tell each other when something was saved, with its key. Another window hears of it from the browser (`storage`) */
-const SAVED = 'maapetit-device-record-saved';
+const SAVED = 'obsyc-device-record-saved';
 
 function tellSaved(key: string): void {
   if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent === 'undefined') return;

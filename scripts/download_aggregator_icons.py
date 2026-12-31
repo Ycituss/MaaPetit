@@ -53,7 +53,7 @@ def main():
                 next_start = max(time.monotonic(), next_start) + args.delay_ms / 1000
             if delay:
                 time.sleep(delay)
-            request = urllib.request.Request(BASE + rel, headers={'User-Agent': 'MaaPetit-IconCache/1.0'})
+            request = urllib.request.Request(BASE + rel, headers={'User-Agent': 'Obsyc-IconCache/1.0'})
             with urllib.request.urlopen(request, timeout=25) as response:
                 if response.geturl() != BASE + rel:
                     raise ValueError('unexpected redirect')

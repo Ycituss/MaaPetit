@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   toastInfo: vi.fn(),
-  maa: {
+  obsyc: {
     init: vi.fn(),
     isWorkstationLocked: vi.fn(),
     getAllStates: vi.fn(),
@@ -87,8 +87,8 @@ vi.mock('@/services/callbackCache', async importOriginal => {
   };
 });
 
-vi.mock('@/services/maaService', () => ({
-  maaService: mocks.maa,
+vi.mock('@/services/obsycService', () => ({
+  obsycService: mocks.obsyc,
 }));
 
 import { useAppStore } from '../src/stores/appStore';
@@ -108,7 +108,7 @@ import { normalizeVisitStarCode } from '@/catalog/starCode';
 function makeInterface(includeStarVisit = true): ProjectInterface {
   return {
     interface_version: 2,
-    name: 'MaaPetit',
+    name: 'Obsyc',
     controller: [
       {
         name: 'petit_windows',
@@ -135,21 +135,21 @@ function makeInterface(includeStarVisit = true): ProjectInterface {
             name: 'Windowed16x9',
             label: '16:9 窗口',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
             },
           },
           {
             name: 'Fullscreen16x10',
             label: '16:10 全屏',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
             },
           },
           {
             name: 'Ultrawide',
             label: '21:9 超宽屏',
             pipeline_override: {
-              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+              Obsyc_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
             },
           },
         ],
@@ -159,7 +159,7 @@ function makeInterface(includeStarVisit = true): ProjectInterface {
         label: '星空码',
         inputs: [{ name: 'star_code', label: '星空码', password: true, default: '' }],
         pipeline_override: {
-          MaaPetit_StarVisit: {
+          Obsyc_StarVisit: {
             custom_action_param: {
               star_code: '{star_code}',
             },
@@ -172,7 +172,7 @@ function makeInterface(includeStarVisit = true): ProjectInterface {
           {
             name: 'star_visit',
             label: '星空码拜访',
-            entry: 'MaaPetit_StarVisit',
+            entry: 'Obsyc_StarVisit',
             controller: ['petit_windows'],
             option: ['StarVisit_Code'],
           },
@@ -195,18 +195,18 @@ beforeEach(() => {
   mocks.waitResResult = 'succeeded';
   mocks.waitTaskBehavior = null;
   mocks.releaseWindowHold.mockResolvedValue(undefined);
-  mocks.maa.init.mockResolvedValue('5.0.0');
-  mocks.maa.isWorkstationLocked.mockResolvedValue(false);
-  mocks.maa.getAllStates.mockResolvedValue({ instances: {} });
-  mocks.maa.createInstance.mockResolvedValue(undefined);
-  mocks.maa.beginManual.mockResolvedValue('visit-run');
-  mocks.maa.destroyInstance.mockResolvedValue(undefined);
-  mocks.maa.holdWindow.mockResolvedValue(mocks.releaseWindowHold);
-  mocks.maa.connectController.mockResolvedValue(11);
-  mocks.maa.loadResource.mockResolvedValue([21]);
-  mocks.maa.startTasks.mockResolvedValue([31]);
-  mocks.maa.diagnoseWin32WindowSearch.mockResolvedValue('controller.noWindowsHint');
-  mocks.maa.onCallback.mockImplementation(async (cb: typeof mocks.callbackListener) => {
+  mocks.obsyc.init.mockResolvedValue('5.0.0');
+  mocks.obsyc.isWorkstationLocked.mockResolvedValue(false);
+  mocks.obsyc.getAllStates.mockResolvedValue({ instances: {} });
+  mocks.obsyc.createInstance.mockResolvedValue(undefined);
+  mocks.obsyc.beginManual.mockResolvedValue('visit-run');
+  mocks.obsyc.destroyInstance.mockResolvedValue(undefined);
+  mocks.obsyc.holdWindow.mockResolvedValue(mocks.releaseWindowHold);
+  mocks.obsyc.connectController.mockResolvedValue(11);
+  mocks.obsyc.loadResource.mockResolvedValue([21]);
+  mocks.obsyc.startTasks.mockResolvedValue([31]);
+  mocks.obsyc.diagnoseWin32WindowSearch.mockResolvedValue('controller.noWindowsHint');
+  mocks.obsyc.onCallback.mockImplementation(async (cb: typeof mocks.callbackListener) => {
     mocks.callbackListener = cb;
     return mocks.unlistenCallback;
   });
@@ -237,8 +237,8 @@ beforeEach(() => {
   });
   useAppStore.setState({
     backendOS: 'windows',
-    maaInitialized: true,
-    basePath: 'C:/MaaPetit',
+    obsycInitialized: true,
+    basePath: 'C:/Obsyc',
     projectInterface: makeInterface(true),
     entryToTaskName: { [STAR_VISIT_ENTRY]: '星空码拜访' },
     taskIdToName: {},
@@ -330,23 +330,23 @@ describe('startOneClickStarVisit orchestration', () => {
     expect(starVisitBusy()).toBe(false);
 
     // Submitted temporary task with exact star_code override and log redaction secret
-    expect(mocks.maa.createInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
-    expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
-    const [instId, tasks, , , , , , redactSecrets] = mocks.maa.startTasks.mock.calls[0];
+    expect(mocks.obsyc.createInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
+    expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
+    const [instId, tasks, , , , , , redactSecrets] = mocks.obsyc.startTasks.mock.calls[0];
     expect(instId).toBe(STAR_VISIT_INSTANCE_ID);
     expect(tasks[0].entry).toBe(STAR_VISIT_ENTRY);
     expect(tasks[0].task_name).toBe(STAR_VISIT_TASK_NAME);
     expect(tasks[0].pipeline_override).toContain(`"star_code":"${code}"`);
-    expect(mocks.maa.connectController.mock.calls[0][2]).toBe('visit-run');
-    expect(mocks.maa.loadResource.mock.calls[0][2]).toBe('visit-run');
-    expect(mocks.maa.startTasks.mock.calls[0][8]).toBe('visit-run');
+    expect(mocks.obsyc.connectController.mock.calls[0][2]).toBe('visit-run');
+    expect(mocks.obsyc.loadResource.mock.calls[0][2]).toBe('visit-run');
+    expect(mocks.obsyc.startTasks.mock.calls[0][8]).toBe('visit-run');
     expect(redactSecrets).toEqual([code]);
 
     // Cleanup ran in full
     expect(mocks.unlistenCallback).toHaveBeenCalledTimes(1);
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID, 'visit-run', 'collect');
     expect(mocks.releaseWindowHold).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
 
@@ -375,7 +375,7 @@ describe('startOneClickStarVisit orchestration', () => {
     await vi.waitFor(() => expect(resolveTask).toBeTypeOf('function'));
     resolveTask('succeeded');
     expect(await first).toBe(true);
-    expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
+    expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
   });
 
   it('surfaces the exact rejection reason logged by visit_by_star_code on failure', async () => {
@@ -402,15 +402,15 @@ describe('startOneClickStarVisit orchestration', () => {
       instances: [{ id: 'user-inst-1', name: '钓鱼', isRunning: true, selectedTasks: [] } as never],
     });
     expect(await startOneClickStarVisit('AB12CD34')).toBe(false);
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
 
     useAppStore.setState({
       instances: [{ id: 'user-inst-1', name: '钓鱼', isRunning: false, selectedTasks: [] } as never],
     });
     mocks.connectResult = null;
     expect(await startOneClickStarVisit('AB12CD34')).toBe(false);
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
   });
 
@@ -497,26 +497,26 @@ describe('startOneClickStarVisit orchestration', () => {
     });
 
     const runPromise = startOneClickStarVisit('AB12CD34', '星谷旅人');
-    await vi.waitFor(() => expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1));
     stopStarVisit();
     expect(await runPromise).toBe(false);
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID, 'visit-run', 'stop');
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(STAR_VISIT_INSTANCE_ID);
     expect(mocks.toastInfo).toHaveBeenCalledTimes(1);
   });
 
   it.each(['Ultrawide', 'Fullscreen16x10'] as const)(
-    'uses post-sync %s display profile and post-init maaVersion instead of stale store snapshot',
+    'uses post-sync %s display profile and post-init obsycVersion instead of stale store snapshot',
     async (detectedProfile) => {
       useAppStore.setState({
-        maaInitialized: false,
-        maaVersion: null,
+        obsycInitialized: false,
+        obsycVersion: null,
         globalOptionValues: {
           GameDisplayProfile: { type: 'select', caseName: 'Windowed16x9' },
         },
       });
-      mocks.maa.init.mockImplementationOnce(async () => {
-        useAppStore.getState().setMaaInitialized(true, '5.2.0');
+      mocks.obsyc.init.mockImplementationOnce(async () => {
+        useAppStore.getState().setObsycInitialized(true, '5.2.0');
         return '5.2.0';
       });
       mocks.syncDisplayProfile.mockImplementationOnce(async () => {
@@ -529,16 +529,16 @@ describe('startOneClickStarVisit orchestration', () => {
 
       const ok = await startOneClickStarVisit('AB12CD34', '星谷旅人');
       expect(ok).toBe(true);
-      expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
+      expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
 
-      const [, tasks, , , , envs] = mocks.maa.startTasks.mock.calls[0];
+      const [, tasks, , , , envs] = mocks.obsyc.startTasks.mock.calls[0];
       const overrides = JSON.parse(tasks[0].pipeline_override) as Record<string, unknown>[];
       expect(overrides).toContainEqual({
-        MaaPetit_DisplayProfile: { custom_action_param: { profile: detectedProfile } },
+        Obsyc_DisplayProfile: { custom_action_param: { profile: detectedProfile } },
       });
       expect(tasks[0].pipeline_override).not.toContain('Windowed16x9');
       expect(tasks[0].pipeline_override).toContain('"star_code":"AB12CD34"');
-      expect(envs.PI_CLIENT_MAAFW_VERSION).toBe('v5.2.0');
+      expect(envs.PI_CLIENT_OBSYCFW_VERSION).toBe('v5.2.0');
     },
   );
 });

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from maapetit.agent.action.assist import planet_gift as gift
+from obsyc.agent.action.assist import planet_gift as gift
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +23,7 @@ def scene(*keys, vertical=1.0):
 def test_opt_in():
     options = json.loads((ROOT / "tasks/Exploration.json").read_text("utf8"))["option"]
     pipeline = json.loads((ROOT / "resource/pipeline/exploration.json").read_text("utf8"))
-    key = "MaaPetit_Assist_PlanetGift"
+    key = "Obsyc_Assist_PlanetGift"
     option = options["AssistPlanetGift"]
     assert option["default_case"] == "No"
     assert pipeline[key]["custom_action_param"]["value"] is False
@@ -121,7 +121,7 @@ def test_closed_panel_resets_after_two_misses_without_clicking_stale_details(mon
 
 
 def test_pause_invalidates_picture(monkeypatch):
-    from maapetit.agent.action.assist import hands
+    from obsyc.agent.action.assist import hands
     session = SimpleNamespace(generation=1, waiting=False)
     monkeypatch.setattr(hands, "active_session", lambda: session)
     fake = SimpleNamespace(stopped_by_now=False, window=SimpleNamespace(foreground=lambda: True), _viewport_generation=1)

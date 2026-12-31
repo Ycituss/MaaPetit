@@ -15,14 +15,14 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.action._flat_wasd import _detect_scan_timing, _seek, capture_wasd, dump_scan_tiles, stitch_wasd
-from maapetit.agent.navigation.bundle_stitcher import (
+from obsyc.agent.action._flat_wasd import _detect_scan_timing, _seek, capture_wasd, dump_scan_tiles, stitch_wasd
+from obsyc.agent.navigation.bundle_stitcher import (
     estimate_grid_projection,
     largest_valid_rect,
     rectify_tiles,
     stitch_serpentine_rows,
 )
-from maapetit.agent.navigation.seam_compositor import fit_viewport_shading
+from obsyc.agent.navigation.seam_compositor import fit_viewport_shading
 
 
 def _make_textured_island(width: int = 1800, height: int = 1200, seed: int = 42) -> np.ndarray:

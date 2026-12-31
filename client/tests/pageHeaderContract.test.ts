@@ -39,7 +39,7 @@ describe('unified page header contract', () => {
     expect(source).not.toContain('mp-page-header-navigation');
     expect(source).not.toContain('mp-page-header-row');
     expect(source).not.toContain('children: ReactNode;');
-    const css = read('../src/maapetit.css');
+    const css = read('../src/obsyc.css');
     expect(css).not.toContain('--mp-page-nav-height');
     expect(css).not.toContain('.mp-page-header-navigation');
     expect(css).not.toContain('.mp-page-header-row');

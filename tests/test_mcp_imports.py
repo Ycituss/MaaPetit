@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-from maapetit import mcp
-from maapetit.mcp import config_store, mutations, queries, server, shared
+from obsyc import mcp
+from obsyc.mcp import config_store, mutations, queries, server, shared
 
 
 SUBMODULES = ("shared", "config_store", "manual", "mutations", "queries", "server", "task_schema")
@@ -21,12 +21,12 @@ def test_submodule_does_not_import_package(module):
     # Walk function bodies too, since a cold import won't execute deferred imports.
     for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
         if isinstance(node, ast.Import):
-            reverse = any(alias.name == "maapetit.mcp" for alias in node.names)
+            reverse = any(alias.name == "obsyc.mcp" for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             reverse = (
                 (node.level == 1 and node.module is None)
-                or node.module == "maapetit.mcp"
-                or (node.module == "maapetit" and any(alias.name == "mcp" for alias in node.names))
+                or node.module == "obsyc.mcp"
+                or (node.module == "obsyc" and any(alias.name == "mcp" for alias in node.names))
             )
         else:
             continue
@@ -43,10 +43,10 @@ def test_submodule_imports_without_package_exports(module, tmp_path):
         "import sys\n__path__.append(sys.argv[2])\n", encoding="utf-8",
     )
     script = (
-        "import sys, maapetit\n"
-        "maapetit.__path__.insert(0, sys.argv[1])\n"
-        f"import maapetit.mcp.{module}\n"
-        "assert not hasattr(maapetit.mcp, 'ToolError')\n"
+        "import sys, obsyc\n"
+        "obsyc.__path__.insert(0, sys.argv[1])\n"
+        f"import obsyc.mcp.{module}\n"
+        "assert not hasattr(obsyc.mcp, 'ToolError')\n"
     )
     subprocess.run(
         [sys.executable, "-I", "-c", script, str(tmp_path), mcp.__path__[0]],

@@ -69,9 +69,9 @@ describe('docsLinks URL builder and contextual mapping', () => {
     vi.stubGlobal('window', { open: openSpy });
 
     const url = await openDocsPage('manual/features/resident-assist/', 'en-US');
-    expect(url).toBe('https://maapetit.com/en/docs/manual/features/resident-assist/');
+    expect(url).toBe('https://www.ycitus.cn/en/docs/manual/features/resident-assist/');
     expect(openSpy).toHaveBeenCalledWith(
-      'https://maapetit.com/en/docs/manual/features/resident-assist/',
+      'https://www.ycitus.cn/en/docs/manual/features/resident-assist/',
       '_blank',
       'noopener,noreferrer',
     );

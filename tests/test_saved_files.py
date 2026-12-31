@@ -1,7 +1,7 @@
 """Files as the releases wrote them (``fixtures/saved``): players have such files, so whatever changes goes on reading them.
 
 This is what the agent makes of them. The host and the pages have such a test for what they read
-(``maapetit-account/tests/saved_files.rs``, ``client/tests/savedFiles.test.ts``). What gets into the folder, and when, is in
+(``obsyc-account/tests/saved_files.rs``, ``client/tests/savedFiles.test.ts``). What gets into the folder, and when, is in
 ``scripts/saved_files.py``.
 """
 
@@ -12,15 +12,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.catalog import load_catalog, load_renamed
-from maapetit.agent.cooking.collected import not_collected
-from maapetit.agent.cooking.groups import read_ingredient_groups
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.plans.l4.options import Findings
-from maapetit.agent.cooking.plans.l4.plan import read_plan
-from maapetit.agent.cooking.plans.l4.reserve import read_settings
-from maapetit.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking import record
+from obsyc.agent.cooking.catalog import load_catalog, load_renamed
+from obsyc.agent.cooking.collected import not_collected
+from obsyc.agent.cooking.groups import read_ingredient_groups
+from obsyc.agent.cooking.dish.l4.account import Account
+from obsyc.agent.cooking.plans.l4.options import Findings
+from obsyc.agent.cooking.plans.l4.plan import read_plan
+from obsyc.agent.cooking.plans.l4.reserve import read_settings
+from obsyc.agent.cooking.recipe_facts import Recipes
 import saved_files
 
 SAVED = Path(__file__).resolve().parents[1] / saved_files.SAVED
@@ -55,7 +55,7 @@ def test_an_old_name_leads_to_the_dish_that_had_it():
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("OBSYC_DATA_DIR", str(tmp_path))
     return tmp_path
 
 

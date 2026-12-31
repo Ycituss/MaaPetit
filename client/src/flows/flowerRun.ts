@@ -9,7 +9,7 @@ import { notifyToast } from '@/utils/notifyToast';
 import { isTauri, isWindowsOS } from '@/utils/paths';
 import { withTimeout } from '@/utils/withTimeout';
 
-export const FLOWER_INSTANCE_ID = 'maapetit-flower';
+export const FLOWER_INSTANCE_ID = 'obsyc-flower';
 const PREFIX = '【自动摆阵】';
 
 interface FlowerRun {
@@ -39,7 +39,7 @@ export async function startFlowerRun(
     const { unsubscribe, failureDetail } = trackFlowerProgress(sayFlowerRun);
     try {
       await perform({
-        taskName: 'flower_placement', entry: 'MaaPetit_FlowerPlacement', label, params, failureDetail,
+        taskName: 'flower_placement', entry: 'Obsyc_FlowerPlacement', label, params, failureDetail,
         onSuccess: succeeded && (() => succeeded(signal)),
       });
     } catch (error) { // 任务自己出的错它自己说，到这里的是连开始都没开始

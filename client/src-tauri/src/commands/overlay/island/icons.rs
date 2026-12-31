@@ -4,8 +4,8 @@
 //! (which serves from local disk cache first and persists fetched icons once) and
 //! decodes them into compact 32-bit premultiplied BGRA bitmaps off the render thread.
 
-use maapetit_aggregator::{AggregatorError, AggregatorState};
-use maapetit_island::{decode_icon_bytes, IconBitmap};
+use obsyc_aggregator::{AggregatorError, AggregatorState};
+use obsyc_island::{decode_icon_bytes, IconBitmap};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};

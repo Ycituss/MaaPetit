@@ -7,14 +7,14 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from maapetit.agent.tree_chopping.viewgen_ai import (
+from obsyc.agent.tree_chopping.viewgen_ai import (
     CHOP_VIEWGEN_MODEL_PATH,
     ChopViewGenSegmenterAI,
     ViewGenSegResult,
     build_low_angle_chop_roi_mask,
     build_low_angle_line_roi_mask,
 )
-from maapetit.agent.tree_chopping.low_angle import (
+from obsyc.agent.tree_chopping.low_angle import (
     CHOP_TARGET_Y,
     LOWANGLE_CANON_H,
     LOWANGLE_CANON_W,
@@ -24,7 +24,7 @@ from maapetit.agent.tree_chopping.low_angle import (
     backward_camera_turn_sign,
     observe_low_angle_route,
 )
-from maapetit.agent.action.tree_chopping_low_angle import (
+from obsyc.agent.action.tree_chopping_low_angle import (
     DEFAULT_LOWANGLE_PITCH_U,
     _BackwardChopMemory,
     _anchor_post_chop_memory,
@@ -179,7 +179,7 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
         self.assertAlmostEqual(parse_low_angle_pitch_u("930"), 930.0 / 1680.0, places=3)
         self.assertAlmostEqual(parse_low_angle_pitch_u("-50"), 0.0, places=4)
 
-        from maapetit.agent.navigation.pitch_control import PitchCalibration, PitchMoveResult
+        from obsyc.agent.navigation.pitch_control import PitchCalibration, PitchMoveResult
 
         calls: list[tuple[float, bool]] = []
 
@@ -288,8 +288,8 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
         self.assertEqual(len(right_tiles), 1)
 
     def test_recenter_wide_deadband_and_reversal_block(self) -> None:
-        from maapetit.agent.tree_chopping.low_angle import LowAngleRouteView
-        import maapetit.agent.action.tree_chopping_low_angle as mod
+        from obsyc.agent.tree_chopping.low_angle import LowAngleRouteView
+        import obsyc.agent.action.tree_chopping_low_angle as mod
 
         taps: list[tuple[str, float]] = []
 
@@ -334,8 +334,8 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
 
     def test_travel_pickup_preserves_backward_steps_and_the_next_tree(self) -> None:
         from dataclasses import replace
-        from maapetit.agent.action import tree_chopping_low_angle as mod
-        from maapetit.agent.network_recovery import NetworkOk
+        from obsyc.agent.action import tree_chopping_low_angle as mod
+        from obsyc.agent.network_recovery import NetworkOk
 
         wl, soil, chop = _blank_masks()
         wl[585:720, 630:650] = 255
@@ -383,9 +383,9 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
         self.assertEqual(run(True), (steps, captures))
 
     def test_low_angle_route_submits_visual_samples_and_task_metrics(self) -> None:
-        from maapetit.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
-        import maapetit.agent.action.tree_chopping_low_angle as mod
-        from maapetit.agent import telemetry
+        from obsyc.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
+        import obsyc.agent.action.tree_chopping_low_angle as mod
+        from obsyc.agent import telemetry
 
         wl, soil, chop = _blank_masks()
         # Dead-end stub so the loop exits cleanly in 2 frames while exercising startup + metrics
@@ -436,7 +436,7 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
 
         class _DummyNetGuard:
             def check_and_recover(self, _runtime: object, frame: np.ndarray, **_kw: object) -> object:
-                from maapetit.agent.network_recovery import NetworkOk
+                from obsyc.agent.network_recovery import NetworkOk
 
                 return NetworkOk(frame)
 
@@ -483,9 +483,9 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
             mod.dismiss_fishing_blocking_popup = orig_popup
 
     def test_low_angle_route_gates_popup_ocr_and_reports_blocked_stamina_failure(self) -> None:
-        from maapetit.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
-        import maapetit.agent.action.tree_chopping_low_angle as mod
-        from maapetit.agent.stamina.models import EatFailure, EatMetrics
+        from obsyc.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
+        import obsyc.agent.action.tree_chopping_low_angle as mod
+        from obsyc.agent.stamina.models import EatFailure, EatMetrics
 
         wl, soil, chop = _blank_masks()
         wl[585:720, 630:650] = 255
@@ -546,7 +546,7 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
 
         class _DummyNetGuard:
             def check_and_recover(self, _runtime: object, frame: np.ndarray, **_kw: object) -> object:
-                from maapetit.agent.network_recovery import NetworkOk
+                from obsyc.agent.network_recovery import NetworkOk
 
                 return NetworkOk(frame)
 
@@ -597,10 +597,10 @@ class LowAngleRoiAndGeometryTest(unittest.TestCase):
     def test_low_angle_step_budget_starts_over_at_every_tree(self) -> None:
         from unittest.mock import patch
 
-        from maapetit.agent.action.tree_chopping import TreeChoppingResult
-        from maapetit.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
-        import maapetit.agent.action.tree_chopping_low_angle as mod
-        from maapetit.agent.network_recovery import NetworkOk
+        from obsyc.agent.action.tree_chopping import TreeChoppingResult
+        from obsyc.agent.action.tree_chopping_low_angle import run_low_angle_backward_route
+        import obsyc.agent.action.tree_chopping_low_angle as mod
+        from obsyc.agent.network_recovery import NetworkOk
 
         wl, soil, chop = _blank_masks()
         wl[585:720, 630:650] = 255  # Straight on past the bottom edge: the line never ends.

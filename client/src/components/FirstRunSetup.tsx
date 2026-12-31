@@ -23,7 +23,7 @@ import { loggers } from '@/utils/logger';
 import './WelcomeDialog.css';
 import { GAME_ICONS } from '@/assets/gameIcons';
 import { getInterfaceLangKey } from '@/i18n';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { buildDesktopWindowControllerConfig } from '@/services/controller';
 import { isLinuxOS, isTauri } from '@/utils/paths';
@@ -32,13 +32,13 @@ import {
   startGlobalCallbackListener,
   waitForCtrlResult,
 } from '@/services/callbackCache';
-import type { Win32Window } from '@/types/maa';
+import type { Win32Window } from '@/types/obsyc';
 import type { PresetItem } from '@/types/interface';
 
 /** Raise this and the copy in App.tsx when the notice changes materially. */
 const SETUP_VERSION = 1;
-const REPO_URL = 'https://github.com/architect9331/MaaPetit';
-const WIZARD_TEMP_IDS_STORAGE_KEY = 'maapetit-first-run-wizard-ids';
+const REPO_URL = 'https://github.com/Ycituss/Obsyc';
+const WIZARD_TEMP_IDS_STORAGE_KEY = 'obsyc-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
   try {
@@ -177,7 +177,7 @@ export function FirstRunSetup() {
     setScanning(true);
     setConnectError(null);
     try {
-      const windows = await maaService.findWin32Windows(
+      const windows = await obsycService.findWin32Windows(
         win32Controller?.win32?.class_regex,
         win32Controller?.win32?.window_regex,
         true,
@@ -229,7 +229,7 @@ export function FirstRunSetup() {
     if (wizardIds.length > 0) {
       const staleSet = new Set(wizardIds);
       for (const oldId of wizardIds) {
-        void maaService.destroyInstance(oldId).catch(() => {});
+        void obsycService.destroyInstance(oldId).catch(() => {});
       }
       useAppStore.setState((s) => ({
         instances: s.instances.filter((item) => !staleSet.has(item.id)),
@@ -298,11 +298,11 @@ export function FirstRunSetup() {
 
     try {
       try {
-        await maaService.getVersion();
+        await obsycService.getVersion();
       } catch {
-        await maaService.init();
+        await obsycService.init();
       }
-      await maaService.createInstance(instance.id).catch(() => {});
+      await obsycService.createInstance(instance.id).catch(() => {});
 
       const desktopConfig = buildDesktopWindowControllerConfig(
         win32Controller,
@@ -313,7 +313,7 @@ export function FirstRunSetup() {
         throw new Error(t('controller.selectWindow'));
       }
       await startGlobalCallbackListener();
-      const ctrlId = await maaService.connectController(instance.id, desktopConfig);
+      const ctrlId = await obsycService.connectController(instance.id, desktopConfig);
       state.registerCtrlIdName(instance.id, ctrlId, deviceName, 'window');
       const result = await waitForCtrlResult(ctrlId);
       if (result === 'succeeded') {
@@ -434,7 +434,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="MaaPetit"
+                          alt="Obsyc"
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -447,7 +447,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 MaaPetit')}
+                        {t('firstRun.welcomeTitle', '欢迎使用 Obsyc')}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {

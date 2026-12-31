@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from maapetit import mcp as mcp_server
-from maapetit.mcp import config_store, shared, task_schema
+from obsyc import mcp as mcp_server
+from obsyc.mcp import config_store, shared, task_schema
 
 
 def _base_config(tasks: list[dict] | None = None) -> dict:
@@ -37,7 +37,7 @@ def _base_config(tasks: list[dict] | None = None) -> dict:
     }
 
 
-class McpSchemaAndDispatchTests(unittest.TestCase):
+class McpScheobsycndDispatchTests(unittest.TestCase):
     def test_setup_status_ids_distinguish_pages_with_the_same_name(self):
         config = _base_config()
         config["instances"] = [
@@ -161,7 +161,7 @@ class McpSchemaAndDispatchTests(unittest.TestCase):
 class McpTaskEnabledTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = root / "config" / "mxu-MaaPetit.json"
+        self.path = root / "config" / "mxu-Obsyc.json"
         self.path.parent.mkdir()
         (root / "interface.json").write_text(json.dumps({
             "controller": [{"name": "first"}, {"name": "second"}],
@@ -365,7 +365,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_replace_writes_desktop_compatible_tasks_and_preserves_page_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -437,7 +437,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_append_preserves_existing_tasks_secrets_and_skips_duplicates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -545,7 +545,7 @@ class McpApplyPresetTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -660,7 +660,7 @@ class McpApplyPresetTests(unittest.TestCase):
         ):
             with self.subTest(order=order_name), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                cfg_path = root / "config" / "mxu-MaaPetit.json"
+                cfg_path = root / "config" / "mxu-Obsyc.json"
                 backups = root / "config" / "ai-backups"
                 cfg_path.parent.mkdir(parents=True, exist_ok=True)
                 cfg_path.write_text(json.dumps(_base_config(pair), ensure_ascii=False), encoding="utf-8")
@@ -706,7 +706,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_rejects_unknown_preset_page_and_mode_without_modifying_disk(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_path.write_text(json.dumps(_base_config(), ensure_ascii=False), encoding="utf-8")
@@ -740,7 +740,7 @@ class McpApplyPresetTests(unittest.TestCase):
 class McpSavedTaskSelectionTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = root / "config" / "mxu-MaaPetit.json"
+        self.path = root / "config" / "mxu-Obsyc.json"
         self.path.parent.mkdir()
         self.backups = self.path.parent / "ai-backups"
         self.config = _base_config([
@@ -930,7 +930,7 @@ class McpRemoveTaskTests(unittest.TestCase):
     def test_remove_task_by_name_id_index_and_legacy_alias(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -973,7 +973,7 @@ class McpRemoveTaskTests(unittest.TestCase):
     def test_remove_task_rejects_invalid_locators_bounds_conflicts_and_dev_tasks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -1009,7 +1009,7 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_supports_index_order_id_order_name_order_and_move(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -1075,7 +1075,7 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_with_duplicate_task_names_allows_ids_and_rejects_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -1102,7 +1102,7 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_strictly_rejects_duplicates_missing_oob_and_invalid_args(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([

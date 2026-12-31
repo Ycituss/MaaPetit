@@ -1,6 +1,6 @@
 {
   "source": {
-    "repository": "https://github.com/MaaXYZ/MaaCommonAssets",
+    "repository": "https://github.com/Ycituss/ObsycAssets",
     "revision": "dabcd4681ac990dc4361de26416d986abd80e4aa",
     "directory": "OCR/ppocr_v6/small",
     "model": "PP-OCRv6 small",

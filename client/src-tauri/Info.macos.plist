@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
   <key>NSAppleEventsUsageDescription</key>
-  <string>MaaPetit controls the selected Petit Planet game window.</string>
+  <string>Obsyc controls the selected Petit Planet game window.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>MaaPetit captures the selected game window for image recognition.</string>
+  <string>Obsyc captures the selected game window for image recognition.</string>
 </dict>
 </plist>

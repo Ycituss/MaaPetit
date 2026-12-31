@@ -41,7 +41,7 @@ export function cookingRunAvailable(): boolean {
   return isTauri();
 }
 
-const INSTANCE = 'maapetit-cuisine-scan';
+const INSTANCE = 'obsyc-cuisine-scan';
 const run = createWorkbenchRun(INSTANCE, ({ active, stopping }) =>
   useCookingRun.setState(active ? { active, stopping } : { active, stopping, kind: null }));
 

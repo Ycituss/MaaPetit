@@ -255,7 +255,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_map_selected_name_roi_covers_friendship_and_service_npcs(self):
         # 复现实机地图追踪：有亲密度栏的友邻名字被顶至 y≈315..365，功能 NPC 名字在 y≈444..482。
-        from maapetit.agent.navigation import map_session
+        from obsyc.agent.navigation import map_session
         rx, ry, rw, rh = map_session.MAP_SELECTED_NAME_ROI
         self.assertLessEqual(rx, 1000)
         self.assertGreaterEqual(rx + rw, 1240)
@@ -455,7 +455,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_beacon_nav_start_align_and_settle_overshoot_guard(self):
         # 9) 起步朝向门限（err_x=-200 先转向不按 W）与停稳防过冲（松 W 后 [F] 消失不误返 True 且抑冲）。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         class FakeAdapter:
             def __init__(self):
@@ -947,7 +947,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_beacon_nav_rejects_other_resident_open_dialogue(self):
         # HIGH-2b：BeaconNavigator 遇已开对话时，名牌为非目标友邻必须松键返回 False；目标或空 OCR 返回 True。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         class FakeAdapter:
             def __init__(self):
@@ -1064,7 +1064,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_beacon_nav_tap_key_releases_key_on_exception(self):
         # MEDIUM-2b：_tap_key 在按住等待期间抛异常时，finally 仍必须抬起按键且保留原始异常。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         events = []
 
@@ -1095,7 +1095,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_beacon_nav_cancels_active_sprint_before_walking_in_suppress_window(self):
         # MEDIUM-3：过冲进入抑冲窗口后若仍处于冲刺态，重新按 W 前必须先轻点 Shift 解除冲刺。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         order = []
 
@@ -1177,7 +1177,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_blacklist_sync_blocks_service_npc_options_and_tightens_submenu_fallback(self):
         # 评审 2：同步 DEFAULT_DIALOGUE_CHOICE_BLACKLIST 功能项与退出变体，并收紧二级菜单「谈」兜底。
-        from maapetit.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
+        from obsyc.agent.daily.catalog import DEFAULT_DIALOGUE_CHOICE_BLACKLIST
 
         # 1) 所有评审指出的功能 NPC 危险选项即使在 progressed_after_choice=True 时也绝不落入 reply_items。
         service_options = (
@@ -1238,8 +1238,8 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
         # 评审 3：仅使用 DialogueDetector 公开方法、传递缩放函数、并适配非 16:9 ROI。
         import types
         import cv2
-        from maapetit.agent.daily import catalog
-        from maapetit.agent.shared.dialogue import DIALOGUE_INTERACT_F_ROI, DialogueDetector, QUOTE_ROI
+        from obsyc.agent.daily import catalog
+        from obsyc.agent.shared.dialogue import DIALOGUE_INTERACT_F_ROI, DialogueDetector, QUOTE_ROI
 
         # 1) 仅暴露公开 detect/find_choice_pills 的严格检测器可完整驱动 _inspect_frame 与 _match_nearby_interact。
         class PublicOnlyDetector:
@@ -1350,8 +1350,8 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
             captured_run_kwargs.update(kwargs)
             return npc_chat.NpcChatResult(True, config.target_name, 1, "done")
 
-        from maapetit.agent.daily import runtime as rt_mod
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.daily import runtime as rt_mod
+        from obsyc.agent.navigation import beacon_nav
 
         with (
             mock.patch.object(rt_mod, "Runtime", return_value=fake_rt),
@@ -1360,7 +1360,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
             mock.patch.object(npc_chat, "run_npc_chat", side_effect=fake_run_npc_chat),
         ):
             argv = types.SimpleNamespace(
-                node_name="MaaPetit_NpcChat",
+                node_name="Obsyc_NpcChat",
                 custom_action_param='{"target_mode":"云果","max_rounds":1}',
             )
             ok = npc_chat.NpcChatAction().run(object(), argv)
@@ -1373,8 +1373,8 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_default_clock_is_task_time_and_nav_failure_cancels_tracking(self):
         # 评审 4：默认时钟为 task_time.monotonic（切窗暂停冻表不误超时）；寻路失败/超时/异常必清信标，成功/停机/窗口关闭不误清。
-        from maapetit.agent.navigation.models import GameWindowClosed, NavigationError
-        from maapetit.agent.task_control import task_time
+        from obsyc.agent.navigation.models import GameWindowClosed, NavigationError
+        from obsyc.agent.task_control import task_time
 
         # 4.0) 未显式传 clock 时必须读取 task_time.monotonic；即使墙钟跳变超过 round_timeout_s 也不误判超时。
         chat_box = (875, 360, 105, 31)
@@ -1509,8 +1509,8 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_shared_speaker_helper_and_session_tail_stop_progress(self):
         # 评审 5：说话人校验/ROI 抽至 daily/catalog.py 复用，且 _run_dialogue_session 末尾停止统一走 _stopped_progress。
-        from maapetit.agent.daily import catalog
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.daily import catalog
+        from obsyc.agent.navigation import beacon_nav
 
         self.assertIs(npc_chat.DIALOGUE_SPEAKER_ROI, catalog.DIALOGUE_SPEAKER_ROI)
         self.assertIs(beacon_nav.DIALOGUE_SPEAKER_ROI, catalog.DIALOGUE_SPEAKER_ROI)
@@ -1543,7 +1543,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
     def test_indoor_map_open_failed_stops_immediately_without_second_retry(self):
         # Issue #1281：室内无法打开地图时，auto 模式必须在第 1 次开图失败后立即停止重试，
         # 绝不发起第 2 次徒劳的 8 秒开图尝试，并给出清晰的室内/仅原地聊天提示。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         empty_frame = FakeFrame("indoor_empty", main_hud=True)
@@ -1626,7 +1626,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
     def test_non_map_open_nav_failures_still_retry_twice(self):
         # 非「无法打开地图」原因（如地图已打开但未找到目标、信标寻路超时、通用伪 tracker 返回 False）
         # 仍保持 MAX_CONSECUTIVE_NAV_FAILURES = 2 的正常重试行为。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         empty_frame = FakeFrame("outdoor_empty", main_hud=True)
 
@@ -1701,7 +1701,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_indoor_nearby_target_succeeds_without_opening_map(self):
         # 室内但目标友邻的 [F] 提示已在面前可见时，auto 模式直接交互完成聊天，绝不调用 open_map。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         chat_box = (860, 260, 260, 44)
@@ -1750,7 +1750,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_open_map_dialogue_guard_enters_dialogue_instead_of_fast_failing(self):
         # open_map 命中对话保护返回 dialogue_open 时，补检应正常进入对话并完成本轮，而非误报室内打不开地图。
-        from maapetit.agent.navigation import beacon_nav
+        from obsyc.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         chat_box = (860, 260, 260, 44)

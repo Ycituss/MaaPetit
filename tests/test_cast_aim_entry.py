@@ -13,17 +13,17 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action import cast_aim_mapping as action_mod
-from maapetit.agent import bobber_reticle_motion as bobber_mod
-from maapetit.agent import cast_aim_mapping_diagnostic as diagnostic_mod
-from maapetit.agent import cast_aim_entry as entry_mod
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.cast_aim_calibration import CastAimGainStore
-from maapetit.agent.cast_aim_local_gain import CastAimLocalGainTable, LocalGainPoint
-from maapetit.agent.cast_aim_prediction import MovingSpeedRange
-from maapetit.agent.task_control import task_time
-from maapetit.paths import app_root
+from obsyc.agent.action import cast_aim_mapping as action_mod
+from obsyc.agent import bobber_reticle_motion as bobber_mod
+from obsyc.agent import cast_aim_mapping_diagnostic as diagnostic_mod
+from obsyc.agent import cast_aim_entry as entry_mod
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent.cast_aim_calibration import CastAimGainStore
+from obsyc.agent.cast_aim_local_gain import CastAimLocalGainTable, LocalGainPoint
+from obsyc.agent.cast_aim_prediction import MovingSpeedRange
+from obsyc.agent.task_control import task_time
+from obsyc.paths import app_root
 
 
 class CastAimNudgeMotionTests(TestCase):
@@ -177,7 +177,7 @@ class CastAimGainStoreTests(TestCase):
                 load=lambda: (4.0, 4.5),
             )
             with patch(
-                "maapetit.agent.cast_aim_calibration.FlickCalibration",
+                "obsyc.agent.cast_aim_calibration.FlickCalibration",
                 return_value=legacy,
             ):
                 seed = store.load_seed()
@@ -1368,7 +1368,7 @@ _LOCAL_POINTS = (
 
 @pytest.fixture
 def calibration(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("OBSYC_DATA_DIR", str(tmp_path))
     result = diagnostic_mod.MappingDiagnosticResult(
         samples=(diagnostic_mod.MappingSample(640, 420, 80, 0, 20, 0, 4.0, 4.0),),
         points=(),
@@ -1527,7 +1527,7 @@ class IndependentCastAimEntryTests(TestCase):
             log=lambda *a, **kw: None,
         )
 
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             store = CastAimGainStore("coastal", (1280, 720))
             session.start_aim_session(entry_mod._CastAimFlickAdapter(store))
             session.record_reticle_gain(4.2, 3.2, observed=(True, False))
@@ -1565,11 +1565,11 @@ class IndependentCastAimEntryTests(TestCase):
                 return cv_mod.CastReticle("miss", x, 340, 0.9, 0.4, 8, 50)
             return cv_mod.CastReticle("hit", 900, 340, 0.95, 0.97, 0, 195)
 
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             store = CastAimGainStore("coastal", (1280, 720))
             self.assertTrue(store.save((4.0, 4.0)))
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
                 patch.object(fv_mod, "set_left_hold", return_value=True),
             ):
                 result = entry_mod.aim_and_cast_reticle_v2(
@@ -1624,7 +1624,7 @@ class IndependentCastAimEntryTests(TestCase):
             log=lambda *a, **kw: logs.append(str(a[0]) if a else ""),
             frame_viewport=SimpleNamespace(content_size=(1280, 720)),
         )
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             tracker = cv_mod.CoastalAdaptiveTracker()
             tracker.begin_flick(rt, "coastal")  # type: ignore[arg-type]
             tracker.record_reticle_gain(4.0, 4.0)
@@ -1634,10 +1634,10 @@ class IndependentCastAimEntryTests(TestCase):
             with (
                 patch.object(cv_mod.FlickCalibration, "save", save),
                 patch(
-                    "maapetit.agent.task_control.task_time.monotonic",
+                    "obsyc.agent.task_control.task_time.monotonic",
                     side_effect=(i * 0.02 for i in range(100000)),
                 ),
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
                 patch.object(fv_mod, "set_left_hold", return_value=True),
             ):
                 result = cv_mod.aim_and_cast_reticle(
@@ -1734,9 +1734,9 @@ class IndependentCastAimEntryTests(TestCase):
             patch.object(entry_mod, "_refresh_phase_from_scan", side_effect=refresh),
             patch.object(entry_mod, "_compute_steering_step", side_effect=steering),
             patch.object(entry_mod._CastAimReticleServo, "calibrate"),
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             result = entry_mod._aim_and_cast_reticle_v2_core(
                 runtime,  # type: ignore[arg-type]
@@ -2025,7 +2025,7 @@ class IndependentCastAimEntryTests(TestCase):
             sleep=lambda _seconds: None,
             log=lambda *a, **kw: None,
         )
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             with patch.object(entry_mod, "_aim_and_cast_reticle_v2_core") as core:
                 core.return_value = cv_mod.AimResult("hit_cast", frame)
                 result = entry_mod.aim_and_cast_reticle_v2(
@@ -2046,7 +2046,7 @@ class IndependentCastAimEntryTests(TestCase):
             log=lambda *a, **kw: None,
         )
         session = cv_mod.CoastalAdaptiveTracker()
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             store = CastAimGainStore("coastal", (1280, 720))
             self.assertTrue(store.save((4.2, 4.4), needs_local=False))
             local_path = store.path.with_name(f"local-{store.path.name}")
@@ -2093,7 +2093,7 @@ class IndependentCastAimEntryTests(TestCase):
             seen.append(tracker.reticle_gain)
             return cv_mod.AimResult("hit_cast", frame)
 
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             self.assertTrue(
                 CastAimGainStore("coastal", (1280, 720)).save((4.2, 4.4))
             )
@@ -2131,7 +2131,7 @@ class IndependentCastAimEntryTests(TestCase):
             log=lambda *args, **kwargs: logs.append(args),
         )
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = entry_mod.aim_and_cast_reticle_v2(
@@ -2170,7 +2170,7 @@ class IndependentCastAimEntryTests(TestCase):
             coastal = SimpleNamespace(detect_cast_reticle=lambda *a, **kw: next(rings))
             fishing = SimpleNamespace(tool_tab_ready=False)
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True) as move,
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True) as move,
                 patch.object(fv_mod, "set_left_hold", return_value=True),
             ):
                 result = func(
@@ -2192,7 +2192,7 @@ class IndependentCastAimEntryTests(TestCase):
         self.assertEqual(new_moves, legacy_moves)
 
     def test_task_stopped_propagates_without_swallowing_in_calibration(self) -> None:
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         logs: list[str] = []
@@ -2236,7 +2236,7 @@ class IndependentCastAimEntryTests(TestCase):
                 )
         self.assertTrue(any(call.args[1] is False for call in hold.call_args_list))
 
-        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp}):
             with (
                 patch.object(action_mod, "ensure_fishing_rod_equipped", return_value=True),
                 patch.object(action_mod, "pitch_to_top_down"),
@@ -2363,12 +2363,12 @@ class IndependentCastAimEntryTests(TestCase):
                     )
                 )
             stack.enter_context(
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True)
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True)
             )
             stack.enter_context(patch.object(fv_mod, "set_left_hold", return_value=True))
             stack.enter_context(
                 patch(
-                    "maapetit.agent.task_control.task_time.monotonic",
+                    "obsyc.agent.task_control.task_time.monotonic",
                     side_effect=lambda: clock[0],
                 )
             )

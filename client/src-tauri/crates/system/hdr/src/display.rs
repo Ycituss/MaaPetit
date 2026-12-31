@@ -293,7 +293,7 @@ pub fn query_window_geometry(hwnd: HWND) -> Result<WindowGeometry, &'static str>
     use windows::Win32::Graphics::Gdi::ClientToScreen;
     use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect};
 
-    // MaaFramework 后台采集线程可能处于 Unaware/System-aware 上下文，临时切到 PMv2
+    // ObsycFramework 后台采集线程可能处于 Unaware/System-aware 上下文，临时切到 PMv2
     // 确保外框、客户区与 WGC ContentSize 均在同一物理像素坐标系下计算。
     let _dpi_guard = ThreadDpiGuard::enter_pmv2();
 

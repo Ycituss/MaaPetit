@@ -176,7 +176,7 @@ def sample_tree(root: Any, gpu: Gpu) -> dict[str, Any]:
 
 def run(exe: Path, directory: Path, seconds: int, *, ledger_only: bool = False) -> dict[str, Any]:
     import psutil  # ty: ignore[import-not-found]
-    from maapetit.agent import client_events, fishing_stats
+    from obsyc.agent import client_events, fishing_stats
 
     directory.mkdir(parents=True, exist_ok=False)
     samples = []
@@ -187,7 +187,7 @@ def run(exe: Path, directory: Path, seconds: int, *, ledger_only: bool = False) 
         # rate inputs, independent of host startup and IPC delays.
         active_seconds = 0.0
         tracker = fishing_stats.FishingSessionTracker(
-            'coastal', root=root, meta={'maa_task_id': 1},
+            'coastal', root=root, meta={'obsyc_task_id': 1},
             clock=lambda: active_seconds,
         )
         tracker.session_id = 'coastal-0123456789'
@@ -196,8 +196,8 @@ def run(exe: Path, directory: Path, seconds: int, *, ledger_only: bool = False) 
             for _ in range(100):
                 active_seconds += 36
                 tracker.record_catch('蓝带荷包鱼', casts=tracker.catches + 1)
-        env = dict(os.environ, MAAPETIT_ISLAND_DIAGNOSTICS='0')
-        env.pop('MAAPETIT_CAPSULE_FAULT', None)
+        env = dict(os.environ, OBSYC_ISLAND_DIAGNOSTICS='0')
+        env.pop('OBSYC_CAPSULE_FAULT', None)
         timings: dict[str, float | None] = {'host_ready_ms': None, 'cold_open_ms': None,
                                           'show_recovery_ms': None, 'reopen_ms': None}
 
@@ -403,9 +403,9 @@ def main():
         return
     if os.name != 'nt' or not args.exe or args.exe.name != 'island_baseline.exe' or args.seconds < 1 or args.repeat < 1:
         parser.error('specify the Windows island_baseline.exe and positive durations/counts')
-    os.environ.update(PI_MAAPETIT_RUN_PLAN=json.dumps({'schema_version': 1, 'id': 'island-replay'}),
-                      PI_MAAPETIT_ACCOUNT_REF_KEY='synthetic-only', PI_MAAPETIT_FISHING_STATS='1',
-                      PI_MAAPETIT_ISLAND_TIMING='0')
+    os.environ.update(PI_OBSYC_RUN_PLAN=json.dumps({'schema_version': 1, 'id': 'island-replay'}),
+                      PI_OBSYC_ACCOUNT_REF_KEY='synthetic-only', PI_OBSYC_FISHING_STATS='1',
+                      PI_OBSYC_ISLAND_TIMING='0')
     if args.ledger_only:
         if args.compare:
             parser.error('--ledger-only and --compare are mutually exclusive')

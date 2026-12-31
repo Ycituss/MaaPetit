@@ -3,7 +3,7 @@ import { reportPreview as render } from '@/notifications/reportPreview';
 
 export { uiLanguage as catchPreviewLanguage } from '@/i18n';
 
-// Match the two template families in maapetit_app::report, independently of UI translations.
+// Match the two template families in obsyc_app::report, independently of UI translations.
 export function reportLanguage(preference?: string) {
   const configured = preference?.trim();
   const locale = !configured || configured === 'system' ? detectSystemLanguage() : configured;

@@ -33,9 +33,9 @@ vi.mock('@/utils/hostClient', async (original) => ({
   ...await original<object>(),
   watchJournal: (event: string, refresh: () => void) => { if (event === 'records-written') host.listening.push(refresh); return () => undefined; },
 }));
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
-    getAllStates: async () => ({ instances: { 'maapetit-neighbor-scan': { isRunning: host.underWay-- > 0, activeRun: { id: 'run-1' }, session: 'of the scan' } } }),
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
+    getAllStates: async () => ({ instances: { 'obsyc-neighbor-scan': { isRunning: host.underWay-- > 0, activeRun: { id: 'run-1' }, session: 'of the scan' } } }),
     stopTask: async (_instance: string, run: string) => { host.stopped.push(run); },
   },
 }));
@@ -138,7 +138,7 @@ describe('the page of the scan of the gift preferences', () => {
 
   describe('opened while a scan is under way that it did not start, or before it was loaded again', () => {
     beforeEach(async () => {
-      await import('../src/services/maaService');
+      await import('../src/services/obsycService');
       vi.useFakeTimers();
     });
     afterEach(() => { vi.useRealTimers(); });

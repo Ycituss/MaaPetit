@@ -70,7 +70,7 @@ interface StartOptions<R> {
 /** The agent takes nothing but 32 lowercase hex digits. */
 export const newSession = (): string => randomUUID().replace(/-/g, '');
 
-/** Reads one kind of report, by the name the host knows it by (`ScanReport` in maapetit-account); null when the session has none. */
+/** Reads one kind of report, by the name the host knows it by (`ScanReport` in obsyc-account); null when the session has none. */
 export function reportReader<R extends TaskReport>(report: string): ReadReport<R> {
   return (session) => apiGet<R | null>(`/scan-report?report=${report}&session=${encodeURIComponent(session)}`);
 }

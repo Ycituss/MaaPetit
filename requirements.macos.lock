@@ -1,6 +1,6 @@
 # CPython 3.12, macOS ARM64; verified against build/runtime.macos.lock.json
-maafw==5.14.2 --hash=sha256:ca3a25a579a792b8bfab54c08d748cdcaee378466ada8bc8929ae4c9c369722b
-MaaAgentBinary==1.0.1 --hash=sha256:d97bcc9f35b52add199b287932511ecfcddcb83930c6b532d1c7010b432ec8bf
+obsycfw==5.14.2 --hash=sha256:ca3a25a579a792b8bfab54c08d748cdcaee378466ada8bc8929ae4c9c369722b
+ObsycAgentBinary==1.0.1 --hash=sha256:d97bcc9f35b52add199b287932511ecfcddcb83930c6b532d1c7010b432ec8bf
 numpy==1.26.4 --hash=sha256:03a8c78d01d9781b28a6989f6fa1bb2c4f2d51201cf99d3dd875df6fbd96b23b
 opencv-python-headless==4.10.0.84 --hash=sha256:a4f4bcb07d8f8a7704d9c8564c224c8b064c63f430e95b61ac0bffaa374d330e
 scipy==1.13.1 --hash=sha256:017367484ce5498445aade74b1d5ab377acdc65e27095155e448c88497755a5d

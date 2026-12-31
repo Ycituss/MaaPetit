@@ -14,36 +14,36 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.catalog import IngredientKind
-from maapetit.agent.cooking.vision.ingredient_grid import COLUMN_X, ROW_PITCH, SLOT_LIST
-from maapetit.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR, SLOT_SWATCH_PURPLE_BGR
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.cooking.start.l2.start import BACKPACK_TOAST_ROI
-from maapetit.agent.cooking.stove.l2.stove import QUANTITY_MINUS_HUD_X, QUANTITY_PLUS_HUD_X
-from maapetit.agent.layers.l1 import NOT_SENT, STALE, Command, Observation, Sent, TextHit
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.cooking.slots.l2.picker import SlotIcon
-from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stock import refill
-from maapetit.agent.cooking.stock.units import StackKey, Used
-from maapetit.agent.cooking.stove.l3.cook import CookEnded, CookListener, CookOrder, CookRules, CookRun, StoveTimings
-from maapetit.agent.cooking.stove.l3.cook_policy import Cook, CookPolicy
-from maapetit.agent.cooking.stove.l3.cook_ready import RoundPreparation
-from maapetit.agent.cooking.stove.l3.cook_start import RoundView, SlotIcons
-from maapetit.agent.cooking.slots.l3.chosen_slot import ChosenSlot, SlotChoice
-from maapetit.agent.cooking.slots.l3.round_budget import RoundBudget, SlotNeed
-from maapetit.agent.cooking.slots.l3.slots import SlotMacros
-from maapetit.agent.cooking.stove.l3.stove import StoveMacros
-from maapetit.agent.cooking.stove.l4 import choices as choices_at_stove
-from maapetit.agent.cooking.dish.l4.cooker import SlotPick
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.plans.l4.limits import Limit, Limits, Reserve
-from maapetit.agent.cooking.plans.l4.options import Settings, settings_from
-from maapetit.agent.cooking.plans.l4.plan import PlanEntry, PlanReading, parse_plan
-from maapetit.agent.cooking.plans.l4.plan_run import PlanRun
-from maapetit.agent.cooking.plans.l4.reserve import log_reserve, parse_reserve
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.catalog import IngredientKind
+from obsyc.agent.cooking.vision.ingredient_grid import COLUMN_X, ROW_PITCH, SLOT_LIST
+from obsyc.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR, SLOT_SWATCH_PURPLE_BGR
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.start.l2.start import BACKPACK_TOAST_ROI
+from obsyc.agent.cooking.stove.l2.stove import QUANTITY_MINUS_HUD_X, QUANTITY_PLUS_HUD_X
+from obsyc.agent.layers.l1 import NOT_SENT, STALE, Command, Observation, Sent, TextHit
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.cooking.slots.l2.picker import SlotIcon
+from obsyc.agent.cooking.stock.ledger import Ledger
+from obsyc.agent.cooking.stock import refill
+from obsyc.agent.cooking.stock.units import StackKey, Used
+from obsyc.agent.cooking.stove.l3.cook import CookEnded, CookListener, CookOrder, CookRules, CookRun, StoveTimings
+from obsyc.agent.cooking.stove.l3.cook_policy import Cook, CookPolicy
+from obsyc.agent.cooking.stove.l3.cook_ready import RoundPreparation
+from obsyc.agent.cooking.stove.l3.cook_start import RoundView, SlotIcons
+from obsyc.agent.cooking.slots.l3.chosen_slot import ChosenSlot, SlotChoice
+from obsyc.agent.cooking.slots.l3.round_budget import RoundBudget, SlotNeed
+from obsyc.agent.cooking.slots.l3.slots import SlotMacros
+from obsyc.agent.cooking.stove.l3.stove import StoveMacros
+from obsyc.agent.cooking.stove.l4 import choices as choices_at_stove
+from obsyc.agent.cooking.dish.l4.cooker import SlotPick
+from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from obsyc.agent.cooking.plans.l4.limits import Limit, Limits, Reserve
+from obsyc.agent.cooking.plans.l4.options import Settings, settings_from
+from obsyc.agent.cooking.plans.l4.plan import PlanEntry, PlanReading, parse_plan
+from obsyc.agent.cooking.plans.l4.plan_run import PlanRun
+from obsyc.agent.cooking.plans.l4.reserve import log_reserve, parse_reserve
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.task_control import TaskStopped
 from tests._stove_list import KitchenList, distinct
 from tests.cooking_stove_screens import (
     FakeStoveRuntime,
@@ -59,7 +59,7 @@ from tests.cooking_task_parts import FakeAccount, cook_selected, logged, on_over
 
 ROOT = Path(__file__).resolve().parents[1]
 SENT = Command(Sent.SENT)
-BADGES = "maapetit.agent.cooking.vision.ingredient_grid.minus_centers"
+BADGES = "obsyc.agent.cooking.vision.ingredient_grid.minus_centers"
 NORMAL = tuple(int(c) for c in SLOT_SWATCH_NORMAL_BGR)
 
 
@@ -124,7 +124,7 @@ class UpstreamFixesTest(unittest.TestCase):
         cutscene = np.full((720, 1280, 3), (85, 110, 130), dtype=np.uint8)
         rt = FakeStoveRuntime([self.menu()] * 3 + [cutscene] * 12 + [self.menu()])
         clock = iter(float(i) for i in range(1000))
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: next(clock)):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: next(clock)):
             result = cook_loop(rt, self.vision, max_rounds=1, auto_max_batch=False,
                                      settle_sec=0, double_check_sec=0, poll_sec=0)
         self.assertEqual((result.rounds, result.stop_reason), (1, "max_rounds_reached"))
@@ -156,7 +156,7 @@ class UpstreamFixesTest(unittest.TestCase):
         frames = [self.menu()] * 3 + [self.screens._make_skip_screen()] + [blank] * 12 + [self.menu()]
         rt = FakeStoveRuntime(frames)
         clock = iter(float(i) for i in range(1000))
-        with patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: next(clock)):
+        with patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: next(clock)):
             result = cook_loop(rt, self.vision, max_rounds=1, auto_max_batch=False,
                                      settle_sec=0, double_check_sec=0, poll_sec=0)
         self.assertEqual(rt.keys, [27])  # the recognised skip only
@@ -190,14 +190,14 @@ class BarStove:
                                allowed=True)
 
     def set_quantity(self, observation, button, target, **kwargs):
-        from maapetit.agent.cooking.stove.l2.stove import Quantity
+        from obsyc.agent.cooking.stove.l2.stove import Quantity
         return Quantity(observation, button, 3, None, self.count, "read")
 
     def quantity(self, observation, button):
         return self.count
 
     def batch(self, observation, button):
-        from maapetit.agent.cooking.vision.batch import Batch
+        from obsyc.agent.cooking.vision.batch import Batch
         return Batch("read", self.count)
 
     def wait(self, seconds):
@@ -283,7 +283,7 @@ class QuantityGuardTest(unittest.TestCase):
                 self.assertEqual(ops.clicks.count((QUANTITY_PLUS_HUD_X, 650)), plus)
 
     def test_runs_stop_after_three_passes_and_never_pass_twelve_clicks(self):
-        from maapetit.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS, QUANTITY_PASSES
+        from obsyc.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS, QUANTITY_PASSES
         stove, ops = self.stove([5] * 10)  # − never lands
         button = SimpleNamespace(enabled=True, click_point=(1100, 650))
         quantity = stove.set_quantity(Observation(np.zeros((720, 1280, 3), np.uint8)), button, 1)
@@ -353,12 +353,12 @@ class QuantityGuardTest(unittest.TestCase):
 class StopTextTest(unittest.TestCase):
     def test_every_stop_reason_reads_as_text(self):
         """The summary and the overlay show ``Ending.text``, never the reason's own name."""
-        from maapetit.agent.cooking.stove.l3.cook_policy import PREPARE_REQUIRES, QUALITY_STOPS, START_REQUIRES
-        from maapetit.agent.cooking.dish.l4.endings import ENDINGS
+        from obsyc.agent.cooking.stove.l3.cook_policy import PREPARE_REQUIRES, QUALITY_STOPS, START_REQUIRES
+        from obsyc.agent.cooking.dish.l4.endings import ENDINGS
 
-        l3 = ROOT / "src/maapetit/agent/cooking/stove/l3"
+        l3 = ROOT / "src/obsyc/agent/cooking/stove/l3"
         source = "".join(path.read_text(encoding="utf-8") for path in (l3 / "stove.py", *sorted(l3.glob("cook*.py"))))
-        vision = (ROOT / "src/maapetit/agent/cooking/vision/slots.py").read_text(encoding="utf-8")
+        vision = (ROOT / "src/obsyc/agent/cooking/vision/slots.py").read_text(encoding="utf-8")
         reasons = set(re.findall(r'(?:stop_reason = |CookEnded\()"(\w+)"', source))
         reasons |= set(re.findall(r'"(\w+)" if there else "(\w+)"', source)[0])
         reasons |= set(re.findall(r'blocked_reason="(\w+)"', vision))
@@ -475,7 +475,7 @@ class PortionsTest(unittest.TestCase):
         self.assertEqual((run.portions, rt.cooked, run.stop_reason), (5, [3, 2], "portions_reached"))
 
     def test_a_bar_never_read_with_a_minus_that_does_not_land_is_not_cooked(self):
-        from maapetit.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS
+        from obsyc.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS
         rt = self.runtime(readable=False, minus_lands=False)
         run = self.cook(rt, 1)
         self.assertEqual((rt.starts(), rt.cooked, run.rounds, run.portions), ([], [], 0, 0))
@@ -484,7 +484,7 @@ class PortionsTest(unittest.TestCase):
         self.assertTrue(any("读不出数量条上的份数" in text for text in rt.logs), rt.logs)
 
     def test_a_bar_misread_as_99_bounds_the_clicks_and_is_not_cooked(self):
-        from maapetit.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS
+        from obsyc.agent.cooking.stove.l2.stove import QUANTITY_MAX_CLICKS
         rt = self.runtime(reading="99")
         run = self.cook(rt, 1)
         self.assertEqual((rt.starts(), run.rounds, run.portions), ([], 0, 0))
@@ -509,7 +509,7 @@ class PortionsTest(unittest.TestCase):
                 rt.use(moved)
 
         rt.on_read = lose_focus
-        with patch("maapetit.agent.layers.l1.runtime_adapter.active_session", return_value=session):
+        with patch("obsyc.agent.layers.l1.runtime_adapter.active_session", return_value=session):
             run = self.cook(rt, 1)
         self.assertEqual((run.portions, run.stop_reason, rt.cooked), (1, "portions_reached", [1]))
         start, = rt.starts()
@@ -584,10 +584,10 @@ class SelectedPortionsTest(unittest.TestCase):
         """The released values of 制作上限, custom rounds included, as their pipeline overrides."""
         options = json.loads((ROOT / "tasks" / "Cooking.json").read_text(encoding="utf-8"))["option"]
         for case in options["AutoCook_MaxRounds"]["cases"]:
-            override = case.get("pipeline_override", {}).get("MaaPetit_AutoCook", {}).get("custom_action_param", {})
+            override = case.get("pipeline_override", {}).get("Obsyc_AutoCook", {}).get("custom_action_param", {})
             expected = int(case["name"]) if case["name"].isdigit() else 0
             self.assertEqual(settings_from(override).max_rounds, expected, case["name"])
-        custom = options["AutoCook_CustomRounds"]["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"]
+        custom = options["AutoCook_CustomRounds"]["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"]
         self.assertEqual(custom, {"max_rounds": "{rounds}"})
         errors: list[str] = []
         self.assertEqual(settings_from({"max_rounds": -3}, errors).max_rounds, 0)
@@ -627,7 +627,7 @@ class NoBatchControlTest(unittest.TestCase):
         return stove.batch(observation, button)
 
     def test_the_three_states_of_the_batch_controls(self):
-        from maapetit.agent.cooking.vision.batch import Batch
+        from obsyc.agent.cooking.vision.batch import Batch
 
         bubbled = self.menu()
         cv2.rectangle(bubbled, *BarRuntime.BUBBLE, (87, 205, 251), -1)
@@ -644,7 +644,7 @@ class NoBatchControlTest(unittest.TestCase):
         self.assertEqual(self.state(self.menu(enabled=False)), Batch("unread"))  # cannot tell
 
     def test_after_unlocking_three_portions_cook_as_three_rounds_of_one(self):
-        from maapetit.agent.cooking.free.l4.explorer import ExploreOutcome
+        from obsyc.agent.cooking.free.l4.explorer import ExploreOutcome
 
         rt = self.runtime(bar=None)
         macros = self.macros(rt)
@@ -700,7 +700,7 @@ class NoBatchControlTest(unittest.TestCase):
         """The picture ``set_quantity`` looked at showed the bar; the next one did not: one more."""
         rt = self.runtime(bar=None)
         stove = stove_vision(RuntimeOps(rt), self.vision)
-        from maapetit.agent.cooking.stove.l2.stove import Quantity
+        from obsyc.agent.cooking.stove.l2.stove import Quantity
         stove.set_quantity = lambda observation, button, target, **kwargs: Quantity(  # type: ignore[method-assign]
             observation, button, 0, None, 1, "read")
         run = cook_with(StoveMacros(stove, StoveTimings(settle=0, double_check=0, poll=0)), max_portions=1,
@@ -850,7 +850,7 @@ class FillTheDayTest(unittest.TestCase):
         self.assertEqual(sum("可能识别异常" in text for text in kitchen.logs), 1)
 
     def test_when_a_dish_is_cooked_to_fill_the_day(self):
-        from maapetit.agent.cooking.stove.l4.stove import fills_day
+        from obsyc.agent.cooking.stove.l4.stove import fills_day
         on = settings_from({"stop_when_daily_full": True}).rules
         self.assertEqual([fills_day(on, False, proficiency) for proficiency in (None, 1, 2, 3, 4)], [True, True, True, True, False])
         self.assertFalse(fills_day(on, True))
@@ -891,7 +891,7 @@ class ProficiencyPriorTest(unittest.TestCase):
     """What the account record says of a dish's batch controls."""
 
     def test_below_mastered_or_unlocked_just_now_expects_none(self):
-        from maapetit.agent.cooking.stove.l4.cooker import bar_expected
+        from obsyc.agent.cooking.stove.l4.cooker import bar_expected
         self.assertEqual([bar_expected(proficiency) for proficiency in (None, 0, 1, 2, 4)], [None, False, False, True, True])
         account = FakeAccount(_recipe=lambda name: {"proficiency": 3})
         self.assertEqual(account.proficiency("甲"), 3)
@@ -920,8 +920,8 @@ class ProficiencyPriorTest(unittest.TestCase):
         self.assertEqual(stove.priors, [False, True, None])
 
     def test_the_account_record_is_read_once_and_only_what_it_holds_counts(self):
-        from maapetit.agent.cooking.record import CookingRecordError
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.record import CookingRecordError
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         record = {"recipes": {"甲": {"state": "unlocked", "proficiency": 1},
                               "乙": {"state": "unlocked", "proficiency": None},
@@ -930,14 +930,14 @@ class ProficiencyPriorTest(unittest.TestCase):
                               "戊": {"state": "unlocked", "proficiency": 3},
                               "庚": {"state": "unlocked", "proficiency": 0}}}
         recipe_list = SimpleNamespace(account_key=Mock(return_value="CN:123456789"))
-        with patch("maapetit.agent.cooking.record.read_record", return_value=record) as read:
+        with patch("obsyc.agent.cooking.record.read_record", return_value=record) as read:
             account = Account(recipe_list)  # type: ignore[arg-type]
             self.assertEqual([account.proficiency(name) for name in "甲乙丙丁戊己庚"], [1, None, None, None, 3, None, 0])
             # 待掌握 (0) is unlocked but never cooked: it still needs exploring.
             self.assertEqual([account.learned(name) for name in "甲乙丙戊己庚"], [True, True, False, True, False, False])
         read.assert_called_once_with("CN:123456789")
         self.assertEqual(recipe_list.account_key.call_count, 2)  # no account of the client's: it has to read the same twice
-        with patch("maapetit.agent.cooking.record.read_record", side_effect=CookingRecordError("x")):
+        with patch("obsyc.agent.cooking.record.read_record", side_effect=CookingRecordError("x")):
             self.assertIsNone(Account(recipe_list).proficiency("甲"))  # type: ignore[arg-type]
 
 
@@ -1022,7 +1022,7 @@ def parts(recipe_list, stove, free=None):
 
 class SettingsTest(unittest.TestCase):
     def test_miracle_feast_screenshot_directory(self):
-        with patch("maapetit.agent.runtime_paths.data_directory", return_value=ROOT):
+        with patch("obsyc.agent.runtime_paths.data_directory", return_value=ROOT):
             for value, folder in (("   ", "screenshots/cooking/miracle_feast"), (" photos/feasts ", "photos/feasts")):
                 with self.subTest(value=value):
                     settings = settings_from({"auto_miracle_feast_screenshot": True, "miracle_feast_screenshot_dir": value})
@@ -1052,7 +1052,7 @@ class RunPlanTest(unittest.TestCase):
 
     def test_overlay_keeps_per_dish_details_separate_from_the_log(self):
         from dataclasses import replace
-        from maapetit.agent.cooking.text import CookingText
+        from obsyc.agent.cooking.text import CookingText
 
         text = CookingText({"甲": "Soup", "食材不足": "Low stock", "跳过": "Skipped"})
         result = self.run_plan([PlanEntry("甲", 3)], FakeRecipeList(statuses={"甲": "no_ingredients"}), FakeStove({}),
@@ -1062,7 +1062,7 @@ class RunPlanTest(unittest.TestCase):
 
     def test_blocked_slots_use_the_locale_separator_and_sentence(self):
         from dataclasses import replace
-        from maapetit.agent.cooking.text import CookingText
+        from obsyc.agent.cooking.text import CookingText
 
         plan = [PlanEntry("甲", 3, blocked=(0, 2))]
         shown = []
@@ -1160,10 +1160,10 @@ class TaskWiringTest(unittest.TestCase):
         options = tasks["option"]
         task = next(item for item in tasks["task"] if item["name"] == "auto_cook")
         self.assertNotIn("auto_cook_next", [item["name"] for item in tasks["task"]])  # merged into it
-        self.assertEqual(task["entry"], "MaaPetit_AutoCook")
+        self.assertEqual(task["entry"], "Obsyc_AutoCook")
         self.assertEqual(task["group"], ["periodic"])
         pipeline = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-        self.assertEqual(pipeline["MaaPetit_AutoCook"]["custom_action"], "maapetit.next.auto_cook")
+        self.assertEqual(pipeline["Obsyc_AutoCook"]["custom_action"], "obsyc.next.auto_cook")
 
         def walk(name):
             yield name
@@ -1176,12 +1176,12 @@ class TaskWiringTest(unittest.TestCase):
         for name in names:  # every override goes to the refactored node only
             option = options[name]
             for case in option.get("cases", []) + [option]:
-                self.assertTrue(set(case.get("pipeline_override", {})) <= {"MaaPetit_AutoCook"}, name)
+                self.assertTrue(set(case.get("pipeline_override", {})) <= {"Obsyc_AutoCook"}, name)
         # The list's own settings, as on the workbench tab, show only with a recipe list.
         scope = {case["name"]: case.get("option", []) for case in options["AutoCook_Scope"]["cases"]}
         self.assertEqual(scope, {"selected": ["AutoCook_MaxRounds"],
                                  "plan": ["AutoCook_Plan", "AutoCook_MaxStars", "AutoCook_Reserve"]})
-        stars = {case["name"]: case["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"]["max_stars"]
+        stars = {case["name"]: case["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"]["max_stars"]
                  for case in options["AutoCook_MaxStars"]["cases"]}
         self.assertEqual((stars, options["AutoCook_MaxStars"]["default_case"]), ({"1": 1, "2": 2, "3": 3}, "3"))
         # The list and the reserve are edited like the workbench tab (pick, then enter numbers) and
@@ -1194,9 +1194,9 @@ class TaskWiringTest(unittest.TestCase):
                                   field_def["pipeline_type"]), (field, kind, empty, "string"))
                 self.assertNotIn("placeholder", field_def)
                 self.assertEqual(field_def["pattern_msg"], f"${'option.' + name}.error")
-                override = options[name]["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"]
+                override = options[name]["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"]
                 self.assertEqual(override, {field: "{" + field + "}"})
-        defaults = pipeline["MaaPetit_AutoCook"]["custom_action_param"]
+        defaults = pipeline["Obsyc_AutoCook"]["custom_action_param"]
         self.assertEqual((defaults["max_stars"], defaults["reserve"], defaults["plan"]), (3, "", ""))
         # Every option and choice of the released task is still there under its own name, so what
         # users saved keeps its meaning.
@@ -1232,7 +1232,7 @@ class TaskWiringTest(unittest.TestCase):
         limits = {case["name"]: case for case in options["AutoCook_MaxRounds"]["cases"]}
         self.assertEqual([name for name, case in limits.items() if "AutoCook_SelectedPortions" in case.get("option", [])],
                          ["portions"])
-        self.assertEqual(limits["portions"]["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"],
+        self.assertEqual(limits["portions"]["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"],
                          {"max_rounds": 0})
         field, = option["inputs"]
         self.assertEqual((option["type"], field["name"], field["default"], field["pipeline_type"]),
@@ -1241,7 +1241,7 @@ class TaskWiringTest(unittest.TestCase):
             self.assertIsNotNone(re.fullmatch(field["verify"], value), value)
         for value in ("", "0", "01", "1000", "-1", "1.5", "x"):
             self.assertIsNone(re.fullmatch(field["verify"], value), value)
-        self.assertEqual(option["pipeline_override"], {"MaaPetit_AutoCook": {"custom_action_param": {
+        self.assertEqual(option["pipeline_override"], {"Obsyc_AutoCook": {"custom_action_param": {
             "max_portions": "{portions}"}}})
         # Emptied, it must not go on with the default count.
         self.assertEqual((option["min_filled"], option["min_filled_msg"]), (1, field["pattern_msg"]))
@@ -1342,7 +1342,7 @@ class FakeKitchen:
         return min(len(self.slot), len(self.other)) if self.other else len(self.slot)
 
     def set_quantity(self, observation, button, target, **kwargs):
-        from maapetit.agent.cooking.stove.l2.stove import Quantity
+        from obsyc.agent.cooking.stove.l2.stove import Quantity
         if self.no_bar:
             return Quantity(observation, button, 0, None, 1, "none")
         self.bar = max(1, min(target, self.holds()))
@@ -1352,7 +1352,7 @@ class FakeKitchen:
         return None if self.no_bar else self.bar
 
     def batch(self, observation, button):
-        from maapetit.agent.cooking.vision.batch import Batch
+        from obsyc.agent.cooking.vision.batch import Batch
         return Batch("none", 1) if self.no_bar else Batch("read", self.bar)
 
     def current(self, observation):
@@ -1374,7 +1374,7 @@ class FakeKitchen:
         return tuple(dict.fromkeys(name for name, *_ in self.stacks.values()))
 
     def slot_icon(self, observation, center, candidates):
-        from maapetit.agent.cooking.slots.l2.picker import SlotIcon
+        from obsyc.agent.cooking.slots.l2.picker import SlotIcon
         if center in self.stacks:
             return SlotIcon(self.stacks[center][0], 0.9, 0.3)
         units = self.slot if center == self.SLOT else self.other
@@ -1408,7 +1408,7 @@ class FakeKitchen:
         return self.open
 
     def cells(self, observation, names, candidates=(), *, counts=False):
-        from maapetit.agent.cooking.slots.l2.picker import ListCell
+        from obsyc.agent.cooking.slots.l2.picker import ListCell
 
         def shown(center, owned):
             return self.free(center) if self.remaining and owned is not None else owned
@@ -1439,7 +1439,7 @@ class FakeKitchen:
         return found
 
     def popup(self, observation):
-        from maapetit.agent.cooking.slots.l2.picker import PopupBar
+        from obsyc.agent.cooking.slots.l2.picker import PopupBar
         return PopupBar((424, 430), self.PLUS, None) if self.popup_at else None
 
     def past_all(self, observation, tab):
@@ -2028,7 +2028,7 @@ class CookWithChoicesTest(unittest.TestCase):
         self.assertEqual(kitchen.stacks[self.SALMON1][3], 8)
 
     def test_picker_failure_reports_the_active_slot_and_never_starts_cooking(self):
-        from maapetit.agent.layers.l3.failure import MacroFailed
+        from obsyc.agent.layers.l3.failure import MacroFailed
         kitchen = self.kitchen(20)
         stove = KitchenMacros(kitchen)
         stages = []
@@ -2298,7 +2298,7 @@ class CookWithChoicesTest(unittest.TestCase):
         kitchen.check_ingredient.assert_not_called()
 
     def test_second_slot_checks_a_badged_stack_and_only_retracts_the_added_fish(self):
-        from maapetit.agent.layers.l2.closed_loop import DetectionFailed
+        from obsyc.agent.layers.l2.closed_loop import DetectionFailed
         for second in (True, False, DetectionFailed("详情显示 2★")):
             with self.subTest(second=second):
                 kitchen, choices = self.shared(40)
@@ -2370,7 +2370,7 @@ class CookWithChoicesTest(unittest.TestCase):
                 kitchen.check_ingredient.assert_called_once()
 
     def test_unconfirmed_badge_retracts_the_probe_and_does_not_spend_a_higher_level(self):
-        from maapetit.agent.layers.l2.closed_loop import DetectionFailed
+        from obsyc.agent.layers.l2.closed_loop import DetectionFailed
         for result in (None, DetectionFailed("详情显示另一种食材")):
             with self.subTest(result=result):
                 kitchen, choices = self.masked_shared()
@@ -2646,7 +2646,7 @@ class DayKitchen(FakeKitchen):
     no_bar = property(lambda self: self.fault == "gone", lambda self, value: None)
 
     def set_quantity(self, observation, button, target, **kwargs):
-        from maapetit.agent.cooking.stove.l2.stove import Quantity
+        from obsyc.agent.cooking.stove.l2.stove import Quantity
         fault = self.fault
         if fault not in ("stuck", "unread"):
             return super().set_quantity(observation, button, target, **kwargs)
@@ -2658,7 +2658,7 @@ class DayKitchen(FakeKitchen):
         return self.set_quantity(observation, button, 5)
 
     def batch(self, observation, button):
-        from maapetit.agent.cooking.vision.batch import Batch
+        from obsyc.agent.cooking.vision.batch import Batch
         return Batch("unread") if self.fault == "unread" else super().batch(observation, button)
 
     def dish_status(self, observation, button):
@@ -2850,7 +2850,7 @@ class PickerStockTaskTest(unittest.TestCase):
     def setUp(self):
         import tempfile
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(patch("maapetit.agent.shared.account_files._root", return_value=self.root))
+        self.enterContext(patch("obsyc.agent.shared.account_files._root", return_value=self.root))
         self.grass, self.tilapia = (204, 196), (272, 196)
         self.screen = FakeKitchen({self.grass: ("草鱼", 1, 0, 44), self.tilapia: ("罗非鱼", 1, 0, 20)},
                                   [self.grass] * 5, [self.tilapia] * 5)
@@ -2861,7 +2861,7 @@ class PickerStockTaskTest(unittest.TestCase):
         params = {"plan": [{"recipe": "时鱼汤", "portions": portions, "materials": ["41002", "41002"]}],
                   "max_stars": 1, "max_quality": "white", "reserve": {"41002": {"keep": {"1": 10}}}}
         with patch.object(stove.task, "overlay", create=True, return_value=contextlib.nullcontext(lambda _: None)), \
-                patch("maapetit.agent.telemetry.record_task_metrics"):
+                patch("obsyc.agent.telemetry.record_task_metrics"):
             return auto_cook_task(parts(FakeRecipeList(), stove), params)
 
     def test_known_recipe_requires_an_unambiguous_slot_count_before_cooking(self):
@@ -2884,7 +2884,7 @@ class PickerStockTaskTest(unittest.TestCase):
                 self.assertEqual(run.portions, starts * 5)
 
     def test_shared_slots_do_not_count_the_survey_twice(self):
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
         from tests.backpack_file import put_stock
         put_stock("default", {"41002": [3, 4, 7], "30161": [9]}, root=self.root)
         self.assertTrue(self.task(17), self.screen.logs)
@@ -2893,9 +2893,9 @@ class PickerStockTaskTest(unittest.TestCase):
         self.assertEqual(record["inventory"]["items"], {"41002": [10, 4, 7], "30161": [9]})
 
     def test_covered_stack_counts_towards_inventory_only_when_its_stars_are_known(self):
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
         from tests.backpack_file import put_stock
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.dish.l4.account import Account
         choices = [choices_at_stove.slot_choice(Recipes.load(), "时鱼汤", index, "草鱼", Limit("草鱼"), ("罗非鱼",)) for index in (0, 1)]
         for units in (5, 3):
             with self.subTest(units=units):
@@ -2919,7 +2919,7 @@ class PickerStockTaskTest(unittest.TestCase):
                 self.assertEqual(screen.other, [self.tilapia] * units)
 
     def test_partial_slot_cannot_hide_stock_from_cooking_or_inventory(self):
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
 
         screen = self.screen
         screen.slot[:] = [self.grass] * 3
@@ -2937,7 +2937,7 @@ class PickerStockTaskTest(unittest.TestCase):
         self.assertEqual(read_record("default", root=self.root)["inventory"]["items"]["41002"], [46, 0, 0])
 
     def test_no_inventory_yet_is_seeded_before_a_round_is_deducted(self):
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
         self.assertTrue(self.task(5), self.screen.logs)
         inv = read_record("default", root=self.root)["inventory"]
         self.assertEqual(inv["coverage"], "partial")
@@ -2947,7 +2947,7 @@ class PickerStockTaskTest(unittest.TestCase):
 
     def test_a_run_leaves_every_record_alone_when_nobody_knows_whose_game_it_is(self):
         """It cooks all the same, and as many as the record that it goes by allows."""
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
         from tests.backpack_file import put_stock
         accounts = ("CN:100000001", "CN:200000002")
         for key in accounts:
@@ -2957,9 +2957,9 @@ class PickerStockTaskTest(unittest.TestCase):
         self.assertEqual((self.screen.starts, self.screen.logs[-1]), (4, "没有读到游戏右下角的 UID，这里有几个账号，说不准是谁的：这次用掉的食材没有从库存里扣，可以重新扫描库存。"))
 
     def test_failed_inventory_write_does_not_report_a_deduction(self):
-        from maapetit.agent.cooking.record import CookingRecordError
+        from obsyc.agent.cooking.record import CookingRecordError
 
-        with patch("maapetit.agent.cooking.record.merge_inventory_levels", side_effect=CookingRecordError("disk full")):
+        with patch("obsyc.agent.cooking.record.merge_inventory_levels", side_effect=CookingRecordError("disk full")):
             self.assertTrue(self.task(5), self.screen.logs)
         self.assertTrue(any("未能写入" in text for text in self.screen.logs))
         self.assertFalse(any("库存记录已扣掉" in text for text in self.screen.logs))
@@ -3025,7 +3025,7 @@ class OptionValueTest(unittest.TestCase):
 
     def test_an_unreadable_list_cooks_nothing(self):
         stove = FakeStove({})
-        with patch("maapetit.agent.cooking.plans.l4.auto_cook.run_single") as single:
+        with patch("obsyc.agent.cooking.plans.l4.auto_cook.run_single") as single:
             self.assertFalse(auto_cook_task(parts(FakeRecipeList(), stove), {"plan": '[{"recipe": '}))
         single.assert_not_called()
         self.assertEqual((stove.cooked, stove.logs), ([], ["菜谱清单的内容读不出来，没有做菜。请在任务选项里清空菜谱清单后重新添加。"]))
@@ -3041,10 +3041,10 @@ class OptionValueTest(unittest.TestCase):
             ready = True
 
         stove = Stove({})
-        with patch("maapetit.agent.cooking.plans.l4.auto_cook.run_single",
+        with patch("obsyc.agent.cooking.plans.l4.auto_cook.run_single",
                    return_value=CookRun(stop_reason="ingredients_exhausted")) as single, \
                 patch.object(PlanRun, "run", autospec=True, side_effect=lambda run, plan: run.result) as plan, \
-                patch("maapetit.agent.telemetry.record_task_metrics"):
+                patch("obsyc.agent.telemetry.record_task_metrics"):
             done = auto_cook_task(parts(RecipeList(), stove), params)
         return done, single.called, plan.called, stove.logs
 
@@ -3078,14 +3078,14 @@ class OptionValueTest(unittest.TestCase):
         pipeline = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
         values = {"plan": json.dumps(plan, ensure_ascii=False),
                   "reserve": json.dumps({self.ids["鲑鱼"]: {"stars": [1], "keep": {"1": 4, "2": 0}}})}
-        params = dict(pipeline["MaaPetit_AutoCook"]["custom_action_param"])
+        params = dict(pipeline["Obsyc_AutoCook"]["custom_action_param"])
         scope = next(case for case in tasks["option"]["AutoCook_Scope"]["cases"] if case["name"] == "plan")
-        params.update(scope["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"])
+        params.update(scope["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"])
         for name in scope["option"]:
             option = tasks["option"][name]
             override = (option.get("pipeline_override") or next(
                 case for case in option["cases"] if case["name"] == option["default_case"])["pipeline_override"])
-            for key, value in override["MaaPetit_AutoCook"]["custom_action_param"].items():
+            for key, value in override["Obsyc_AutoCook"]["custom_action_param"].items():
                 params[key] = values[key] if value == "{" + key + "}" else value
         return params
 
@@ -3110,10 +3110,10 @@ class OptionValueTest(unittest.TestCase):
                 return self.result
 
         stove = Stove({})
-        with patch("maapetit.agent.cooking.plans.l4.plan_run.PlanRun", Run), \
-                patch("maapetit.agent.cooking.plans.l4.auto_cook.run_single") as single, \
-                patch("maapetit.agent.cooking.plans.l4.places.Explorer", return_value=self.unlocker), \
-                patch("maapetit.agent.telemetry.record_task_metrics"):
+        with patch("obsyc.agent.cooking.plans.l4.plan_run.PlanRun", Run), \
+                patch("obsyc.agent.cooking.plans.l4.auto_cook.run_single") as single, \
+                patch("obsyc.agent.cooking.plans.l4.places.Explorer", return_value=self.unlocker), \
+                patch("obsyc.agent.telemetry.record_task_metrics"):
             done = auto_cook_task(parts(RecipeList(), stove, object()), params)
         return done, seen, single, stove
 
@@ -3269,8 +3269,8 @@ class PickerDetectorsTest(unittest.TestCase):
             return [TextHit(self.text, 0.9)] if self.text else []
 
     def picker(self, text=""):
-        from maapetit.agent.cooking.slots.l2.picker import IngredientPicker
-        from maapetit.agent.cooking.ingredient_pictures import ingredient_pictures
+        from obsyc.agent.cooking.slots.l2.picker import IngredientPicker
+        from obsyc.agent.cooking.ingredient_pictures import ingredient_pictures
         return IngredientPicker(self.Ops(text), None, ingredient_pictures(self.ICONS))  # type: ignore[arg-type]
 
     def test_delayed_picker_return_does_not_send_an_extra_escape(self):
@@ -3287,7 +3287,7 @@ class PickerDetectorsTest(unittest.TestCase):
             self.assertEqual(self.picker(text).badge_count(frame, (150, 360)), expected)
 
     def test_still_open_picker_retries_only_once_then_refuses_to_start(self):
-        from maapetit.agent.layers.l3.failure import MacroFailed
+        from obsyc.agent.layers.l3.failure import MacroFailed
         screen = FakeKitchen({}, [])
         screen.back = Mock(return_value=SENT)
         screen.is_open = Mock(return_value=True)
@@ -3298,9 +3298,9 @@ class PickerDetectorsTest(unittest.TestCase):
         self.assertEqual(screen.starts, 0)
 
     def test_a_stack_the_list_reading_misses_is_named_by_its_whole_icon(self):
-        from maapetit.agent.cooking.slots.l2.picker import SlotIcon
+        from obsyc.agent.cooking.slots.l2.picker import SlotIcon
         picker = self.picker()
-        base = "maapetit.agent.cooking.slots.l2.picker."
+        base = "obsyc.agent.cooking.slots.l2.picker."
         with patch(base + "cell_centers", return_value=[(0, (204, 300), None)]), \
                 patch(base + "identify", return_value=None), patch(base + "stack_stars", return_value=1), \
                 patch.object(picker, "slot_icon", return_value=SlotIcon("青鱼", 0.9, 0.3)) as whole:
@@ -3340,7 +3340,7 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_the_card_is_the_one_looked_for_however_unsure_its_name_reads(self):
         """鲑鱼 reads right on the card and never above 0.77 (realtest 2026-12-28), so with it in both
         slots the second one was never filled."""
-        from maapetit.agent.layers.l2.closed_loop import DetectionFailed
+        from obsyc.agent.layers.l2.closed_loop import DetectionFailed
         picker = self.picker()
         frame = np.zeros((720, 1280, 3), np.uint8)
         frame[109:116, 412:419] = 255  # one star
@@ -3360,7 +3360,7 @@ class PickerDetectorsTest(unittest.TestCase):
         """Dark, or in the quality's colour when it takes one only (purple: realtest 2026-12-28). On those
         pictures the disc is 64 px across, two thirds of its box in the colour. Of the disc itself 0.83 is, and
         0.03 is neither that nor the pale outline; every ingredient drawn on its own colour leaves 0.11 and more."""
-        from maapetit.agent.cooking.vision.ingredients import SWATCHES
+        from obsyc.agent.cooking.vision.ingredients import SWATCHES
         icons = self.picker()._icons
         # Ingredients that cover little of their ground, one of each quality.
         slots = [((53, 65, 77), "竹蛏", 0), *zip(SWATCHES, ("银鱼", "奶桃美人蕉", "云纹蛇鳝", "银龙鱼"), range(4))]
@@ -3412,10 +3412,10 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_a_page_of_greyed_stacks_only_is_known(self):
         """The largest spread on pictures of 2026-12-28: 12 and 15 on the pages with greyed stacks only, 41 and
         up on those with three stacks or more the slot takes, next to none before the stacks are drawn."""
-        from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-        from maapetit.agent.cooking.screen.l2.cooking_page import CookingPages
-        from maapetit.agent.cooking.slots.l2.picker import IngredientPicker
-        from maapetit.agent.cooking.vision.ingredient_grid import COLUMN_X, LIST_BACKGROUND, THUMB_COLOR
+        from obsyc.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+        from obsyc.agent.cooking.screen.l2.cooking_page import CookingPages
+        from obsyc.agent.cooking.slots.l2.picker import IngredientPicker
+        from obsyc.agent.cooking.vision.ingredient_grid import COLUMN_X, LIST_BACKGROUND, THUMB_COLOR
         ops = self.Ops("")
         inventory = IngredientListVision(ops, SimpleNamespace(), CookingPages(ops))  # type: ignore[arg-type]
         picker = IngredientPicker(ops, inventory, SimpleNamespace(atlas=None, by_name={}))  # type: ignore[arg-type]
@@ -3452,7 +3452,7 @@ class PickerDetectorsTest(unittest.TestCase):
                 self.assertIs(self.picker(text).is_open(observation), open_)
 
     def test_covered_return_uses_escape_only_on_a_current_view(self):
-        from maapetit.agent.cooking.screen.l2.cooking_page import VK_ESCAPE
+        from obsyc.agent.cooking.screen.l2.cooking_page import VK_ESCAPE
         picker = self.picker("需放入鱼类")
         view = Observation(np.zeros((720, 1280, 3), np.uint8))
         ops = Mock()
@@ -3468,8 +3468,8 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_the_picked_stack_is_taken_from_its_badge_and_greyed_stacks_are_not_guessed(self):
         # Realtest 2026-12-20, a slot that takes 苹果 alone: the picked 苹果 wears a bright ring the
         # ring search misses, and every other stack is greyed out.
-        from maapetit.agent.cooking.slots.l2.picker import SlotIcon as Icon
-        base = "maapetit.agent.cooking.slots.l2.picker."
+        from obsyc.agent.cooking.slots.l2.picker import SlotIcon as Icon
+        base = "obsyc.agent.cooking.slots.l2.picker."
         frame = np.full((720, 1280, 3), 200, np.uint8)
         rng = np.random.default_rng(1)
         frame[150:190, 113:157] = rng.integers(0, 255, (40, 44, 3), dtype=np.uint8)  # a vivid icon at (135, 172)
@@ -3488,7 +3488,7 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_a_badge_over_a_stack_the_list_edge_cuts_adds_nothing(self):
         # Review of #955 (6ea900eb): the badge sits at the top right, so a stack whose bottom (and
         # count) the list edge cuts still shows one.
-        base = "maapetit.agent.cooking.slots.l2.picker."
+        base = "obsyc.agent.cooking.slots.l2.picker."
         observation = Observation(np.full((720, 1280, 3), 200, np.uint8))
         picker = self.picker()
         badge = lambda x, y: (x + 13 - 79 - 20, y - 24 - 136)  # noqa: E731 - the badge over a stack at (x, y)
@@ -3605,7 +3605,7 @@ class PickerDetectorsTest(unittest.TestCase):
         self.assertIsNone(self.picker().popup(Observation(np.full((720, 1280, 3), (120, 150, 170), np.uint8))))
 
     def test_popup_bar_across_aspect_ratios_and_rejects_noise(self):
-        from maapetit.agent.cooking.slots.l2.picker import POPUP_SPAN
+        from obsyc.agent.cooking.slots.l2.picker import POPUP_SPAN
 
         def make_frame(
             sx: float,
@@ -3834,7 +3834,7 @@ class TaskEndingTest(unittest.TestCase):
     }
 
     def test_every_stop_reason_has_one_meaning(self):
-        from maapetit.agent.cooking.dish.l4.endings import ENDINGS, outcome
+        from obsyc.agent.cooking.dish.l4.endings import ENDINGS, outcome
         self.assertEqual(self.ENDINGS, {kind: tuple(reason for reason, ending in ENDINGS.items() if ending.means == kind)
                                         for kind in ("done", "skipped", "failed", "unknown")})
         classified = {reason: kind for kind, reasons in self.ENDINGS.items() for reason in reasons}
@@ -3847,7 +3847,7 @@ class TaskEndingTest(unittest.TestCase):
         for kind, reasons in self.ENDINGS.items():
             for reason in reasons:
                 with self.subTest(reason=reason):
-                    with patch("maapetit.agent.cooking.plans.l4.auto_cook.run_single",
+                    with patch("obsyc.agent.cooking.plans.l4.auto_cook.run_single",
                                return_value=CookRun(rounds=1, stop_reason=reason)):
                         done, _, _, logs = self.run_selected()
                     self.assertEqual(done, kind in ("done", "skipped"))
@@ -3863,7 +3863,7 @@ class TaskEndingTest(unittest.TestCase):
             ready = True
 
         stove = Stove({})
-        with patch("maapetit.agent.telemetry.record_task_metrics"):
+        with patch("obsyc.agent.telemetry.record_task_metrics"):
             done = auto_cook_task(parts(RecipeList(), stove), {})
         return done, None, None, stove.logs
 
@@ -3871,7 +3871,7 @@ class TaskEndingTest(unittest.TestCase):
         params = {"plan": [{"recipe": "时鱼汤", "portions": 0, "materials": ["41002", None]}]}
         for reason, expected in (("ingredients_exhausted", True), ("ingredient_choice_failed", False),
                                  ("ingredient_picker_failed", False)):
-            with self.subTest(reason=reason), patch("maapetit.agent.telemetry.record_task_metrics") as metrics:
+            with self.subTest(reason=reason), patch("obsyc.agent.telemetry.record_task_metrics") as metrics:
                 stove = FakeStove({"": (0, reason)})
                 stove.ready = True
                 self.assertEqual(auto_cook_task(parts(FakeRecipeList(), stove), params), expected)
@@ -3897,7 +3897,7 @@ class TaskEndingTest(unittest.TestCase):
             return original(name, *of, **how)
 
         recipe_list.select_dish = select
-        with patch("maapetit.agent.telemetry.record_task_metrics") as metrics:
+        with patch("obsyc.agent.telemetry.record_task_metrics") as metrics:
             done = auto_cook_task(parts(recipe_list, stove), {"plan": [{"recipe": name, "portions": 2} for name in names]})
         self.assertFalse(done)
         self.assertEqual([name for name, _ in stove.cooked], names[:2])  # the timed-out dish is not cooked again
@@ -3909,7 +3909,7 @@ class TaskEndingTest(unittest.TestCase):
     def test_a_plan_that_goes_on_past_a_failed_dish_is_still_not_completed(self):
         stove = FakeStove({"甲": (0, "hq_confirm_no_response")})
         result = RunPlanTest().run_plan([PlanEntry("甲", 1), PlanEntry("乙", 1)], FakeRecipeList(), stove)
-        from maapetit.agent.cooking.plans.l4.result import completed
+        from obsyc.agent.cooking.plans.l4.result import completed
         self.assertEqual([name for name, _ in stove.cooked], ["甲", "乙"])  # the plan goes on as before
         self.assertFalse(completed(result.endings))
         stove = FakeStove({"甲": (0, "blue_slot")})
@@ -3922,11 +3922,11 @@ class SlotMacrosTest(unittest.TestCase):
         """Choosing ingredients may look at the cooking screen but never cook: only ``StoveMacros``
         clicks 开始烹饪."""
         import ast
-        from maapetit.agent.cooking.slots.l3.picker_list import StoveView
+        from obsyc.agent.cooking.slots.l3.picker_list import StoveView
 
         for name in ("slots", "chosen_slot", "round_budget", "slot_survey", "slot_fill", "picker_list"):
             with self.subTest(name):
-                tree = ast.parse((ROOT / f"src/maapetit/agent/cooking/slots/l3/{name}.py").read_text(encoding="utf-8"))
+                tree = ast.parse((ROOT / f"src/obsyc/agent/cooking/slots/l3/{name}.py").read_text(encoding="utf-8"))
                 called = {node.func.attr for node in ast.walk(tree)
                           if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)}
                 self.assertEqual(called & {"start", "start_on", "maximize", "set_quantity"}, set())
@@ -4017,7 +4017,7 @@ class BudgetTest(unittest.TestCase):
         self.assertIsNone(self.stock(((3, 0, 10), (1, 0, 2), (0, 3, None))).problem)  # no reserve, no need
 
     def test_slots_sharing_an_ingredient_split_it(self):
-        from maapetit.agent.cooking.stock.shares import portions_from_stock, slot_share
+        from obsyc.agent.cooking.stock.shares import portions_from_stock, slot_share
         # 10 salmon, keep 6: 4 usable, 2 for each of the two slots, so 2 portions.
         usable = self.stock(((1, 0, 10),), keep=6).usable
         self.assertEqual((usable, slot_share(usable, 2)), (4, 2))
@@ -4066,13 +4066,13 @@ class BudgetTest(unittest.TestCase):
         self.assertFalse(Reserve(stars=(2,)).empty)
 
     def test_slots_sharing_a_per_level_reserve_split_it(self):
-        from maapetit.agent.cooking.stock.shares import portions_from_stock, slot_share
+        from obsyc.agent.cooking.stock.shares import portions_from_stock, slot_share
         # 1★ 10 keeping 4 and 2★ 3: 9 usable, 4 for each of two slots, so 4 portions.
         usable = self.stock(((1, 0, 10), (2, 0, 3)), reserve=Reserve((0, 4, 0, 0))).usable
         self.assertEqual((usable, slot_share(usable, 2), portions_from_stock([(usable, 2), (usable, 2)])), (9, 4, 4))
 
     def test_what_the_rounds_took_and_the_larger_of_read_and_bookkeeping(self):
-        from maapetit.agent.cooking.stock.shares import carry_over, consumed
+        from obsyc.agent.cooking.stock.shares import carry_over, consumed
         self.assertEqual(consumed({1: 5}, 15), {1: 15})  # one pool: every round refills from it
         self.assertEqual(consumed({1: 1, 2: 4}, 5), {1: 1, 2: 4})
         self.assertEqual(consumed({1: 3, 2: 4}, 2), {1: 2, 2: 2})  # not known which went: count both
@@ -4082,7 +4082,7 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(([pool.usable for pool in stock.pools], stock.usable), ([10, 5], 15))
 
     def test_what_is_left_and_the_rounds_cap(self):
-        from maapetit.agent.cooking.stove.l3.cook_policy import portions_left, round_cap
+        from obsyc.agent.cooking.stove.l3.cook_policy import portions_left, round_cap
         self.assertEqual(portions_left(target=12, done=10), 2)
         self.assertEqual(portions_left(target=0, done=3, stock_limit=7, cooked=5), 2)
         self.assertIsNone(portions_left(target=0, done=0))
@@ -4091,7 +4091,7 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(round_cap(None, 5, 2), 2)  # the stock allows 2
 
     def test_the_cap_of_a_round_that_fills_the_day(self):
-        from maapetit.agent.cooking.stove.l3.cook_policy import day_cap
+        from obsyc.agent.cooking.stove.l3.cook_policy import day_cap
         self.assertEqual([day_cap(5, done) for done in (0, 3, 5, 9, 10)], [5, 2, 1, 1, 1])
         self.assertEqual([day_cap(-3, done) for done in (0, 1, 2)], [1, 1, 1])  # 8 of them made with another ingredient
         self.assertIsNone(day_cap(None, 3))
@@ -4137,7 +4137,7 @@ class StaleAimTest(unittest.TestCase):
             pass
 
     def test_a_stale_click_is_located_again_on_the_new_picture(self):
-        from maapetit.agent.layers.l2.closed_loop import aim
+        from obsyc.agent.layers.l2.closed_loop import aim
         ops = self.Ops(stale=2)
         first = Observation(np.zeros((720, 1280, 3), np.uint8), seq=1)
         command, point = aim(ops, first, lambda seen: (seen.seq, 5), delay=0, action="测试")  # type: ignore[arg-type]
@@ -4145,8 +4145,8 @@ class StaleAimTest(unittest.TestCase):
         self.assertEqual((point, ops.looks, ops.clicks), ((1002, 5), 2, [(1002, 5, 1002)]))
 
     def test_past_its_looks_it_fails_without_clicking_and_the_slot_step_says_why(self):
-        from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-        from maapetit.agent.layers.l2.closed_loop import aim
+        from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+        from obsyc.agent.layers.l2.closed_loop import aim
         ops = self.Ops(stale=9)
         with self.assertRaises(DetectionFailed) as raised:
             aim(ops, Observation(np.zeros((720, 1280, 3), np.uint8)), lambda seen: (1, 2), delay=0, action="点选食材")  # type: ignore[arg-type]
@@ -4194,12 +4194,12 @@ class StockRecordTest(unittest.TestCase):
         put_stock(self.KEY, {"41012": [3, 0, 5], "30161": [12]}, root=self.root)
 
     def inventory(self):
-        from maapetit.agent.cooking.record import read_record
+        from obsyc.agent.cooking.record import read_record
 
         return read_record(self.KEY, self.root)["inventory"]
 
     def test_use_comes_off_known_levels_and_else_the_lowest_first(self):
-        from maapetit.agent.cooking.record import consume_inventory
+        from obsyc.agent.cooking.record import consume_inventory
 
         before = self.inventory()
         missing = consume_inventory(self.KEY, {"41012": {1: 2, 0: 4}, "30161": {0: 5}, "99999": {0: 1}},
@@ -4213,27 +4213,27 @@ class StockRecordTest(unittest.TestCase):
         self.assertEqual(self.inventory()["items"], {"41012": [0, 0, 2], "30161": [0]})
 
     def test_the_account_reads_and_takes_off_its_record(self):
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         account = Account(SimpleNamespace(account_key=lambda: self.KEY))  # type: ignore[arg-type]
         logs = []
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
             self.assertEqual([account.stock.count(name) for name in ("苹果", "青鱼", "鲑鱼")], [12, 8, None])
             taken = account.consume([Used("苹果", 0, None, 5), Used("青鱼", 0, 3, 2), Used("鲑鱼", 0, None, 1)],
                                     logs.append)
             self.assertEqual([account.stock.count(name) for name in ("苹果", "青鱼")], [7, 6])
             self.assertEqual(taken, ["苹果", "青鱼"])  # what was taken off, for the caller's log
             # A record that cannot be written takes nothing off, and says so once.
-            from maapetit.agent.cooking.record import CookingRecordError
-            with patch("maapetit.agent.cooking.record.consume_inventory", side_effect=CookingRecordError("disk full")):
+            from obsyc.agent.cooking.record import CookingRecordError
+            with patch("obsyc.agent.cooking.record.consume_inventory", side_effect=CookingRecordError("disk full")):
                 self.assertEqual(account.consume([Used("苹果", 0, None, 1)], logs.append), [])
                 self.assertEqual(account.consume([Used("苹果", 0, None, 1)], logs.append), [])
         self.assertEqual(logs, ["库存记录里没有「鲑鱼」的数量，没有扣。", "用掉的食材没能记进库存记录：disk full"])
 
     def test_the_inventory_record_says_whether_a_slot_has_a_unit(self):
         from tests.backpack_file import put_stock
-        from maapetit.agent.cooking.free.l3.free_units import FreeSlot
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.free.l3.free_units import FreeSlot
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         account = Account(SimpleNamespace(account_key=lambda: self.KEY))  # type: ignore[arg-type]
         wheat = FreeSlot("小麦", ("奇异小麦", "丰硕小麦"), (2,))
@@ -4243,7 +4243,7 @@ class StockRecordTest(unittest.TestCase):
             limits = Limits(keep, 3, max_stars)
             return account.stock.has_any(slot.candidates, slot.ranks, {name: limits.of(name) for name in slot.candidates})
 
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
             put_stock(self.KEY, {"30215": [23], "30161": [3]}, root=self.root)
             self.assertIs(has(wheat), False)  # only the blue 小麦
             self.assertIs(has(fruit), True)
@@ -4260,10 +4260,10 @@ class StockRecordTest(unittest.TestCase):
             self.assertIsNone(has(wheat))
 
     def test_the_inventory_record_gives_the_units_to_plan_an_explore_from(self):
-        from maapetit.agent.cooking.names import MaterialIndex
+        from obsyc.agent.cooking.names import MaterialIndex
         from tests.backpack_file import put_stock
-        from maapetit.agent.cooking.free.l3.free_units import FreeSlot
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.free.l3.free_units import FreeSlot
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         account = Account(SimpleNamespace(account_key=lambda: self.KEY))  # type: ignore[arg-type]
         index = MaterialIndex.load()
@@ -4275,7 +4275,7 @@ class StockRecordTest(unittest.TestCase):
             held = held_to(dish, max_stars=max_stars)
             return account.stock.for_tray(held.allowed, held.takes)
 
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
             put_stock(self.KEY, {"30216": [0, 2, 0], "30161": [3]}, root=self.root)
             both = {StackKey(rank["奇异小麦"]["30216"], 2, "奇异小麦"): 2, StackKey(rank["苹果"]["30161"], 0, "苹果"): 3}
             self.assertEqual(on_record(dish), both)
@@ -4301,29 +4301,29 @@ class StockRecordTest(unittest.TestCase):
             self.assertIsNone(on_record(dish))
 
     def test_a_stop_while_reading_or_writing_the_record_is_never_swallowed(self):
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         account = Account(SimpleNamespace(account_key=lambda: self.KEY))  # type: ignore[arg-type]
         allowed = {"苹果": Limit("苹果")}
         stopped = TaskStopped("任务已停止")
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root), \
-                patch("maapetit.agent.cooking.record.read_record", side_effect=stopped):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root), \
+                patch("obsyc.agent.cooking.record.read_record", side_effect=stopped):
             for call in (lambda: account.learned("派对"), lambda: account.collected("派对"),
                          lambda: account.stock.count("苹果"), lambda: account.stock.has_any(("苹果",), (0,), allowed),
                          lambda: account.stock.usable("苹果", (0,), allowed["苹果"]),
                          lambda: account.stock.for_tray(allowed, allowed["苹果"].takes)):
                 with self.assertRaises(TaskStopped):
                     call()
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root), \
-                patch("maapetit.agent.cooking.record.consume_inventory", side_effect=stopped):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root), \
+                patch("obsyc.agent.cooking.record.consume_inventory", side_effect=stopped):
             with self.assertRaises(TaskStopped):
                 account.consume([Used("苹果", 0, 0, 1)], lambda text: None)
 
     RECIPES = Recipes({"派对": "simple"}, {"派对": [["苹果", "梨"], ["小麦"]]})
 
     def guard(self, shown, *, portions=0, stock=None, keep=None, choices=()):
-        from maapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
-        from maapetit.agent.cooking.stove.l4.slot_guard import guard_slots
+        from obsyc.agent.cooking.slots.l3.chosen_slot import SlotShown
+        from obsyc.agent.cooking.stove.l4.slot_guard import guard_slots
 
         logs = []
         calls = []
@@ -4339,7 +4339,7 @@ class StockRecordTest(unittest.TestCase):
         return result, logs, calls
 
     def refusal(self, shown, **given):
-        from maapetit.agent.cooking.dish.l4.cooker import NotCooked
+        from obsyc.agent.cooking.dish.l4.cooker import NotCooked
 
         with self.assertRaises(NotCooked) as refused:
             self.guard(shown, **given)
@@ -4416,7 +4416,7 @@ class ReviewSupplementTest(unittest.TestCase):
         self.assertIn("只剩 1 个", test.refusal(["梨", "梨"], stock={"梨": 1}, choices=chosen))
 
     def test_the_selected_dish_matches_every_picture_once_then_what_it_found(self):
-        from maapetit.agent.cooking.slots.l3.slots import SlotMacros as Slots
+        from obsyc.agent.cooking.slots.l3.slots import SlotMacros as Slots
 
         seen = []
         original = Slots.shown
@@ -4433,8 +4433,8 @@ class ReviewSupplementTest(unittest.TestCase):
 
     def test_nothing_to_take_off_leaves_the_record_unwritten(self):
         import tempfile
-        from maapetit.agent.shared.backpack_record import backpack_path
-        from maapetit.agent.cooking.record import consume_inventory, read_record, record_path
+        from obsyc.agent.shared.backpack_record import backpack_path
+        from obsyc.agent.cooking.record import consume_inventory, read_record, record_path
         from tests.backpack_file import put_stock
 
         with tempfile.TemporaryDirectory() as folder:
@@ -4450,7 +4450,7 @@ class ReviewRound3Test(unittest.TestCase):
     """The blocking items and edges of the third review of #955."""
 
     def test_a_raise_from_the_bookkeeping_is_bounded_by_what_the_slots_hold(self):
-        from maapetit.agent.cooking.stock.shares import carry_over
+        from obsyc.agent.cooking.stock.shares import carry_over
         stock = BudgetTest().stock(((0, 0, 6),), reserve=Reserve((6, 0, 0, 0)))  # 6 there, keep 6
         self.assertEqual(stock.usable, 0)
         self.assertEqual(carry_over(stock, {0: 5}, 0).usable, 0)  # another slot takes it too: no raise
@@ -4469,7 +4469,7 @@ class ReviewRound3Test(unittest.TestCase):
         self.assertEqual(macros._holding(kitchen.observe(), [kitchen.SLOT, kitchen.OTHER], plan, 2), 8)
 
     def test_a_list_step_that_fails_still_records_and_closes_the_list(self):
-        from maapetit.agent.layers.l2.closed_loop import DetectionFailed
+        from obsyc.agent.layers.l2.closed_loop import DetectionFailed
         test = ChooseIngredientTest()
         kitchen = test.kitchen()
 

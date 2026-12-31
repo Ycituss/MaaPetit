@@ -5,12 +5,12 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.orchard import OrchardError, Point, Pulse, Tree
-from maapetit.agent.orchard.camera import SceneTrack, look_while_walking
-from maapetit.agent.orchard.harvest import Attempt
-from maapetit.agent.orchard.map import Selection, terrain
-from maapetit.agent.orchard.navigation import Approach, Route
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.orchard import OrchardError, Point, Pulse, Tree
+from obsyc.agent.orchard.camera import SceneTrack, look_while_walking
+from obsyc.agent.orchard.harvest import Attempt
+from obsyc.agent.orchard.map import Selection, terrain
+from obsyc.agent.orchard.navigation import Approach, Route
+from obsyc.agent.task_control import TaskStopped
 from tests.test_orchard import fake_controller
 
 

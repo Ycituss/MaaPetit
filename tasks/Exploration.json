@@ -48,7 +48,7 @@
           "name": "tap",
           "label": "$option.AssistPickupMode.case.tap",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "tap"
               }
@@ -59,7 +59,7 @@
           "name": "hold",
           "label": "$option.AssistPickupMode.case.hold",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "hold"
               }
@@ -70,7 +70,7 @@
           "name": "step_forward",
           "label": "$option.AssistPickupMode.case.step_forward",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "step_forward"
               }
@@ -89,7 +89,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_pick": true
               }
@@ -100,7 +100,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_pick": false
               }
@@ -119,7 +119,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_harvest": true
               }
@@ -130,7 +130,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_harvest": false
               }
@@ -149,7 +149,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_snowball": true
               }
@@ -160,7 +160,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_snowball": false
               }
@@ -179,7 +179,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_open": true
               }
@@ -190,7 +190,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "Obsyc_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_open": false
               }
@@ -211,7 +211,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Assist_PickupFilter": {
+        "Obsyc_Assist_PickupFilter": {
           "custom_action_param": {
             "blacklist": "{keywords}"
           }
@@ -230,7 +230,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Assist_PickupFilter": {
+        "Obsyc_Assist_PickupFilter": {
           "custom_action_param": {
             "whitelist": "{keywords}"
           }
@@ -247,7 +247,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Dialogue": {
+            "Obsyc_Assist_Dialogue": {
               "custom_action_param": {
                 "value": true
               }
@@ -258,7 +258,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Dialogue": {
+            "Obsyc_Assist_Dialogue": {
               "custom_action_param": {
                 "value": false
               }
@@ -277,7 +277,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PlanetGift": {
+            "Obsyc_Assist_PlanetGift": {
               "custom_action_param": {
                 "value": true
               }
@@ -288,7 +288,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PlanetGift": {
+            "Obsyc_Assist_PlanetGift": {
               "custom_action_param": {
                 "value": false
               }
@@ -307,7 +307,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Pickup": {
+            "Obsyc_Assist_Pickup": {
               "custom_action_param": {
                 "value": true
               }
@@ -318,7 +318,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Pickup": {
+            "Obsyc_Assist_Pickup": {
               "custom_action_param": {
                 "value": false
               }
@@ -337,7 +337,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Fishing": {
+            "Obsyc_Assist_Fishing": {
               "custom_action_param": {
                 "value": true
               }
@@ -348,7 +348,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Fishing": {
+            "Obsyc_Assist_Fishing": {
               "custom_action_param": {
                 "value": false
               }
@@ -367,7 +367,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoEat": {
+            "Obsyc_Assist_AutoEat": {
               "custom_action_param": {
                 "value": true
               }
@@ -378,7 +378,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoEat": {
+            "Obsyc_Assist_AutoEat": {
               "custom_action_param": {
                 "value": false
               }
@@ -397,7 +397,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoJump": {
+            "Obsyc_Assist_AutoJump": {
               "custom_action_param": {
                 "value": true
               }
@@ -408,7 +408,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoJump": {
+            "Obsyc_Assist_AutoJump": {
               "custom_action_param": {
                 "value": false
               }
@@ -427,7 +427,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoSprint": {
+            "Obsyc_Assist_AutoSprint": {
               "custom_action_param": {
                 "value": true
               }
@@ -438,7 +438,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoSprint": {
+            "Obsyc_Assist_AutoSprint": {
               "custom_action_param": {
                 "value": false
               }
@@ -457,7 +457,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoCatch": {
+            "Obsyc_Assist_AutoCatch": {
               "custom_action_param": {
                 "value": true
               }
@@ -468,7 +468,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoCatch": {
+            "Obsyc_Assist_AutoCatch": {
               "custom_action_param": {
                 "value": false
               }
@@ -487,7 +487,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoBug": {
+            "Obsyc_Assist_AutoBug": {
               "custom_action_param": {
                 "value": true
               }
@@ -498,7 +498,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoBug": {
+            "Obsyc_Assist_AutoBug": {
               "custom_action_param": {
                 "value": false
               }
@@ -517,7 +517,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_ItemLabels": {
+            "Obsyc_Assist_ItemLabels": {
               "custom_action_param": {
                 "value": true
               }
@@ -528,7 +528,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_ItemLabels": {
+            "Obsyc_Assist_ItemLabels": {
               "custom_action_param": {
                 "value": false
               }
@@ -547,7 +547,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_FlowerPairs": {
+            "Obsyc_Assist_FlowerPairs": {
               "custom_action_param": {
                 "value": true
               }
@@ -558,7 +558,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_FlowerPairs": {
+            "Obsyc_Assist_FlowerPairs": {
               "custom_action_param": {
                 "value": false
               }
@@ -577,7 +577,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_HarvestStats": {
+            "Obsyc_Assist_HarvestStats": {
               "custom_action_param": {
                 "value": true
               }
@@ -588,7 +588,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_HarvestStats": {
+            "Obsyc_Assist_HarvestStats": {
               "custom_action_param": {
                 "value": false
               }
@@ -607,7 +607,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm": {
+            "Obsyc_Assist_Rhythm": {
               "custom_action_param": {
                 "value": true
               }
@@ -618,7 +618,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm": {
+            "Obsyc_Assist_Rhythm": {
               "custom_action_param": {
                 "value": false
               }
@@ -637,7 +637,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_Audio": {
+            "Obsyc_Assist_Rhythm_Audio": {
               "custom_action_param": {
                 "value": true
               }
@@ -648,7 +648,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_Audio": {
+            "Obsyc_Assist_Rhythm_Audio": {
               "custom_action_param": {
                 "value": false
               }
@@ -667,7 +667,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_FreePress": {
+            "Obsyc_Assist_Rhythm_FreePress": {
               "custom_action_param": {
                 "value": true
               }
@@ -678,7 +678,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_FreePress": {
+            "Obsyc_Assist_Rhythm_FreePress": {
               "custom_action_param": {
                 "value": false
               }
@@ -697,7 +697,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Cooking": {
+            "Obsyc_Assist_Cooking": {
               "custom_action_param": {
                 "value": true
               }
@@ -708,7 +708,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Cooking": {
+            "Obsyc_Assist_Cooking": {
               "custom_action_param": {
                 "value": false
               }
@@ -727,7 +727,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Crafting": {
+            "Obsyc_Assist_Crafting": {
               "custom_action_param": {
                 "value": true
               }
@@ -738,7 +738,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Crafting": {
+            "Obsyc_Assist_Crafting": {
               "custom_action_param": {
                 "value": false
               }
@@ -757,7 +757,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_FertilizerReminder": {
+            "Obsyc_Assist_FertilizerReminder": {
               "custom_action_param": {
                 "value": true
               }
@@ -768,7 +768,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_FertilizerReminder": {
+            "Obsyc_Assist_FertilizerReminder": {
               "custom_action_param": {
                 "value": false
               }
@@ -787,7 +787,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Footprints": {
+            "Obsyc_Assist_Footprints": {
               "custom_action_param": {
                 "value": true
               }
@@ -798,7 +798,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Footprints": {
+            "Obsyc_Assist_Footprints": {
               "custom_action_param": {
                 "value": false
               }
@@ -817,7 +817,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Encyclopedia": {
+            "Obsyc_Assist_Encyclopedia": {
               "custom_action_param": {
                 "value": true
               }
@@ -828,7 +828,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Encyclopedia": {
+            "Obsyc_Assist_Encyclopedia": {
               "custom_action_param": {
                 "value": false
               }

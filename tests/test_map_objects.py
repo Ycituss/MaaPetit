@@ -13,14 +13,14 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.map_objects import (
+from obsyc.agent.navigation.map_objects import (
     ClassicalVoxelObjectDetector,
     MapObjectResult,
     TreeObject,
     merge_objects_incremental,
     render_diagnostic_overlay,
 )
-from maapetit.agent.navigation.weighted_grid import build_weighted_grid_from_panorama
+from obsyc.agent.navigation.weighted_grid import build_weighted_grid_from_panorama
 
 
 def _draw_tree(
@@ -123,7 +123,7 @@ class MapObjectsTests(unittest.TestCase):
         self.assertEqual(len(merged.trees), 3)
 
     def test_detects_cyan_roof_with_skylight_gap_as_building(self) -> None:
-        from maapetit.agent.navigation.weighted_grid import weighted_astar_plan
+        from obsyc.agent.navigation.weighted_grid import weighted_astar_plan
 
         img = np.full((220, 260, 3), (242, 246, 243), dtype=np.uint8)
         # 模拟中等饱和度青色屋顶 (H≈88, S≈104)，内部带浅色天窗/屋脊空洞与边缘小缺口。

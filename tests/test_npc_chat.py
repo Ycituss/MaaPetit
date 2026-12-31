@@ -1,4 +1,4 @@
-"""Unit and config integration tests for `maapetit.npc_chat` (stdlib unittest only)."""
+"""Unit and config integration tests for `obsyc.npc_chat` (stdlib unittest only)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -19,21 +19,21 @@ for _entry in (str(ROOT), str(SRC_DIR)):
 
 
 def _install_optional_runtime_stubs() -> None:
-    """Install minimal module stubs when `maa` / `cv2` are absent on the host Python."""
+    """Install minimal module stubs when `obsyc` / `cv2` are absent on the host Python."""
     if "cv2" not in sys.modules:
         try:
             __import__("cv2")
         except ModuleNotFoundError:
             sys.modules["cv2"] = types.ModuleType("cv2")
 
-    if "maa" not in sys.modules:
+    if "obsyc" not in sys.modules:
         try:
-            __import__("maa")
+            __import__("obsyc")
         except ModuleNotFoundError:
-            maa_pkg = types.ModuleType("maa")
-            maa_agent = types.ModuleType("maa.agent")
-            maa_server = types.ModuleType("maa.agent.agent_server")
-            maa_action = types.ModuleType("maa.custom_action")
+            obsyc_pkg = types.ModuleType("obsyc")
+            obsyc_agent = types.ModuleType("obsyc.agent")
+            obsyc_server = types.ModuleType("obsyc.agent.agent_server")
+            obsyc_action = types.ModuleType("obsyc.custom_action")
 
             class _FakeAgentServer:
                 registered: dict[str, type] = {}
@@ -49,21 +49,21 @@ def _install_optional_runtime_stubs() -> None:
             class _FakeCustomAction:
                 pass
 
-            maa_server.AgentServer = _FakeAgentServer
-            maa_action.CustomAction = _FakeCustomAction
-            sys.modules["maa"] = maa_pkg
-            sys.modules["maa.agent"] = maa_agent
-            sys.modules["maa.agent.agent_server"] = maa_server
-            sys.modules["maa.custom_action"] = maa_action
+            obsyc_server.AgentServer = _FakeAgentServer
+            obsyc_action.CustomAction = _FakeCustomAction
+            sys.modules["obsyc"] = obsyc_pkg
+            sys.modules["obsyc.agent"] = obsyc_agent
+            sys.modules["obsyc.agent.agent_server"] = obsyc_server
+            sys.modules["obsyc.custom_action"] = obsyc_action
 
 
 _install_optional_runtime_stubs()
 
-from maapetit.agent import registration  # noqa: E402
-from maapetit.agent.daily.catalog import RESIDENT_NAME_ALIASES, resident_name_candidates  # noqa: E402
-from maapetit.agent.task_control import TaskStopped  # noqa: E402
-from maapetit.agent.action import npc_chat  # noqa: E402
-from maapetit.agent.action.npc_chat import (  # noqa: E402
+from obsyc.agent import registration  # noqa: E402
+from obsyc.agent.daily.catalog import RESIDENT_NAME_ALIASES, resident_name_candidates  # noqa: E402
+from obsyc.agent.task_control import TaskStopped  # noqa: E402
+from obsyc.agent.action import npc_chat  # noqa: E402
+from obsyc.agent.action.npc_chat import (  # noqa: E402
     CHOICE_ROI,
     ChoiceItem,
     collect_dialogue_choices,
@@ -227,14 +227,14 @@ def _menu_frame(
 
 
 def _load_mcp_server_module():
-    from maapetit import mcp as mcp_module
+    from obsyc import mcp as mcp_module
     return mcp_module
 
 
 class TestNpcChatRegistrationAndAliases(unittest.TestCase):
     def test_action_registered(self):
-        self.assertIn("maapetit.npc_chat", registration._ACTION_TYPES)
-        self.assertIs(registration._ACTION_TYPES["maapetit.npc_chat"], npc_chat.NpcChatAction)
+        self.assertIn("obsyc.npc_chat", registration._ACTION_TYPES)
+        self.assertIs(registration._ACTION_TYPES["obsyc.npc_chat"], npc_chat.NpcChatAction)
 
     def test_bidirectional_aliases_and_param_validation(self):
         # 场景 10：异体字双向解析 + 参数校验
@@ -814,7 +814,7 @@ class TestNpcChatRoundChoices(unittest.TestCase):
         cls.mcp = _load_mcp_server_module()
         cls.options = cls.mcp.load_interface()["options"]
         common = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-        cls.defaults = common["MaaPetit_NpcChat"]["custom_action_param"]
+        cls.defaults = common["Obsyc_NpcChat"]["custom_action_param"]
 
     def _typed(self, text: str) -> str:
         """输入框里填的内容，经选项自身的格式检查。"""
@@ -830,7 +830,7 @@ class TestNpcChatRoundChoices(unittest.TestCase):
             overrides.append(json.loads(template.replace('"{rounds}"', self._typed(typed))))
         params = dict(self.defaults)
         for override in filter(None, overrides):
-            params.update(override["MaaPetit_NpcChat"]["custom_action_param"])
+            params.update(override["Obsyc_NpcChat"]["custom_action_param"])
         return params
 
     def _chats_held(self, params: dict) -> tuple[int, int]:
@@ -892,8 +892,8 @@ class TestNpcChatConfigIntegration(unittest.TestCase):
             self.assertIsInstance(parsed, dict)
 
         common = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-        node = common["MaaPetit_NpcChat"]
-        self.assertEqual(node["custom_action"], "maapetit.npc_chat")
+        node = common["Obsyc_NpcChat"]
+        self.assertEqual(node["custom_action"], "obsyc.npc_chat")
         self.assertEqual(node["timeout"], 7200000)
         self.assertEqual(node["custom_action_param"]["target_mode"], "云果")
         self.assertEqual(node["custom_action_param"]["max_rounds"], 5)

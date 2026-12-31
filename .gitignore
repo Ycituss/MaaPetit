@@ -7,7 +7,7 @@
 /recordings/
 /screenshots/
 /python/
-/maafw/
+/obsycfw/
 /*.exe
 /*.dll
 *.pdb

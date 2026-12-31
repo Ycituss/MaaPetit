@@ -1,6 +1,6 @@
 import { loggers } from '@/utils/logger';
 import { useAppStore } from '@/stores/appStore';
-import { maaService } from './maaService';
+import { obsycService } from './obsycService';
 
 /** Never retarget a delayed stop to a replacement run. Poll only for callers
  * that must wait for release before starting another job or exiting. */
@@ -10,8 +10,8 @@ export async function stopInstanceTasks(instanceId: string, observedRun?: string
   const instance = useAppStore.getState().instances.find(item => item.id === instanceId);
   const run = observedRun ?? instance?.activeRunId;
   if (!run) return false;
-  if (action === 'stop') await maaService.stopTask(instanceId, run);
-  else if (action !== 'collect') await maaService.stopTask(instanceId, run, action);
+  if (action === 'stop') await obsycService.stopTask(instanceId, run);
+  else if (action !== 'collect') await obsycService.stopTask(instanceId, run, action);
   return waitForRunRelease(instanceId, run);
 }
 
@@ -19,7 +19,7 @@ export async function stopInstanceTasks(instanceId: string, observedRun?: string
 export async function waitForRunRelease(instanceId: string, run: string): Promise<boolean> {
   const until = Date.now() + 11000;
   while (Date.now() < until) {
-    const snapshot = await maaService.getAllStates().catch(error => {
+    const snapshot = await obsycService.getAllStates().catch(error => {
       loggers.task.warn('读取停止状态失败', error);
       return null;
     });

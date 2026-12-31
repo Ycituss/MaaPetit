@@ -1,10 +1,10 @@
 # Documentation
 
-[简体中文](../zh-cn/README.md) · **English** · [Repository Home](../../README.en.md) · [Website](https://maapetit.com/en/docs/) · [Changelog](../../CHANGELOG.md)
+[简体中文](../zh-cn/README.md) · **English** · [Repository Home](../../README.en.md) · [Website](https://www.ycitus.cn/en/docs/) · [Changelog](../../CHANGELOG.md)
 
-This directory holds the English documentation for MaaPetit. Start with the **User Manual** for installation, HDR setup, task configuration, planning workbenches, and troubleshooting. See **Protocols** and **Development** if you are integrating MCP tools, editing task definitions, or contributing code.
+This directory holds the English documentation for Obsyc. Start with the **User Manual** for installation, HDR setup, task configuration, planning workbenches, and troubleshooting. See **Protocols** and **Development** if you are integrating MCP tools, editing task definitions, or contributing code.
 
-![MaaPetit main interface](../images/overview-light-en.png)
+![Obsyc main interface](../images/overview-light-en.png)
 
 ## User Manual
 
@@ -25,18 +25,18 @@ Practical setup and feature guides for *Petit Planet* PC players.
 - [Settings, Themes & Updates](manual/settings.md): UI languages, 8 accent palettes, game keybinds, local web server, incremental updates, and optional diagnostics.
 - [AI Assistant & MCP Setup](manual/ai-assistant.md): Connect your own Claude Code or Codex client over local stdio MCP for guided setup and backed-up config edits.
 - [FAQ & Troubleshooting](manual/faq.md): Fixes for runtime load errors, black captures, blocked input, HDR washout, missed casts, antivirus false positives, and log export.
-- [MaaPetit User Agreement](manual/user-agreement.md): Terms for official builds, `AGPL-3.0-only` boundaries, automatic updates, and community conduct.
-- [MaaPetit Risk Disclaimer](manual/risk-disclaimer.md): Game account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability limits.
-- [MaaPetit Privacy and Telemetry Policy](manual/privacy-policy.md): Local processing, scope and caps for the three optional telemetry channels, network recipients, retention, and deletion rights.
+- [Obsyc User Agreement](manual/user-agreement.md): Terms for official builds, `AGPL-3.0-only` boundaries, automatic updates, and community conduct.
+- [Obsyc Risk Disclaimer](manual/risk-disclaimer.md): Game account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability limits.
+- [Obsyc Privacy and Telemetry Policy](manual/privacy-policy.md): Local processing, scope and caps for the three optional telemetry channels, network recipients, retention, and deletion rights.
 
 ## Protocols
 
 Reference schemas for configuration files, pipeline nodes, and local AI tool integration.
 
-- [Protocol Overview](protocol/README.md): Scope and source locations of MaaPetit configuration and RPC contracts.
+- [Protocol Overview](protocol/README.md): Scope and source locations of Obsyc configuration and RPC contracts.
 - [Interface & Task Schema](protocol/interface-schema.md): Structure and full key reference for `interface.json`, `tasks/*.json`, and `options/*.json`.
 - [Pipeline & Model Spec](protocol/pipeline-schema.md): Node conventions under `resource/pipeline/`, registered custom actions/recognitions, and ONNX models.
-- [MCP Tool Protocol](protocol/mcp-protocol.md): JSON-RPC 2.0 stdio transport, all 12 tools, and write-safety rules for `src/maapetit/mcp/`.
+- [MCP Tool Protocol](protocol/mcp-protocol.md): JSON-RPC 2.0 stdio transport, all 12 tools, and write-safety rules for `src/obsyc/mcp/`.
 
 ## Development
 

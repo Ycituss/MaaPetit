@@ -30,7 +30,7 @@ import type {
   InferenceGradeKey,
 } from '@/types/benchmark';
 
-const STORAGE_KEY = 'maapetit.inference-benchmark.v1';
+const STORAGE_KEY = 'obsyc.inference-benchmark.v1';
 const DEFAULT_THRESHOLDS = { excellent: 40, good: 75, average: 120 };
 const ITERATION_OPTIONS = [10, 20, 30, 50];
 const WARMUP_OPTIONS = [1, 3, 5];

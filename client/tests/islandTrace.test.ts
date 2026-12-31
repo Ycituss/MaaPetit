@@ -16,7 +16,7 @@ it('never invokes the diagnostic command without the desktop opt-in', async () =
 });
 
 it('records the exact revision after the desktop opt-in and tolerates unavailable IPC', async () => {
-  vi.stubGlobal('__MAAPETIT_ISLAND_TRACE__', true);
+  vi.stubGlobal('__OBSYC_ISLAND_TRACE__', true);
   const { mark } = await import('@/utils/islandTrace');
   invoke.mockRejectedValueOnce(new Error('closed'));
   mark('island', 'commit', 'coastal-0123456789', 105);

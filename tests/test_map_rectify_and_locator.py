@@ -15,8 +15,8 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_rectify import (
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_rectify import (
     RectifyConfig,
     build_island_id,
     build_player_overlay_mask,
@@ -28,7 +28,7 @@ from maapetit.agent.navigation.map_rectify import (
     rectify_map_tile,
     transform_points,
 )
-from maapetit.agent.navigation.player_locator import (
+from obsyc.agent.navigation.player_locator import (
     FEET_BACK_OFFSET_RATIO,
     _extract_yaw_from_contour,
     build_spiral_offsets,
@@ -271,7 +271,7 @@ class MapRectifyAndLocatorTests(unittest.TestCase):
     def test_name_anchored_cube_and_orbiting_orange_arrow_all_directions(self) -> None:
         """实机回归：名字固定在角色方块正上方，橙色朝向三角绕方块分布，四向均不切半且脚点落方块。"""
         from types import SimpleNamespace
-        from maapetit.agent.navigation.player_locator import locate_player_adaptive
+        from obsyc.agent.navigation.player_locator import locate_player_adaptive
 
         for target_yaw in (0.0, 90.0, 180.0, 270.0):
             img = np.full((320, 360, 3), (40, 145, 95), dtype=np.uint8)  # 绿草地背景

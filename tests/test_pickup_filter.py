@@ -5,8 +5,8 @@ import unittest
 
 import numpy as np
 
-from maapetit.agent.action.assist.kinds.pickup import Pickup
-from maapetit.agent.action.assist.pickup_prompt import (
+from obsyc.agent.action.assist.kinds.pickup import Pickup
+from obsyc.agent.action.assist.pickup_prompt import (
     DEFAULT_PICKUP_EXACT_LABELS,
     HOLD_SECONDS,
     PICKUP_LABEL_HARVEST,
@@ -16,7 +16,7 @@ from maapetit.agent.action.assist.pickup_prompt import (
     PickupDetector,
     parse_pickup_keywords,
 )
-from maapetit.agent.daily.runtime import OCRHit
+from obsyc.agent.daily.runtime import OCRHit
 
 
 class _FakeRuntime:
@@ -204,8 +204,8 @@ class TestPickupFilter(unittest.TestCase):
         self.assertEqual(tasks["option"]["AssistPickupAllowOpen"]["default_case"], "No")
         pickup_setting = next(s for s in tasks["setting"] if s["name"] == "pickup_assist")
         self.assertIn("AssistPickupAllowOpen", pickup_setting["option"])
-        self.assertIn("allow_open", pipeline["MaaPetit_Assist_PickupFilter"]["custom_action_param"])
-        self.assertFalse(pipeline["MaaPetit_Assist_PickupFilter"]["custom_action_param"]["allow_open"])
+        self.assertIn("allow_open", pipeline["Obsyc_Assist_PickupFilter"]["custom_action_param"])
+        self.assertFalse(pipeline["Obsyc_Assist_PickupFilter"]["custom_action_param"]["allow_open"])
 
 
 
@@ -225,9 +225,9 @@ class TestPickupModes(unittest.TestCase):
     ):
         import types
         from unittest import mock
-        from maapetit.agent.action.assist.hands import Hands
-        from maapetit.agent.game_keys import GameKeys
-        from maapetit.agent.navigation.controller import (
+        from obsyc.agent.action.assist.hands import Hands
+        from obsyc.agent.game_keys import GameKeys
+        from obsyc.agent.navigation.controller import (
             LinuxForegroundInput,
             Win32ForegroundInput,
         )
@@ -401,7 +401,7 @@ class TestPickupModes(unittest.TestCase):
 
     def test_trigger_pickup_step_forward_timing_and_modifier_guard(self) -> None:
         from unittest import mock
-        from maapetit.agent import mouse_guard
+        from obsyc.agent import mouse_guard
 
         pickup, hands, adapter, events, now, _ = self._make_pickup("step_forward")
         f_code = hands.game_keys.get("interact").code
@@ -460,7 +460,7 @@ class TestPickupModes(unittest.TestCase):
 
     def test_hold_binding_linux_release_failure_retries_keeps_held_and_raises(self) -> None:
         from unittest import mock
-        from maapetit.agent.navigation.controller import NavigationError
+        from obsyc.agent.navigation.controller import NavigationError
 
         # 1) Linux post_key_up returns succeeded=False -> retries once, keeps key in held, raises
         pickup, hands, adapter, events, now, _ = self._make_pickup("hold", up_ok=False, linux=True)

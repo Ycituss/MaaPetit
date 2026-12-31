@@ -88,7 +88,7 @@ fn publish(directory: &Path, token: &str, name: &str, incremental: bool) -> io::
     {
         return Err(io::ErrorKind::InvalidInput.into());
     }
-    let staged = directory.join(format!("maapetit-{token}.tmp"));
+    let staged = directory.join(format!("obsyc-{token}.tmp"));
     if !fs::symlink_metadata(&staged)?.is_file() {
         return Err(io::ErrorKind::InvalidInput.into());
     }
@@ -154,7 +154,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let dir = root.path();
         let token = &"a".repeat(32);
-        let staged = dir.join(format!("maapetit-{token}.tmp"));
+        let staged = dir.join(format!("obsyc-{token}.tmp"));
         fs::write(&staged, b"new").unwrap();
         fs::write(dir.join("fish.PNG"), b"old").unwrap();
         assert!(publish(dir, token, "../fish.PNG", true).is_err());

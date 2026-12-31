@@ -15,14 +15,14 @@ import type { MarksChanges, MarksRecord, OldList } from './handbookMarks';
 
 /** Handbook → where its marks were. `whole`: a thing without one was taken for not collected, unless a note says that they had begun with what a task happened to see */
 const LISTS: Readonly<Record<string, { list: string; whole?: true; seenOnly?: string }>> = {
-  creature: { list: 'maapetit-creature-owned-v1', whole: true, seenOnly: 'maapetit-creature-from-bag-v1' },
-  crop: { list: 'maapetit-crop-owned-v1', whole: true },
-  flower: { list: 'maapetit-flower-owned-v1', whole: true },
-  furniture: { list: 'maapetit-furniture-owned-v1' },
-  clothing: { list: 'maapetit-clothing-owned-v1' },
-  neighbor: { list: 'maapetit-neighbor-met-v1' },
-  islet: { list: 'maapetit-starsea-visited-v1' },
-  chest: { list: 'maapetit-starsea-chest-v1' },
+  creature: { list: 'obsyc-creature-owned-v1', whole: true, seenOnly: 'obsyc-creature-from-bag-v1' },
+  crop: { list: 'obsyc-crop-owned-v1', whole: true },
+  flower: { list: 'obsyc-flower-owned-v1', whole: true },
+  furniture: { list: 'obsyc-furniture-owned-v1' },
+  clothing: { list: 'obsyc-clothing-owned-v1' },
+  neighbor: { list: 'obsyc-neighbor-met-v1' },
+  islet: { list: 'obsyc-starsea-visited-v1' },
+  chest: { list: 'obsyc-starsea-chest-v1' },
 };
 
 /** The ids in a list that was kept in the browser; null when there is none that can be read. One that is no id is left out: the host would refuse them all */
@@ -48,7 +48,7 @@ function oldLists(): OldLists | null {
 }
 
 /** Whether an account has got the lists of this browser, or the player does not want to be asked about them */
-const settled = createDeviceRecord<boolean>('maapetit-marks-for-accounts-v1', { read: Boolean });
+const settled = createDeviceRecord<boolean>('obsyc-marks-for-accounts-v1', { read: Boolean });
 export const settle = (): boolean => settled.change(() => true);
 
 /** The accounts that the lists may be of. What was marked without an account is none */

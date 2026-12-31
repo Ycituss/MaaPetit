@@ -41,7 +41,7 @@ function session(
     eats: 0,
     escaped: 0,
     timeouts: 0,
-    meta: run ? { maa_run_id: run, maa_task_id: taskId } : { maa_task_id: taskId },
+    meta: run ? { obsyc_run_id: run, obsyc_task_id: taskId } : { obsyc_task_id: taskId },
   };
 }
 
@@ -88,7 +88,7 @@ describe('Bot fishing report session selection', () => {
     ).toEqual([]);
   });
 
-  it('falls back to the run start time for journals without maa_run_id', () => {
+  it('falls back to the run start time for journals without obsyc_run_id', () => {
     const legacy: FishingStatsResponse = {
       ...stats,
       stats: {

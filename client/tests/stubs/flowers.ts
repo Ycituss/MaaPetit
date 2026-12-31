@@ -5,11 +5,11 @@ import { useFlowerJournal } from '@/records/flowerJournal/store';
 import { defaultFlowerSettings, newFlowerTrial, readFlowerPlan, type FlowerPlan } from '@/records/flowerPlan/flowerPlan';
 import { useFlowerPlanStore } from '@/records/flowerPlan/store';
 
-export const FLOWER_INVENTORY_KEY = 'maapetit-flower-inventory-v1';
-export const FLOWER_LEDGER_KEY = 'maapetit-flower-ledger-v1';
-export const FLOWER_PLAN_KEY = 'maapetit-flower-plan-v1';
-export const FLOWER_SECONDS_KEY = 'maapetit-flower-solver-seconds-v1';
-export const FLOWER_JOURNAL_KEY = 'maapetit-flower-journal-v1';
+export const FLOWER_INVENTORY_KEY = 'obsyc-flower-inventory-v1';
+export const FLOWER_LEDGER_KEY = 'obsyc-flower-ledger-v1';
+export const FLOWER_PLAN_KEY = 'obsyc-flower-plan-v1';
+export const FLOWER_SECONDS_KEY = 'obsyc-flower-solver-seconds-v1';
+export const FLOWER_JOURNAL_KEY = 'obsyc-flower-journal-v1';
 
 /** The flower pages in a browser that has kept this. They read it when they are loaded, and that was before the test began */
 export function readFlowers(kept: ReadonlyMap<string, string>): void {

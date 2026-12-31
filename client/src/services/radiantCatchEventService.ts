@@ -49,7 +49,7 @@ function ensureStarted(): void {
   if (started) return;
   started = true;
   stopBackend = subscribeBackendEvent<unknown>(
-    'maa-agent-event',
+    'obsyc-agent-event',
     dispatch,
     () => wsService.onAgentEvent(dispatch),
     (error) => log.warn('[radiant-catch] Failed to subscribe:', error),

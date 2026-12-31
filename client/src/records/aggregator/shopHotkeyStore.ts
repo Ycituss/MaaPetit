@@ -2,7 +2,7 @@
 import { savedText, saveText } from '@/records/device';
 
 /** Kept as a plain word, not as JSON */
-const KEY = 'maapetit.aggregator.shopOcrHotkey';
+const KEY = 'obsyc.aggregator.shopOcrHotkey';
 const DEFAULT = 'F8';
 
 export function savedShopHotkey(): string {

@@ -3,13 +3,12 @@ requires = ["uv_build>=0.8.0,<1.0.0"]
 build-backend = "uv_build"
 
 [project]
-name = "maapetit"
+name = "obsyc"
 version = "0.1.0"
 requires-python = "==3.12.*"
 dependencies = [
-    "maaagentbinary==1.0.1",
-    "maafw==5.14.2",
     "numpy==1.26.4",
+    "strenum==0.4.15",
     "opencv-python==4.10.0.84",
 ]
 

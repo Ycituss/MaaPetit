@@ -33,7 +33,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_ShopItemScan": {
+        "Obsyc_ShopItemScan": {
           "custom_action_param": {
             "publish_star_code": "{star_code}",
             "publish_author_uid": "{author_uid}",
@@ -52,7 +52,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_ShopItemScan",
+      "entry": "Obsyc_ShopItemScan",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -60,7 +60,7 @@
         "petit_macos"
       ],
       "pipeline_override": {
-        "MaaPetit_ShopItemScan": {
+        "Obsyc_ShopItemScan": {
           "custom_action_param": {
             "pipeline_name": "shop_item_scan",
             "steps": [

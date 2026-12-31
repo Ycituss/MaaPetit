@@ -55,7 +55,7 @@ export type PairingModalState =
 
 export const CLOSED_PAIRING_MODAL: PairingModalState = { phase: 'closed', seq: 0 };
 
-// Matches `maapetit-web`'s 32-byte URL_SAFE_NO_PAD Base64 pairing code (`secret()`).
+// Matches `obsyc-web`'s 32-byte URL_SAFE_NO_PAD Base64 pairing code (`secret()`).
 const PAIRING_CODE_RE = /^[A-Za-z0-9_-]{43}$/;
 const PAIR_HASH_PREFIX = '#pair=';
 
@@ -71,7 +71,7 @@ export function isValidPairingCode(code: string): boolean {
 }
 
 /**
- * Matches the non-loopback IPv4 ranges accepted by `maapetit-web`'s `is_lan_host`:
+ * Matches the non-loopback IPv4 ranges accepted by `obsyc-web`'s `is_lan_host`:
  * RFC1918 private, RFC3927 link-local (169.254/16), and RFC6598 CGNAT (100.64/10).
  */
 export function isSupportedLanIpv4(ip: string): boolean {
@@ -96,7 +96,7 @@ export function isSupportedLanIpv4(ip: string): boolean {
 
 /**
  * Only returns a LAN QR target when the server is actively listening on LAN,
- * its status poll succeeded, and the selected IP is accepted by `maapetit-web`.
+ * its status poll succeeded, and the selected IP is accepted by `obsyc-web`.
  */
 export function getLanPairingTarget(
   info: WebServerInfo | null,

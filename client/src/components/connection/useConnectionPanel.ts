@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { queueWindowWork } from '@/services/explorationService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { useAppStore } from '@/stores/appStore';
 import { isControllerAllowed } from '@/tasks';
 import { useShallow } from 'zustand/react/shallow';
 import { resolveI18nText } from '@/services/contentResolver';
-import { LinuxInputMethod, parseLinuxInputMethod } from '@/types/maa';
-import type { AdbDevice, Win32Window, GamescopeInstance, ControllerConfig } from '@/types/maa';
+import { LinuxInputMethod, parseLinuxInputMethod } from '@/types/obsyc';
+import type { AdbDevice, Win32Window, GamescopeInstance, ControllerConfig } from '@/types/obsyc';
 import type { ControllerItem, ResourceItem } from '@/types/interface';
 import { computeResourcePaths } from '@/utils/resourcePath';
 import {
@@ -32,7 +32,7 @@ import {
   waitForCtrlResult,
   waitForResResult,
 } from '@/services/callbackCache';
-import { useDeviceDiscovery, ensureMaaInitialized } from './useDeviceDiscovery';
+import { useDeviceDiscovery, ensureObsycInitialized } from './useDeviceDiscovery';
 import { isEligibleGamescopeInstance, isLinuxReady, parseUinputDimension } from './connectionLogic';
 
 class DestroyInstanceError extends Error {
@@ -454,7 +454,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
     targetType: 'device' | 'window',
   ) => {
     await startGlobalCallbackListener();
-    const ctrlId = await maaService.connectController(instanceId, config);
+    const ctrlId = await obsycService.connectController(instanceId, config);
 
     // 注册 ctrl_id 与设备/窗口名及类型的映射，用于日志显示
     registerCtrlIdName(instanceId, ctrlId, deviceName || '', targetType);
@@ -512,7 +512,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
   const disconnectBeforeReconnect = async (id: string) => {
     if (!isConnected) return;
     try {
-      await releaseResourceSafely(id, (targetId) => maaService.destroyInstance(targetId));
+      await releaseResourceSafely(id, (targetId) => obsycService.destroyInstance(targetId));
     } catch (err) {
       throw new DestroyInstanceError(err, t('controller.connectionFailed'));
     }
@@ -527,7 +527,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
   // 只断开游戏窗口，日志、任务结果和已加载的资源都保留。
   // 和空闲断开、开始任务排同一个队列；有任务在运行或正在开始时后端会拒绝。返回是否已断开。
   const releaseWindow = async (): Promise<boolean> => {
-    const outcome = await queueWindowWork(() => maaService.releaseController(instanceId));
+    const outcome = await queueWindowWork(() => obsycService.releaseController(instanceId));
     if (outcome === 'busy') {
       if (isActiveInstance(instanceId)) setDeviceError(t('controller.disconnectBusy'));
       return false;
@@ -590,12 +590,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
     setDeviceError(null);
 
     try {
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
 
       let config: ControllerConfig;
       let deviceName = '';
@@ -640,7 +640,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
         config = {
           type: 'PlayCover',
           address: playcoverAddress,
-          uuid: currentController?.playcover?.uuid || 'maa.playcover',
+          uuid: currentController?.playcover?.uuid || 'obsyc.playcover',
           display_short_side: currentController?.display_short_side,
         };
         deviceName = playcoverAddress;
@@ -671,12 +671,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
     });
 
     try {
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
       await startGlobalCallbackListener();
       // 计算完整的资源路径（包括 controller.attach_resource_path）
       const resourcePaths = computeResourcePaths(resource, currentController, basePath);
 
-      const resIds = await maaService.loadResource(instanceId, resourcePaths);
+      const resIds = await obsycService.loadResource(instanceId, resourcePaths);
 
       // 注册 res_id 与资源名的映射，用于日志显示
       const resourceDisplayName = resolveI18nText(resource.label, translations) || resource.name;
@@ -691,7 +691,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
         requestedPathCount: resourcePaths.length,
         resIds,
         waitForResult: (resId) => waitForResResult(resId),
-        destroyResource: (id) => maaService.destroyResource(id),
+        destroyResource: (id) => obsycService.destroyResource(id),
       });
 
       if (!loadOutcome.ok) {
@@ -730,7 +730,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
 
     try {
       // 销毁旧的资源（失败时标记 dirty 并终止，保留旧引用防止继续混载）
-      await releaseResourceSafely(instanceId, (id) => maaService.destroyResource(id));
+      await releaseResourceSafely(instanceId, (id) => obsycService.destroyResource(id));
 
       // 加载新资源
       await loadResourceInternal(newResource);
@@ -855,12 +855,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
         adbDeviceAddress: device.address,
       });
 
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
 
       const config: ControllerConfig = {
         type: 'Adb',
@@ -881,7 +881,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
   // 连接成功后保存窗口进程路径，供手动添加程序任务时填充默认值。
   const fetchAndStoreProcessPath = async (hwnd: number) => {
     try {
-      const programPath = await maaService.getProcessPathFromHwnd(hwnd);
+      const programPath = await obsycService.getProcessPathFromHwnd(hwnd);
       if (!programPath) return;
 
       updateSavedDevice(instanceId, { connectedProgramPath: programPath });
@@ -915,12 +915,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
         ...(prevSaved?.windowName !== win.window_name && { connectedProgramPath: undefined }),
       });
 
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
 
       const { hdrCaptureMode, hdrBrightness } = useAppStore.getState();
       const config = buildDesktopWindowControllerConfig(currentController, win.handle, {
@@ -958,12 +958,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
       }
       updateSavedDevice(instanceId, { wlrSocketPath: socketPath });
 
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
 
       const config: ControllerConfig = {
         type: 'WlRoots',
@@ -996,12 +996,12 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
       await disconnectBeforeReconnect(instanceId);
       onDisconnected?.();
 
-      const initialized = await ensureMaaInitialized();
+      const initialized = await ensureObsycInitialized();
       if (!initialized) {
-        throw new Error(t('maa.initFailed'));
+        throw new Error(t('obsyc.initFailed'));
       }
 
-      await maaService.createInstance(instanceId).catch(() => {});
+      await obsycService.createInstance(instanceId).catch(() => {});
 
       const parsedWidth = parseUinputDimension(uinputScreenWidth);
       const parsedHeight = parseUinputDimension(uinputScreenHeight);
@@ -1256,7 +1256,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
     // 切换控制器：先确认销毁旧实例（失败则标记 dirty、显示错误并终止切换，不调用 createInstance）
     try {
       await releaseResourceSafely(instanceId, (id) =>
-        maaService.destroyInstance(id),
+        obsycService.destroyInstance(id),
       );
     } catch (err) {
       if (isActiveInstance(instanceId)) {
@@ -1266,7 +1266,7 @@ export function useConnectionPanel(headless: boolean, portalTarget?: HTMLElement
       }
       return;
     }
-    await maaService.createInstance(instanceId).catch(() => {});
+    await obsycService.createInstance(instanceId).catch(() => {});
 
     setSelectedController(instanceId, controller.name);
     setInstanceConnectionStatus(instanceId, 'Disconnected');

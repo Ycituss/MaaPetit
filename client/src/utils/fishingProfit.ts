@@ -34,7 +34,7 @@ export interface FishingProfitSettings {
   radiantPolicy: RadiantPolicy;
 }
 
-export const FISHING_PROFIT_STORAGE_KEY = 'maapetit-fishing-profit-settings-v1';
+export const FISHING_PROFIT_STORAGE_KEY = 'obsyc-fishing-profit-settings-v1';
 
 export const DEFAULT_STAR_WEIGHTS: Readonly<StarWeights> = {
   star1: 65,

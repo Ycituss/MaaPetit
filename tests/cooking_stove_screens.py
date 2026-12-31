@@ -11,15 +11,15 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.vision import CookingVision
-from maapetit.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.cooking.screen.l2.cooking_page import CookingPages
-from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stock.units import QUALITIES
-from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision
-from maapetit.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules, StoveTimings
-from maapetit.agent.cooking.stove.l3.stove import StoveMacros
+from obsyc.agent.cooking.vision import CookingVision
+from obsyc.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.screen.l2.cooking_page import CookingPages
+from obsyc.agent.cooking.stock.ledger import Ledger
+from obsyc.agent.cooking.stock.units import QUALITIES
+from obsyc.agent.cooking.stove.l2.stove import CookingStoveVision
+from obsyc.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules, StoveTimings
+from obsyc.agent.cooking.stove.l3.stove import StoveMacros
 from tests.cooking_stock_parts import held_to
 
 ROOT = Path(__file__).resolve().parents[1]

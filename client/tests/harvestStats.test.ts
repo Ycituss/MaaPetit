@@ -74,7 +74,7 @@ describe('harvestStats utilities', () => {
       '/harvest-stats/clear?accountKey=CN%3A123456&kind=shore',
     );
     expect(buildHarvestStatsExportFilename('insect', 'CN:123456', '2026-12-13')).toBe(
-      'maapetit-insect-stats-CN-123456-2026-12-13.json',
+      'obsyc-insect-stats-CN-123456-2026-12-13.json',
     );
 
     const merged = mergeStatsAccounts(

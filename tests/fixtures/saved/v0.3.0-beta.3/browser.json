@@ -1,4 +1,4 @@
 {
-  "maapetit-cooking-autocook-plan-v1": {"entries": [{"recipe": "时鱼汤", "portions": 8, "materials": ["41002", null], "target": "cook"}, {"recipe": "天然沙拉", "portions": 0, "materials": [null, null], "target": "cook"}, {"recipe": "菌菇汤", "portions": 3, "materials": [null, null], "target": "unlock"}, {"recipe": "烤米布丁", "portions": 0, "materials": [null, null], "target": "unlock"}], "maxQuality": "purple", "maxStars": 2, "reserve": {"30161": 6, "41002": {"stars": [1, 2], "keep": {"1": 4}}}, "stopWhenFull": true},
-  "maapetit-album-corrections-v1": [{"tab": "fish", "raw": "草鱼王", "label": "草鱼"}]
+  "obsyc-cooking-autocook-plan-v1": {"entries": [{"recipe": "时鱼汤", "portions": 8, "materials": ["41002", null], "target": "cook"}, {"recipe": "天然沙拉", "portions": 0, "materials": [null, null], "target": "cook"}, {"recipe": "菌菇汤", "portions": 3, "materials": [null, null], "target": "unlock"}, {"recipe": "烤米布丁", "portions": 0, "materials": [null, null], "target": "unlock"}], "maxQuality": "purple", "maxStars": 2, "reserve": {"30161": 6, "41002": {"stars": [1, 2], "keep": {"1": 4}}}, "stopWhenFull": true},
+  "obsyc-album-corrections-v1": [{"tab": "fish", "raw": "草鱼王", "label": "草鱼"}]
 }

@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from maapetit.agent.aggregator_publish import (
+from obsyc.agent.aggregator_publish import (
     AggregatorConnectionError,
     AggregatorPublishError,
     _request_json,
@@ -144,12 +144,12 @@ def _fake_request_factory(calls, catalog_valid):
 
 class HostStoreTests(unittest.TestCase):
     def test_no_host_and_bad_readback_do_not_fall_back(self):
-        from maapetit.agent.aggregator_publish import _host_store
+        from obsyc.agent.aggregator_publish import _host_store
 
-        with patch.dict("os.environ", {"MAAPETIT_PUBLISH_HOST": ""}):
+        with patch.dict("os.environ", {"OBSYC_PUBLISH_HOST": ""}):
             with self.assertRaises(AggregatorPublishError):
                 _host_store("2026-12-15")
-        with patch.dict("os.environ", {"MAAPETIT_PUBLISH_HOST": str(Path(__file__).resolve())}), patch(
+        with patch.dict("os.environ", {"OBSYC_PUBLISH_HOST": str(Path(__file__).resolve())}), patch(
             "subprocess.run"
         ) as run:
             run.return_value.stdout = b"different-client-1234"
@@ -163,7 +163,7 @@ class ShopPublishTests(unittest.TestCase):
     """The host owns storage. The Agent submits only the current batch."""
 
     def setUp(self):
-        self.store = self.enterContext(patch("maapetit.agent.aggregator_publish._host_store",
+        self.store = self.enterContext(patch("obsyc.agent.aggregator_publish._host_store",
                                              return_value="existing-client-token-1234"))
 
     def test_unavailable_store_stops_before_post(self):
@@ -300,7 +300,7 @@ class ShopPublishTests(unittest.TestCase):
     def test_network_timeout_is_connection_error(self):
         """A socket timeout is reported as an aggregator connection failure."""
         with patch(
-            "maapetit.agent.aggregator_publish.urllib.request.urlopen",
+            "obsyc.agent.aggregator_publish.urllib.request.urlopen",
             side_effect=TimeoutError("timed out"),
         ):
             with self.assertRaises(AggregatorConnectionError):
@@ -309,7 +309,7 @@ class ShopPublishTests(unittest.TestCase):
     def test_ssl_connection_error_is_connection_error(self):
         """An SSL/OSError interruption is also reported as a connection failure."""
         with patch(
-            "maapetit.agent.aggregator_publish.urllib.request.urlopen",
+            "obsyc.agent.aggregator_publish.urllib.request.urlopen",
             side_effect=OSError("SSL unexpected EOF"),
         ):
             with self.assertRaises(AggregatorConnectionError):
@@ -348,7 +348,7 @@ class ShopPublishTests(unittest.TestCase):
 
     def test_publish_stops_when_task_is_stopped_before_upload(self):
         """Respects the task stop check before beginning the publish request."""
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
 
         calls = []
         with self.assertRaises(TaskStopped):
@@ -363,7 +363,7 @@ class ShopPublishTests(unittest.TestCase):
 
     def test_catalog_check_stops_promptly_while_network_request_hangs(self):
         """Stopping during a hung catalog query exits promptly without waiting for socket timeout."""
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
 
         started = threading.Event()
         release = threading.Event()

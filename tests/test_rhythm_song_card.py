@@ -1,4 +1,4 @@
-"""Offline tests for the song card reader (``maapetit.agent.rhythm_song_card``)."""
+"""Offline tests for the song card reader (``obsyc.agent.rhythm_song_card``)."""
 from __future__ import annotations
 
 import math
@@ -8,11 +8,11 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from maapetit.agent import rhythm_song_card as sc
-from maapetit.agent.game_audio import AudioBlock
-from maapetit.agent.rhythm_audio import DEFAULT_TEMPLATE_DIR
-from maapetit.agent.rhythm_charts import load_library
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent import rhythm_song_card as sc
+from obsyc.agent.game_audio import AudioBlock
+from obsyc.agent.rhythm_audio import DEFAULT_TEMPLATE_DIR
+from obsyc.agent.rhythm_charts import load_library
+from obsyc.agent.task_control import TaskStopped
 
 LIBRARY = load_library()
 HEADER = sc._load_template(sc.app_root() / "resource" / "image" / "rhythm" / "song_card_header.png")
@@ -177,7 +177,7 @@ class TestSongCardReader(unittest.TestCase):
         self.assertEqual((x, w), (sc.TEXT_ROI[0], sc.TEXT_ROI[2]))
 
     def test_a_21_9_frame_squeezes_the_header_and_text_roi_about_the_centre(self) -> None:
-        from maapetit.agent.game_view import DisplayProfile, require_game_frame
+        from obsyc.agent.game_view import DisplayProfile, require_game_frame
 
         reference = _frame(header=True)
         capture = cv2.warpAffine(

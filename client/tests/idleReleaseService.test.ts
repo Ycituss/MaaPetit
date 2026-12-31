@@ -25,13 +25,13 @@ vi.mock('@/utils/logger', () => {
   const noop = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return {
     createLogger: () => noop,
-    loggers: { task: noop, maa: noop, app: noop, config: noop, ui: noop },
+    loggers: { task: noop, obsyc: noop, app: noop, config: noop, ui: noop },
   };
 });
 
 // idleReleaseService 用相对路径引入这两个模块，这里按实际文件路径替换
-vi.mock('../src/services/maaService', () => ({
-  maaService: { releaseController: h.releaseController },
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: { releaseController: h.releaseController },
 }));
 
 vi.mock('../src/services/explorationService', () => ({
@@ -47,7 +47,7 @@ const ID = 'tab-1';
 const initialState = useAppStore.getState();
 
 const TEST_INTERFACE = {
-  name: 'MaaPetit',
+  name: 'Obsyc',
   version: '0.2.6',
   controller: [{ name: 'win32_ctrl', type: 'Win32' }],
   resource: [{ name: 'default_res', path: 'resource' }],

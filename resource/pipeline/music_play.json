@@ -1,6 +1,6 @@
 {
-  "MaaPetit_MusicPlay": {
+  "Obsyc_MusicPlay": {
     "action": "Custom",
-    "custom_action": "maapetit.music_play"
+    "custom_action": "obsyc.music_play"
   }
 }

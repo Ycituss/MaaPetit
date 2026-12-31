@@ -5,10 +5,10 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from maapetit.agent.frame_cache import FrameCache
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.tree_chopping.line import segment_line_route, set_line_segmenter, set_tile_segmenter
-from maapetit.agent.tree_chopping.vision import segment_tiles_and_canopy
+from obsyc.agent.frame_cache import FrameCache
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.tree_chopping.line import segment_line_route, set_line_segmenter, set_tile_segmenter
+from obsyc.agent.tree_chopping.vision import segment_tiles_and_canopy
 
 
 def test_frame_cache_matches_full_content_and_context() -> None:
@@ -54,10 +54,10 @@ def test_checksum_failure_bypasses_cache_but_propagates_task_stop() -> None:
     cache = FrameCache[object](capacity=1)
     frame = np.zeros((2, 2), dtype=np.uint8)
     result = cache.get_or_compute(frame, (), object)
-    with patch("maapetit.agent.frame_cache.zlib.crc32", side_effect=BufferError):
+    with patch("obsyc.agent.frame_cache.zlib.crc32", side_effect=BufferError):
         assert cache.get_or_compute(frame, (), object) is not result
     assert cache.get_or_compute(frame, (), object) is result
-    with patch("maapetit.agent.frame_cache.zlib.crc32", side_effect=TaskStopped), pytest.raises(TaskStopped):
+    with patch("obsyc.agent.frame_cache.zlib.crc32", side_effect=TaskStopped), pytest.raises(TaskStopped):
         cache.get_or_compute(frame, (), object)
 
 

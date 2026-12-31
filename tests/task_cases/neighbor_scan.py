@@ -1,7 +1,7 @@
 """「扫描喜好」: the report, filled in with what the case says was found."""
 
-from maapetit.agent.neighbors.l3.neighbors import NeighborReading
-from maapetit.agent.neighbors.l4.neighbor_scan import NeighborReport
+from obsyc.agent.neighbors.l3.neighbors import NeighborReading
+from obsyc.agent.neighbors.l4.neighbor_scan import NeighborReport
 
 
 def report(params, said):

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MaaPetit",
+  "productName": "Obsyc",
   "version": "../package.json",
-  "identifier": "org.maapetit.desktop",
+  "identifier": "org.obsyc.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -16,7 +16,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "MaaPetit",
+        "title": "Obsyc",
         "width": 1280,
         "height": 800,
         "minWidth": 850,

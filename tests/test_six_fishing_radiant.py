@@ -10,10 +10,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import client_events, fishing_shared as fs, fishing_vision as fv
-from maapetit.agent.action import pond_six as six
-from maapetit.agent.action.inland.cast import _fish_confirmed_target
-from maapetit.agent.fishing_shared import CastCaught
+from obsyc.agent import client_events, fishing_shared as fs, fishing_vision as fv
+from obsyc.agent.action import pond_six as six
+from obsyc.agent.action.inland.cast import _fish_confirmed_target
+from obsyc.agent.fishing_shared import CastCaught
 
 
 def test_six_radiant_options_match_inland_capture_options():
@@ -110,7 +110,7 @@ def test_six_radiant_route_survives_shared_inland_settlement(capture_cast, monke
 def test_six_radiant_png_masks_corner_and_phone_at_saved_resolution(
     capture_cast, tmp_path, monkeypatch, source, mask_uid
 ):
-    from maapetit.agent.action.inland.cast import _INLAND_CAST_REEL_POLICY
+    from obsyc.agent.action.inland.cast import _INLAND_CAST_REEL_POLICY
     from tests._fishing_fakes import FakeDialogueDetector, FakeFishingVision, FakeRuntime
     from tests.test_fishing_stats import _CaptureController
 

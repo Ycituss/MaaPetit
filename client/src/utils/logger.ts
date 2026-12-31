@@ -203,7 +203,7 @@ export function getCurrentLogFileName(): string | null {
 
 // 预创建常用模块的日志器
 export const loggers = {
-  maa: createLogger('MAA'),
+  obsyc: createLogger('OBSYC'),
   config: createLogger('Config'),
   device: createLogger('Device'),
   task: createLogger('Task'),

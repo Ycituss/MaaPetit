@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Loader2, ShieldAlert } from 'lucide-react';
-import { maaService, type MacOSPermissions } from '@/services/maaService';
+import { obsycService, type MacOSPermissions } from '@/services/obsycService';
 
 const POLL_BACKOFF_MS = [2000, 5000, 10000, 30000] as const;
 
@@ -9,7 +9,7 @@ type MacOSErrorKind =
   | 'unsupported'
   | 'systemVersion'
   | 'systemVersionDetect'
-  | 'maafwVersion'
+  | 'obsycfwVersion'
   | 'permissions'
   | 'unknown';
 
@@ -21,8 +21,8 @@ function classifyMacOSError(raw: unknown): { kind: MacOSErrorKind; permanent: bo
   if (text.includes('MACOS_VERSION_DETECTION_FAILED')) {
     return { kind: 'systemVersionDetect', permanent: true };
   }
-  if (text.includes('MACOS_MAAFW_VERSION_REQUIRED')) {
-    return { kind: 'maafwVersion', permanent: true };
+  if (text.includes('MACOS_OBSYCFW_VERSION_REQUIRED')) {
+    return { kind: 'obsycfwVersion', permanent: true };
   }
   if (text.includes('MACOS_VERSION_REQUIRED')) {
     return { kind: 'systemVersion', permanent: true };
@@ -47,7 +47,7 @@ export function MacOSPermissionNotice({ disabled, onReady }: {
 
   const refresh = useCallback(async (): Promise<'ok' | 'retry' | 'permanent'> => {
     try {
-      setPermissions(await maaService.getMacOSPermissions());
+      setPermissions(await obsycService.getMacOSPermissions());
       setErrorKind(null);
       setPermanentError(false);
       failureCountRef.current = 0;
@@ -119,7 +119,7 @@ export function MacOSPermissionNotice({ disabled, onReady }: {
     failureCountRef.current = 0;
     setRequested(true);
     try {
-      setPermissions(await maaService.requestMacOSPermissions(settings));
+      setPermissions(await obsycService.requestMacOSPermissions(settings));
     } catch (e) {
       const classified = classifyMacOSError(e);
       setErrorKind(classified.kind);
@@ -140,7 +140,7 @@ export function MacOSPermissionNotice({ disabled, onReady }: {
         return t('controller.macosSystemVersionRequired');
       case 'systemVersionDetect':
         return t('controller.macosSystemVersionDetectionFailed');
-      case 'maafwVersion':
+      case 'obsycfwVersion':
         return t('controller.macosVersionRequired');
       case 'permissions':
       case 'unknown':

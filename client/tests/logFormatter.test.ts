@@ -203,7 +203,7 @@ describe('conservative redaction', () => {
 
   it('does not mangle ordinary paths, UUIDs, hashes or task names', () => {
     const ordinary =
-      'C:/Users/alice/MaaPetit/tasks/daily/UUID-1234-5678-90ab-cdef-1234567890ab/task.json sha256:9f86d081884c7d659a2feaa0c55ad015';
+      'C:/Users/alice/Obsyc/tasks/daily/UUID-1234-5678-90ab-cdef-1234567890ab/task.json sha256:9f86d081884c7d659a2feaa0c55ad015';
     expect(redactSensitiveText(ordinary)).toBe(ordinary);
     expect(redactSensitiveText('compat=true, tokenizer=on')).toBe('compat=true, tokenizer=on');
   });

@@ -13,20 +13,20 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent import diagnostics
-from maapetit.agent.action import tree_chopping as tc
-from maapetit.agent.action.tree_chopping import (
+from obsyc.agent import diagnostics
+from obsyc.agent.action import tree_chopping as tc
+from obsyc.agent.action.tree_chopping import (
     TreeChoppingAction,
     _ChopMemory,
     _follow_road_shift,
     _refresh_calibration,
     run_tree_chopping_loop,
 )
-from maapetit.agent.game_keys import Binding, GameKeys
-from maapetit.agent.navigation.controller import ForegroundInput
-from maapetit.agent.navigation.models import NavigationError
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.tree_chopping.vision import (
+from obsyc.agent.game_keys import Binding, GameKeys
+from obsyc.agent.navigation.controller import ForegroundInput
+from obsyc.agent.navigation.models import NavigationError
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.tree_chopping.vision import (
     GRID_STEP_X,
     GRID_STEP_Y,
     PLAYER_TILE_CENTER_XY,
@@ -721,8 +721,8 @@ def _patched_camera(world: "_VirtualTileWorld"):
         return True
 
     with (
-        patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-        patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
     ):
         yield
 
@@ -977,7 +977,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
             self.assertEqual(snap.neighbors["south"].kind, "none")
 
     def test_diagonal_home_planet_chop_tile_trunk_and_path_pursuit(self) -> None:
-        from maapetit.agent.tree_chopping.vision import (
+        from obsyc.agent.tree_chopping.vision import (
             any_tile_near_player,
             detect_adjacent_tree_trunk_xy,
             find_next_tile_waypoint,
@@ -1018,7 +1018,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
         self.assertGreater(wp.dir_xy[1], 0.3)
 
     def test_orthogonal_quarter_turn_visibility_and_direction_remap(self) -> None:
-        from maapetit.agent.tree_chopping.vision import (
+        from obsyc.agent.tree_chopping.vision import (
             evaluate_view_visibility,
             preferred_quarter_turn_for_open_foreground,
             rotate_cardinal_dir,
@@ -1039,7 +1039,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
         self.assertEqual(preferred_quarter_turn_for_open_foreground(vis), -1)
 
     def test_sunset_dinosaur_costume_does_not_self_trigger_chop_and_tracks_sunset_tiles(self) -> None:
-        from maapetit.agent.tree_chopping.vision import (
+        from obsyc.agent.tree_chopping.vision import (
             detect_cardinal_tree_direction,
             inspect_standing_chop_tile,
         )
@@ -1107,7 +1107,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
 
         # Deep-midnight scene: grass shifts to H~63, V~45 (must still produce 0 canopy occlusion),
         # royal-blue fan_stone reaches S~206, and tan_square becomes neutral slate-grey BGR(58, 60, 54).
-        from maapetit.agent.tree_chopping.vision import evaluate_view_visibility
+        from obsyc.agent.tree_chopping.vision import evaluate_view_visibility
 
         mid_frame = np.full((720, 1280, 3), (20, 46, 16), dtype=np.uint8)  # Deep-midnight grass H~64, V~46, B-G=-26
         mid_frame[:, :280] = (50, 42, 46)  # Deep-midnight purple beach H~132, V~50
@@ -1153,8 +1153,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_fake_rel_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_fake_rel_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_fake_rel_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_fake_rel_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1211,8 +1211,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1280,8 +1280,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1331,8 +1331,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1381,8 +1381,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(world, world, self.vision, chop_hits=3, walk_step_s=0.22, max_steps_without_tree=80)
 
@@ -1410,8 +1410,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         )
         records = _install_swing_recorder(world)
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", return_value=True),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1453,8 +1453,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return (True, 1, frame)
 
         with (
-            patch("maapetit.agent.action.tree_chopping.relative_camera", return_value=True),
-            patch("maapetit.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat) as mock_eat,
+            patch("obsyc.agent.action.tree_chopping.relative_camera", return_value=True),
+            patch("obsyc.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat) as mock_eat,
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1522,8 +1522,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1573,8 +1573,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("obsyc.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(world, world, self.vision, chop_hits=3, walk_step_s=0.22, max_steps_without_tree=160)
 
@@ -1982,7 +1982,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
         task_cfg = json.loads((ROOT / "tasks" / "TreeChopping.json").read_text(encoding="utf-8-sig"))
         task_map = {item["name"]: item for item in task_cfg["task"]}
         self.assertIn("tree_chopping", task_map)
-        self.assertEqual(task_map["tree_chopping"]["entry"], "MaaPetit_TreeChopping")
+        self.assertEqual(task_map["tree_chopping"]["entry"], "Obsyc_TreeChopping")
         # White-line routes by default; legacy colored-tile and detector-toggle options have been pruned.
         self.assertIn("TreeChopping_Route", task_map["tree_chopping"]["option"])
         for removed in (
@@ -2000,7 +2000,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
         self.assertEqual(set(route_cases.keys()), {"line", "low_angle_backward", "blind", "orchard_select"})
         for name, case in route_cases.items():
             self.assertEqual(
-                case["pipeline_override"]["MaaPetit_TreeChopping"]["custom_action_param"]["route_style"], name
+                case["pipeline_override"]["Obsyc_TreeChopping"]["custom_action_param"]["route_style"], name
             )
             self.assertIn("TreeChopping_AutoEat", case["option"])
         # One setting: how long the one press of the attack button lasts per tree (it replaced the tap spacing).
@@ -2009,24 +2009,24 @@ class TreeChoppingLoopTests(unittest.TestCase):
         hold_input = task_cfg["option"]["TreeChopping_ChopHold"]["inputs"][0]
         self.assertEqual(hold_input["default"], "3.5")
         self.assertEqual(
-            task_cfg["option"]["TreeChopping_ChopHold"]["pipeline_override"]["MaaPetit_TreeChopping"][
+            task_cfg["option"]["TreeChopping_ChopHold"]["pipeline_override"]["Obsyc_TreeChopping"][
                 "custom_action_param"
             ]["chop_hold_s"],
             "{seconds}",
         )
 
         common = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
-        self.assertIn("MaaPetit_TreeChopping", common)
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action"], "maapetit.tree_chopping")
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["chop_hits"], 3)
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["chop_interval_s"], 1.7)
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["chop_hold_s"], 3.5)
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["path_tile"], "square_stone")
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["chop_tile"], "tan_square")
-        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["route_style"], "line")
+        self.assertIn("Obsyc_TreeChopping", common)
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action"], "obsyc.tree_chopping")
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["chop_hits"], 3)
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["chop_interval_s"], 1.7)
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["chop_hold_s"], 3.5)
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["path_tile"], "square_stone")
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["chop_tile"], "tan_square")
+        self.assertEqual(common["Obsyc_TreeChopping"]["custom_action_param"]["route_style"], "line")
 
-        main_src = (ROOT / "src" / "maapetit" / "agent" / "main.py").read_text(encoding="utf-8")
-        self.assertIn("import maapetit.agent.action.tree_chopping", main_src)
+        main_src = (ROOT / "src" / "obsyc" / "agent" / "main.py").read_text(encoding="utf-8")
+        self.assertIn("import obsyc.agent.action.tree_chopping", main_src)
 
         zh_i18n = json.loads((ROOT / "resource" / "i18n" / "zh_cn.json").read_text(encoding="utf-8-sig"))
         en_i18n = json.loads((ROOT / "resource" / "i18n" / "en_us.json").read_text(encoding="utf-8-sig"))
@@ -2049,7 +2049,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
             get_node_data=lambda name: {},  # No display-profile node: windowed.
         )
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_TreeChopping",
+            node_name="Obsyc_TreeChopping",
             custom_action_param=json.dumps(
                 {
                     "route_style": "tiles",
@@ -2077,8 +2077,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         )
         action = TreeChoppingAction()
         with (
-            patch("maapetit.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
-            patch("maapetit.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
+            patch("obsyc.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
+            patch("obsyc.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
         ):
             ok = TreeChoppingAction.run.__wrapped__(action, fake_ctx, fake_argv)
 
@@ -2098,10 +2098,10 @@ class TreeChoppingLoopTests(unittest.TestCase):
 
         # The pipeline's own defaults: the white-line route, no tile preset.
         captured.clear()
-        fake_argv.custom_action_param = json.dumps(common["MaaPetit_TreeChopping"]["custom_action_param"])
+        fake_argv.custom_action_param = json.dumps(common["Obsyc_TreeChopping"]["custom_action_param"])
         with (
-            patch("maapetit.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
-            patch("maapetit.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
+            patch("obsyc.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
+            patch("obsyc.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
         ):
             self.assertTrue(TreeChoppingAction.run.__wrapped__(action, fake_ctx, fake_argv))
         self.assertEqual(captured["route_style"], "line")
@@ -2109,7 +2109,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
         self.assertEqual(captured["pickup_hold_s"], 1.0)
         self.assertIs(captured["pickup_on_move"], False)
         # The pipeline leaves the step budget per tree to the code's default.
-        self.assertNotIn("max_steps_without_tree", common["MaaPetit_TreeChopping"]["custom_action_param"])
+        self.assertNotIn("max_steps_without_tree", common["Obsyc_TreeChopping"]["custom_action_param"])
         self.assertEqual(captured["max_steps_without_tree"], tc.DEFAULT_MAX_STEPS_WITHOUT_TREE)
 
         for route in ("line", "low_angle_backward", "tiles"):
@@ -2117,7 +2117,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
                 self.subTest(route=route),
                 patch.object(tc, "Runtime", return_value=fake_runtime),
                 patch.object(tc, "run_tree_chopping_loop", side_effect=_fake_loop),
-                patch("maapetit.agent.action.tree_chopping_low_angle.run_low_angle_backward_route", side_effect=_fake_loop),
+                patch("obsyc.agent.action.tree_chopping_low_angle.run_low_angle_backward_route", side_effect=_fake_loop),
             ):
                 captured.clear()
                 fake_argv.custom_action_param = json.dumps({"route_style": route, "pickup_on_move": True})
@@ -2238,11 +2238,11 @@ class TreeChoppingSafetyTests(unittest.TestCase):
         frame = np.full((720, 1280, 3), 90, dtype=np.uint8)
         diagnostics.image_policy()  # Cached from the real resource folder before ROOT is redirected.
         with tempfile.TemporaryDirectory() as tmp, patch.object(diagnostics, "ROOT", Path(tmp)):
-            with patch.dict(os.environ, {"PI_MAAPETIT_DEV_MODE": "0"}):
+            with patch.dict(os.environ, {"PI_OBSYC_DEV_MODE": "0"}):
                 tc._save_trace_snapshot("00_start", frame)
                 tc._save_trace_step(1, frame)
             self.assertEqual(list(Path(tmp).rglob("*.jpg")), [])
-            with patch.dict(os.environ, {"PI_MAAPETIT_DEV_MODE": "1"}):
+            with patch.dict(os.environ, {"PI_OBSYC_DEV_MODE": "1"}):
                 tc._save_trace_snapshot("00_start", frame)
                 tc._save_trace_step(1, frame)
             saved = sorted(f.relative_to(tmp).as_posix() for f in Path(tmp).rglob("*.jpg"))
@@ -2253,7 +2253,7 @@ class TreeChoppingSafetyTests(unittest.TestCase):
             ["debug/vision/chop_tree_trace_00_start.jpg", "debug/vision/chop_tree_trace_seq_001.jpg"],
         )
         with tempfile.TemporaryDirectory() as tmp, patch.object(diagnostics, "ROOT", Path(tmp)):
-            with patch.dict(os.environ, {"PI_MAAPETIT_DEV_MODE": "1"}):
+            with patch.dict(os.environ, {"PI_OBSYC_DEV_MODE": "1"}):
                 for idx in range(tc.TRACE_SEQ_KEEP + 3):
                     tc._save_trace_step(idx, frame)
                 kept = sorted(f.name for f in (Path(tmp) / "debug" / "vision").glob("chop_tree_trace_seq_*.jpg"))
@@ -2304,7 +2304,7 @@ class TreeChoppingSafetyTests(unittest.TestCase):
             return real_capture()
 
         world.capture = _capture_then_stop
-        with patch("maapetit.agent.action.tree_chopping.relative_camera", return_value=True):
+        with patch("obsyc.agent.action.tree_chopping.relative_camera", return_value=True):
             res = run_tree_chopping_loop(world, world, self.vision, align_camera=False, max_steps_without_tree=600)
         self.assertFalse(res.succeeded)
         self.assertEqual(res.stop_reason, "stopped")

@@ -2,8 +2,8 @@
 //! can only refresh that scene within the selected run and instance.
 use super::super::fishing::FishingOverlayOptions;
 use chrono::{DateTime, Utc};
-use maapetit_game_time::game_day;
-use maapetit_maa::{HarvestSessionEvent, EXPLORATION_INSTANCE_ID};
+use obsyc_game_time::game_day;
+use obsyc_obsyc::{HarvestSessionEvent, EXPLORATION_INSTANCE_ID};
 use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
@@ -316,7 +316,7 @@ impl Resident {
                 self.next = now + 2_000_000;
                 let preferred = self.account.clone();
                 tauri::async_runtime::spawn_blocking(move || {
-                    let result = maapetit_account::island_harvest_session(
+                    let result = obsyc_account::island_harvest_session(
                         preferred.as_deref(),
                         &t.scene,
                         &t.day,
@@ -487,7 +487,7 @@ fn summary(v: &Value, c: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use maapetit_maa::HarvestSessionData;
+    use obsyc_obsyc::HarvestSessionData;
     // Each listening update drains the process-wide event queue.
     static QUEUE_TEST: Mutex<()> = Mutex::new(());
     const NOW: i64 = 1_800_000_000_000_000;
@@ -822,7 +822,7 @@ fn attempt_is_a_complete_capsule() {
     let config = json!({"attempt":"attempt","harvestBase":{"width":484,"height":115,"theme":"dark","opacity":0.9,"today":false,"locked":false,"show_dot":false,"danger":false,"version":"","delta":"","labels":["","","",""],"values":["","","",""],"detail":"","progress":0,"accent":0}});
     for scene in ["shore", "insect"] {
         let v = summary(&json!({"scene":scene,"caught":false}), &config);
-        let frame: maapetit_island::Capsule = serde_json::from_value(v).unwrap();
+        let frame: obsyc_island::Capsule = serde_json::from_value(v).unwrap();
         assert_eq!(frame.status, "");
         assert!(frame.session.contains("attempt"));
     }

@@ -1,5 +1,5 @@
 [package]
-name = "maapetit-storage"
+name = "obsyc-storage"
 version.workspace = true
 edition = "2021"
 publish = false

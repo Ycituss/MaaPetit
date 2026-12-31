@@ -17,7 +17,7 @@ interface CropNotesStore extends CropNotes {
 const within = (stored: unknown, least: number, most: number, otherwise: number) =>
   (typeof stored === 'number' ? Math.max(least, Math.min(most, Math.trunc(stored))) : otherwise);
 
-const saved = createDeviceRecord<CropNotes>('maapetit-crop-meta-v1', {
+const saved = createDeviceRecord<CropNotes>('obsyc-crop-meta-v1', {
   read: (stored) => {
     const { plantingLevel, pityCount } = Object(stored) as Partial<Record<keyof CropNotes, unknown>>;
     return { plantingLevel: within(plantingLevel, 1, PLANTING_LEVELS.length, 6), pityCount: within(pityCount, 0, RADIANT_PITY_TABLE.length - 1, 0) };

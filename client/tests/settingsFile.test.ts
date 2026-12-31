@@ -1,5 +1,5 @@
 /**
- * The settings of the program in its configuration file (`settings` in `config/mxu-MaaPetit.json`): whatever changes in the program, what
+ * The settings of the program in its configuration file (`settings` in `config/mxu-Obsyc.json`): whatever changes in the program, what
  * stands there is read as it was meant, and nothing of it is lost when it is saved again.
  *
  * `fixtures/saved/<release>/settings.json` is what a release wrote once a player had changed every setting, as the client hands it to the
@@ -77,11 +77,11 @@ const CHANGED = {
       detailLevel: 'compact', includeFishingStats: false,
     },
     configs: [
-      { id: 'web', enabled: true, type: 'customWebhook', url: 'https://example.com/hook', headers: 'X-From: MaaPetit', body: '{"text":"{{message}}"}' },
+      { id: 'web', enabled: true, type: 'customWebhook', url: 'https://example.com/hook', headers: 'X-From: Obsyc', body: '{"text":"{{message}}"}' },
       { id: 'qq', enabled: true, type: 'qqBot', format: 'markdown', appId: '1', appSecret: 'secret of the app', userOpenid: 'openid' },
       { id: 'chat', enabled: false, type: 'serverChanMax', sendKey: 'key to send' },
       { id: 'telegram', type: 'telegram', enabled: true, botToken: 'token of the bot', chatId: '2', messageThreadId: '3' },
-      { id: 'bark', type: 'bark', enabled: true, deviceKey: 'key of the phone', group: 'MaaPetit', level: 'passive' },
+      { id: 'bark', type: 'bark', enabled: true, deviceKey: 'key of the phone', group: 'Obsyc', level: 'passive' },
     ],
   },
   preActionConnectDelaySec: 8, hotkeys: { startTasks: 'F5', stopTasks: 'F6', toggleDialogue: 'F7', globalEnabled: true },
@@ -127,7 +127,7 @@ function read({ file, browser, flow, build = '1.0.0', pinned, then }: Given): { 
   client.desktop = !browser;
   kept = new Map(Object.entries(browser ?? {}).map(([key, value]) => [key, JSON.stringify(value)]));
   useAppStore.setState(useAppStore.getInitialState(), true);
-  useAppStore.setState({ projectInterface: { interface_version: 2, name: 'MaaPetit', version: build, controller: [], resource: [], task: [] }, dataPath: 'data', configPersistenceReady: true });
+  useAppStore.setState({ projectInterface: { interface_version: 2, name: 'Obsyc', version: build, controller: [], resource: [], task: [] }, dataPath: 'data', configPersistenceReady: true });
   const tasks = flow ? [{ id: '1', taskName: 'exploration', enabled: true, optionValues: flow }] : [];
   const saved = (settings: Settings) => ({ version: '1.0', instances: [{ id: 'first', name: '每日', tasks }], settings: structuredClone(settings) }) as unknown as MxuConfig;
   const { importConfig, setWindowPin } = useAppStore.getState();
@@ -222,7 +222,7 @@ const NOT_IN_A_BROWSER: Record<string, (keyof AppSettings)[]> = {
 };
 
 describe('the settings in a browser', () => {
-  const host = readFileSync(new URL('../src-tauri/crates/maapetit-config/src/web.rs', import.meta.url), 'utf8');
+  const host = readFileSync(new URL('../src-tauri/crates/obsyc-config/src/web.rs', import.meta.url), 'utf8');
   const listed = (name: string) => [...(new RegExp(`^const ${name}: [^=]*= &\\[([^\\]]*)\\];`, 'm').exec(host)?.[1] ?? '').matchAll(/"(\w+)"/g)].map(([, key]) => key);
   /** Those that it does more with than hand them on, such as leaving out what is secret */
   const byItself = [...host.matchAll(/\bview\["settings"\]\["(\w+)"\]\s*=/g)].map(([, key]) => key);
@@ -231,7 +231,7 @@ describe('the settings in a browser', () => {
   it('come from the host, or it says here why one does not', () => {
     const given = [...listed('SETTINGS'), ...listed('DISPLAY'), ...byItself];
     const not: string[] = Object.values(NOT_IN_A_BROWSER).flat();
-    expect([...all.keys()].filter((key) => !given.includes(key) && !not.includes(key)), 'put it into SETTINGS in web.rs of maapetit-config, or say in NOT_IN_A_BROWSER why not').toEqual([]);
+    expect([...all.keys()].filter((key) => !given.includes(key) && !not.includes(key)), 'put it into SETTINGS in web.rs of obsyc-config, or say in NOT_IN_A_BROWSER why not').toEqual([]);
     expect(not.filter((key) => given.includes(key)), 'the host gives it now: take it out of NOT_IN_A_BROWSER').toEqual([]);
     expect(given.filter((key) => !all.has(key)), 'web.rs names it, and there is no such setting').toEqual([]);
   });

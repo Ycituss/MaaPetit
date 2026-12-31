@@ -33,7 +33,7 @@ When you are playing *Petit Planet* manually instead of running a task queue, sw
 
 ## Item labels and flower pairs
 
-On Windows desktop, choose your options under **Resident Assist → Gathering & Activities** and start Resident Assist. Both options default to off. Use windowed mode and turn off unrelated helpers if you only want labels. Open **Label status** at the bottom right in MaaPetit to download the six-tab icon pack shared with the backpack scanner. Restart Resident Assist after downloading. The pack supplies furniture, clothing, trees, seeds and crop icons. The overlay skips incomplete planting groups. Bud and flower plant labels remain available.
+On Windows desktop, choose your options under **Resident Assist → Gathering & Activities** and start Resident Assist. Both options default to off. Use windowed mode and turn off unrelated helpers if you only want labels. Open **Label status** at the bottom right in Obsyc to download the six-tab icon pack shared with the backpack scanner. Restart Resident Assist after downloading. The pack supplies furniture, clothing, trees, seeds and crop icons. The overlay skips incomplete planting groups. Bud and flower plant labels remain available.
 
 ![The two options in Resident Assist](../../../images/item-labels-light.png)
 
@@ -41,7 +41,7 @@ On Windows desktop, choose your options under **Resident Assist → Gathering & 
 - With the game in front, `Ctrl+Alt+H` switches to hover mode and `Ctrl+Alt+N` pauses or resumes labels. The status panel shows capture state, label count, missing icons, shortcut conflicts and save errors.
 - Hold the inventory still for a second or two. Glenn’s purchase dialogue and available gardening seed cards show the last confirmed positive quantity. A blank means no usable record. Counts can be stale after placing or consuming items. If a visible stack is unreadable, the overlay keeps the last confirmed total for that item. Characters using the same data folder share `config/item-labels-collection.json`. Type `/clear` in Build search and press Enter to erase both collection and session counts.
 
-**Flower pairs** also enables labels. Browse flower seeds in the regular backpack, then buds and plants in Build. Pick a family in the bottom-right panel in MaaPetit. Press `Ctrl+D` in Build to toggle this client panel. Scanning continues while collapsed. The example uses sample counts.
+**Flower pairs** also enables labels. Browse flower seeds in the regular backpack, then buds and plants in Build. Pick a family in the bottom-right panel in Obsyc. Press `Ctrl+D` in Build to toggle this client panel. Scanning continues while collapsed. The example uses sample counts.
 
 ![Resident flower pair table](../../../images/item-labels-dark.png)
 
@@ -86,7 +86,7 @@ Open **Settings → Runtime & Hotkeys -> Auto-Pickup Filter** to control exactly
 
 ## Safe Auto-Eat Pre-Check
 
-When **Auto-Eat Food** triggers at `0` Strength, MaaPetit first checks that no map, dialogue bubble, or modal popup is covering the HUD and never interrupts an active fishing bite or reeling cycle. If an overlay is open, it skips pressing `Z` without entering a long cooldown and retries cleanly once you return to the main screen.
+When **Auto-Eat Food** triggers at `0` Strength, Obsyc first checks that no map, dialogue bubble, or modal popup is covering the HUD and never interrupts an active fishing bite or reeling cycle. If an overlay is open, it skips pressing `Z` without entering a long cooldown and retries cleanly once you return to the main screen.
 
 ## Rhythm Challenge Audio Recognition
 

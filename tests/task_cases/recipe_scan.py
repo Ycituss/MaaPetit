@@ -1,8 +1,8 @@
 """「扫描料理菜谱」: the report, filled in with what the case says was found."""
 
-from maapetit.agent.cooking.recipes.l3.recipe_list import PENDING, RECIPE_TABS, TabReading
-from maapetit.agent.cooking.recipes.l4.recipe_scan import RecipeReport, recipe_changes
-from maapetit.agent.layers.l3.coverage import Whole
+from obsyc.agent.cooking.recipes.l3.recipe_list import PENDING, RECIPE_TABS, TabReading
+from obsyc.agent.cooking.recipes.l4.recipe_scan import RecipeReport, recipe_changes
+from obsyc.agent.layers.l3.coverage import Whole
 
 
 def report(params, said):

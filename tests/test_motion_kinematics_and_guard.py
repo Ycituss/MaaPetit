@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from maapetit.agent.navigation.motion_kinematics import (
+from obsyc.agent.navigation.motion_kinematics import (
     ContinuousVectorModulator,
     DeadReckoningKinematics,
     MotionProfile,
@@ -23,7 +23,7 @@ def test_motion_kinematics_stays_pure_stdlib() -> None:
             sys.executable,
             "-c",
             (
-                "import sys; import maapetit.agent.navigation.motion_kinematics; "
+                "import sys; import obsyc.agent.navigation.motion_kinematics; "
                 "bad = [m for m in ('cv2', 'numpy', 'ctypes', 'win32api', 'win32gui') if m in sys.modules]; "
                 "assert not bad, f'unexpected heavy imports: {bad}'"
             ),

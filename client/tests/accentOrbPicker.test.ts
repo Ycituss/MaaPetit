@@ -13,7 +13,7 @@ const grid = readFileSync(
   new URL('../src/features/settings/basic/AccentOrbGrid.tsx', import.meta.url),
   'utf8',
 );
-const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/obsyc.css', import.meta.url), 'utf8');
 
 describe('accent orb picker', () => {
   it('shows every accent at once instead of behind a dropdown', () => {

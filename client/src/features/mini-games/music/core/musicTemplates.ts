@@ -24,7 +24,7 @@ export interface MusicTemplateStore {
   templates: MusicTemplate[];
 }
 
-export const MUSIC_TEMPLATES_STORAGE_KEY = 'maapetit.musicTemplates.v1';
+export const MUSIC_TEMPLATES_STORAGE_KEY = 'obsyc.musicTemplates.v1';
 export const MAX_MUSIC_TEMPLATES = 100;
 export const MAX_TEMPLATE_NAME_LENGTH = 48;
 export const TEMPLATE_NAME_REQUIRED_ERROR = 'Template name is required.';

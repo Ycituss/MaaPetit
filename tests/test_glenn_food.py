@@ -3,9 +3,9 @@ from unittest.mock import MagicMock, Mock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action.glenn_food import selection
-from maapetit.agent.glenn_food import Cell, Dish, Unreadable, read_price_row, servings
-from maapetit.agent.glenn_food_view import ShopView
+from obsyc.agent.action.glenn_food import selection
+from obsyc.agent.glenn_food import Cell, Dish, Unreadable, read_price_row, servings
+from obsyc.agent.glenn_food_view import ShopView
 
 
 def test_picker_anchors_partial_last_page_by_quantity():
@@ -14,15 +14,15 @@ def test_picker_anchors_partial_last_page_by_quantity():
     last = [Cell(0, 435, 29)]
     with (
         patch(
-            "maapetit.agent.glenn_food.price_rows",
+            "obsyc.agent.glenn_food.price_rows",
             side_effect=[
                 [row, row],
                 [row, row],
                 [last],
             ],
         ),
-        patch("maapetit.agent.glenn_food.picker_open", return_value=True),
-        patch("maapetit.agent.glenn_food.next_picker_page", return_value=MagicMock()),
+        patch("obsyc.agent.glenn_food.picker_open", return_value=True),
+        patch("obsyc.agent.glenn_food.next_picker_page", return_value=MagicMock()),
     ):
         view = ShopView(
             Mock(capture_horizontal_scale=0.75, capture_vertical_scale=1),
@@ -33,7 +33,7 @@ def test_picker_anchors_partial_last_page_by_quantity():
 
 def test_picker_rejects_wrong_sum_and_changed_order():
     cells = [Cell(365, 294, 53), Cell(456, 294, 31)]
-    with patch("maapetit.agent.glenn_food.price_rows", return_value=[cells]):
+    with patch("obsyc.agent.glenn_food.price_rows", return_value=[cells]):
         with pytest.raises(Unreadable):
             servings(Mock(), Mock(), 2, 106)
         with pytest.raises(Unreadable):
@@ -57,23 +57,23 @@ def test_keep_indices_are_per_physical_stack():
     ],
 )
 def test_shop_stamina_order(text, stamina):
-    from maapetit.agent.glenn_food import read_stamina
+    from obsyc.agent.glenn_food import read_stamina
 
     assert read_stamina(text) == stamina
 
 
 def test_failed_price_read_cancels_picker_before_retrying_grid():
-    from maapetit.agent.glenn_food import pick_servings
+    from obsyc.agent.glenn_food import pick_servings
 
     view = Mock(stopped=False, panel="shop")
     popup = MagicMock()
     popup.__getitem__.return_value = 228
     with (
-        patch("maapetit.agent.glenn_food.wait_frame", side_effect=[popup, "closed"]),
-        patch("maapetit.agent.glenn_food.price_coins", return_value=[(301, 350)] * 3),
-        patch("maapetit.agent.glenn_food.selected", return_value=True),
-        patch("maapetit.agent.glenn_food.picker_open", side_effect=[True, True, False]),
-        patch("maapetit.agent.glenn_food.servings", side_effect=Unreadable("price")),
+        patch("obsyc.agent.glenn_food.wait_frame", side_effect=[popup, "closed"]),
+        patch("obsyc.agent.glenn_food.price_coins", return_value=[(301, 350)] * 3),
+        patch("obsyc.agent.glenn_food.selected", return_value=True),
+        patch("obsyc.agent.glenn_food.picker_open", side_effect=[True, True, False]),
+        patch("obsyc.agent.glenn_food.servings", side_effect=Unreadable("price")),
         pytest.raises(Unreadable, match="price"),
     ):
         pick_servings(view, Mock(), 3, 10, {0}, [3, 3, 4])
@@ -82,7 +82,7 @@ def test_failed_price_read_cancels_picker_before_retrying_grid():
 
 
 def test_shop_switch_account_stops_before_any_game_input(tmp_path):
-    from maapetit.agent.action import glenn_food as action
+    from obsyc.agent.action import glenn_food as action
 
     with (
         patch.object(action, "app_root", return_value=tmp_path),
@@ -103,7 +103,7 @@ def test_shop_switch_account_stops_before_any_game_input(tmp_path):
 
 
 def test_stale_picker_page_cannot_pass_with_matching_count_and_total():
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     # The real second page contains fourteen 32s. Reading the first page
     # twice also totals 896, but gives the wrong keep/sell split.
@@ -121,7 +121,7 @@ def test_stale_picker_page_cannot_pass_with_matching_count_and_total():
 
 @pytest.mark.parametrize(("remaining", "before", "after"), [(15, 294, 296), (14, 294, 330), (1, 308, 330)])
 def test_picker_uses_row_motion_even_when_prices_are_identical(remaining, before, after):
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     frames = iter([before, after])
     view = Mock(stopped=False, capture=lambda: next(frames))
@@ -141,7 +141,7 @@ def test_stationary_inventory_with_duplicate_boundary_icons_is_not_a_new_page():
 
     import numpy as np
 
-    from maapetit.agent.glenn_food import overlap
+    from obsyc.agent.glenn_food import overlap
 
     frame = np.zeros((720, 1280, 3), dtype=np.uint8)
     rows = []
@@ -156,7 +156,7 @@ def test_stationary_inventory_with_duplicate_boundary_icons_is_not_a_new_page():
 
 
 def test_short_final_row_requires_an_edge_probe():
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     rt = Mock()
     frame = rt.capture.return_value
@@ -187,7 +187,7 @@ def test_reserve_checks_only_the_required_retained_stacks():
 
 
 def test_scan_wont_scroll_away_from_residual_selection():
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     rt = Mock(stopped=False)
     rt.ocr.return_value = [Mock(text="Sell (1)")]
@@ -204,8 +204,8 @@ def test_scan_wont_scroll_away_from_residual_selection():
 def test_prices_keep_order_and_duplicates_in_one_ocr_call():
     crops = [np.zeros((22, w, 3), np.uint8) for w in (38, 27, 27)]
     with (
-        patch("maapetit.agent.glenn_food.recognize_line", return_value=[("200 56 56", 0.99)]) as line,
-        patch("maapetit.agent.glenn_food.read_number") as single,
+        patch("obsyc.agent.glenn_food.recognize_line", return_value=[("200 56 56", 0.99)]) as line,
+        patch("obsyc.agent.glenn_food.read_number") as single,
     ):
         assert read_price_row(Mock(), crops) == [200, 56, 56]
         assert line.call_args.args[1].shape == (22, 92, 3)
@@ -216,16 +216,16 @@ def test_prices_keep_order_and_duplicates_in_one_ocr_call():
 def test_uncertain_row_reads_each_price_from_its_own_crop(hit):
     crops = [np.zeros((22, 27, 3), np.uint8)] * 2
     with (
-        patch("maapetit.agent.glenn_food.recognize_line", return_value=[hit]),
-        patch("maapetit.agent.glenn_food.read_number", side_effect=[(56, 1), (None, 0), (58, 1)]),
+        patch("obsyc.agent.glenn_food.recognize_line", return_value=[hit]),
+        patch("obsyc.agent.glenn_food.read_number", side_effect=[(56, 1), (None, 0), (58, 1)]),
     ):
         assert read_price_row(Mock(), crops) == [56, 58]
 
 
 def test_stop_during_frame_wait_is_not_a_timeout():
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.glenn_food import wait_frame
-    from maapetit.agent.task_control import TaskStopped
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.glenn_food import wait_frame
+    from obsyc.agent.task_control import TaskStopped
 
     context = Mock()
     context.get_node_data.return_value = {}
@@ -242,9 +242,9 @@ def test_stop_during_frame_wait_is_not_a_timeout():
 
 
 def test_stopped_scan_does_not_retry_or_publish_a_partial_scan(tmp_path):
-    from maapetit.agent.action import glenn_food as action
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.task_control import TaskStopped
+    from obsyc.agent.action import glenn_food as action
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.task_control import TaskStopped
 
     context = Mock()
     context.get_node_data.return_value = {}
@@ -267,8 +267,8 @@ def test_stopped_scan_does_not_retry_or_publish_a_partial_scan(tmp_path):
 
 @pytest.mark.parametrize("fail", [False, True])
 def test_detail_read_overlaps_release_but_never_outlives_it(fail):
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.glenn_food import ScanCursor
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.glenn_food import ScanCursor
 
     events = []
     context = Mock()
@@ -291,7 +291,7 @@ def test_detail_read_overlaps_release_but_never_outlives_it(fail):
             if fail:
                 raise Unreadable("bad OCR")
 
-    with patch("maapetit.agent.glenn_food.verify_released", side_effect=lambda rt, slot: events.append(slot)):
+    with patch("obsyc.agent.glenn_food.verify_released", side_effect=lambda rt, slot: events.append(slot)):
         if fail:
             with pytest.raises(Unreadable, match="bad OCR"):
                 read()
@@ -302,8 +302,8 @@ def test_detail_read_overlaps_release_but_never_outlives_it(fail):
 
 
 def test_failed_press_still_releases_before_aborting():
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.navigation.models import NavigationError
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.navigation.models import NavigationError
 
     context = Mock()
     context.get_node_data.return_value = {}
@@ -317,7 +317,7 @@ def test_failed_press_still_releases_before_aborting():
 
 
 def test_overlapping_final_page_only_recognizes_the_new_row():
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     image = np.full((720, 1280, 3), 240, dtype=np.uint8)
     for y in [329, 435]:
@@ -332,7 +332,7 @@ def test_overlapping_final_page_only_recognizes_the_new_row():
 
 
 def test_picker_ignores_one_pixel_jitter_until_both_rows_advance():
-    from maapetit.agent import glenn_food as food
+    from obsyc.agent import glenn_food as food
 
     view = Mock(stopped=False)
     view.capture.side_effect = [(296, 402), (298, 404)]
@@ -344,7 +344,7 @@ def test_picker_ignores_one_pixel_jitter_until_both_rows_advance():
 
 
 def test_picker_needs_full_row_spacing_before_the_first_wheel():
-    from maapetit.agent.glenn_food import picker_aligned
+    from obsyc.agent.glenn_food import picker_aligned
 
     assert not picker_aligned([(295, 350)] * 7 + [(399, 350)] * 7)
     assert picker_aligned([(293, 350)] * 7 + [(399, 350)] * 7)

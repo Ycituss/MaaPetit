@@ -1,7 +1,7 @@
 """Exercise AppKit on a private pasteboard, never the user's general clipboard."""
 import unittest
 
-from maapetit.agent.mac.star_clipboard import AppKit, ClipboardNotice, MacTextClipboard
+from obsyc.agent.mac.star_clipboard import AppKit, ClipboardNotice, MacTextClipboard
 
 
 @unittest.skipIf(AppKit is None, "requires macOS PyObjC")
@@ -127,7 +127,7 @@ class PortablePasteboardTests(unittest.TestCase):
             self.assertEqual(board.value, value)
 
     def test_failed_write_and_stop_restore(self):
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.task_control import TaskStopped
 
         board = FakeBoard("old")
         board.formats.append("NSStringPboardType")

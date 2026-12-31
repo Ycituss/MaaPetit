@@ -11,17 +11,17 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.action import coastal_fishing as cf_mod
-from maapetit.agent.action.coastal_patrol import (
+from obsyc.agent.action import coastal_fishing as cf_mod
+from obsyc.agent.action.coastal_patrol import (
     casting as casting_mod,
     movement as movement_mod,
     pier as pier_mod,
     scan as scan_mod,
 )
-from maapetit.agent import coastal_ai as ai_mod
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent.game_keys import Binding
-from maapetit.agent.navigation import controller as nav_ctrl
+from obsyc.agent import coastal_ai as ai_mod
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent.game_keys import Binding
+from obsyc.agent.navigation import controller as nav_ctrl
 
 
 class _FakeNet:
@@ -72,7 +72,7 @@ class TestReticleThreads(unittest.TestCase):
 
 @contextmanager
 def _aim_scene(moves, clock, ocean, shadows):
-    from maapetit.agent import fishing_vision as fv_mod
+    from obsyc.agent import fishing_vision as fv_mod
 
     def move(_controller, dx, dy, **kwargs):
         moves.append((dx, dy))
@@ -304,7 +304,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
     def test_ort_ctypes_backend_matches_cv2_dnn_and_falls_back_cleanly(self) -> None:
         if not hasattr(cv_mod.cv2, "dnn"):
             self.skipTest("requires OpenCV dnn module")
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         # 1. Fallback path: when ORT session creation returns None (e.g. missing DLL),
         # both detectors transparently fall back to opencv_dnn.
@@ -317,7 +317,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
                 finally:
                     seg_fb.close()
 
-        # 2. When bundled maafw/onnxruntime_maa.dll is present, verify ORT ctypes runs,
+        # 2. When bundled obsycfw/onnxruntime_obs.dll is present, verify ORT ctypes runs,
         # produces numerically equivalent outputs to cv2.dnn, and handles close() safely.
         dll = ort_mod.find_onnxruntime_dll()
         if dll is None:
@@ -637,7 +637,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertIn(frozenset({"forward", "right"}), snapshots)
 
     def test_coastal_pier_localizer_atlas_and_waypoint_planner(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.CoastalPierLocalizer()
         self.assertTrue(loc.ready)
@@ -706,7 +706,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertEqual(pp.pier_yaw_align_dx("right", 90.0), 0)  # outlier rejected
 
     def test_pier_bypass_with_3dof_pose_tracks_waypoints_and_hands_off_on_exit(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         run = _PierRun()
         snapshots = run.snapshots
@@ -754,7 +754,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertNotIn(frozenset({"right"}), snapshots)
 
     def test_pier_bypass_with_3dof_pose_cuts_seaward_immediately_when_pier_clears_behind_feet(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         action = cf_mod.CoastalFishingAction()
         snapshots: list[frozenset[str]] = []
@@ -857,9 +857,9 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertIn(frozenset({"forward", "right"}), snapshots)
 
     def test_pier_return_handoff_handles_wide_clear_shallow_water_and_clean_stop(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
-        from maapetit.agent.navigation.models import NavigationError
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent import coastal_pier_pose as pp
+        from obsyc.agent.navigation.models import NavigationError
+        from obsyc.agent.task_control import TaskStopped
 
         # 1. Clear daytime shallow surf can leave `|steer_err_x| ~ 260` even when feet already touch
         #    the foam line (`ocean_ratio ~ 0.22-0.26`). Once the pier has left view, hand back cleanly.
@@ -1071,7 +1071,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
                 )
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="Obsyc_CoastalPatrolTest",
             custom_action_param=json.dumps({"patrol_only": True}),
         )
         with (
@@ -1093,7 +1093,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             patch.object(cf_mod, "detect_ocean_side", side_effect=lambda _f, ocean_mask=None: "right" if (ocean_mask is close_oc) else None) as detect_side,
             patch.object(scan_mod, "detect_ocean_side", detect_side),
             patch.object(action, "_walk_guarded", side_effect=lambda _rt, _ad, keys, *_a, **_kw: walks_c.append(tuple(keys)) or "ocean"),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         ):
             action.run(object(), fake_argv)
         self.assertTrue(any(dy < 0 for _, dy in cam_c))
@@ -1136,7 +1136,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertGreaterEqual(restore_steps_d[0], 8)
 
     def test_aim_reticle_ai_center_nudge_converges_and_skips_when_already_centered(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         oc = np.full((720, 1280), 255, dtype=np.uint8)
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1214,7 +1214,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertEqual(res3.drop_xy, (484, 340))
 
     def test_aim_reticle_coarse_to_fine_and_cross_cast_gain_memory(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         oc = np.full((720, 1280), 255, dtype=np.uint8)
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1281,7 +1281,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertLessEqual(abs(moves_2[0][0] - expected_dx), 35)
 
     def test_aim_reticle_ai_center_nudge_rolls_back_immediately_when_slipping_off_solid(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         oc = np.full((720, 1280), 255, dtype=np.uint8)
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1328,7 +1328,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertEqual(moves[2], (-moves[1][0], -moves[1][1]))
 
     def test_aim_reticle_never_nudges_toward_stale_pre_aim_coordinates_on_frame1_hit(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         oc = np.full((720, 1280), 255, dtype=np.uint8)
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1368,7 +1368,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
 
     def test_solid_ring_tolerates_bright_shallow_arc_while_rejecting_dashed_ring(self) -> None:
         import cv2
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         coastal = cv_mod.CoastalVision()
         self.assertTrue(coastal.reticle_ready)
@@ -1400,7 +1400,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
 
     def test_red_reticle_detects_thin_dashed_ring_with_center_star_and_rejects_empty_ring(self) -> None:
         import cv2
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         coastal = cv_mod.CoastalVision()
         frame = np.full((720, 1280, 3), (110, 165, 115), dtype=np.uint8)
@@ -1425,7 +1425,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             self.assertIsNone(coastal.detect_cast_reticle(frame_no_star))
 
     def test_reticle_ai_refines_solid_miss_red_and_rejects_none_clutter(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         coastal = cv_mod.CoastalVision()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1465,7 +1465,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             self.assertEqual(out.state, "hit")
 
     def test_aim_reticle_center_nudge_skips_distant_target_beyond_single_fish_lock_radius(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from obsyc.agent import coastal_vision as cv_mod
 
         oc = np.full((720, 1280), 255, dtype=np.uint8)
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1531,10 +1531,10 @@ class TestCoastalAIHelpers(unittest.TestCase):
     def test_get_ort_runtime_caches_explicit_dll_path(self) -> None:
         import tempfile
         from pathlib import Path
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         with tempfile.TemporaryDirectory() as tmp:
-            dll = Path(tmp) / "onnxruntime_maa.dll"
+            dll = Path(tmp) / "onnxruntime_obs.dll"
             dll.write_bytes(b"placeholder")
             created: list[Path] = []
             with (
@@ -1548,18 +1548,18 @@ class TestCoastalAIHelpers(unittest.TestCase):
                 self.assertIs(rt1, rt2)
                 self.assertEqual(len(created), 1)
 
-    def test_find_onnxruntime_dll_prefers_maafw_binary_path_on_windows(self) -> None:
+    def test_find_onnxruntime_dll_prefers_obsycfw_binary_path_on_windows(self) -> None:
         import os
         import tempfile
         from pathlib import Path
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         if os.name != "nt":
             self.skipTest("find_onnxruntime_dll is Windows-only")
         with tempfile.TemporaryDirectory() as tmp:
-            dll = Path(tmp) / "onnxruntime_maa.dll"
+            dll = Path(tmp) / "onnxruntime_obs.dll"
             dll.write_bytes(b"placeholder")
-            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": tmp}):
+            with patch.dict(os.environ, {"OBSYCFW_BINARY_PATH": tmp}):
                 self.assertEqual(ort_mod.find_onnxruntime_dll(), dll)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux shared-library names")
@@ -1567,32 +1567,32 @@ class TestCoastalAIHelpers(unittest.TestCase):
         import os
         import tempfile
         from pathlib import Path
-        from maapetit.agent import ort_ctypes as ort_mod
+        from obsyc.agent import ort_ctypes as ort_mod
 
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             soname = base / "libonnxruntime.so.1"
             soname.write_bytes(b"placeholder")
-            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": tmp}):
+            with patch.dict(os.environ, {"OBSYCFW_BINARY_PATH": tmp}):
                 self.assertEqual(ort_mod.find_onnxruntime_dll(), soname)
 
-            maa_variant = base / "libonnxruntime_maa.so"
-            maa_variant.write_bytes(b"placeholder")
-            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": tmp}):
-                self.assertEqual(ort_mod.find_onnxruntime_dll(), maa_variant)
+            obsyc_variant = base / "libonnxruntime_obs.so"
+            obsyc_variant.write_bytes(b"placeholder")
+            with patch.dict(os.environ, {"OBSYCFW_BINARY_PATH": tmp}):
+                self.assertEqual(ort_mod.find_onnxruntime_dll(), obsyc_variant)
 
             explicit = base / "custom-onnxruntime.so.1"
             explicit.write_bytes(b"placeholder")
-            with patch.dict(os.environ, {"MAAFW_BINARY_PATH": tmp}):
+            with patch.dict(os.environ, {"OBSYCFW_BINARY_PATH": tmp}):
                 self.assertEqual(ort_mod.find_onnxruntime_dll(explicit), explicit)
 
             self.assertEqual(
                 ort_mod._onnxruntime_library_names(),
-                ("libonnxruntime_maa.so", "libonnxruntime.so.1", "libonnxruntime.so"),
+                ("libonnxruntime_obs.so", "libonnxruntime.so.1", "libonnxruntime.so"),
             )
 
     def test_pier_localizer_multi_lighting_atlas_and_ocean_side_filter(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.CoastalPierLocalizer()
         self.assertTrue(loc.ready)
@@ -1720,7 +1720,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertGreaterEqual(total_dy, 2400)
 
     def test_pier_lost_pose_handoff_refreshes_live_feet_state_and_finishes_cleanly(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         action = cf_mod.CoastalFishingAction()
         key_events: list[str] = []
@@ -1877,7 +1877,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return ("smooth_turned", "left" if old_side == "right" else "right", 0)
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_PierBypassTest",
+            node_name="Obsyc_PierBypassTest",
             custom_action_param='{"patrol_only": true, "pier_shuttle_test": true, "shuttle_post_pass_s": 1.8, "pier_bypass_mode": "3dof"}',
         )
         with (
@@ -1988,7 +1988,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return ("smooth_turned", "left" if old_side == "right" else "right", 0)
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_PierBypassTest",
+            node_name="Obsyc_PierBypassTest",
             custom_action_param='{"patrol_only": true, "pier_shuttle_test": true, "shuttle_post_pass_s": 1.8}',
         )
         with (
@@ -2088,7 +2088,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return ("smooth_turned", "left" if old_side == "right" else "right", 0)
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_PierBypassTest",
+            node_name="Obsyc_PierBypassTest",
             custom_action_param='{"patrol_only": true, "pier_shuttle_test": true}',
         )
         with (
@@ -2179,7 +2179,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return [] if tick[0] == 1 else [fish_hit]
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalFishing",
+            node_name="Obsyc_CoastalFishing",
             custom_action_param='{"always_sprint": true, "auto_eat": false, "record_harvest": false}',
         )
         with (
@@ -2213,7 +2213,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertIn((False, 0.6), sprint_wants)
 
     def test_pier_3dof_pose_progress_prevents_smooth_sand_false_stall_while_jitter_stalls(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         action = cf_mod.CoastalFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -2316,7 +2316,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
 
     def test_pier_localizer_hybrid_live_vo_bridges_when_atlas_misses(self) -> None:
         import cv2
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.CoastalPierLocalizer()
         if not loc.ready:
@@ -2386,7 +2386,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertIsNone(pose_ex)
 
     def test_pier_3dof_lost_pose_wall_clock_and_pure_inland_abort_under_lag(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         action = cf_mod.CoastalFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -2499,7 +2499,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertLessEqual(len(held_history_2), 2, f"wall-clock cap must bound lag coasting: {held_history_2}")
 
     def test_pier_localizer_vo_does_not_burn_hops_on_moderate_inlier_small_steps(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.CoastalPierLocalizer()
         if not loc.ready:
@@ -2573,7 +2573,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertEqual(anchor_f.hops, 1)
 
     def test_pier_bypass_reprobes_3dof_on_closer_approach_after_frame0_miss(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         action = cf_mod.CoastalFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -2646,7 +2646,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         mock_3dof.assert_called_once()
 
     def test_pier_atlas_supports_both_legacy_and_upgraded_piers_without_starvation(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.CoastalPierLocalizer()
         self.assertTrue(loc.ready)
@@ -2675,7 +2675,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
     def test_pier_localizer_missing_atlas_stays_unavailable_and_preserves_anchor(self) -> None:
         from pathlib import Path
         import tempfile
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         with tempfile.TemporaryDirectory() as tmp:
             loc = pp.CoastalPierLocalizer(atlas_path=Path(tmp) / "missing_atlas.npz")
@@ -2698,8 +2698,8 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertIs(next_anchor, anchor)
 
     def test_pier_3dof_clears_upgraded_bevel_and_never_orbits_return_wp3(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
-        from maapetit.agent.coastal_ai import PierDetected
+        from obsyc.agent import coastal_pier_pose as pp
+        from obsyc.agent.coastal_ai import PierDetected
 
         # 1. Tiny far-seaward dock sliver above feet (`side_front_px=404`) must not falsely
         #    hold `pier_in_side_front` once the main pier body is behind the player.
@@ -2971,7 +2971,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
         self.assertEqual(wps_past_l, [(195.0, -225.0)])
 
     def test_pier_localizer_rejects_weak_atlas_teleport_and_keeps_live_vo(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp
+        from obsyc.agent import coastal_pier_pose as pp
 
         loc = pp.get_coastal_pier_localizer()
         if loc is None or not loc.ready:
@@ -3170,7 +3170,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return (side, True)
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="Obsyc_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "patrol_profile": "contour_2d"}',
         )
         with (
@@ -3261,7 +3261,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return rt
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="Obsyc_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "patrol_profile": "contour_2d"}',
         )
 

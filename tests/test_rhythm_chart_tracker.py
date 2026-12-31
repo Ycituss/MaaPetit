@@ -1,4 +1,4 @@
-"""Offline tests for live chart alignment (``maapetit.agent.rhythm_chart_tracker``)."""
+"""Offline tests for live chart alignment (``obsyc.agent.rhythm_chart_tracker``)."""
 from __future__ import annotations
 
 import math
@@ -6,8 +6,8 @@ import random
 import unittest
 from dataclasses import dataclass, field
 
-from maapetit.agent import rhythm_charts as rc
-from maapetit.agent.rhythm_chart_tracker import PRUNE, ChartTracker, RoundPlan
+from obsyc.agent import rhythm_charts as rc
+from obsyc.agent.rhythm_chart_tracker import PRUNE, ChartTracker, RoundPlan
 
 LIBRARY = rc.load_library()
 

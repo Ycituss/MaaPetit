@@ -5,7 +5,7 @@ import i18n from '@/i18n';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-const css = read('../src/maapetit.css');
+const css = read('../src/obsyc.css');
 const indexCss = read('../src/index.css');
 const shellContext = read('../src/components/shell/ShellContext.tsx');
 const sidebar = read('../src/components/shell/DesktopSidebar.tsx');

@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from maapetit.agent.orchard import OrchardError, Point, Tree, aligned
-from maapetit.agent.orchard.map import OX, OY, STEP, Selection, cell, clear_segment, terrain, walkable
-from maapetit.agent.orchard.navigation import Route, facing_steps
+from obsyc.agent.orchard import OrchardError, Point, Tree, aligned
+from obsyc.agent.orchard.map import OX, OY, STEP, Selection, cell, clear_segment, terrain, walkable
+from obsyc.agent.orchard.navigation import Route, facing_steps
 
 
 def landscape(points, blocked=()):
@@ -399,7 +399,7 @@ def test_selection_preserves_spacing_after_subset_and_return():
 
 
 def test_visited_neighbour_still_blocks_return_and_single_target_replans():
-    from maapetit.agent.orchard.map import next_stop
+    from obsyc.agent.orchard.map import next_stop
 
     a = Tree("A", Point(649, 200), 1, 40.)
     b = Tree("B", Point(673, 200), -1, 40.)

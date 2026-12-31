@@ -1,41 +1,41 @@
 {
-  "MaaPetit_Exploration": {
+  "Obsyc_Exploration": {
     "action": "Custom",
-    "custom_action": "maapetit.exploration"
+    "custom_action": "obsyc.exploration"
   },
-  "MaaPetit_Assist_Dialogue": {
+  "Obsyc_Assist_Dialogue": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": true
     }
   },
-  "MaaPetit_Assist_DialogueChoice": {
+  "Obsyc_Assist_DialogueChoice": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "mode": "first",
       "skip_npc_menu": true,
       "blacklist": ""
     }
   },
-  "MaaPetit_Assist_PlanetGift": {
+  "Obsyc_Assist_PlanetGift": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Pickup": {
+  "Obsyc_Assist_Pickup": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_PickupFilter": {
+  "Obsyc_Assist_PickupFilter": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "mode": "tap",
       "allow_pick": true,
@@ -46,121 +46,121 @@
       "whitelist": ""
     }
   },
-  "MaaPetit_Assist_Fishing": {
+  "Obsyc_Assist_Fishing": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoEat": {
+  "Obsyc_Assist_AutoEat": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoJump": {
+  "Obsyc_Assist_AutoJump": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoSprint": {
+  "Obsyc_Assist_AutoSprint": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoCatch": {
+  "Obsyc_Assist_AutoCatch": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoBug": {
+  "Obsyc_Assist_AutoBug": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Rhythm": {
+  "Obsyc_Assist_Rhythm": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Rhythm_Audio": {
+  "Obsyc_Assist_Rhythm_Audio": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": true
     }
   },
-  "MaaPetit_Assist_Rhythm_FreePress": {
+  "Obsyc_Assist_Rhythm_FreePress": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Cooking": {
+  "Obsyc_Assist_Cooking": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Crafting": {
+  "Obsyc_Assist_Crafting": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_FertilizerReminder": {
+  "Obsyc_Assist_FertilizerReminder": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Footprints": {
+  "Obsyc_Assist_Footprints": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Encyclopedia": {
+  "Obsyc_Assist_Encyclopedia": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_ItemLabels": {
+  "Obsyc_Assist_ItemLabels": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_FlowerPairs": {
+  "Obsyc_Assist_FlowerPairs": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_HarvestStats": {
+  "Obsyc_Assist_HarvestStats": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "value": true
     }

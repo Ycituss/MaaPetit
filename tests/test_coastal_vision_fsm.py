@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent import fishing_vision as fv_mod
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent import fishing_vision as fv_mod
 
 
 class CoastalAdaptiveTrackerEncapsulationTests(unittest.TestCase):
@@ -494,7 +494,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                 rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                                      capture=lambda: frame, sleep=waits.append, log=lambda *a, **kw: None)
                 with (
-                    patch("maapetit.agent.navigation.controller.relative_camera", return_value=True) as move,
+                    patch("obsyc.agent.navigation.controller.relative_camera", return_value=True) as move,
                     patch.object(fv_mod, "set_left_hold", return_value=True),
                 ):
                     result = cv_mod.aim_and_cast_reticle(
@@ -537,8 +537,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                     return True
 
                 with (
-                    patch("maapetit.agent.task_control.task_time.monotonic", side_effect=(i / 100 for i in range(100))),
-                    patch("maapetit.agent.navigation.controller.relative_camera", side_effect=move),
+                    patch("obsyc.agent.task_control.task_time.monotonic", side_effect=(i / 100 for i in range(100))),
+                    patch("obsyc.agent.navigation.controller.relative_camera", side_effect=move),
                     patch.object(fv_mod, "set_left_hold", return_value=True),
                 ):
                     result = cv_mod.aim_and_cast_reticle(
@@ -747,8 +747,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                     return True
 
                 with (
-                    patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-                    patch("maapetit.agent.navigation.controller.relative_camera", side_effect=move),
+                    patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+                    patch("obsyc.agent.navigation.controller.relative_camera", side_effect=move),
                     patch.object(fv_mod, "set_left_hold", return_value=True),
                 ):
                     result = cv_mod.aim_and_cast_reticle(
@@ -822,7 +822,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                 rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                                      capture=lambda: frame, sleep=lambda _: None, log=lambda *a, **kw: None)
                 with (
-                    patch("maapetit.agent.navigation.controller.relative_camera", side_effect=send),
+                    patch("obsyc.agent.navigation.controller.relative_camera", side_effect=send),
                     patch.object(fv_mod, "set_left_hold", return_value=True),
                 ):
                     result = cv_mod.aim_and_cast_reticle(
@@ -857,7 +857,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
         rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                              capture=lambda: frame, sleep=lambda _: None, log=lambda *a, **kw: None)
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=send),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=send),
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = cv_mod.aim_and_cast_reticle(
@@ -897,8 +897,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
         rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                              capture=lambda: frame, sleep=sleep, log=lambda s, **kw: logs.append(s))
         with (
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(cv_mod, "detect_runtime_reticle", side_effect=detect),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "_execute_cancel_pull", return_value=cv_mod._ReleaseCancelled(
@@ -950,8 +950,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                 rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                                      capture=lambda: frame, sleep=sleep, log=lambda s, **kw: logs.append(s))
                 with (
-                    patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
-                    patch("maapetit.agent.navigation.controller.relative_camera",
+                    patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
+                    patch("obsyc.agent.navigation.controller.relative_camera",
                           side_effect=lambda _c, dx, dy, **kw: moves.append(dx)),
                     patch.object(cv_mod, "detect_runtime_reticle", side_effect=detect),
                     patch.object(fv_mod, "set_left_hold", return_value=True),
@@ -1156,8 +1156,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
         rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                              capture=capture, sleep=sleep, log=lambda *a, **kw: None)
         with (
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "_execute_cancel_pull", return_value=cv_mod._ReleaseCancelled(
                 reason="timeout", on_red=True, target=None,
@@ -1289,8 +1289,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
         coastal = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(rets, None))
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             res = cv_mod.aim_and_cast_reticle(
@@ -1425,8 +1425,8 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
             capture=lambda: frame, sleep=sleep, log=lambda *a, **kw: None,
         )
         with (
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=send),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: now[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=send),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "_execute_cancel_pull") as cancel,
         ):
@@ -1561,7 +1561,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
         self.assertAlmostEqual(hit.cy, 420, delta=4)
 
     def test_first_live_snap_large_camera_shift_starts_valid_flick_observation(self) -> None:
-        from maapetit.agent.flick_calibration import FlickModel
+        from obsyc.agent.flick_calibration import FlickModel
 
         pre_aim = cv_mod.FishShadow(782.0, 321.0, 300, 80.0, (762, 306, 40, 30), 172.0, False, "ai_fish")
         live_aim = cv_mod.FishShadow(728.0, 200.0, 300, 80.0, (708, 185, 40, 30), 200.0, False, "ai_fish")
@@ -1619,7 +1619,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                 sleep=sleeps.append, log=lambda *_a, **_kw: None, find_text=lambda *_a, **_kw: None,
             )
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
                 patch.object(fv_mod, "set_left_hold", return_value=True),
             ):
                 r = cv_mod.aim_and_cast_reticle(
@@ -1755,7 +1755,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
             return orig_settle_cancel(*a, **kw)
 
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: r2_moves.append((dx, dy)) or True),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: r2_moves.append((dx, dy)) or True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "_settle_cancelled_release", side_effect=_spy_settle_cancel),
         ):
@@ -1825,7 +1825,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
                 find_text=lambda *_a, **_kw: (ocr_cnt.__setitem__(0, ocr_cnt[0] + 1), object() if ocr_hit else None)[1],
             )
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
                 patch.object(fv_mod, "set_left_hold", return_value=True),
             ):
                 res_st = cv_mod.aim_and_cast_reticle(
@@ -1885,7 +1885,7 @@ class ReticleServoAndAimFsmTests(unittest.TestCase):
             log=lambda *_a, **_kw: None, find_text=lambda *_a, **_kw: None,
         )
         with (
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             e2e_res = cv_mod.aim_and_cast_reticle(

@@ -339,8 +339,8 @@ async function start() {
 
 describe('the lists from before each account had its own', () => {
   const OLD = {
-    'maapetit-creature-owned-v1': [carp, eel], 'maapetit-crop-owned-v1': [30215], 'maapetit-furniture-owned-v1': [chair],
-    'maapetit-neighbor-met-v1': ['manna'], 'maapetit-starsea-visited-v1': ['heartsea'], 'maapetit-starsea-chest-v1': ['glasswater'],
+    'obsyc-creature-owned-v1': [carp, eel], 'obsyc-crop-owned-v1': [30215], 'obsyc-furniture-owned-v1': [chair],
+    'obsyc-neighbor-met-v1': ['manna'], 'obsyc-starsea-visited-v1': ['heartsea'], 'obsyc-starsea-chest-v1': ['glasswater'],
   };
   const keep = (lists: Record<string, unknown>) => { for (const [key, list] of Object.entries(lists)) local.set(key, JSON.stringify(list)); };
   const ids = (account: string) => Object.fromEntries(Object.entries(marksHost.of(account).marks).map(([handbook, marks]) => [handbook, Object.keys(marks)]));
@@ -356,7 +356,7 @@ describe('the lists from before each account had its own', () => {
   });
 
   it('are not whole when a note says that they began with what a task saw', async () => {
-    keep({ ...OLD, 'maapetit-creature-from-bag-v1': 1 });
+    keep({ ...OLD, 'obsyc-creature-from-bag-v1': 1 });
     await (await start()).loadMarks();
     expect(marksHost.of(ANNA).whole).toMatchObject({ creature: false, crop: true });
   });
@@ -370,7 +370,7 @@ describe('the lists from before each account had its own', () => {
     // The pages work all the same
     await save(BEN, seen(furnitureCatalog, stool));
     expect([ids(ANNA), ids(BEN)]).toEqual([{}, { furniture: [stool] }]);
-    expect(JSON.parse(local.get('maapetit-creature-owned-v1')!)).toEqual([carp, eel]);
+    expect(JSON.parse(local.get('obsyc-creature-owned-v1')!)).toEqual([carp, eel]);
   });
 
   it('go to what was marked without an account as long as none is known, and with that to the first there is', async () => {
@@ -395,10 +395,10 @@ describe('the lists from before each account had its own', () => {
     keep(OLD);
     await (await start()).loadMarks();
     marksHost.mark('furniture', []);
-    local.set('maapetit-furniture-owned-v1', JSON.stringify([chair, stool]));
+    local.set('obsyc-furniture-owned-v1', JSON.stringify([chair, stool]));
     await (await start()).loadMarks();
     expect(furniture()).toEqual([]);
-    expect(JSON.parse(local.get('maapetit-creature-owned-v1')!)).toEqual([carp, eel]);
+    expect(JSON.parse(local.get('obsyc-creature-owned-v1')!)).toEqual([carp, eel]);
   });
 
   it('are given once from whichever browser: what the player unmarked on one device does not come back from another', async () => {
@@ -407,7 +407,7 @@ describe('the lists from before each account had its own', () => {
     marksHost.mark('furniture', []);
     marksHost.mark('neighbor', [], { whole: false });
     local.clear();
-    keep({ ...OLD, 'maapetit-furniture-owned-v1': [chair, lamp], 'maapetit-clothing-owned-v1': ['60313'] });
+    keep({ ...OLD, 'obsyc-furniture-owned-v1': [chair, lamp], 'obsyc-clothing-owned-v1': ['60313'] });
     await (await start()).loadMarks();
     // It had no list of the outfits until then
     expect(ids(ANNA)).toEqual({ creature: [carp, eel], crop: ['30215'], islet: ['heartsea'], chest: ['glasswater'], clothing: ['60313'] });
@@ -490,7 +490,7 @@ describe('the lists from before each account had its own', () => {
       const page = await asking();
       await page.act(() => page.now.old!.dismiss());
       expect([page.now.old, marksHost.asked]).toEqual([null, []]);
-      expect(JSON.parse(local.get('maapetit-creature-owned-v1')!)).toEqual([carp, eel]);
+      expect(JSON.parse(local.get('obsyc-creature-owned-v1')!)).toEqual([carp, eel]);
     });
 
     it('bring nothing to an account that has got them from another browser', async () => {
@@ -514,8 +514,8 @@ describe('the lists from before each account had its own', () => {
   });
 
   it('may be broken, or hold what is no id: the rest is there', async () => {
-    local.set('maapetit-creature-owned-v1', '{bad');
-    keep({ 'maapetit-crop-owned-v1': { 30215: true }, 'maapetit-furniture-owned-v1': [chair, null, { id: 1 }, '', 'x'.repeat(65)] });
+    local.set('obsyc-creature-owned-v1', '{bad');
+    keep({ 'obsyc-crop-owned-v1': { 30215: true }, 'obsyc-furniture-owned-v1': [chair, null, { id: 1 }, '', 'x'.repeat(65)] });
     await (await start()).loadMarks();
     expect(ids(ANNA)).toEqual({ furniture: [chair] });
   });

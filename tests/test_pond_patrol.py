@@ -6,11 +6,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent import coastal_vision as cv
-from maapetit.agent import fishing_vision
-from maapetit.agent.action.inland_lake_fishing import _track_pond_scans
-from maapetit.agent.pond_response import PondResponse
-from maapetit.agent.flick_calibration import FlickModel, FlickObservation, MotionContext, PondMotion
+from obsyc.agent import coastal_vision as cv
+from obsyc.agent import fishing_vision
+from obsyc.agent.action.inland_lake_fishing import _track_pond_scans
+from obsyc.agent.pond_response import PondResponse
+from obsyc.agent.flick_calibration import FlickModel, FlickObservation, MotionContext, PondMotion
 
 
 class PondPatrolTests(unittest.TestCase):
@@ -182,8 +182,8 @@ class PondPatrolTests(unittest.TestCase):
         self.history.observe(self.frame, [self.fish], 0.)
         self.tracker.begin_flick(rt, "pond")
         with (
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fishing_vision, "set_left_hold", return_value=True),
         ):
             result = cv.aim_and_cast_reticle(
@@ -216,8 +216,8 @@ class PondPatrolTests(unittest.TestCase):
         self.history.observe(self.frame, [self.fish], 0.)
         self.tracker.begin_flick(rt, "pond")
         with (
-            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-            patch("maapetit.agent.navigation.controller.relative_camera",
+            patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.navigation.controller.relative_camera",
                   side_effect=lambda _, x, y, **kw: sends.append((x, y)) or True),
             patch.object(fishing_vision, "set_left_hold", return_value=True),
         ):
@@ -304,7 +304,7 @@ class PondPatrolTests(unittest.TestCase):
         self.assertFalse(cv._is_pond_target(neighbour, target, (0., 0.), 0.39, (0.744, 1.0)))
 
     def test_pond_reach_arc_follows_the_normalized_aspect(self):
-        from maapetit.agent.inland_fishing_vision import within_pond_cast_reach
+        from obsyc.agent.inland_fishing_vision import within_pond_cast_reach
         # Find a fish just outside the 16:9 arc straight ahead, then squeeze it as 16:10 would.
         far = next(y for y in range(360, 0, -1) if not within_pond_cast_reach(replace(self.fish, cx=640, cy=y)))
         outside = replace(self.fish, cx=640, cy=far)
@@ -328,8 +328,8 @@ class PondPatrolTests(unittest.TestCase):
                 rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                                      capture=lambda: self.frame, sleep=lambda _: None, log=lambda *a, **kw: None)
                 with (
-                    patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-                    patch("maapetit.agent.navigation.controller.relative_camera",
+                    patch("obsyc.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+                    patch("obsyc.agent.navigation.controller.relative_camera",
                           side_effect=lambda _, x, y, **kw: sends.append((x, y))),
                     patch.object(fishing_vision, "set_left_hold", return_value=True),
                 ):

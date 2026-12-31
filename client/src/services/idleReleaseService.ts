@@ -4,7 +4,7 @@ import { isIdle, isWin32Instance, nextIdleState, type IdleProbe } from '@/utils/
 import { loggers } from '@/utils/logger';
 import { isTauri } from '@/utils/paths';
 import { dailyWindowReserved, queueWindowWork } from './explorationService';
-import { maaService } from './maaService';
+import { obsycService } from './obsycService';
 
 /**
  * 没有任务时断开游戏窗口。
@@ -36,7 +36,7 @@ export async function releaseIdleInstance(instanceId: string): Promise<void> {
   // 排队期间状态可能已变化（例如刚好开始了任务），再确认一次。
   const probe = probeInstance(instanceId);
   if (!probe || !isIdle(probe)) return;
-  const outcome = await maaService.releaseController(instanceId).catch((err: unknown) => {
+  const outcome = await obsycService.releaseController(instanceId).catch((err: unknown) => {
     loggers.task.warn('空闲断开游戏窗口失败:', err);
     return null;
   });

@@ -40,9 +40,9 @@ fn select_in(
         .filter(|path| path.is_absolute())
         .ok_or_else(|| format!("{}: LOCALAPPDATA is unavailable", portable.display()))?;
     // 并行运行的安装实例需要独立的数据目录，避免争用同一份浏览器配置。
-    let key = maapetit_core::single_instance::directory_key(&resolved);
+    let key = obsyc_core::single_instance::directory_key(&resolved);
     let fallback = local_app_data
-        .join("MaaPetit")
+        .join("Obsyc")
         .join("WebView2")
         .join(key)
         .join("webview_data");
@@ -87,11 +87,11 @@ fn probe(path: &Path) -> std::io::Result<()> {
 pub(super) fn report_startup_error(detail: &str) {
     log::error!("WebView2 startup failed: {detail}");
     eprintln!("WebView2 startup failed: {detail}");
-    if !maapetit_core::is_autostart() {
+    if !obsyc_core::is_autostart() {
         let message = format!(
-            "无法启动 WebView2。请确认数据目录可写，关闭 MaaPetit 后重试。\n\nWebView2 could not start. Check that its data directory is writable, then restart MaaPetit.\n\n{detail}"
+            "无法启动 WebView2。请确认数据目录可写，关闭 Obsyc 后重试。\n\nWebView2 could not start. Check that its data directory is writable, then restart Obsyc.\n\n{detail}"
         );
-        let _ = HWND::NULL.MessageBox(&message, "MaaPetit", MB::OK | MB::ICONERROR);
+        let _ = HWND::NULL.MessageBox(&message, "Obsyc", MB::OK | MB::ICONERROR);
     }
 }
 
@@ -116,7 +116,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let local = root.path().join("local");
         let program_files = root.path().join("program files (x86)");
-        let protected = program_files.join("MaaPetit");
+        let protected = program_files.join("Obsyc");
         let roots = [program_files];
         let blocked = root.path().join("blocked");
         fs::create_dir_all(&protected).unwrap();
@@ -140,19 +140,19 @@ mod tests {
     fn recognizes_protected_and_custom_program_files_roots() {
         let roots = [PathBuf::from(r"C:\Custom Apps")];
         assert!(is_program_files(
-            Path::new(r"E:\PROGRAM FILES\MaaPetit"),
+            Path::new(r"E:\PROGRAM FILES\Obsyc"),
             &roots
         ));
         assert!(is_program_files(
-            Path::new(r"c:\custom apps\MaaPetit"),
+            Path::new(r"c:\custom apps\Obsyc"),
             &roots
         ));
         assert!(!is_program_files(
-            Path::new(r"C:\Custom Apps Backup\MaaPetit"),
+            Path::new(r"C:\Custom Apps Backup\Obsyc"),
             &roots
         ));
         assert!(!is_program_files(
-            Path::new(r"D:\Portable\Program Files\MaaPetit"),
+            Path::new(r"D:\Portable\Program Files\Obsyc"),
             &roots
         ));
     }

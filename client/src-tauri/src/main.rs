@@ -5,9 +5,9 @@
 mod webview2;
 
 fn main() {
-    maapetit_web::publication::run_agent_store();
+    obsyc_web::publication::run_agent_store();
     #[cfg(target_os = "windows")]
-    if let Some(code) = maapetit_platform::run_mouse_guard_cli() {
+    if let Some(code) = obsyc_platform::run_mouse_guard_cli() {
         std::process::exit(code);
     }
 
@@ -18,16 +18,16 @@ fn main() {
     let cli = mxu_lib::init_cli();
 
     // 若本次启动由应用内重启（restart_app / restart_as_admin）拉起，先等待旧进程退出再探测单实例锁。
-    let replace_pid = maapetit_core::get_replace_pid();
+    let replace_pid = obsyc_core::get_replace_pid();
     // 单线程启动早期清理交接环境变量，避免被后续 Agent / 外部动作子进程继承。
-    if std::env::var_os(maapetit_core::single_instance::REPLACE_PID_ENV).is_some() {
-        std::env::remove_var(maapetit_core::single_instance::REPLACE_PID_ENV);
+    if std::env::var_os(obsyc_core::single_instance::REPLACE_PID_ENV).is_some() {
+        std::env::remove_var(obsyc_core::single_instance::REPLACE_PID_ENV);
     }
-    maapetit_core::single_instance::wait_for_replaced_process(replace_pid);
+    obsyc_core::single_instance::wait_for_replaced_process(replace_pid);
 
     // 提权与 WebView2 检测前快速探测：若同目录已有实例在运行，直接跨权限唤醒并退出，避免重复弹 UAC。
-    if let Ok(data_dir) = maapetit_storage::get_app_data_dir() {
-        if maapetit_core::single_instance::try_notify_existing(&data_dir, cli.autostart) {
+    if let Ok(data_dir) = obsyc_storage::get_app_data_dir() {
+        if obsyc_core::single_instance::try_notify_existing(&data_dir, cli.autostart) {
             std::process::exit(0);
         }
     }

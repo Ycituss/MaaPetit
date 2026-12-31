@@ -7,10 +7,10 @@ from unittest import mock
 
 import numpy as np
 
-from maapetit.agent.action import inland_lake_fishing as ilf
-from maapetit.agent.navigation.line_contour import LineContour2DPlan
-from maapetit.agent.navigation import water_edge as we
-from maapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
+from obsyc.agent.action import inland_lake_fishing as ilf
+from obsyc.agent.navigation.line_contour import LineContour2DPlan
+from obsyc.agent.navigation import water_edge as we
+from obsyc.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,7 +28,7 @@ class InlandPatrolStrategyOptionTests(unittest.TestCase):
         )
         self.assertEqual(
             {
-                c["name"]: c["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["patrol_strategy"]
+                c["name"]: c["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["patrol_strategy"]
                 for c in option["cases"]
             },
             {
@@ -278,7 +278,7 @@ class InlandWaterBankApproachTests(unittest.TestCase):
                     ilf, "_measure_ground_shift_px", side_effect=[(40.0, 0.0), (0.0, 0.0), (0.0, 0.0)]
                 ),
                 mock.patch(
-                    "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+                    "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
                     side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
                 ),
             ):
@@ -313,7 +313,7 @@ class InlandWaterBankApproachTests(unittest.TestCase):
                 mock.patch.object(ilf, "_hold_keys_pulse"),
                 mock.patch.object(ilf, "_measure_ground_shift_px", return_value=(60.0, 0.0)),
                 mock.patch(
-                    "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+                    "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
                     side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
                 ),
             ):

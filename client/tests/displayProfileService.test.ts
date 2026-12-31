@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const capture = vi.hoisted(() => vi.fn());
-vi.mock('../src/services/maaService', () => ({ maaService: { captureFrameSize: capture } }));
+vi.mock('../src/services/obsycService', () => ({ obsycService: { captureFrameSize: capture } }));
 import { displayProfileFromFrameSize, syncDisplayProfile } from '@/services/displayProfileService';
 
 describe('displayProfileFromFrameSize', () => {

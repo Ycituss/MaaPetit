@@ -387,13 +387,13 @@ describe('PublishDialog stable dynamic row keys', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].key).toBe(key1);
     expect(getNoteInput(rows[0]).props.value).toBe('unsent');
-    expect(globalThis.localStorage.getItem('maapetit.aggregator.publishDrafts.v1')).toBeNull();
+    expect(globalThis.localStorage.getItem('obsyc.aggregator.publishDrafts.v1')).toBeNull();
   });
 
   it('assigns fresh rowIds when restoring drafts without leaking rowId', () => {
     const store = stubStorage();
     store.set(
-      'maapetit.aggregator.publishDrafts.v1',
+      'obsyc.aggregator.publishDrafts.v1',
       JSON.stringify({
         consignment: {
           channel: 'consignment',

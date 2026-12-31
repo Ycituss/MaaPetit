@@ -23,8 +23,8 @@ vi.mock('@/utils/backendApi', () => ({
     return [null, host.report?.session].includes(asked.get('session')) ? structuredClone(host.report) : null;
   },
 }));
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
     getAllStates: async () => ({ instances: { 'a-scan': { isRunning: host.run !== null, activeRun: host.run ?? undefined, session: host.run?.session } } }),
     stopTask: async (_instance: string, run: string) => { host.stopped.push(run); },
   },

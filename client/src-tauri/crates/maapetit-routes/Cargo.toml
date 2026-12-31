@@ -1,9 +1,0 @@
-[package]
-name = "maapetit-routes"
-version.workspace = true
-edition = "2021"
-publish = false
-
-[dependencies]
-maapetit-storage.workspace = true
-serde_json.workspace = true

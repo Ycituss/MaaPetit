@@ -145,7 +145,7 @@ it.each([
 ] as const)('discards a late Bark result after editing %s and reverting', (field, nextValue) => {
   const bark = {
     id: 'bk', type: 'bark' as const, enabled: false,
-    deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive' as const,
+    deviceKey: 'SyntheticBarkDeviceKey22', group: 'Obsyc', level: 'timeSensitive' as const,
   };
   const settings = (target: typeof bark) => ({
     externalNotification: {

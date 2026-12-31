@@ -69,10 +69,10 @@ describe('fishingAccounts helpers', () => {
       formatFishingAccountOption({ key: 'default', uid: null, label: '默认记录', days_count: 0 }),
     ).toBe('默认记录');
     expect(buildFishingStatsExportFilename('CN:123456789', '2026-12-10')).toBe(
-      'maapetit-fishing-stats-CN-123456789-2026-12-10.json',
+      'obsyc-fishing-stats-CN-123456789-2026-12-10.json',
     );
     expect(buildFishingStatsExportFilename('default', '2026-12-10')).toBe(
-      'maapetit-fishing-stats-2026-12-10.json',
+      'obsyc-fishing-stats-2026-12-10.json',
     );
   });
 

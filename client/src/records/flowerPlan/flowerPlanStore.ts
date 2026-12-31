@@ -20,11 +20,11 @@ interface FlowerPlanStore {
   setSeconds: (seconds: number) => void;
 }
 
-const savedPlan = createDeviceRecord('maapetit-flower-plan-v1', { read: readFlowerPlan });
-const savedMaxCount = createDeviceRecord('maapetit-flower-max-count-v1', {
+const savedPlan = createDeviceRecord('obsyc-flower-plan-v1', { read: readFlowerPlan });
+const savedMaxCount = createDeviceRecord('obsyc-flower-max-count-v1', {
   read: (stored) => (typeof stored === 'number' ? clampMaxFlowerCount(stored) : MAX_FLOWER_STOCK),
 });
-const savedSeconds = createDeviceRecord('maapetit-flower-solver-seconds-v1', { read: flowerSeconds });
+const savedSeconds = createDeviceRecord('obsyc-flower-solver-seconds-v1', { read: flowerSeconds });
 
 export const useFlowerPlanStore = create<FlowerPlanStore>((set) => {
   const plan = createWorkingCopy(savedPlan, ({ plan: settings, showSimulator }) => set({ settings, showSimulator }));

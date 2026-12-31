@@ -13,7 +13,7 @@ import {
   type IntegrityReport,
 } from '@/stores/integrityStore';
 
-const OFFICIAL_RELEASES_URL = 'https://github.com/architect9331/MaaPetit/releases';
+const OFFICIAL_RELEASES_URL = 'https://github.com/Ycituss/Obsyc/releases';
 
 function openExternalUrl(url: string): void {
   if (!isTauri()) {

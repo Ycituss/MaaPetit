@@ -12,13 +12,13 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action.assist.item_labels.inventory import Collection, FlowerScan, Flowers
-from maapetit.agent.action.assist.item_labels import vision as r
-from maapetit.agent.action.assist.item_labels.session import Session, layouts
-from maapetit.agent.action.assist.item_labels.resident import ResidentLabels
-from maapetit.agent.shared.item_lists import listed_items, living_items
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.action.assist.item_labels.inventory import Collection, FlowerScan, Flowers
+from obsyc.agent.action.assist.item_labels import vision as r
+from obsyc.agent.action.assist.item_labels.session import Session, layouts
+from obsyc.agent.action.assist.item_labels.resident import ResidentLabels
+from obsyc.agent.shared.item_lists import listed_items, living_items
+from obsyc.agent.navigation.models import GameWindowClosed
+from obsyc.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -222,7 +222,7 @@ def test_latest_frame_and_worker_failure():
     worker.failure = ValueError("bad pack")
     with pytest.raises(RuntimeError):
         worker.check()
-    with patch("maapetit.agent.action.assist.item_labels.resident.report") as send:
+    with patch("obsyc.agent.action.assist.item_labels.resident.report") as send:
         worker.close()
         send.assert_called_once_with(None)
 
@@ -283,8 +283,8 @@ def test_resident_keeps_the_visible_grid_while_typing_but_hides_on_focus_loss():
     window.pump.side_effect = pump
     with (
         patch.object(worker.stop, "wait", side_effect=[False, False, False, False, True]),
-        patch("maapetit.agent.action.assist.item_labels.resident.time.monotonic", side_effect=[10.05, 10.25, 11.0, 11.4]),
-        patch("maapetit.agent.action.assist.item_labels.resident.report") as send,
+        patch("obsyc.agent.action.assist.item_labels.resident.time.monotonic", side_effect=[10.05, 10.25, 11.0, 11.4]),
+        patch("obsyc.agent.action.assist.item_labels.resident.report") as send,
     ):
         worker._serve(scanner, window, engine, pool)
     scanner.read.assert_called_once()
@@ -302,7 +302,7 @@ def test_resident_keeps_the_visible_grid_while_typing_but_hides_on_focus_loss():
 def resident_harness(monkeypatch):
     # Portable owner-thread tests, including Windows-only dependencies.
     import sys
-    from maapetit.agent.action.assist.item_labels import resident
+    from obsyc.agent.action.assist.item_labels import resident
 
     window = Mock(paused=False, editor=None, conflicts=set(), hover=False)
     window.pump.return_value = False
@@ -316,7 +316,7 @@ def resident_harness(monkeypatch):
     monkeypatch.setitem(
         sys.modules, resident.__package__ + ".window", SimpleNamespace(Window=lambda h: window)
     )
-    monkeypatch.setitem(sys.modules, "maapetit.agent.recipe_hint_window", Mock())
+    monkeypatch.setitem(sys.modules, "obsyc.agent.recipe_hint_window", Mock())
     monkeypatch.setattr(resident, "Matcher", Mock(return_value=Mock(complete=True)))
     monkeypatch.setattr(resident, "Session", Mock(return_value=scanner))
     send = Mock()
@@ -402,7 +402,7 @@ def test_stop_during_atlas_loading_never_opens_window(resident_harness):
         checkpoint()
         pytest.fail("atlas loading continued after cancellation")
 
-    with patch("maapetit.agent.action.assist.item_labels.resident.Matcher", side_effect=load):
+    with patch("obsyc.agent.action.assist.item_labels.resident.Matcher", side_effect=load):
         worker.start()
         try:
             assert entered.wait(3)

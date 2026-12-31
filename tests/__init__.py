@@ -1,1 +1,1 @@
-"""Offline regression test suite for MaaPetit."""
+"""Offline regression test suite for Obsyc."""

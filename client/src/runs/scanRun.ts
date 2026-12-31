@@ -1,7 +1,7 @@
 /**
  * A scan that fills a record, like 「扫描背包」 and 「扫描喜好」. The host puts what was found into the record of the account whose
  * game it was, before anybody hears that the task has ended, whichever page is open or none
- * (`maapetit-account/src/scan_reports.rs`). A page only shows the log, and in the end what the host says of it.
+ * (`obsyc-account/src/scan_reports.rs`). A page only shows the log, and in the end what the host says of it.
  */
 import type { Reading, Saved } from '@/records/reading';
 import { createReportRun, inOneLine, reportReader, type ReportPage, type TaskReport } from './reportRun';

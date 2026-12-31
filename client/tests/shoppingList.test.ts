@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { awaitsReminder, MAX_REMINDERS, MAX_SHOPPING_ITEMS, normalizeShoppingName, proposedReminderTime } from '@/records/shoppingList';
 import { eachItemOnce, listedItems, withQuantity } from '@/records/shoppingList/shoppingList';
 
-const LIST = 'maapetit.aggregator.favorites';
-const REMINDERS = 'maapetit.aggregator.itemSubscriptions';
+const LIST = 'obsyc.aggregator.favorites';
+const REMINDERS = 'obsyc.aggregator.itemSubscriptions';
 const values = new Map<string, string>();
 /** The browser keeps nothing any more */
 let full = false;

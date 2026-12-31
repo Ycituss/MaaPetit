@@ -11,27 +11,27 @@ from unittest.mock import Mock
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.catalog import load_catalog
-from maapetit.agent.cooking.groups import IngredientGroup, IngredientGroupError
-from maapetit.agent.cooking.free.l3.free_cook import FreeCookResult
-from maapetit.agent.cooking.recipe_facts import FREE_ONLY, LISTED, Recipes
-from maapetit.agent.cooking.recipes.l4.listed_dishes import Stands
-from maapetit.agent.cooking.screen.l2.selected_dish import DishStatus
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.stove.l3.cook import CookListener, CookRun
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.dish.l4.cooker import Made
-from maapetit.agent.cooking.dish.l4.endings import GOES_ON, outcome
-from maapetit.agent.cooking.plans.l4.options import Settings
-from maapetit.agent.cooking.plans.l4.places import at_the_stove, in_free_cooking, place_of
-from maapetit.agent.cooking.plans.l4.plan import Plan, PlanEntry
-from maapetit.agent.cooking.plans.l4.plan_run import cook_plan
-from maapetit.agent.cooking.plans.l4.result import Overlay
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking import record
+from obsyc.agent.cooking.catalog import load_catalog
+from obsyc.agent.cooking.groups import IngredientGroup, IngredientGroupError
+from obsyc.agent.cooking.free.l3.free_cook import FreeCookResult
+from obsyc.agent.cooking.recipe_facts import FREE_ONLY, LISTED, Recipes
+from obsyc.agent.cooking.recipes.l4.listed_dishes import Stands
+from obsyc.agent.cooking.screen.l2.selected_dish import DishStatus
+from obsyc.agent.cooking.stock.units import StackKey
+from obsyc.agent.cooking.stove.l3.cook import CookListener, CookRun
+from obsyc.agent.cooking.dish.l4.account import Account
+from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from obsyc.agent.cooking.dish.l4.cooker import Made
+from obsyc.agent.cooking.dish.l4.endings import GOES_ON, outcome
+from obsyc.agent.cooking.plans.l4.options import Settings
+from obsyc.agent.cooking.plans.l4.places import at_the_stove, in_free_cooking, place_of
+from obsyc.agent.cooking.plans.l4.plan import Plan, PlanEntry
+from obsyc.agent.cooking.plans.l4.plan_run import cook_plan
+from obsyc.agent.cooking.plans.l4.result import Overlay
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.task_control import TaskStopped
 from tests.backpack_file import put_stock
 from tests.cooking_stock_parts import found, survey
 
@@ -132,14 +132,14 @@ class Free:
 def report(monkeypatch):
     """The metrics of the task."""
     report = Mock()
-    monkeypatch.setattr("maapetit.agent.telemetry.record_task_metrics", report)
+    monkeypatch.setattr("obsyc.agent.telemetry.record_task_metrics", report)
     return report
 
 
 @pytest.fixture
 def kitchen(tmp_path, monkeypatch, report):
     """What the task is given, with an empty account record of its own."""
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("obsyc.agent.shared.account_files._root", lambda root=None: tmp_path)
     stove = Stove()
     return SimpleNamespace(stove=stove, recipe_list=RecipeList(stove), free=Free())
 
@@ -187,7 +187,7 @@ def test_the_stove_is_told_what_each_slot_of_the_dish_accepts(kitchen):
 def test_the_stove_is_told_what_the_record_says_of_the_dish(kitchen, monkeypatch, recorded, expected):
     """From 掌握 on, the cooking screen has the batch controls."""
     recipes = {FISH_SOUP: recorded} if recorded else {}
-    monkeypatch.setattr("maapetit.agent.cooking.record.read_record", lambda *args: {"recipes": recipes, "inventory": None})
+    monkeypatch.setattr("obsyc.agent.cooking.record.read_record", lambda *args: {"recipes": recipes, "inventory": None})
     auto_cook_task(kitchen, {"plan": [dish(FISH_SOUP)]})
     assert kitchen.stove.asked[0]["bar_expected"] is expected
 
@@ -198,9 +198,9 @@ def test_purple_ingredients_are_used_only_when_the_range_has_them(kitchen, monke
     cooking, and a dish made there."""
     kitchen.recipe_list.statuses = ["unlearned"]
     collected = {"collected_recipes": {"items": [], "updated_at": None}, "recipes": {}, "inventory": None}
-    monkeypatch.setattr("maapetit.agent.cooking.record.read_record", lambda *args: collected)
-    monkeypatch.setattr("maapetit.agent.cooking.record.mark_unlocked", Mock())
-    monkeypatch.setattr("maapetit.agent.cooking.record.mark_collected", Mock(return_value=[HOTPOT]))
+    monkeypatch.setattr("obsyc.agent.cooking.record.read_record", lambda *args: collected)
+    monkeypatch.setattr("obsyc.agent.cooking.record.mark_unlocked", Mock())
+    monkeypatch.setattr("obsyc.agent.cooking.record.mark_collected", Mock(return_value=[HOTPOT]))
     explore = [{**dish(name, 0), "target": "unlock"} for name in (FISH_SOUP, HOTPOT)]
     auto_cook_task(kitchen, {"plan": explore, "explore": True, "max_quality": quality})
     collected["collected_recipes"]["items"].append(HOTPOT)
@@ -341,7 +341,7 @@ def test_a_cook_that_made_nothing_still_writes_down_the_stock_it_read(kitchen):
 
 def test_a_dish_learned_that_cannot_be_written_down_does_not_end_the_plan(kitchen, monkeypatch):
     for name in ("mark_collected", "mark_unlocked"):
-        monkeypatch.setattr(f"maapetit.agent.cooking.record.{name}", Mock(side_effect=record.CookingRecordError("无法保存料理记录：磁盘空间不足。")))
+        monkeypatch.setattr(f"obsyc.agent.cooking.record.{name}", Mock(side_effect=record.CookingRecordError("无法保存料理记录：磁盘空间不足。")))
     kitchen.free.first = True
     assert auto_cook_task(kitchen, {"plan": [dish(HOTPOT, 1), dish(FISH_SOUP)]})
     assert f"「{HOTPOT}」没有记下：无法保存料理记录：磁盘空间不足。" in kitchen.stove.logs
@@ -467,7 +467,7 @@ def test_a_step_that_fails_ends_the_plan_as_not_completed(kitchen):
     {"plan": [{**dish(FISH_SOUP), "target": "unlock"}], "explore": True},
 ], ids=["selected dish", "selected dish, portions", "plan", "explore"])
 def test_the_overlay_speaks_the_clients_language_and_the_log_chinese(kitchen, monkeypatch, params):
-    monkeypatch.setattr("maapetit.agent.cooking.text.mxu_config", lambda root: {"settings": {"language": "en-US"}})
+    monkeypatch.setattr("obsyc.agent.cooking.text.mxu_config", lambda root: {"settings": {"language": "en-US"}})
     assert auto_cook_task(kitchen, params)
     assert kitchen.stove.shown and not [text for text in kitchen.stove.shown if CHINESE.search(text)]
     assert "自动做菜结束" in kitchen.stove.logs[-1]

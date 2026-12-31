@@ -14,7 +14,7 @@ import wave
 
 import numpy as np
 
-from maapetit.agent import rhythm_dsp as dsp
+from obsyc.agent import rhythm_dsp as dsp
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "rhythm_dsp"
 

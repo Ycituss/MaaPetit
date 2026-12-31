@@ -66,7 +66,7 @@ def lines(notes: Sequence[Note]) -> list[str]:
 
 
 def play(which: Iterable[int]) -> dict[int, Played]:
-    from maa.agent.agent_server import AgentServer
+    from obsyc.agent.agent_server import AgentServer
 
     for method in ("register_custom_action", "register_custom_recognition"):
         setattr(AgentServer, method, staticmethod(lambda *_what, **_how: True))
@@ -76,7 +76,7 @@ def play(which: Iterable[int]) -> dict[int, Played]:
 
 def _export(commit: str, to: Path) -> None:
     """The program and its stand-ins as they were at ``commit``, with the stories of this checkout."""
-    packed = subprocess.run(["git", "archive", "--format=tar", commit, "src/maapetit", "tests/__init__.py", "tests/assist_stories"],
+    packed = subprocess.run(["git", "archive", "--format=tar", commit, "src/obsyc", "tests/__init__.py", "tests/assist_stories"],
                             cwd=ROOT, capture_output=True, check=False)
     if packed.returncode:
         sys.exit(f"{commit} cannot be played: {packed.stderr.decode(errors='replace').strip()}")
@@ -87,7 +87,7 @@ def _export(commit: str, to: Path) -> None:
 
 
 def _start(root: Path, folder: Path, name: str, count: int, processes: int) -> list[tuple[Path, subprocess.Popen[bytes]]]:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join((str(root / "src"), str(root))), "MAAPETIT_ROOT": str(ROOT),
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join((str(root / "src"), str(root))), "OBSYC_ROOT": str(ROOT),
            "PYTHONDONTWRITEBYTECODE": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
     command = [sys.executable, "-X", "utf8", "-m", "tests.assist_stories", "--stories", str(count), "--part"]
     parts = [folder / f"{name}-{part}" for part in range(processes)]

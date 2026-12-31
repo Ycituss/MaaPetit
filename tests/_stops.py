@@ -16,9 +16,9 @@ import builtins
 from collections.abc import Callable, Iterator, Mapping
 from typing import Protocol
 
-from maapetit.agent.layers.l1 import BasicOps
-from maapetit.agent.layers.task import Task
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.layers.l1 import BasicOps
+from obsyc.agent.layers.task import Task
+from obsyc.agent.task_control import TaskStopped
 
 CATCH_IT = {kind.__name__ for kind in TaskStopped.__mro__} - {"object"}
 OF_A_VALUE = {"ValueError"}  # often caught where nothing can be stopped, to read a number. Nobody catches the others for that.
@@ -54,7 +54,7 @@ class Stops:
     # ── what a name is ──────────────────────────────────────────────────
     def _imported(self, file: str, from_module: Callable[[ast.ImportFrom, str], str]) -> dict[str, Place]:
         """The names that a module has from another one of the program, a module itself with an empty name."""
-        package = f"maapetit/agent/{file}".rpartition("/")[0].replace("/", ".")
+        package = f"obsyc/agent/{file}".rpartition("/")[0].replace("/", ".")
         found: dict[str, Place] = {}
         for node in ast.walk(self._parsed(self._tree.sources[file])):
             for alias in node.names if isinstance(node, ast.ImportFrom) else ():

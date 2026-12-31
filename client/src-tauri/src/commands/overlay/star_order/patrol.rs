@@ -78,7 +78,7 @@ impl Report {
 
 // Read the same local account selection as the stats panel. No game capture for a clock reminder.
 fn exhausted(config: &std::path::Path, day: &str) -> bool {
-    use maapetit_storage::read_json;
+    use obsyc_storage::read_json;
     let Ok(Some(quota)) = read_json(&config.join("star-order-quota.json")) else {
         return false;
     };
@@ -107,11 +107,11 @@ fn exhausted(config: &std::path::Path, day: &str) -> bool {
 }
 
 pub(super) fn basic() -> Outcome {
-    if maapetit_storage::get_app_data_dir().is_ok_and(|root| {
+    if obsyc_storage::get_app_data_dir().is_ok_and(|root| {
         let dir = root.join("config");
-        let config = maapetit_storage::read_json(&dir.join("mxu-MaaPetit.json")).ok().flatten();
-        let server = config.as_ref().map(maapetit_config::game_server);
-        let day = maapetit_game_time::game_day(chrono::Utc::now(), server);
+        let config = obsyc_storage::read_json(&dir.join("mxu-Obsyc.json")).ok().flatten();
+        let server = config.as_ref().map(obsyc_config::game_server);
+        let day = obsyc_game_time::game_day(chrono::Utc::now(), server);
         exhausted(&dir, &day)
     }) {
         Outcome::Quiet
@@ -129,7 +129,7 @@ impl Drop for Request {
 }
 
 pub(super) async fn query(hour: u64, minimum: u32) -> Outcome {
-    let Ok(root) = maapetit_storage::get_app_data_dir() else {
+    let Ok(root) = obsyc_storage::get_app_data_dir() else {
         return Outcome::Quiet;
     };
     let dir = root.join("cache/star-orders");

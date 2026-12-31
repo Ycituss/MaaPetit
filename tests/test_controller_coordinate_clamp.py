@@ -7,14 +7,14 @@ from unittest import mock
 import numpy as np
 import pytest
 
-from maapetit.agent.action.assist.hands import Hands
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.game_view import DisplayProfile, GameViewport
-from maapetit.agent.img_types import Frame
-from maapetit.agent.mac import pointer, window as mac_window
-from maapetit.agent.mac.controller import MacController
-from maapetit.agent.mac.input import MacForegroundInput
-from maapetit.agent.navigation.controller import (
+from obsyc.agent.action.assist.hands import Hands
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.game_view import DisplayProfile, GameViewport
+from obsyc.agent.img_types import Frame
+from obsyc.agent.mac import pointer, window as mac_window
+from obsyc.agent.mac.controller import MacController
+from obsyc.agent.mac.input import MacForegroundInput
+from obsyc.agent.navigation.controller import (
     ForegroundInput,
     LinuxForegroundInput,
     scroll_controller,
@@ -359,8 +359,8 @@ def test_runtime_foreground_swipe_and_scroll_map_ultrawide_and_16x10_without_tru
     ctrl_21x9.events.clear()
     now_fn, sleep_fn = _fast_clock()
     with (
-        mock.patch("maapetit.agent.navigation.controller.wall_time.monotonic", new=now_fn),
-        mock.patch("maapetit.agent.navigation.controller.wall_time.sleep", new=sleep_fn),
+        mock.patch("obsyc.agent.navigation.controller.wall_time.monotonic", new=now_fn),
+        mock.patch("obsyc.agent.navigation.controller.wall_time.sleep", new=sleep_fn),
     ):
         assert rt_21x9.swipe(1153, 520, 1153, 180, duration_ms=120, end_hold_ms=100, post_delay=0)
     moves = [(ev[1], ev[2]) for ev in ctrl_21x9.events if ev[0] == "touch_move"]
@@ -371,7 +371,7 @@ def test_runtime_foreground_swipe_and_scroll_map_ultrawide_and_16x10_without_tru
     assert ctrl_21x9.events[-1] == ("touch_up", 0)
 
     ctrl_21x9.events.clear()
-    with mock.patch("maapetit.agent.navigation.controller.wall_time.sleep", return_value=None):
+    with mock.patch("obsyc.agent.navigation.controller.wall_time.sleep", return_value=None):
         assert rt_21x9.scroll(1153, 360, dy=-120, steps=2, step_interval=0.0, post_delay=0)
     assert ctrl_21x9.events == [
         ("touch_move", 1549, 360, 0),
@@ -401,7 +401,7 @@ def test_runtime_foreground_swipe_and_scroll_map_ultrawide_and_16x10_without_tru
     assert ctrl_16x10.events[-1] == ("swipe", 640, 740, 640, 720, 160, 0)
 
     ctrl_16x10.events.clear()
-    with mock.patch("maapetit.agent.navigation.controller.wall_time.sleep", return_value=None):
+    with mock.patch("obsyc.agent.navigation.controller.wall_time.sleep", return_value=None):
         assert rt_16x10.scroll(640, 700, dy=-120, steps=1, step_interval=0.0, post_delay=0)
     assert ctrl_16x10.events[0] == ("touch_move", 640, 740, 0)
 
@@ -480,7 +480,7 @@ def test_linux_foreground_input_forwards_ref_size_for_ultrawide_and_16x10() -> N
     assert ctrl.events[-1] == ("swipe", 1550, 520, 1550, 180, 160, 0)
 
     ctrl.events.clear()
-    with mock.patch("maapetit.agent.navigation.controller.wall_time.sleep", return_value=None):
+    with mock.patch("obsyc.agent.navigation.controller.wall_time.sleep", return_value=None):
         assert adapter.scroll_window_pos(640, 775, 0, -120, steps=1, step_interval=0.0, ref_size=(1280, 800))
     assert ctrl.events == [("touch_move", 640, 775, 0), ("scroll", 0, -120)]
 
@@ -504,8 +504,8 @@ def test_mac_foreground_input_swipe_and_scroll_preserve_retina_ultrawide_coords(
         mock.patch.object(pointer, "move", side_effect=lambda x, y, **_kw: moves.append((x, y)) or True),
         mock.patch.object(pointer, "button", return_value=True),
         mock.patch.object(pointer, "scroll", side_effect=lambda dx, dy: scrolls.append((dx, dy)) or True),
-        mock.patch("maapetit.agent.navigation.controller.wall_time.sleep", return_value=None),
-        mock.patch("maapetit.agent.mac.controller.time.monotonic", side_effect=[0.0, 1.0]),
+        mock.patch("obsyc.agent.navigation.controller.wall_time.sleep", return_value=None),
+        mock.patch("obsyc.agent.mac.controller.time.monotonic", side_effect=[0.0, 1.0]),
     ):
         mac_ctrl = MacController(inner)
         mac_ctrl.frame_size = (3440, 1440)

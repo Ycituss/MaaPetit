@@ -9,9 +9,9 @@
 @custom-variant max-lg (@container mp-viewport (width < 1024px));
 
 /* 独立透明悬浮窗（?window=fishing-overlay）强制背景透明、无滚动条 */
-html.maapetit-overlay-window,
-body.maapetit-overlay-window,
-body.maapetit-overlay-window #root {
+html.obsyc-overlay-window,
+body.obsyc-overlay-window,
+body.obsyc-overlay-window #root {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;

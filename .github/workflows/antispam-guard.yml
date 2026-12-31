@@ -152,7 +152,7 @@ jobs:
             if (!issueNumber) return;
 
             // Avoid posting duplicate warnings on the same thread within 15 minutes.
-            const MARKER = '<!-- maapetit-antispam-warning -->';
+            const MARKER = '<!-- obsyc-antispam-warning -->';
             const recent = await github.rest.issues.listComments({
               owner,
               repo,
@@ -178,7 +178,7 @@ jobs:
               MARKER,
               `⚠️ **自动安全拦截提醒**${mention}：`,
               '',
-              `系统已自动删除账号 \`@${author}\` 刚发布的疑似恶意脚本投毒评论。如果 GitHub 已将那条评论同步发送到你的邮箱，**请勿复制或运行其中任何 PowerShell / 终端下载执行命令**（MaaPetit 官方不会要求用户运行外部脚本下载器）。`,
+              `系统已自动删除账号 \`@${author}\` 刚发布的疑似恶意脚本投毒评论。如果 GitHub 已将那条评论同步发送到你的邮箱，**请勿复制或运行其中任何 PowerShell / 终端下载执行命令**（Obsyc 官方不会要求用户运行外部脚本下载器）。`,
               '',
               '- 如未运行：直接忽略该邮件即可。',
               '- 如不慎运行过：请立即断网并使用 Windows 安全中心执行脱机扫描，同时在另一台干净设备上修改浏览器保存密码、游戏及邮箱等重要账号密码。',

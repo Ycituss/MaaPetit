@@ -10,7 +10,7 @@ from unittest.mock import Mock, call
 import cv2
 import numpy as np
 
-from maapetit.agent import task_video as video, video_annotations as annotations, video_caption as caption
+from obsyc.agent import task_video as video, video_annotations as annotations, video_caption as caption
 
 
 def packet(elapsed, *, record=True, preview=False, step=1):
@@ -91,7 +91,7 @@ def test_preview_uses_physical_pixels_and_the_entire_image_remains_clear():
 
 
 def test_idle_and_first_frame_have_different_messages(monkeypatch):
-    monkeypatch.setenv("MAAPETIT_VIDEO_LANGUAGE", "zh-CN")
+    monkeypatch.setenv("OBSYC_VIDEO_LANGUAGE", "zh-CN")
     assert video._empty_label(video.Waiting.IDLE)[0] == "当前任务未开始"
     assert video._empty_label(video.Waiting.FIRST_FRAME)[0] == "等待任务画面"
     image = video._preview_surface(video.Waiting.IDLE, 840, 473)
@@ -254,8 +254,8 @@ def test_record_off_exports_in_place_while_the_same_preview_keeps_rendering(tmp_
 
 
 def test_panel_and_hud_clicks_publish_normalized_capture_coordinates(monkeypatch):
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.game_view import DisplayProfile, require_game_frame
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.game_view import DisplayProfile, require_game_frame
 
     viewport = require_game_frame(np.full((1440, 3440, 3), 60, np.uint8), DisplayProfile.ULTRAWIDE)
     runtime = Runtime.__new__(Runtime)
@@ -333,8 +333,8 @@ def test_marker_layer_is_visible_on_normalized_frame_and_does_not_mutate_source(
 def test_held_keys_are_published_named_and_cleared(monkeypatch):
     from types import SimpleNamespace
 
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.game_keys import DEFAULTS, key_label, parse_key
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.game_keys import DEFAULTS, key_label, parse_key
 
     for value, _ in DEFAULTS.values():
         binding = parse_key(value)

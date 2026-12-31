@@ -11,7 +11,7 @@ interface FlowerJournalStore {
 }
 
 const list = listOf(readObservation);
-const saved = createDeviceRecord<readonly Observation[]>('maapetit-flower-journal-v1', {
+const saved = createDeviceRecord<readonly Observation[]>('obsyc-flower-journal-v1', {
   // 以前存的没有编号，按第几条补一个；下次存的时候一起存下
   read: (stored) => list.read(stored).map((row, index) => ({ ...row, id: typeof row.id === 'string' && row.id ? row.id : `legacy-${index}-${row.day}` })),
   write: list.write,

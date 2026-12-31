@@ -10,11 +10,11 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import inland_lake_fishing as pond
-from maapetit.agent.coastal_vision import INLAND_CAST_STRATEGY_SPECS
-from maapetit.agent.inland_ai import InlandSegResult
-from maapetit.agent.navigation.inner_bank import InnerBankRoute
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.action import inland_lake_fishing as pond
+from obsyc.agent.coastal_vision import INLAND_CAST_STRATEGY_SPECS
+from obsyc.agent.inland_ai import InlandSegResult
+from obsyc.agent.navigation.inner_bank import InnerBankRoute
+from obsyc.agent.task_control import TaskStopped
 
 
 def _pools(lip=588, *, mirror=False):
@@ -278,7 +278,7 @@ def test_option_is_scoped_to_inland_and_defaults_to_white_line():
     assert {"white_line", "inner_bank"} <= {case["name"] for case in option["cases"]}
     for case in option["cases"]:
         assert case["pipeline_override"] == {
-            "MaaPetit_InlandLakeFishing": {"custom_action_param": {"patrol_strategy": case["name"]}}
+            "Obsyc_InlandLakeFishing": {"custom_action_param": {"patrol_strategy": case["name"]}}
         }
 
 
@@ -288,8 +288,8 @@ def _school_fish(x, y):
 
 @pytest.mark.parametrize("sign", [1, -1])
 def test_inner_bank_orders_by_shore_before_applying_cast_range(sign):
-    from maapetit.agent.navigation.inner_bank import match_on_bank
-    from maapetit.agent.navigation.inner_bank_cast import bank_targets, bank_position
+    from obsyc.agent.navigation.inner_bank import match_on_bank
+    from obsyc.agent.navigation.inner_bank_cast import bank_targets, bank_position
 
     water = np.zeros((720, 1280), np.uint8)
     water[:, 720:] = 255
@@ -309,7 +309,7 @@ def test_inner_bank_orders_by_shore_before_applying_cast_range(sign):
 
 
 def test_inner_bank_position_ignores_short_sprite_bulge_without_mutating_water():
-    from maapetit.agent.navigation.inner_bank_cast import bank_position
+    from obsyc.agent.navigation.inner_bank_cast import bank_position
 
     water = np.zeros((720, 1280), np.uint8)
     for y in range(720):
@@ -427,7 +427,7 @@ def test_repeated_opposite_pivots_recover_the_original_shore(sign):
 
 @pytest.mark.parametrize("sign", [1, -1])
 def test_recess_uses_the_same_hull_chord_for_walking_and_approach(sign):
-    from maapetit.agent.navigation.inner_bank_cast import _bank_lane
+    from obsyc.agent.navigation.inner_bank_cast import _bank_lane
 
     water = np.zeros((720, 1280), np.uint8)
     water[:, :588] = 255
@@ -447,7 +447,7 @@ def test_recess_uses_the_same_hull_chord_for_walking_and_approach(sign):
 
 @pytest.mark.parametrize("sign", [1, -1])
 def test_clipped_next_pool_does_not_draw_the_player_onto_the_cross_path(sign):
-    from maapetit.agent.navigation.inner_bank_cast import bank_position
+    from obsyc.agent.navigation.inner_bank_cast import bank_position
 
     # Only the far end of the divider is visible below the current pool.
     water = np.zeros((720, 1280), np.uint8)
@@ -489,8 +489,8 @@ def test_turn_back_to_the_locked_bank_without_stepping_into_the_water(sign):
 @pytest.mark.parametrize("visible", [True, False])
 @pytest.mark.parametrize("reverse", [True, False])
 def test_inner_bank_faces_the_current_fish_and_verifies_it_again(sign, visible, reverse):
-    from maapetit.agent.navigation import inner_bank_fishing as fishing
-    from maapetit.agent.navigation.inner_bank_cast import BankPosition
+    from obsyc.agent.navigation import inner_bank_fishing as fishing
+    from obsyc.agent.navigation.inner_bank_cast import BankPosition
 
     water = np.zeros((720, 1280), np.uint8)
     water[:, :588] = 255
@@ -526,8 +526,8 @@ def test_inner_bank_faces_the_current_fish_and_verifies_it_again(sign, visible, 
 @pytest.mark.parametrize("quality", ["all", "gold_priority", "gold_only"])
 @pytest.mark.parametrize("reliable", [True, False])
 def test_approach_filters_sightings_and_shifts_zones_only_with_measured_motion(quality, reliable):
-    from maapetit.agent.navigation import inner_bank_fishing as fishing
-    from maapetit.agent.navigation.inner_bank_cast import BankPosition
+    from obsyc.agent.navigation import inner_bank_fishing as fishing
+    from obsyc.agent.navigation.inner_bank_cast import BankPosition
 
     route = InnerBankRoute(inward=1)
     water = np.zeros((720, 1280), np.uint8)
@@ -558,7 +558,7 @@ def test_approach_filters_sightings_and_shifts_zones_only_with_measured_motion(q
 
 
 def test_recent_sighting_uses_the_patrol_timestamp_for_expiry():
-    from maapetit.agent.navigation import inner_bank_fishing as fishing
+    from obsyc.agent.navigation import inner_bank_fishing as fishing
 
     ring = InnerBankRoute(inward=1)
     ring.sightings.remember_passed(_school_fish(420, 535), 10.0)
@@ -570,8 +570,8 @@ def test_recent_sighting_uses_the_patrol_timestamp_for_expiry():
 @pytest.mark.parametrize("sign", [1, -1])
 @pytest.mark.parametrize("reverse", [True, False])
 def test_lift_keeps_the_same_shadow_when_the_other_moves_onto_its_old_pixel(sign, reverse):
-    from maapetit.agent.navigation.inner_bank import BankSightings
-    from maapetit.agent.navigation.inner_bank_fishing import paired_bank_scan
+    from obsyc.agent.navigation.inner_bank import BankSightings
+    from obsyc.agent.navigation.inner_bank_fishing import paired_bank_scan
 
     def fish(x, y):
         return _school_fish(640 + sign * (x - 640), y)
@@ -597,8 +597,8 @@ def test_lift_keeps_the_same_shadow_when_the_other_moves_onto_its_old_pixel(sign
 
 @pytest.mark.parametrize("key", INLAND_CAST_STRATEGY_SPECS)
 def test_all_inland_strategies_pair_at_lift_and_start_fresh_on_target_switch(key):
-    from maapetit.agent import cast_aim_entry
-    from maapetit.agent.navigation import inner_bank_fishing as fishing
+    from obsyc.agent import cast_aim_entry
+    from obsyc.agent.navigation import inner_bank_fishing as fishing
 
     strategy = INLAND_CAST_STRATEGY_SPECS[key]
     runtime = Mock(stopped=False, capture_horizontal_scale=1.0, capture_vertical_scale=1.0)
@@ -648,7 +648,7 @@ def test_all_inland_strategies_pair_at_lift_and_start_fresh_on_target_switch(key
 
 
 def test_inner_bank_single_shadow_and_ambiguous_pair_pass_through():
-    from maapetit.agent.navigation.inner_bank_fishing import paired_bank_scan
+    from obsyc.agent.navigation.inner_bank_fishing import paired_bank_scan
 
     frame = np.zeros((720, 1280, 3), np.uint8)
     target = _school_fish(810, 320)
@@ -658,8 +658,8 @@ def test_inner_bank_single_shadow_and_ambiguous_pair_pass_through():
 
 
 def test_stance_arrow_starts_at_end_of_bank_path_and_points_to_fish():
-    from maapetit.agent.navigation import inner_bank_fishing as fishing
-    from maapetit.agent.navigation.inner_bank_cast import BankPosition
+    from obsyc.agent.navigation import inner_bank_fishing as fishing
+    from obsyc.agent.navigation.inner_bank_cast import BankPosition
 
     path = tuple((640 - i, 450 - 2*i) for i in range(41))
     with patch.object(fishing.video_annotations, "publish") as publish:

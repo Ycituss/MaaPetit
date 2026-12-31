@@ -8,27 +8,27 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action.minimap_goto import run_minimap_goto
-from maapetit.agent.navigation.coordinates import IslandCoordinateMapper, IslandElevationProvider
-from maapetit.agent.navigation.game_cache import NavPolygon, WorldGrid
-from maapetit.agent.navigation.grid_diff_localizer import (
+from obsyc.agent.action.minimap_goto import run_minimap_goto
+from obsyc.agent.navigation.coordinates import IslandCoordinateMapper, IslandElevationProvider
+from obsyc.agent.navigation.game_cache import NavPolygon, WorldGrid
+from obsyc.agent.navigation.grid_diff_localizer import (
     GridDiffCalibrator,
     PHASE_LOCK_NAMEPLATE_FOOT_DY_NORM,
     PHASE_LOCK_NAMEPLATE_ROW_OFFSET_CELLS,
     resolve_cold_start_phase_lock_without_atlas,
 )
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.map_player_locator import (
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.map_player_locator import (
     MapOrangeArrowInfo,
     MapPlayerDetection,
     MapPlayerLocateFrameResult,
     MapPlayerLocateState,
     MapPlayerLocateSummary,
 )
-from maapetit.agent.navigation.navmesh_planner import NavMeshGraph, plan_navmesh_path
-from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT, TERRAIN_WATER_DEEP
-from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+from obsyc.agent.navigation.navmesh_planner import NavMeshGraph, plan_navmesh_path
+from obsyc.agent.navigation.terrain_cost import TERRAIN_FLAT, TERRAIN_WATER_DEEP
+from obsyc.agent.navigation.weighted_grid import WeightedTraversableGrid
 
 
 def _rect_poly(x0: float, z0: float, x1: float, z1: float, y: float = 0.0) -> NavPolygon:
@@ -175,7 +175,7 @@ def test_cold_start_zero_atlas_phase_lock_without_prior() -> None:
 
 def test_snow_nameplate_lateral_bleed_guard_falls_back_x_to_player_pos(monkeypatch: pytest.MonkeyPatch) -> None:
     """铭牌框在雪地边缘被左侧树影拉宽导致 |plate_cx - player_pos_x| > 16px 时，横向回退 player_pos_x、纵向保留 plate_cy。"""
-    import maapetit.agent.navigation.grid_diff_localizer as gdl
+    import obsyc.agent.navigation.grid_diff_localizer as gdl
 
     wg = WorldGrid(gx_min=320, gz_min=128, width=128, height=96, meters_per_cell=0.6)
     mapper = IslandCoordinateMapper(world_grid=wg, cell_px=32.0, island_id="isl_guard")
@@ -294,8 +294,8 @@ def test_minimap_goto_cache_only_without_pano_and_fixed_camera(tmp_path: Path, m
             return SimpleNamespace(x=float(pred[0]), y=float(pred[1]), yaw_deg=0.0, yaw_known=True, confidence=0.95)
         return SimpleNamespace(x=80.0, y=80.0, yaw_deg=0.0, yaw_known=True, confidence=0.95)
 
-    monkeypatch.setattr("maapetit.agent.action.minimap_goto._locate_player_anchor", _locate_track)
-    monkeypatch.setattr("maapetit.agent.action.minimap_goto.pitch_to_top_down", lambda *a, **kw: None)
+    monkeypatch.setattr("obsyc.agent.action.minimap_goto._locate_player_anchor", _locate_track)
+    monkeypatch.setattr("obsyc.agent.action.minimap_goto.pitch_to_top_down", lambda *a, **kw: None)
 
     rng = np.random.default_rng(7)
     base_tex = rng.integers(40, 215, size=(720, 1280, 3), dtype=np.uint8)
@@ -391,7 +391,7 @@ def test_ssfa_straight_corridor_zero_zigzag_and_both_l_turns() -> None:
 
 def test_quantize_8way_camera_cmd_sectors_and_hysteresis() -> None:
     """验证 8 向 WASD 单位矢量量化消除 deadzone=0.15 提前偏航，并正确生效 ±4° 界线滞回。"""
-    from maapetit.agent.navigation.navmesh_planner import quantize_8way_camera_cmd
+    from obsyc.agent.navigation.navmesh_planner import quantize_8way_camera_cmd
 
     # 18° 仍在正前 W 扇区 (< 22.5°)，不应因 sin(18°)=0.31 > 0.15 提前误按 W+D
     sec, fwd, rgt = quantize_8way_camera_cmd(18.0)
@@ -413,7 +413,7 @@ def test_quantize_8way_camera_cmd_sectors_and_hysteresis() -> None:
 
 def test_map_return_heading_uses_householder_symmetry_across_8_dirs() -> None:
     """验证 map_return 统一改用 Householder 镜像对称 IoU 后 8 方向零 180° 翻转且拒绝等边噪点。"""
-    from maapetit.agent.navigation.map_return import estimate_map_player_heading_deg
+    from obsyc.agent.navigation.map_return import estimate_map_player_heading_deg
 
     cx, cy = 540, 260
     for deg in range(0, 360, 45):
@@ -446,9 +446,9 @@ def test_map_return_heading_uses_householder_symmetry_across_8_dirs() -> None:
 
 def test_reprobe_player_on_map_zero_panorama_cache_only(monkeypatch: pytest.MonkeyPatch) -> None:
     """`reprobe_player_on_map` 传入 `pano_cache=None` 时直接走零全景 `grid_diff` 校准，失败时干净返回 None 不崩。"""
-    from maapetit.agent.navigation.models import PlayerPosition3D
-    from maapetit.agent.navigation.pose_fusion import reprobe_player_on_map
-    import maapetit.agent.navigation.positioning as pos_mod
+    from obsyc.agent.navigation.models import PlayerPosition3D
+    from obsyc.agent.navigation.pose_fusion import reprobe_player_on_map
+    import obsyc.agent.navigation.positioning as pos_mod
 
     wg = WorldGrid(gx_min=320, gz_min=128, width=64, height=64, meters_per_cell=0.6)
     mapper = IslandCoordinateMapper(world_grid=wg, cell_px=32.0, island_id="zero_pano_isl")
@@ -474,8 +474,8 @@ def test_minimap_goto_cache_only_skips_pano_cache_and_waits_for_jump_prompt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """无 pano.png 时跳过 IslandPanoramaCache 实例；规划跳点在 `[␣]` 亮起前不盲按 Space，亮起后执行定时起跳且防连按。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -594,7 +594,7 @@ def test_minimap_goto_cache_only_skips_pano_cache_and_waits_for_jump_prompt(
 
 def test_coastal_route_test_cache_only_without_pano(tmp_path: Path) -> None:
     """巡海路线测试在无 60 步拼接 pano.png 时，直接基于缓存地形栅格合成预览底图并成功导出环岛路线。"""
-    from maapetit.agent.action.coastal_route_test import run_coastal_route_test
+    from obsyc.agent.action.coastal_route_test import run_coastal_route_test
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -640,7 +640,7 @@ def test_coastal_route_test_cache_only_without_pano(tmp_path: Path) -> None:
 
 def test_closed_loop_locator_rejects_unverified_npc_nameplate_without_orange_arrow() -> None:
     """Shift-Left 回归测试：闭环定位严禁把无橙色箭头、未匹配玩家名的 NPC/友邻铭牌（如乌乌乌哩）当成玩家。"""
-    from maapetit.agent.navigation.map_player_locator import locate_player_on_map_closed_loop
+    from obsyc.agent.navigation.map_player_locator import locate_player_on_map_closed_loop
 
     # 构造带无橙箭头白底深描边 NPC 铭牌的地图帧
     frame = np.full((720, 1280, 3), (88, 128, 86), dtype=np.uint8)
@@ -678,7 +678,7 @@ def test_closed_loop_locator_rejects_unverified_npc_nameplate_without_orange_arr
 
 def test_locked_camera_pose_is_immune_to_orb_yaw_drift_and_edge_elevation_fallback() -> None:
     """验证锁定相机下 ORB 旋转噪声绝不污染 yaw，且 5×5 高程邻域兜底补齐海滩外沿 NaN 格。"""
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
 
     class _FakeOrbOdom:
         last_method = "orb"
@@ -710,8 +710,8 @@ def test_locked_camera_pose_is_immune_to_orb_yaw_drift_and_edge_elevation_fallba
 
 def test_terrace_flat_walk_with_height_terrain_emits_zero_bogus_jumps() -> None:
     """沿 +0.60 m 台地悬崖边平走（无高度跨越）时，jmask 保持全 0，绝不把平地路点标成连续十跳。"""
-    from maapetit.agent.navigation.jump_edges import build_grid_terrain
-    from maapetit.agent.navigation.weighted_grid import weighted_astar_plan
+    from obsyc.agent.navigation.jump_edges import build_grid_terrain
+    from obsyc.agent.navigation.weighted_grid import weighted_astar_plan
 
     gh, gw = 16, 24
     heights = np.full((gh, gw), 0.0, dtype=np.float32)
@@ -742,7 +742,7 @@ def test_terrace_flat_walk_with_height_terrain_emits_zero_bogus_jumps() -> None:
 
 def test_land_mask_rejects_green_trees_and_snow_shadows_and_recovers_fragmented_plate() -> None:
     """Shift-Left：水陆掩码拒绝森林绿树与雪地冷蓝阴影，且铭牌精修可从单字残片还原完整字带中心。"""
-    import maapetit.agent.navigation.grid_diff_localizer as gdl
+    import obsyc.agent.navigation.grid_diff_localizer as gdl
 
     # 1) 构造含纯白雪地、冷蓝雪影、绿树与高饱和青蓝海洋的色块
     patch = np.zeros((40, 80, 3), dtype=np.uint8)
@@ -770,7 +770,7 @@ def test_land_mask_rejects_green_trees_and_snow_shadows_and_recovers_fragmented_
 
 def test_local_occluded_north_orange_arrow_detected_with_discrete_rect_fill() -> None:
     """Shift-Left：朝北贴崖仅露出 11×5 (~30px) 鲜橙箭尖时，离散 rect_fill 与局部纯橙门槛应准确检出。"""
-    from maapetit.agent.navigation.map_player_locator import _find_local_orange_arrow
+    from obsyc.agent.navigation.map_player_locator import _find_local_orange_arrow
 
     img = np.full((720, 1280, 3), (218, 224, 222), dtype=np.uint8)
     # 模拟铭牌 (220, 146, 64, 16) 右下方紧贴悬崖处露出 11×5 纯 UI 橙色小三角尖 (BGR=(45, 125, 225) -> Lab_a~152, H~13)
@@ -783,7 +783,7 @@ def test_local_occluded_north_orange_arrow_detected_with_discrete_rect_fill() ->
 
 def test_continuous_vector_modulator_360_accuracy_and_capture_jitter_compensation() -> None:
     """Shift-Left 回归测试：主轴长按 ΔΣ 调制器须全 360° 保持高精度，并在 240ms 截屏抖动下零航向偏漂。"""
-    from maapetit.agent.navigation.motion_kinematics import ContinuousVectorModulator, DeadReckoningKinematics
+    from obsyc.agent.navigation.motion_kinematics import ContinuousVectorModulator, DeadReckoningKinematics
 
     # 1. 全 360° 任意角平均合成方向与有效速度系数检验
     for deg in range(-180, 180, 7):
@@ -830,7 +830,7 @@ def test_continuous_vector_modulator_360_accuracy_and_capture_jitter_compensatio
 
 def test_minimap_goto_low_density_long_multiturn_zero_midwalk_map_opens(tmp_path: Path, monkeypatch) -> None:
     """Shift-Left 回归测试：20m 复杂绕墙路线在 low 档下必须实现 0 次中途开图（仅起点+可选末段精近）。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -968,8 +968,8 @@ def test_minimap_goto_low_density_long_multiturn_zero_midwalk_map_opens(tmp_path
 
 def test_minimap_goto_never_skips_lookahead_cliff_lip_jump(tmp_path: Path, monkeypatch) -> None:
     """Shift-Left 回归测试：3D SSFA 崖沿入口 #1 -> 跨阶落点 #2[跳] -> 重复落点 #3 必须触发定时跨阶，绝不静默跳过。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
 
     cache_root = tmp_path / "cache"
     store = IslandCacheStore(cache_root / "islands")
@@ -1085,7 +1085,7 @@ def test_minimap_goto_never_skips_lookahead_cliff_lip_jump(tmp_path: Path, monke
 
 def test_navmesh_riverbank_inland_water_blocks_step_down_and_prunes_north_shore() -> None:
     """复现北河空气墙剖面：NVDB 保留河面多边形时，接入 RiverBank 掩码后禁止合成跨河下跳并裁剪孤立北岸。"""
-    from maapetit.agent.navigation.game_cache_map import compute_btid_inland_water_mask
+    from obsyc.agent.navigation.game_cache_map import compute_btid_inland_water_mask
 
     wg = WorldGrid(gx_min=320, gz_min=128, width=32, height=32, meters_per_cell=0.6)
 
@@ -1157,10 +1157,10 @@ def test_navmesh_riverbank_inland_water_blocks_step_down_and_prunes_north_shore(
 
 def test_build_grid_from_game_cache_marks_enclosed_river_and_cliff_lip(monkeypatch) -> None:
     """验证 _build_grid_from_game_cache 把有限高度围合内陆河标为不可走河道、崖唇空缝标为悬崖而非假河。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
-    from maapetit.agent.navigation.game_cache import BtidLayerMask, NavGrid
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_CLIFF_1, TERRAIN_RIVER_NARROW
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
+    from obsyc.agent.navigation.game_cache import BtidLayerMask, NavGrid
+    from obsyc.agent.navigation.terrain_cost import TERRAIN_CLIFF_1, TERRAIN_RIVER_NARROW
 
     gh, gw = 16, 16
     wg = WorldGrid(gx_min=320, gz_min=128, width=gw, height=gh, meters_per_cell=0.6)

@@ -34,7 +34,7 @@ export function getStartGameTimeoutSeconds(task: SelectedTask): number {
 }
 
 /**
- * 构造桌面端交互式连接阶段执行 `maapetit.agent.start_game` 所需的解释器与参数。
+ * 构造桌面端交互式连接阶段执行 `obsyc.agent.start_game` 所需的解释器与参数。
  * 复用 `interface.json` 声明的 agent Python 入口，并按原 pretask 协议追加单行紧凑 JSON 选项。
  */
 export function buildStartGameLaunchCommand(
@@ -52,7 +52,7 @@ export function buildStartGameLaunchCommand(
   });
   return {
     program,
-    args: ['-m', 'maapetit.agent.start_game', serialized],
+    args: ['-m', 'obsyc.agent.start_game', serialized],
     timeout,
   };
 }

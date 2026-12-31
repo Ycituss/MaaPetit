@@ -1,7 +1,7 @@
 """Which account the cooking record and the backpack are opened for, and which one is certain: null where
 several are known and none is active. ``several``: where the game may be another one's, and a scan without a UID is not saved.
 
-``maapetit-account/src/account_files.rs`` decides the same for the client, and its tests read the same cases.
+``obsyc-account/src/account_files.rs`` decides the same for the client, and its tests read the same cases.
 Where the two differ, a scan stores what it read for another account than the page shows.
 """
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from maapetit.agent.shared.current_account import ANY_RECORD, certain_account_key, default_account_key, several_accounts
+from obsyc.agent.shared.current_account import ANY_RECORD, certain_account_key, default_account_key, several_accounts
 
 CASES = json.loads((Path(__file__).parent / "fixtures/account_choice.json").read_text(encoding="utf-8"))
 

@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from maapetit.agent import task_control
+from obsyc.agent import task_control
 
 
 class _CountingTasker:
@@ -25,7 +25,7 @@ class TestTaskControlStopCoalescing(unittest.TestCase):
         context = SimpleNamespace(tasker=tasker, get_node_data=lambda _name: {})
         clock = [10.0]
 
-        with patch("maapetit.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
+        with patch("obsyc.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
             session = task_control.ForegroundSession(context)
             self.assertGreater(session._stop_poll_interval, 0.0)
 
@@ -53,7 +53,7 @@ class TestTaskControlStopCoalescing(unittest.TestCase):
         context = SimpleNamespace(tasker=tasker, get_node_data=lambda _name: {})
         clock = [50.0]
 
-        with patch("maapetit.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
+        with patch("obsyc.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
             with task_control.task_session(context, task_id=42) as session1:
                 self.assertFalse(session1.stopped())
                 self.assertEqual(tasker.queries, 1)
@@ -80,8 +80,8 @@ class TestForegroundSessionLifecycle(unittest.TestCase):
         clock = [100.0]
         context = self._make_context()
         with (
-            patch("maapetit.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]),
-            patch("maapetit.agent.task_control.write_message", return_value=True),
+            patch("obsyc.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]),
+            patch("obsyc.agent.task_control.write_message", return_value=True),
         ):
             session = task_control.ForegroundSession(context)
             self.assertFalse(session.started)
@@ -117,7 +117,7 @@ class TestForegroundSessionLifecycle(unittest.TestCase):
             # Frame validation failure transitions to terminal stopped state.
             with (
                 patch(
-                    "maapetit.agent.task_control.parse_game_frame",
+                    "obsyc.agent.task_control.parse_game_frame",
                     side_effect=task_control.GameFrameSizeError("unsupported size"),
                 ),
                 self.assertRaises(task_control.TaskStopped),
@@ -143,7 +143,7 @@ class TestForegroundSessionLifecycle(unittest.TestCase):
     def test_end_node_scope_clears_transient_handles_but_preserves_pause_accounting(self) -> None:
         clock = [20.0]
         context = self._make_context()
-        with patch("maapetit.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
+        with patch("obsyc.agent.task_control.wall_time.monotonic", side_effect=lambda: clock[0]):
             session = task_control.ForegroundSession(context)
             session.mark_started()
             session.set_allow_background(True)

@@ -1,4 +1,4 @@
-// MaaFramework ProjectInterface V2 协议类型定义
+// ObsycFramework ProjectInterface V2 协议类型定义
 
 export interface ProjectInterface {
   interface_version: 2;
@@ -95,7 +95,7 @@ export interface PretaskItem {
   icon?: string;
   /** 可选。引用的顶层 option 键名数组，其取值序列化为最后一个参数 */
   option?: string[];
-  /** MaaPetit: run this pipeline entry after connecting the game window. */
+  /** Obsyc: run this pipeline entry after connecting the game window. */
   entry?: string;
   /** Stop the batch if this prerequisite cannot complete. */
   required?: boolean;
@@ -190,7 +190,7 @@ export interface Win32Config {
   mouse?: string;
   keyboard?: string;
   screencap?: string | string[];
-  /** MaaPetit extension: try these methods in order after the preferred method fails. */
+  /** Obsyc extension: try these methods in order after the preferred method fails. */
   screencap_fallbacks?: string[];
 }
 
@@ -231,7 +231,7 @@ export interface ResourceItem {
   path: string[];
   controller?: string[];
   option?: string[];
-  /** v2.6.0: resource integrity hash from MaaResourceGetHash */
+  /** v2.6.0: resource integrity hash from ObsycResourceGetHash */
   hash?: string;
 }
 
@@ -240,7 +240,7 @@ export interface TaskItem {
   label?: string;
   entry: string;
   default_check?: boolean;
-  /** MaaPetit 扩展：仅在设置中的开发模式开启时显示和运行。 */
+  /** Obsyc 扩展：仅在设置中的开发模式开启时显示和运行。 */
   developer_only?: boolean;
   description?: string;
   icon?: string;

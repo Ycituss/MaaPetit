@@ -10,7 +10,7 @@
           "name": "today_quota",
           "label": "$option.GlenSell_QuotaMode.case.today_quota",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "quota_mode": "today_quota"
               }
@@ -21,7 +21,7 @@
           "name": "unlimited",
           "label": "$option.GlenSell_QuotaMode.case.unlimited",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "quota_mode": "unlimited"
               }
@@ -32,7 +32,7 @@
           "name": "all_species",
           "label": "$option.GlenSell_QuotaMode.case.all_species",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "quota_mode": "all_species"
               }
@@ -51,7 +51,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "exclude_undonated": true
               }
@@ -62,7 +62,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "exclude_undonated": false
               }
@@ -81,7 +81,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "exclude_radiant": true
               }
@@ -92,7 +92,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_GlenAutoSelectDailyFish": {
+            "Obsyc_GlenAutoSelectDailyFish": {
               "custom_action_param": {
                 "exclude_radiant": false
               }
@@ -118,7 +118,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_GlenAutoSelectDailyFish": {
+        "Obsyc_GlenAutoSelectDailyFish": {
           "custom_action_param": {
             "reserve_count": "{reserve_count}"
           }
@@ -135,7 +135,7 @@
         "routine"
       ],
       "default_check": false,
-      "entry": "MaaPetit_GlenAutoSelectDailyFish",
+      "entry": "Obsyc_GlenAutoSelectDailyFish",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

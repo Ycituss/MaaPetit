@@ -3,15 +3,15 @@ everything it needs."""
 
 from types import SimpleNamespace
 
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.plans.l4.places import Cooks, at_the_stove, in_free_cooking
-from maapetit.agent.cooking.plans.l4.plan import Plan
-from maapetit.agent.cooking.plans.l4.plan_run import PlanRun
-from maapetit.agent.cooking.recipes.l4.listed_dishes import ListedDishes
-from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stove.l4.cooker import StoveCooker
-from maapetit.agent.cooking.stove.l4.selected import run_single
-from maapetit.agent.cooking.stove.l4.stove import Stove
+from obsyc.agent.cooking.dish.l4.account import Account
+from obsyc.agent.cooking.plans.l4.places import Cooks, at_the_stove, in_free_cooking
+from obsyc.agent.cooking.plans.l4.plan import Plan
+from obsyc.agent.cooking.plans.l4.plan_run import PlanRun
+from obsyc.agent.cooking.recipes.l4.listed_dishes import ListedDishes
+from obsyc.agent.cooking.stock.ledger import Ledger
+from obsyc.agent.cooking.stove.l4.cooker import StoveCooker
+from obsyc.agent.cooking.stove.l4.selected import run_single
+from obsyc.agent.cooking.stove.l4.stove import Stove
 
 STOCK = ("count", "usable", "has_any", "for_tray")  # what is asked of the ledger
 

@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   waitForCtrlResult: vi.fn(),
   waitForResResult: vi.fn(),
   waitForTaskResult: vi.fn(),
-  maa: {
+  obsyc: {
     init: vi.fn(),
     isWorkstationLocked: vi.fn(),
     getAllStates: vi.fn(),
@@ -64,8 +64,8 @@ vi.mock('../src/services/taskStopService', () => ({
   stopInstanceTasks: (...args: unknown[]) => mocks.stopInstanceTasks(...args),
 }));
 
-vi.mock('../src/services/maaService', () => ({
-  maaService: mocks.maa,
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: mocks.obsyc,
 }));
 
 vi.mock('@/services/controller', async (importOriginal) => {
@@ -98,7 +98,7 @@ import {
 function makeInterface(): ProjectInterface {
   return {
     interface_version: 2,
-    name: 'MaaPetit',
+    name: 'Obsyc',
     controller: [
       {
         name: 'petit_windows',
@@ -118,7 +118,7 @@ function makeInterface(): ProjectInterface {
           {
             name: 'ImageRecognition',
             pipeline_override: {
-              MaaPetit_PlayerPositionCalibration: {
+              Obsyc_PlayerPositionCalibration: {
                 custom_action_param: { mode: 'image_recognition' },
               },
             },
@@ -126,7 +126,7 @@ function makeInterface(): ProjectInterface {
           {
             name: 'AxisIntersection',
             pipeline_override: {
-              MaaPetit_PlayerPositionCalibration: {
+              Obsyc_PlayerPositionCalibration: {
                 custom_action_param: { mode: 'axis_intersection' },
               },
             },
@@ -134,7 +134,7 @@ function makeInterface(): ProjectInterface {
         ],
       },
     },
-    task: [{ name: 'minimap_goto', label: '小地图定点寻路测试', entry: 'MaaPetit_MinimapGoto' }],
+    task: [{ name: 'minimap_goto', label: '小地图定点寻路测试', entry: 'Obsyc_MinimapGoto' }],
   } as unknown as ProjectInterface;
 }
 
@@ -167,15 +167,15 @@ beforeEach(() => {
   mocks.waitResResult = 'succeeded';
   mocks.waitTaskBehavior = null;
 
-  mocks.maa.init.mockResolvedValue('5.0.0');
-  mocks.maa.isWorkstationLocked.mockResolvedValue(false);
-  mocks.maa.getAllStates.mockImplementation(async () => mocks.backendStates);
-  mocks.maa.createInstance.mockResolvedValue(undefined);
-  mocks.maa.beginManual.mockResolvedValue('nav-run');
-  mocks.maa.destroyInstance.mockResolvedValue(undefined);
-  mocks.maa.connectController.mockResolvedValue(11);
-  mocks.maa.loadResource.mockResolvedValue([21]);
-  mocks.maa.startTasks.mockResolvedValue([31]);
+  mocks.obsyc.init.mockResolvedValue('5.0.0');
+  mocks.obsyc.isWorkstationLocked.mockResolvedValue(false);
+  mocks.obsyc.getAllStates.mockImplementation(async () => mocks.backendStates);
+  mocks.obsyc.createInstance.mockResolvedValue(undefined);
+  mocks.obsyc.beginManual.mockResolvedValue('nav-run');
+  mocks.obsyc.destroyInstance.mockResolvedValue(undefined);
+  mocks.obsyc.connectController.mockResolvedValue(11);
+  mocks.obsyc.loadResource.mockResolvedValue([21]);
+  mocks.obsyc.startTasks.mockResolvedValue([31]);
   mocks.stopInstanceTasks.mockResolvedValue(true);
   mocks.startGlobalCallbackListener.mockResolvedValue(undefined);
   mocks.reserveDailyWindow.mockImplementation(defaultReserveBehavior());
@@ -190,10 +190,10 @@ beforeEach(() => {
   );
 
   useAppStore.setState({
-    maaInitialized: true,
-    maaVersion: '5.0.0',
+    obsycInitialized: true,
+    obsycVersion: '5.0.0',
     language: 'zh-CN',
-    basePath: 'C:/MaaPetit',
+    basePath: 'C:/Obsyc',
     tcpCompatMode: false,
     hdrCaptureMode: 'off',
     hdrBrightness: 0,
@@ -243,10 +243,10 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
         mocks.releaseExploration();
       };
     });
-    mocks.maa.createInstance.mockImplementation(async () => {
+    mocks.obsyc.createInstance.mockImplementation(async () => {
       order.push('createInstance');
     });
-    mocks.maa.startTasks.mockImplementation(async () => {
+    mocks.obsyc.startTasks.mockImplementation(async () => {
       order.push('startTasks');
       return [31];
     });
@@ -254,18 +254,18 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       order.push('stopInstanceTasks');
       return true;
     });
-    mocks.maa.destroyInstance.mockImplementation(async () => {
+    mocks.obsyc.destroyInstance.mockImplementation(async () => {
       order.push('destroyInstance');
     });
 
     await startMinimapNavigation();
 
     expect(mocks.reserveDailyWindow).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.createInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
-    expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.startTasks.mock.calls[0][0]).toBe(MINIMAP_NAV_INSTANCE_ID);
-    expect(mocks.maa.startTasks.mock.calls[0][1][0]).toMatchObject({
-      entry: 'MaaPetit_MinimapGoto',
+    expect(mocks.obsyc.createInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
+    expect(mocks.obsyc.startTasks.mock.calls[0][0]).toBe(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.startTasks.mock.calls[0][1][0]).toMatchObject({
+      entry: 'Obsyc_MinimapGoto',
       task_name: 'minimap_goto',
       selected_task_id: MINIMAP_NAV_INSTANCE_ID,
     });
@@ -274,7 +274,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       'nav-run',
       'collect',
     );
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(minimapNavBusy()).toBe(false);
@@ -300,10 +300,10 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     await startMinimapNavigation();
 
     expect(mocks.reserveDailyWindow).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.createInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
-    expect(mocks.maa.beginManual).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.createInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.beginManual).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).toHaveBeenCalledWith('未找到运行中的游戏窗口，请先启动《星布谷地》。');
@@ -324,7 +324,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       'nav-run',
       'preparationFailed',
     );
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).toHaveBeenCalledWith('定点寻路资源加载失败。');
@@ -348,7 +348,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       'nav-run',
       'stop',
     );
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).toHaveBeenCalledWith('navigation runtime crash');
@@ -387,8 +387,8 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     finishReserve();
     await runPromise;
 
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(minimapNavBusy()).toBe(false);
@@ -398,15 +398,15 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
   it('refuses to run without pausing Resident Assist when a non-assist backend flow is running alone', async () => {
     mocks.backendStates = {
       instances: {
-        'maapetit-star-visit': { isRunning: true },
+        'obsyc-star-visit': { isRunning: true },
       },
     };
 
     await startMinimapNavigation();
 
     expect(mocks.reserveDailyWindow).not.toHaveBeenCalled();
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
@@ -422,8 +422,8 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     await startMinimapNavigation();
 
     expect(mocks.reserveDailyWindow).not.toHaveBeenCalled();
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).not.toHaveBeenCalled();
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
@@ -444,8 +444,8 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
 
     await startMinimapNavigation();
     expect(mocks.reserveDailyWindow).not.toHaveBeenCalled();
-    expect(mocks.maa.getAllStates).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.getAllStates).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.toastError).not.toHaveBeenCalled();
 
     useAppStore.setState({
@@ -463,8 +463,8 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
 
     await startMinimapNavigation();
     expect(mocks.reserveDailyWindow).not.toHaveBeenCalled();
-    expect(mocks.maa.getAllStates).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.getAllStates).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
@@ -501,16 +501,16 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     await runPromise;
 
     expect(mocks.reserveDailyWindow).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.getAllStates).toHaveBeenCalledTimes(2);
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
-    expect(mocks.maa.beginManual).not.toHaveBeenCalled();
-    expect(mocks.maa.startTasks).not.toHaveBeenCalled();
+    expect(mocks.obsyc.getAllStates).toHaveBeenCalledTimes(2);
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.beginManual).not.toHaveBeenCalled();
+    expect(mocks.obsyc.startTasks).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
-  it('aborts and releases reservation if a store instance or maapetitStarting becomes busy during reserveDailyWindow', async () => {
+  it('aborts and releases reservation if a store instance or obsycStarting becomes busy during reserveDailyWindow', async () => {
     mocks.backendStates = {
       instances: {
         [EXPLORATION_INSTANCE_ID]: { isRunning: true },
@@ -538,12 +538,12 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
 
     await startMinimapNavigation();
 
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
 
-    // Also test document.documentElement.dataset.maapetitStarting === 'yes'
+    // Also test document.documentElement.dataset.obsycStarting === 'yes'
     vi.clearAllMocks();
     useAppStore.setState({
       instances: [
@@ -557,30 +557,30 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       ],
     });
     vi.stubGlobal('document', {
-      documentElement: { dataset: { maapetitStarting: 'yes' } },
+      documentElement: { dataset: { obsycStarting: 'yes' } },
     });
     mocks.reserveDailyWindow.mockImplementation(defaultReserveBehavior());
 
     await startMinimapNavigation();
 
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
-  it('re-reads fresh store state after maaService.init so updated maaVersion and globalOptionValues are sent', async () => {
+  it('re-reads fresh store state after obsycService.init so updated obsycVersion and globalOptionValues are sent', async () => {
     useAppStore.setState({
-      maaInitialized: false,
-      maaVersion: '',
+      obsycInitialized: false,
+      obsycVersion: '',
       globalOptionValues: {
         PlayerPositionCalibration: { type: 'select', caseName: 'ImageRecognition' },
       },
     });
-    mocks.maa.init.mockImplementation(async () => {
+    mocks.obsyc.init.mockImplementation(async () => {
       useAppStore.setState({
-        maaInitialized: true,
-        maaVersion: '5.1.2',
+        obsycInitialized: true,
+        obsycVersion: '5.1.2',
         globalOptionValues: {
           PlayerPositionCalibration: { type: 'select', caseName: 'AxisIntersection' },
         },
@@ -590,10 +590,10 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
 
     await startMinimapNavigation();
 
-    expect(mocks.maa.init).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
-    const [, tasks, , , , envs] = mocks.maa.startTasks.mock.calls[0];
-    expect(envs).toMatchObject({ PI_CLIENT_MAAFW_VERSION: 'v5.1.2' });
+    expect(mocks.obsyc.init).toHaveBeenCalledTimes(1);
+    expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
+    const [, tasks, , , , envs] = mocks.obsyc.startTasks.mock.calls[0];
+    expect(envs).toMatchObject({ PI_CLIENT_OBSYCFW_VERSION: 'v5.1.2' });
     expect(tasks[0].pipeline_override).toContain('axis_intersection');
   });
 
@@ -617,8 +617,8 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     finishConnect();
     await earlyAbort;
 
-    expect(mocks.maa.beginManual).not.toHaveBeenCalled();
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.beginManual).not.toHaveBeenCalled();
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
@@ -639,7 +639,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       });
 
     const activeRun = startMinimapNavigation();
-    await vi.waitFor(() => expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1));
     stopMinimapNavigation();
     await activeRun;
 
@@ -648,7 +648,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       'nav-run',
       'stop',
     );
-    expect(mocks.maa.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
+    expect(mocks.obsyc.destroyInstance).toHaveBeenCalledWith(MINIMAP_NAV_INSTANCE_ID);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(mocks.dailyReserved).toBe(false);
     expect(minimapNavBusy()).toBe(false);
@@ -665,7 +665,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
 
     await startMinimapNavigation();
 
-    expect(mocks.maa.createInstance).not.toHaveBeenCalled();
+    expect(mocks.obsyc.createInstance).not.toHaveBeenCalled();
     expect(mocks.releaseExploration).not.toHaveBeenCalled();
     expect(mocks.dailyReserved).toBe(false);
     expect(minimapNavBusy()).toBe(false);
@@ -689,7 +689,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     await first;
 
     expect(mocks.reserveDailyWindow).toHaveBeenCalledTimes(1);
-    expect(mocks.maa.startTasks).toHaveBeenCalledTimes(1);
+    expect(mocks.obsyc.startTasks).toHaveBeenCalledTimes(1);
     expect(mocks.releaseExploration).toHaveBeenCalledTimes(1);
     expect(minimapNavBusy()).toBe(false);
   });

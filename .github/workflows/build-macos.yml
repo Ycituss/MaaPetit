@@ -141,7 +141,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: MaaPetit-macOS-ARM64
+          name: Obsyc-macOS-ARM64
           path: artifacts
       - name: Upload macOS packages to GitHub Release
         id: upload
@@ -154,20 +154,20 @@ jobs:
           ls -lh artifacts/
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" \
-              artifacts/MaaPetit-*-macos-aarch64.dmg \
-              artifacts/MaaPetit-*-macos-aarch64.zip \
-              artifacts/MaaPetit-*-macos-aarch64-SHA256SUMS.txt \
+              artifacts/Obsyc-*-macos-aarch64.dmg \
+              artifacts/Obsyc-*-macos-aarch64.zip \
+              artifacts/Obsyc-*-macos-aarch64-SHA256SUMS.txt \
               --repo "$GITHUB_REPOSITORY" --clobber
             echo "existing_release_updated=true" >> "$GITHUB_OUTPUT"
           elif [ "$CREATE_RELEASE" = "true" ]; then
             gh release create "$RELEASE_TAG" \
-              artifacts/MaaPetit-*-macos-aarch64.dmg \
-              artifacts/MaaPetit-*-macos-aarch64.zip \
-              artifacts/MaaPetit-*-macos-aarch64-SHA256SUMS.txt \
+              artifacts/Obsyc-*-macos-aarch64.dmg \
+              artifacts/Obsyc-*-macos-aarch64.zip \
+              artifacts/Obsyc-*-macos-aarch64-SHA256SUMS.txt \
               --repo "$GITHUB_REPOSITORY" \
               --target "$TARGET_REF" \
               --prerelease \
-              --title "MaaPetit $RELEASE_TAG (macOS ARM64 Preview)" \
+              --title "Obsyc $RELEASE_TAG (macOS ARM64 Preview)" \
               --notes "Apple Silicon macOS 原生运行包（DMG / ZIP）。"
           else
             echo "::error::Release $RELEASE_TAG does not exist yet. Wait for Build Windows x64 to publish it, or set create_release=true."

@@ -29,7 +29,7 @@ import ja from '../src/i18n/locales/ja-JP';
 import ko from '../src/i18n/locales/ko-KR';
 import { AggregatorDialog } from '../src/features/aggregator/AggregatorDialog';
 
-const PUBLISH_DRAFT_STORAGE_KEY = 'maapetit.aggregator.publishDrafts.v1';
+const PUBLISH_DRAFT_STORAGE_KEY = 'obsyc.aggregator.publishDrafts.v1';
 /** Whatever a form may hold */
 const savePublishDraft = (channel: AggregatorChannel, draft: unknown) => keepPublishDraft(channel, draft as PublishDraft);
 const clearPublishDraft = (channel: AggregatorChannel) => keepPublishDraft(channel, null);

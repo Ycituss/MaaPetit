@@ -12,7 +12,7 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.navigation.flat_map import (
+from obsyc.agent.navigation.flat_map import (
     ChunkGrid,
     FlatMapBundle,
     detect_chunk_grid,
@@ -20,7 +20,7 @@ from maapetit.agent.navigation.flat_map import (
     rectify_to_square_chunks,
     stitch_flat_frames,
 )
-from maapetit.agent.action._island_flat import rectify_flat_pano
+from obsyc.agent.action._island_flat import rectify_flat_pano
 
 
 # 检测器按 BPP 的做法给区块周期设了自适应下限（防树影噪声），
@@ -153,8 +153,8 @@ class TestDetectAndRectify(unittest.TestCase):
         self.assertAlmostEqual(grid.x_lines[0], 130.0, delta=2.0)
 
     def test_wasd_safe_crop_expands_right_margin_without_hud_overlap(self):
-        from maapetit.agent.action._flat_wasd import _SAFE_CROP
-        from maapetit.agent.navigation.map_player_locator import HUD_EXCLUDE_RECTS
+        from obsyc.agent.action._flat_wasd import _SAFE_CROP
+        from obsyc.agent.navigation.map_player_locator import HUD_EXCLUDE_RECTS
 
         cx0, cy0, cx1, cy1 = _SAFE_CROP
         self.assertAlmostEqual(cx0, 0.08)
@@ -311,7 +311,7 @@ class TestStitch(unittest.TestCase):
 
 class TestScanTiming(unittest.TestCase):
     def test_uses_raw_device_resolution_not_normalized_frame(self):
-        from maapetit.agent.action._flat_wasd import _detect_scan_timing
+        from obsyc.agent.action._flat_wasd import _detect_scan_timing
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
 
@@ -328,7 +328,7 @@ class TestScanTiming(unittest.TestCase):
         self.assertIn("2560×1440", preset)
 
     def test_falls_back_to_frame_when_resolution_unavailable(self):
-        from maapetit.agent.action._flat_wasd import _detect_scan_timing
+        from obsyc.agent.action._flat_wasd import _detect_scan_timing
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
 

@@ -50,7 +50,7 @@
             "TreeChopping_AutoEat"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "route_style": "line"
               }
@@ -67,7 +67,7 @@
             "TreeChopping_AutoEat"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "route_style": "low_angle_backward"
               }
@@ -87,7 +87,7 @@
             "TreeChopping_AutoEat"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "route_style": "blind"
               }
@@ -103,7 +103,7 @@
             "TreeChopping_AutoEat"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "route_style": "orchard_select"
               }
@@ -127,7 +127,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "pitch_u": "{pitch_u}"
           }
@@ -149,7 +149,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "chop_hold_s": "{seconds}"
           }
@@ -169,7 +169,7 @@
             "TreeChopping_SunHours"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "line_walk": "forward"
               }
@@ -180,7 +180,7 @@
           "name": "side_left",
           "label": "$option.TreeChopping_LineWalk.case.side_left",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "line_walk": "side",
                 "tree_side": "left"
@@ -192,7 +192,7 @@
           "name": "side_right",
           "label": "$option.TreeChopping_LineWalk.case.side_right",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "line_walk": "side",
                 "tree_side": "right"
@@ -225,7 +225,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "sunrise": "{sunrise}",
             "sunset": "{sunset}"
@@ -246,7 +246,7 @@
             "TreeChopping_PickupOnMove"
           ],
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "auto_pickup": true
               }
@@ -257,7 +257,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "auto_pickup": false
               }
@@ -276,7 +276,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "pickup_on_move": true
               }
@@ -287,7 +287,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "pickup_on_move": false
               }
@@ -306,7 +306,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -317,7 +317,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -336,7 +336,7 @@
           "name": "right",
           "label": "$option.TreeChopping_Blind.right",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "side": "right"
               }
@@ -347,7 +347,7 @@
           "name": "left",
           "label": "$option.TreeChopping_Blind.left",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "side": "left"
               }
@@ -404,7 +404,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "rows": "{rows}",
             "columns": "{columns}",
@@ -462,7 +462,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "up_ms": "{up_ms}",
             "down_ms": "{down_ms}",
@@ -504,7 +504,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "face_wait_ms": "{face_wait_ms}",
             "pickup_wait_ms": "{pickup_wait_ms}",
@@ -528,7 +528,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "blind_chop_hold_s": "{seconds}"
           }
@@ -550,7 +550,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_TreeChopping": {
+        "Obsyc_TreeChopping": {
           "custom_action_param": {
             "orchard_code": "{code}"
           }
@@ -567,7 +567,7 @@
           "name": "north",
           "label": "$option.TreeChopping_Orchard.north",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "orchard_heading": "north"
               }
@@ -578,7 +578,7 @@
           "name": "south",
           "label": "$option.TreeChopping_Orchard.south",
           "pipeline_override": {
-            "MaaPetit_TreeChopping": {
+            "Obsyc_TreeChopping": {
               "custom_action_param": {
                 "orchard_heading": "south"
               }
@@ -597,7 +597,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_TreeChopping",
+      "entry": "Obsyc_TreeChopping",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -617,7 +617,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_TreeChoppingPickup",
+      "entry": "Obsyc_TreeChoppingPickup",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

@@ -1,49 +1,49 @@
 # AI Assistant & MCP Setup
 
-MaaPetit does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to MaaPetit's local stdio MCP server (`python -m maapetit.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
+Obsyc does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to Obsyc's local stdio MCP server (`python -m obsyc.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
 
 ## Quick Connection Steps
 
-1. Launch `MaaPetit.exe` at least once and accept the first-run notice so `config/mxu-MaaPetit.json` is initialized.
-2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m maapetit.mcp` (or `python/bin/python3 -m maapetit.mcp` on Linux).
+1. Launch `Obsyc.exe` at least once and accept the first-run notice so `config/mxu-Obsyc.json` is initialized.
+2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m obsyc.mcp` (or `python/bin/python3 -m obsyc.mcp` on Linux).
 3. Leave **Allow AI to Edit Config** off for read-only inspection, or turn it on to append `--allow-write` to the generated setup snippet.
-4. Register the server in your AI client (replace `D:\Apps\MaaPetit` below with your actual folder, or click **Copy** directly inside **Settings → Remote Access → AI Assistant**):
+4. Register the server in your AI client (replace `D:\Apps\Obsyc` below with your actual folder, or click **Copy** directly inside **Settings → Remote Access → AI Assistant**):
 
 ### Claude Code
 
 Read-only mode:
 
 ```powershell
-claude mcp add maapetit -- "D:\Apps\MaaPetit\python\python.exe" -m maapetit.mcp
+claude mcp add obsyc -- "D:\Apps\Obsyc\python\python.exe" -m obsyc.mcp
 ```
 
 Write-enabled mode:
 
 ```powershell
-claude mcp add maapetit -- "D:\Apps\MaaPetit\python\python.exe" -m maapetit.mcp --allow-write
+claude mcp add obsyc -- "D:\Apps\Obsyc\python\python.exe" -m obsyc.mcp --allow-write
 ```
 
 ### Codex (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.maapetit]
-command = "D:\\Apps\\MaaPetit\\python\\python.exe"
-args = ["-m", "maapetit.mcp", "--allow-write"]
+[mcp_servers.obsyc]
+command = "D:\\Apps\\Obsyc\\python\\python.exe"
+args = ["-m", "obsyc.mcp", "--allow-write"]
 ```
 
 Remove `"--allow-write"` from `args` if you want read-only access.
 
 ### Optional Setup Skill
 
-If your extracted package includes `ai\skills\maapetit-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
+If your extracted package includes `ai\skills\obsyc-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
 
 ```text
-Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resident Auto-Dialogue.
+Use obsyc to help me set up Obsyc for Petit Planet dailies and enable Resident Auto-Dialogue.
 ```
 
 ## Permission Modes & Safety Guards
 
-`src/maapetit/mcp/` (`python -m maapetit.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
+`src/obsyc/mcp/` (`python -m obsyc.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
 
 | Mode | Launch Flag | Allowed Operations |
 | --- | --- | --- |
@@ -52,10 +52,10 @@ Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resi
 
 Neither mode can start or stop tasks, send mouse/keyboard input to *Petit Planet*, read game account credentials, or bypass the first-run notice.
 
-When `--allow-write` is enabled, three local safeguards protect `config/mxu-MaaPetit.json`:
+When `--allow-write` is enabled, three local safeguards protect `config/mxu-Obsyc.json`:
 
-- **Closed-App Requirement**: Writes are rejected whenever the client (`MaaPetit.exe` on Windows, `MaaPetit` / `mxu` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close MaaPetit before asking your AI tool to apply changes.
-- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/mxu-MaaPetit-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/mxu-MaaPetit.json` atomically. To roll back, close MaaPetit and copy a backup file back over `config/mxu-MaaPetit.json`.
+- **Closed-App Requirement**: Writes are rejected whenever the client (`Obsyc.exe` on Windows, `Obsyc` / `mxu` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close Obsyc before asking your AI tool to apply changes.
+- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/mxu-Obsyc-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/mxu-Obsyc.json` atomically. To roll back, close Obsyc and copy a backup file back over `config/mxu-Obsyc.json`.
 - **Schema Validation**: Every task name, option key, case identifier, and input pattern is validated against `interface.json` before touching disk.
 
 ## Available MCP Tools (12 Total)

@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [ROOT / "docs" / locale / "develop" / f"{page}.md"
          for locale in ("zh-cn", "en-us") for page in ("layered-framework", "cooking-framework", "handbook-tasks")]
-CODE = ("src/maapetit", "tests", "client/src", "client/tests", "client/src-tauri", "resource/pipeline", "resource/tasks")
+CODE = ("src/obsyc", "tests", "client/src", "client/tests", "client/src-tauri", "resource/pipeline", "resource/tasks")
 WRITTEN = ("cache/", "config/", "debug/")  # what the program writes on the player's computer
 
 

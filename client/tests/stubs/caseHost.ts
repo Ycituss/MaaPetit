@@ -2,7 +2,7 @@
  * The host as the cases of `tests/fixtures/{tasks,records}` have it: what it is asked, and what it answers then. It stands
  * where the client ends, at Tauri's `invoke` on the desktop and at `fetch` in a browser, so a test with it does not depend
  * on which module of the client asks. Both are asked at the same address. The real host is held to the same cases
- * (`maapetit-web/src/cases.rs`).
+ * (`obsyc-web/src/cases.rs`).
  */
 import { expect, vi } from 'vitest';
 

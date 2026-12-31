@@ -7,10 +7,10 @@ from unittest.mock import Mock, call, patch
 import numpy as np
 import pytest
 
-from maapetit.agent import fishing_shared as fs
-from maapetit.agent import fishing_vision as fv
-from maapetit.agent import telemetry as tm
-from maapetit.agent.fishing_bite import BiteProbe, BiteSessionStats
+from obsyc.agent import fishing_shared as fs
+from obsyc.agent import fishing_vision as fv
+from obsyc.agent import telemetry as tm
+from obsyc.agent.fishing_bite import BiteProbe, BiteSessionStats
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_switch_is_pond_only_and_defaults_off():
     cfg = json.loads((ROOT / "tasks/Fishing.json").read_text(encoding="utf-8"))
     pipeline = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-    key, node = "InlandLakeFishing_FastBite", "MaaPetit_InlandLakeFishing"
+    key, node = "InlandLakeFishing_FastBite", "Obsyc_InlandLakeFishing"
     assert [t["entry"] for t in cfg["task"] if key in t.get("option", [])] == [node]
     assert pipeline[node]["custom_action_param"]["fast_bite"] is False
     switch = cfg["option"][key]
@@ -86,7 +86,7 @@ def test_per_cast_summary_after_reel_not_before_hold(fast):
     with (
         patch.object(fs, "confirm_cast_entered", return_value=fs.CastConfirmed(frame)),
         patch.object(vision, "detect_bite", return_value=fv.BiteHit(1.0, 0.9, 0.9, (500, 350, 20, 20))),
-        patch("maapetit.agent.fishing_bite.perf_counter", side_effect=[1.0, 1.010, 3.025]),
+        patch("obsyc.agent.fishing_bite.perf_counter", side_effect=[1.0, 1.010, 3.025]),
         patch.object(fv, "run_reel_loop", side_effect=reel),
         patch.object(fs, "settle_catch_outcome", return_value=fs.CastCaught()),
     ):
@@ -114,7 +114,7 @@ def test_session_stats_aggregates_local_full_percentiles_and_abnormal_reels():
     probe1 = BiteProbe(True, (500, 400), session=session)
     with (
         patch.object(vision, "detect_bite", side_effect=[None, None, hit]),
-        patch("maapetit.agent.fishing_bite.perf_counter", side_effect=[1.000, 1.005, 1.040, 1.044, 3.060, 3.060]),
+        patch("obsyc.agent.fishing_bite.perf_counter", side_effect=[1.000, 1.005, 1.040, 1.044, 3.060, 3.060]),
     ):
         assert probe1.detect(vision, frame, 1.000) is None
         assert probe1.detect(vision, frame, 1.040) is hit
@@ -127,7 +127,7 @@ def test_session_stats_aggregates_local_full_percentiles_and_abnormal_reels():
     probe2 = BiteProbe(True, (500, 400), session=session)
     with (
         patch.object(vision, "detect_bite", side_effect=[None, hit]),
-        patch("maapetit.agent.fishing_bite.perf_counter", side_effect=[2.000, 2.020, 6.050]),
+        patch("obsyc.agent.fishing_bite.perf_counter", side_effect=[2.000, 2.020, 6.050]),
     ):
         assert probe2.detect(vision, frame, 2.000) is hit
         reel2 = fv.ReelResult("failed", 1, False, first_hold_at=2.050)
@@ -137,7 +137,7 @@ def test_session_stats_aggregates_local_full_percentiles_and_abnormal_reels():
     probe3 = BiteProbe(True, (500, 400), session=session)
     with (
         patch.object(vision, "detect_bite", side_effect=[hit]),
-        patch("maapetit.agent.fishing_bite.perf_counter", side_effect=[3.000, 3.006, 4.020]),
+        patch("obsyc.agent.fishing_bite.perf_counter", side_effect=[3.000, 3.006, 4.020]),
     ):
         assert probe3.detect(vision, frame, 3.000) is hit
         probe3.summary(3, "BiteDetected", fv.ReelResult("stopped", 0, False, first_hold_at=3.020))
@@ -146,7 +146,7 @@ def test_session_stats_aggregates_local_full_percentiles_and_abnormal_reels():
     probe4 = BiteProbe(True, (500, 400), session=session)
     with (
         patch.object(vision, "detect_bite", side_effect=[None, None]),
-        patch("maapetit.agent.fishing_bite.perf_counter", side_effect=[4.000, 4.012]),
+        patch("obsyc.agent.fishing_bite.perf_counter", side_effect=[4.000, 4.012]),
     ):
         assert probe4.detect(vision, frame, 4.000) is None
         probe4.summary(4, "BiteTimeout")

@@ -3,7 +3,7 @@ import type { AggregatorChannel } from '@/catalog/listing';
 import { createDeviceRecord } from '@/records/device';
 import { readPublishDraft, readPublishDrafts, type PublishDraft, type PublishDrafts } from './publishDrafts';
 
-const drafts = createDeviceRecord<PublishDrafts>('maapetit.aggregator.publishDrafts.v1', {
+const drafts = createDeviceRecord<PublishDrafts>('obsyc.aggregator.publishDrafts.v1', {
   read: readPublishDrafts,
   write: (next) => (Object.keys(next).length ? next : undefined),
 }, null);

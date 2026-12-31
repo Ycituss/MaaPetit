@@ -1,20 +1,20 @@
 //! Persistent macOS ScreenCaptureKit (`SCStream`) CustomController proxy.
 //!
-//! MaaFramework's built-in macOS `ScreenCaptureKit` capture performs a one-shot
+//! ObsycFramework's built-in macOS `ScreenCaptureKit` capture performs a one-shot
 //! screenshot per `post_screencap()` call (~160-190ms). Wrapping the native
 //! `MacOSController` with a persistent 30 FPS `SCStream` reduces each
-//! `post_screencap()` to a <1ms BGR24 memory copy into `MaaImageBufferSetRawData`,
+//! `post_screencap()` to a <1ms BGR24 memory copy into `ObsycImageBufferSetRawData`,
 //! while delegating connection, UUID, and all input calls to the inner controller
 //! and falling back transparently to native screencap if the stream fails.
 
-use maa_framework::agent_client::AgentClient;
-use maa_framework::buffer::MaaImageBuffer;
-use maa_framework::common::{MaaId, MaaStatus};
-use maa_framework::controller::Controller;
-use maa_framework::resource::Resource;
-use maa_framework::sys;
-use maa_framework::tasker::Tasker;
-use maa_framework::callback::EventCallback;
+use obsyc_framework::agent_client::AgentClient;
+use obsyc_framework::buffer::ObsycImageBuffer;
+use obsyc_framework::common::{ObsycId, ObsycStatus};
+use obsyc_framework::controller::Controller;
+use obsyc_framework::resource::Resource;
+use obsyc_framework::sys;
+use obsyc_framework::tasker::Tasker;
+use obsyc_framework::callback::EventCallback;
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void, CStr};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -28,14 +28,14 @@ const FIRST_FRAME_TIMEOUT_MS: i32 = 1500;
 const STREAM_RETRY_COOLDOWN: Duration = Duration::from_secs(3);
 
 #[repr(C)]
-struct MaaPetitSCStream {
+struct ObsycSCStream {
     _private: [u8; 0],
 }
 
 extern "C" {
-    fn maapetit_scstream_create(window_id: u32, target_short_side: i32) -> *mut MaaPetitSCStream;
-    fn maapetit_scstream_copy_latest(
-        stream: *mut MaaPetitSCStream,
+    fn obsyc_scstream_create(window_id: u32, target_short_side: i32) -> *mut ObsycSCStream;
+    fn obsyc_scstream_copy_latest(
+        stream: *mut ObsycSCStream,
         dst: *mut u8,
         dst_cap: usize,
         out_w: *mut i32,
@@ -43,11 +43,11 @@ extern "C" {
         out_needed: *mut usize,
         timeout_ms: i32,
     ) -> i32;
-    fn maapetit_scstream_destroy(stream: *mut MaaPetitSCStream);
+    fn obsyc_scstream_destroy(stream: *mut ObsycSCStream);
 }
 
 struct ScStreamCapturer {
-    raw: NonNull<MaaPetitSCStream>,
+    raw: NonNull<ObsycSCStream>,
     short_side: i32,
 }
 
@@ -55,7 +55,7 @@ unsafe impl Send for ScStreamCapturer {}
 
 impl ScStreamCapturer {
     fn new(window_id: u32, short_side: i32) -> Option<Self> {
-        let ptr = unsafe { maapetit_scstream_create(window_id, short_side) };
+        let ptr = unsafe { obsyc_scstream_create(window_id, short_side) };
         NonNull::new(ptr).map(|raw| Self { raw, short_side })
     }
 
@@ -64,7 +64,7 @@ impl ScStreamCapturer {
         let mut h: i32 = 0;
         let mut needed: usize = 0;
         let rc = unsafe {
-            maapetit_scstream_copy_latest(
+            obsyc_scstream_copy_latest(
                 self.raw.as_ptr(),
                 if bgr_buf.is_empty() {
                     std::ptr::null_mut()
@@ -85,7 +85,7 @@ impl ScStreamCapturer {
         if rc == 2 && needed > 0 {
             bgr_buf.resize(needed, 0);
             let rc2 = unsafe {
-                maapetit_scstream_copy_latest(
+                obsyc_scstream_copy_latest(
                     self.raw.as_ptr(),
                     bgr_buf.as_mut_ptr(),
                     bgr_buf.len(),
@@ -108,7 +108,7 @@ impl ScStreamCapturer {
 impl Drop for ScStreamCapturer {
     fn drop(&mut self) {
         unsafe {
-            maapetit_scstream_destroy(self.raw.as_ptr());
+            obsyc_scstream_destroy(self.raw.as_ptr());
         }
     }
 }
@@ -140,7 +140,7 @@ impl MacProxyContext {
         .to_string()
     }
 
-    fn screencap_into(&self, out_buf: *mut sys::MaaImageBuffer) -> bool {
+    fn screencap_into(&self, out_buf: *mut sys::ObsycImageBuffer) -> bool {
         if out_buf.is_null() {
             return false;
         }
@@ -168,7 +168,7 @@ impl MacProxyContext {
                     }
                     None => {
                         log::warn!(
-                            "macOS SCStream start failed for window_id={}, falling back to MaaFramework screencap",
+                            "macOS SCStream start failed for window_id={}, falling back to ObsycFramework screencap",
                             self.window_id
                         );
                         st.retry_after = Some(Instant::now() + STREAM_RETRY_COOLDOWN);
@@ -184,7 +184,7 @@ impl MacProxyContext {
                 match cap.copy_latest_bgr(bgr_buf) {
                     Ok((w, h)) if w > 0 && h > 0 && bgr_buf.len() == (w as usize) * (h as usize) * 3 => {
                         let ok = unsafe {
-                            sys::MaaImageBufferSetRawData(
+                            sys::ObsycImageBufferSetRawData(
                                 out_buf,
                                 bgr_buf.as_ptr() as *mut c_void,
                                 w,
@@ -217,7 +217,7 @@ impl MacProxyContext {
         self.screencap_inner_raw(out_buf)
     }
 
-    fn screencap_inner_raw(&self, out_buf: *mut sys::MaaImageBuffer) -> bool {
+    fn screencap_inner_raw(&self, out_buf: *mut sys::ObsycImageBuffer) -> bool {
         let Ok(id) = self.inner.post_screencap() else {
             return false;
         };
@@ -228,20 +228,20 @@ impl MacProxyContext {
             return false;
         };
         unsafe {
-            let raw = sys::MaaImageBufferGetRawData(img.as_ptr());
-            let w = sys::MaaImageBufferWidth(img.as_ptr());
-            let h = sys::MaaImageBufferHeight(img.as_ptr());
-            let ty = sys::MaaImageBufferType(img.as_ptr());
+            let raw = sys::ObsycImageBufferGetRawData(img.as_ptr());
+            let w = sys::ObsycImageBufferWidth(img.as_ptr());
+            let h = sys::ObsycImageBufferHeight(img.as_ptr());
+            let ty = sys::ObsycImageBufferType(img.as_ptr());
             if raw.is_null() || w <= 0 || h <= 0 {
                 return false;
             }
-            sys::MaaImageBufferSetRawData(out_buf, raw, w, h, ty) != 0
+            sys::ObsycImageBufferSetRawData(out_buf, raw, w, h, ty) != 0
         }
     }
 }
 
 #[inline]
-fn ffi_bool(trans_arg: *mut c_void, f: impl FnOnce(&MacProxyContext) -> bool) -> sys::MaaBool {
+fn ffi_bool(trans_arg: *mut c_void, f: impl FnOnce(&MacProxyContext) -> bool) -> sys::ObsycBool {
     if trans_arg.is_null() {
         return 0;
     }
@@ -254,7 +254,7 @@ fn ffi_bool(trans_arg: *mut c_void, f: impl FnOnce(&MacProxyContext) -> bool) ->
 }
 
 #[inline]
-fn wait_inner(ctrl: &Controller, res: maa_framework::MaaResult<MaaId>) -> bool {
+fn wait_inner(ctrl: &Controller, res: obsyc_framework::ObsycResult<ObsycId>) -> bool {
     res.map(|id| ctrl.wait(id).succeeded()).unwrap_or(false)
 }
 
@@ -268,16 +268,16 @@ fn cstr_lossy(ptr: *const c_char) -> String {
 }
 
 #[inline]
-fn write_str_buf(buf: *mut sys::MaaStringBuffer, text: &str) -> bool {
+fn write_str_buf(buf: *mut sys::ObsycStringBuffer, text: &str) -> bool {
     if buf.is_null() {
         return false;
     }
     unsafe {
-        sys::MaaStringBufferSetEx(buf, text.as_ptr() as *const c_char, text.len() as u64) != 0
+        sys::ObsycStringBufferSetEx(buf, text.as_ptr() as *const c_char, text.len() as u64) != 0
     }
 }
 
-unsafe extern "C" fn cb_connect(arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_connect(arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         if !ctx.inner.connected() && !wait_inner(&ctx.inner, ctx.inner.post_connection()) {
             return false;
@@ -295,14 +295,14 @@ unsafe extern "C" fn cb_connect(arg: *mut c_void) -> sys::MaaBool {
     })
 }
 
-unsafe extern "C" fn cb_connected(arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_connected(arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| ctx.inner.connected())
 }
 
 unsafe extern "C" fn cb_request_uuid(
     arg: *mut c_void,
-    buf: *mut sys::MaaStringBuffer,
-) -> sys::MaaBool {
+    buf: *mut sys::ObsycStringBuffer,
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         let uuid = ctx
             .inner
@@ -314,17 +314,17 @@ unsafe extern "C" fn cb_request_uuid(
     })
 }
 
-unsafe extern "C" fn cb_get_features(_arg: *mut c_void) -> sys::MaaControllerFeature {
+unsafe extern "C" fn cb_get_features(_arg: *mut c_void) -> sys::ObsycControllerFeature {
     0
 }
 
-unsafe extern "C" fn cb_start_app(intent: *const c_char, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_start_app(intent: *const c_char, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_start_app(&cstr_lossy(intent)))
     })
 }
 
-unsafe extern "C" fn cb_stop_app(intent: *const c_char, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_stop_app(intent: *const c_char, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_stop_app(&cstr_lossy(intent)))
     })
@@ -332,12 +332,12 @@ unsafe extern "C" fn cb_stop_app(intent: *const c_char, arg: *mut c_void) -> sys
 
 unsafe extern "C" fn cb_screencap(
     arg: *mut c_void,
-    buf: *mut sys::MaaImageBuffer,
-) -> sys::MaaBool {
+    buf: *mut sys::ObsycImageBuffer,
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| ctx.screencap_into(buf))
 }
 
-unsafe extern "C" fn cb_click(x: i32, y: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_click(x: i32, y: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_click(x, y)))
 }
 
@@ -348,7 +348,7 @@ unsafe extern "C" fn cb_swipe(
     y2: i32,
     dur: i32,
     arg: *mut c_void,
-) -> sys::MaaBool {
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_swipe(x1, y1, x2, y2, dur))
     })
@@ -360,7 +360,7 @@ unsafe extern "C" fn cb_touch_down(
     y: i32,
     p: i32,
     arg: *mut c_void,
-) -> sys::MaaBool {
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_touch_down(c, x, y, p))
     })
@@ -372,39 +372,39 @@ unsafe extern "C" fn cb_touch_move(
     y: i32,
     p: i32,
     arg: *mut c_void,
-) -> sys::MaaBool {
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_touch_move(c, x, y, p))
     })
 }
 
-unsafe extern "C" fn cb_touch_up(c: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_touch_up(c: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_touch_up(c)))
 }
 
-unsafe extern "C" fn cb_click_key(vk: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_click_key(vk: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_click_key(vk)))
 }
 
-unsafe extern "C" fn cb_input_text(text: *const c_char, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_input_text(text: *const c_char, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_input_text(&cstr_lossy(text)))
     })
 }
 
-unsafe extern "C" fn cb_key_down(vk: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_key_down(vk: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_key_down(vk)))
 }
 
-unsafe extern "C" fn cb_key_up(vk: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_key_up(vk: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_key_up(vk)))
 }
 
-unsafe extern "C" fn cb_scroll(dx: i32, dy: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_scroll(dx: i32, dy: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_scroll(dx, dy)))
 }
 
-unsafe extern "C" fn cb_relative_move(dx: i32, dy: i32, arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_relative_move(dx: i32, dy: i32, arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         wait_inner(&ctx.inner, ctx.inner.post_relative_move(dx, dy))
     })
@@ -414,8 +414,8 @@ unsafe extern "C" fn cb_shell(
     cmd: *const c_char,
     timeout: i64,
     arg: *mut c_void,
-    buf: *mut sys::MaaStringBuffer,
-) -> sys::MaaBool {
+    buf: *mut sys::ObsycStringBuffer,
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| {
         if !wait_inner(&ctx.inner, ctx.inner.post_shell(&cstr_lossy(cmd), timeout)) {
             return false;
@@ -424,19 +424,19 @@ unsafe extern "C" fn cb_shell(
     })
 }
 
-unsafe extern "C" fn cb_inactive(arg: *mut c_void) -> sys::MaaBool {
+unsafe extern "C" fn cb_inactive(arg: *mut c_void) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| wait_inner(&ctx.inner, ctx.inner.post_inactive()))
 }
 
 unsafe extern "C" fn cb_get_info(
     arg: *mut c_void,
-    buf: *mut sys::MaaStringBuffer,
-) -> sys::MaaBool {
+    buf: *mut sys::ObsycStringBuffer,
+) -> sys::ObsycBool {
     ffi_bool(arg, |ctx| write_str_buf(buf, &ctx.build_info_json()))
 }
 
-static MACOS_CUSTOM_CALLBACKS: sys::MaaCustomControllerCallbacks =
-    sys::MaaCustomControllerCallbacks {
+static MACOS_CUSTOM_CALLBACKS: sys::ObsycCustomControllerCallbacks =
+    sys::ObsycCustomControllerCallbacks {
         connect: Some(cb_connect),
         connected: Some(cb_connected),
         request_uuid: Some(cb_request_uuid),
@@ -460,11 +460,11 @@ static MACOS_CUSTOM_CALLBACKS: sys::MaaCustomControllerCallbacks =
         get_info: Some(cb_get_info),
     };
 
-/// RAII handle owning both the `MaaController*` custom controller and `MacProxyContext`.
+/// RAII handle owning both the `ObsycController*` custom controller and `MacProxyContext`.
 pub struct MacOSStreamControllerHandle {
-    handle: NonNull<sys::MaaController>,
+    handle: NonNull<sys::ObsycController>,
     ctx_ptr: *mut MacProxyContext,
-    callbacks: Mutex<HashMap<sys::MaaSinkId, usize>>,
+    callbacks: Mutex<HashMap<sys::ObsycSinkId, usize>>,
 }
 
 unsafe impl Send for MacOSStreamControllerHandle {}
@@ -495,9 +495,9 @@ impl MacOSStreamControllerHandle {
         });
         let ctx_ptr = Box::into_raw(ctx);
         let raw_ctrl = unsafe {
-            sys::MaaCustomControllerCreate(
-                &MACOS_CUSTOM_CALLBACKS as *const sys::MaaCustomControllerCallbacks
-                    as *mut sys::MaaCustomControllerCallbacks,
+            sys::ObsycCustomControllerCreate(
+                &MACOS_CUSTOM_CALLBACKS as *const sys::ObsycCustomControllerCallbacks
+                    as *mut sys::ObsycCustomControllerCallbacks,
                 ctx_ptr as *mut c_void,
             )
         };
@@ -505,7 +505,7 @@ impl MacOSStreamControllerHandle {
             unsafe {
                 drop(Box::from_raw(ctx_ptr));
             }
-            return Err("MaaCustomControllerCreate 返回空句柄".to_string());
+            return Err("ObsycCustomControllerCreate 返回空句柄".to_string());
         };
         Ok(Arc::new(Self {
             handle,
@@ -515,34 +515,34 @@ impl MacOSStreamControllerHandle {
     }
 
     pub fn connected(&self) -> bool {
-        unsafe { sys::MaaControllerConnected(self.handle.as_ptr()) != 0 }
+        unsafe { sys::ObsycControllerConnected(self.handle.as_ptr()) != 0 }
     }
 
-    pub fn post_connection(&self) -> Result<MaaId, String> {
-        Ok(unsafe { sys::MaaControllerPostConnection(self.handle.as_ptr()) })
+    pub fn post_connection(&self) -> Result<ObsycId, String> {
+        Ok(unsafe { sys::ObsycControllerPostConnection(self.handle.as_ptr()) })
     }
 
-    pub fn wait(&self, id: MaaId) -> MaaStatus {
-        let raw = unsafe { sys::MaaControllerWait(self.handle.as_ptr(), id) };
-        MaaStatus::from(raw)
+    pub fn wait(&self, id: ObsycId) -> ObsycStatus {
+        let raw = unsafe { sys::ObsycControllerWait(self.handle.as_ptr(), id) };
+        ObsycStatus::from(raw)
     }
 
-    pub fn post_click(&self, x: i32, y: i32) -> Result<MaaId, String> {
-        Ok(unsafe { sys::MaaControllerPostClick(self.handle.as_ptr(), x, y) })
+    pub fn post_click(&self, x: i32, y: i32) -> Result<ObsycId, String> {
+        Ok(unsafe { sys::ObsycControllerPostClick(self.handle.as_ptr(), x, y) })
     }
 
-    pub fn post_screencap(&self) -> Result<MaaId, String> {
-        Ok(unsafe { sys::MaaControllerPostScreencap(self.handle.as_ptr()) })
+    pub fn post_screencap(&self) -> Result<ObsycId, String> {
+        Ok(unsafe { sys::ObsycControllerPostScreencap(self.handle.as_ptr()) })
     }
 
-    pub fn cached_image(&self) -> Result<MaaImageBuffer, String> {
-        let buffer = MaaImageBuffer::new().map_err(|e| e.to_string())?;
+    pub fn cached_image(&self) -> Result<ObsycImageBuffer, String> {
+        let buffer = ObsycImageBuffer::new().map_err(|e| e.to_string())?;
         let ret =
-            unsafe { sys::MaaControllerCachedImage(self.handle.as_ptr(), buffer.as_ptr()) };
+            unsafe { sys::ObsycControllerCachedImage(self.handle.as_ptr(), buffer.as_ptr()) };
         if ret != 0 {
             Ok(buffer)
         } else {
-            Err("MaaControllerCachedImage 失败".to_string())
+            Err("ObsycControllerCachedImage 失败".to_string())
         }
     }
 
@@ -559,9 +559,9 @@ impl MacOSStreamControllerHandle {
         }
         let mut val = short_side;
         let ret = unsafe {
-            sys::MaaControllerSetOption(
+            sys::ObsycControllerSetOption(
                 self.handle.as_ptr(),
-                sys::MaaCtrlOptionEnum_MaaCtrlOption_ScreenshotTargetShortSide as i32,
+                sys::ObsycCtrlOptionEnum_ObsycCtrlOption_ScreenshotTargetShortSide as i32,
                 &mut val as *mut i32 as *mut c_void,
                 std::mem::size_of::<i32>() as u64,
             )
@@ -573,17 +573,17 @@ impl MacOSStreamControllerHandle {
         }
     }
 
-    pub fn add_sink<F>(&self, callback: F) -> Result<sys::MaaSinkId, String>
+    pub fn add_sink<F>(&self, callback: F) -> Result<sys::ObsycSinkId, String>
     where
         F: Fn(&str, &str) + Send + Sync + 'static,
     {
         let (cb_fn, cb_arg) = EventCallback::new(callback);
-        let sink_id = unsafe { sys::MaaControllerAddSink(self.handle.as_ptr(), cb_fn, cb_arg) };
+        let sink_id = unsafe { sys::ObsycControllerAddSink(self.handle.as_ptr(), cb_fn, cb_arg) };
         if sink_id == 0 {
             unsafe {
                 EventCallback::drop_callback(cb_arg);
             }
-            return Err("MaaControllerAddSink 返回 0".to_string());
+            return Err("ObsycControllerAddSink 返回 0".to_string());
         }
         if let Ok(mut map) = self.callbacks.lock() {
             map.insert(sink_id, cb_arg as usize);
@@ -593,11 +593,11 @@ impl MacOSStreamControllerHandle {
 
     pub fn bind_tasker(&self, tasker: &Tasker, resource: &Resource) -> Result<(), String> {
         tasker.bind_resource(resource).map_err(|e| e.to_string())?;
-        let ret = unsafe { sys::MaaTaskerBindController(tasker.raw(), self.handle.as_ptr()) };
+        let ret = unsafe { sys::ObsycTaskerBindController(tasker.raw(), self.handle.as_ptr()) };
         if ret != 0 {
             Ok(())
         } else {
-            Err("MaaTaskerBindController 失败".to_string())
+            Err("ObsycTaskerBindController 失败".to_string())
         }
     }
 
@@ -611,10 +611,10 @@ impl MacOSStreamControllerHandle {
             .register_resource_sink(resource)
             .map_err(|e| e.to_string())?;
         let ret = unsafe {
-            sys::MaaAgentClientRegisterControllerSink(client.raw(), self.handle.as_ptr())
+            sys::ObsycAgentClientRegisterControllerSink(client.raw(), self.handle.as_ptr())
         };
         if ret == 0 {
-            return Err("MaaAgentClientRegisterControllerSink 失败".to_string());
+            return Err("ObsycAgentClientRegisterControllerSink 失败".to_string());
         }
         client
             .register_tasker_sink(tasker)
@@ -624,15 +624,15 @@ impl MacOSStreamControllerHandle {
 
 impl Drop for MacOSStreamControllerHandle {
     fn drop(&mut self) {
-        // Destroy C++ MaaController first (stops worker thread & callbacks), then free context.
+        // Destroy C++ ObsycController first (stops worker thread & callbacks), then free context.
         unsafe {
-            sys::MaaControllerClearSinks(self.handle.as_ptr());
+            sys::ObsycControllerClearSinks(self.handle.as_ptr());
             if let Ok(mut map) = self.callbacks.lock() {
                 for (_, ptr) in map.drain() {
                     EventCallback::drop_callback(ptr as *mut c_void);
                 }
             }
-            sys::MaaControllerDestroy(self.handle.as_ptr());
+            sys::ObsycControllerDestroy(self.handle.as_ptr());
             drop(Box::from_raw(self.ctx_ptr));
         }
     }

@@ -133,7 +133,7 @@ pub(crate) fn island_visible() -> bool {
 /// Filter the entire batch before truncating. A snapshot may share its
 /// stdout batch with warnings, and even a malformed snapshot is private.
 pub(crate) fn agent_entry(instance: &str, stream: &str, batch: &str) -> Option<Value> {
-    const LABELS: &str = "__MAAPETIT_LABELS_V1__";
+    const LABELS: &str = "__OBSYC_LABELS_V1__";
     let filtered;
     let line = if batch.contains(LABELS) {
         filtered = batch
@@ -163,7 +163,7 @@ pub(crate) fn push(entry: Value) {
 pub(crate) fn callback(instance: Option<&str>, message: &str, details: &str) {
     // Never copy callback payloads wholesale: they can include OCR, credentials and custom args.
     let data = serde_json::from_str::<Value>(details).unwrap_or_default();
-    let mut event = json!({"source":"Maa", "instance":instance, "message":message});
+    let mut event = json!({"source":"Obsyc", "instance":instance, "message":message});
     if message == "Tasker.Task.Failed" {
         event["level"] = json!("error");
     }
@@ -231,7 +231,7 @@ mod tests {
     #[test]
     fn label_snapshots_never_enter_trace_even_in_mixed_batches() {
         let mut trace = Trace::default();
-        let private = "__MAAPETIT_LABELS_V1__";
+        let private = "__OBSYC_LABELS_V1__";
         let only = format!("{private}null\r\n  {private}truncated\njoined{private}private-data");
         assert!(agent_entry("a", "stdout", &only).is_none());
         let batch = format!("before\r\n{private}{}\r\nafter\n{only}", "花".repeat(3000));

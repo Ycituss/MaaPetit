@@ -4,7 +4,7 @@ import { createDeviceRecord } from '@/records/device';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idsIn = (stored: unknown): readonly string[] => (Array.isArray(stored) ? stored : []).filter((id): id is string => typeof id === 'string' && SAFE_ID.test(id));
 
-const offers = createDeviceRecord<readonly string[]>('maapetit.aggregator.myWantedOffers', { read: idsIn }, null);
+const offers = createDeviceRecord<readonly string[]>('obsyc.aggregator.myWantedOffers', { read: idsIn }, null);
 
 /** The ids of the posts */
 export const savedOffers = offers.read;

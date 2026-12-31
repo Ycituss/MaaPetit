@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppStore, flushSaveConfig } from '@/stores/appStore';
 import type { BadPathType } from '@/components/BadPathModal';
 import { autoLoadInterface } from '@/services/interfaceLoader';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { loadConfig, type ConfigRecoveryNotice } from '@/stores/configFile';
 import { clearIconDataUrlCache } from '@/services/contentResolver';
 import {
@@ -293,9 +293,9 @@ export function useAppStartup(
         }
       }
 
-      // 从后端恢复 MAA 运行时状态（连接状态、资源加载状态、设备缓存等）
+      // 从后端恢复 OBSYC 运行时状态（连接状态、资源加载状态、设备缓存等）
       try {
-        const backendStates = await maaService.getAllStates();
+        const backendStates = await obsycService.getAllStates();
         if (backendStates) {
           restoreBackendStates(backendStates);
           log.info('已恢复后端状态:', Object.keys(backendStates.instances).length, '个实例');
@@ -385,13 +385,13 @@ export function useAppStartup(
         }
       }
 
-      // 检查 MaaFramework 版本兼容性
+      // 检查 ObsycFramework 版本兼容性
       try {
-        await maaService.init();
-        const versionCheck = await maaService.checkVersion();
+        await obsycService.init();
+        const versionCheck = await obsycService.checkVersion();
         if (!versionCheck.is_compatible) {
           log.warn(
-            'MaaFramework 版本过低:',
+            'ObsycFramework 版本过低:',
             versionCheck.current,
             '< 最低要求:',
             versionCheck.minimum,
@@ -406,27 +406,27 @@ export function useAppStartup(
         if (isTauri()) {
           try {
             const failure = await invoke<{ message: string; recovery: string } | null>(
-              'get_maa_library_failure',
+              'get_obsyc_library_failure',
             );
             // The VC++ installer has its own existing dialog. Other causes get
             // a concise notice and a recovery action appropriate to that cause.
             if (failure && failure.recovery !== 'install_vcredist') {
               toast.error(failure.message, {
-                id: 'maafw-load-failure',
+                id: 'obsycfw-load-failure',
                 duration: Infinity,
                 action: failure.recovery === 'download_full_package'
                   ? {
                     label: t('framework.downloadFullPackage', '下载完整包'),
                     onClick: () => {
                       void import('@tauri-apps/plugin-opener')
-                        .then(({ openUrl }) => openUrl('https://github.com/architect9331/MaaPetit/releases'))
+                        .then(({ openUrl }) => openUrl('https://github.com/Ycituss/Obsyc/releases'))
                         .catch((error) => log.warn('打开下载页面失败:', error));
                     },
                   }
                   : {
                     label: t('common.retry', '重试'),
                     onClick: () => {
-                      void maaService.init()
+                      void obsycService.init()
                         .then(() => toast.success(t('framework.loaded', '框架加载成功')))
                         .catch((error) => toast.error(String(error)));
                     },
@@ -587,7 +587,7 @@ export function useAppStartup(
               started = outcome.status === 'started';
               if (outcome.status === 'failed') log.warn('桌面端自动执行失败:', outcome.reason);
             } finally {
-              // The host ignores cancellation after maa_begin_manual takes ownership.
+              // The host ignores cancellation after obsyc_begin_manual takes ownership.
               if (!started) await invoke('cancel_desktop_startup', { instanceId: queue.instanceId });
             }
           }

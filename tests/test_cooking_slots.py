@@ -8,17 +8,17 @@ from types import SimpleNamespace
 
 from tests.cooking_stock_parts import held_to, stacks, survey
 from tests.cooking_stove_screens import cook_with
-from maapetit.agent.cooking.plans.l4.limits import Limit, Reserve
-from maapetit.agent.cooking.slots.l3.chosen_slot import ChosenSlot
-from maapetit.agent.cooking.slots.l3.round_budget import Filled, Given, Ledgers, Refused, RoundBudget, SlotNeed
-from maapetit.agent.cooking.slots.l3.slots import SlotMacros
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.text import CookingText
-from maapetit.agent.layers.l1 import NOT_SENT, STALE
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.plans.l4.limits import Limit, Reserve
+from obsyc.agent.cooking.slots.l3.chosen_slot import ChosenSlot
+from obsyc.agent.cooking.slots.l3.round_budget import Filled, Given, Ledgers, Refused, RoundBudget, SlotNeed
+from obsyc.agent.cooking.slots.l3.slots import SlotMacros
+from obsyc.agent.cooking.stock.units import StackKey
+from obsyc.agent.cooking.text import CookingText
+from obsyc.agent.layers.l1 import NOT_SENT, STALE
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.task_control import TaskStopped
 from tests import test_cooking_auto_cook as kitchen_tests
 
 SENT = kitchen_tests.SENT

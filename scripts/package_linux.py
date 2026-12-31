@@ -27,10 +27,10 @@ ROOT = release.ROOT
 LAUNCHER_SCRIPT = """#!/usr/bin/env sh
 set -eu
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-export MAAFW_BINARY_PATH="$DIR/maafw"
-export LD_LIBRARY_PATH="$DIR/maafw${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export OBSYCFW_BINARY_PATH="$DIR/obsycfw"
+export LD_LIBRARY_PATH="$DIR/obsycfw${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cd "$DIR"
-exec "$DIR/MaaPetit" "$@"
+exec "$DIR/Obsyc" "$@"
 """
 
 PYTHON_STDLIB_EXCLUDES = {
@@ -143,7 +143,7 @@ def stage_standalone_python(python_home: Path, output: Path, python_version: str
 
 
 def verify_linux_runtime(runtime_dir: Path, *, check_agent: bool = True) -> None:
-    """Verify bundled Python, native dependencies, MaaFramework resources, and agent imports."""
+    """Verify bundled Python, native dependencies, ObsycFramework resources, and agent imports."""
     runtime_dir = runtime_dir.resolve()
     python_exec = runtime_dir / "python/bin/python3"
     if not python_exec.exists():
@@ -152,30 +152,30 @@ def verify_linux_runtime(runtime_dir: Path, *, check_agent: bool = True) -> None
     check_core = """
 import pathlib
 import cv2, numpy
-from maa.resource import Resource
-from maa.tasker import Tasker
-from maapetit.agent.ort_ctypes import find_onnxruntime_dll
+from obsyc.resource import Resource
+from obsyc.tasker import Tasker
+from obsyc.agent.ort_ctypes import find_onnxruntime_dll
 root = pathlib.Path.cwd()
 ort = find_onnxruntime_dll()
-assert ort is not None and ort.exists(), f'ONNX Runtime shared library not found in {root / "maafw"}'
+assert ort is not None and ort.exists(), f'ONNX Runtime shared library not found in {root / "obsycfw"}'
 Tasker.set_log_dir(str(root / 'debug'))
 resource = Resource()
 resource.use_cpu()
 job = resource.post_bundle(root / 'resource').wait()
-assert job.succeeded and resource.loaded, 'MaaFramework resource loading failed'
+assert job.succeeded and resource.loaded, 'ObsycFramework resource loading failed'
 print(f'Linux runtime verified: native imports, ORT ({ort.name}), OCR and pipeline resources.')
 """
     env = os.environ.copy()
-    maafw_dir = str(runtime_dir / "maafw")
-    env["MAAFW_BINARY_PATH"] = maafw_dir
+    obsycfw_dir = str(runtime_dir / "obsycfw")
+    env["OBSYCFW_BINARY_PATH"] = obsycfw_dir
     existing_ld = env.get("LD_LIBRARY_PATH", "")
-    env["LD_LIBRARY_PATH"] = f"{maafw_dir}:{existing_ld}" if existing_ld else maafw_dir
+    env["LD_LIBRARY_PATH"] = f"{obsycfw_dir}:{existing_ld}" if existing_ld else obsycfw_dir
     env["PYTHONUTF8"] = "1"
 
     checks = [check_core]
     if check_agent:
         checks.append(
-            "import maapetit.agent.main, maapetit.mcp; "
+            "import obsyc.agent.main, obsyc.mcp; "
             "print('Linux agent imports and action/recognition registrations verified.')"
         )
     for code in checks:
@@ -251,33 +251,33 @@ def write_tar_gz(archive_path: Path, entries: list[Path], base: Path) -> Path:
 
 def verify_tarball_relocatable(archive_path: Path) -> None:
     """Extract the generated tarball into a fresh directory and verify binary + Python runtime."""
-    with tempfile.TemporaryDirectory(prefix="maapetit-linux-smoke-") as temp:
+    with tempfile.TemporaryDirectory(prefix="obsyc-linux-smoke-") as temp:
         dest = Path(temp) / "extracted"
         dest.mkdir(parents=True, exist_ok=True)
         with tarfile.open(archive_path, "r:gz") as tar:
             tar.extractall(dest, filter="tar")
-        exe = dest / "MaaPetit"
-        launcher = dest / "MaaPetit.sh"
-        for required in (exe, launcher, dest / "interface.json", dest / "maafw/libMaaFramework.so"):
+        exe = dest / "Obsyc"
+        launcher = dest / "Obsyc.sh"
+        for required in (exe, launcher, dest / "interface.json", dest / "obsycfw/libObsycFramework.so"):
             if not required.exists():
                 raise RuntimeError(f"Tarball missing required entry: {required.name}")
-        if not all(os.access(dest / name, os.X_OK) for name in ("maapetitd", "maapetitd.sh")):
-            raise RuntimeError("Tarball maapetitd missing or not executable")
+        if not all(os.access(dest / name, os.X_OK) for name in ("obsycd", "obsycd.sh")):
+            raise RuntimeError("Tarball obsycd missing or not executable")
         if not os.access(exe, os.X_OK):
-            raise RuntimeError("Tarball MaaPetit binary is not executable")
+            raise RuntimeError("Tarball Obsyc binary is not executable")
         if not os.access(launcher, os.X_OK):
-            raise RuntimeError("Tarball MaaPetit.sh launcher is not executable")
-        validate_internal_symlinks(dest / "maafw")
+            raise RuntimeError("Tarball Obsyc.sh launcher is not executable")
+        validate_internal_symlinks(dest / "obsycfw")
         validate_internal_symlinks(dest / "python")
         verify_linux_runtime(dest, check_agent=False)
         ldd = shutil.which("ldd")
         if ldd:
             env = os.environ.copy()
-            env["LD_LIBRARY_PATH"] = str(dest / "maafw")
+            env["LD_LIBRARY_PATH"] = str(dest / "obsycfw")
             res = subprocess.run([ldd, str(exe)], capture_output=True, text=True, env=env)
             missing = [line.strip() for line in res.stdout.splitlines() if "not found" in line]
             if missing:
-                raise RuntimeError(f"MaaPetit binary has unresolved shared libraries: {missing}")
+                raise RuntimeError(f"Obsyc binary has unresolved shared libraries: {missing}")
     print(f"Relocatable tarball smoke test passed: {archive_path.name}", flush=True)
 
 
@@ -294,7 +294,7 @@ def prepare_linux_runtime(
         release.verify_source()
     output = release.build_output(output, clean=clean)
     py_ver = release.pinned_python_version()
-    maafw_ver = release.locked_maafw_version()
+    obsycfw_ver = release.locked_obsycfw_version()
 
     resolved_python_home = python_home.resolve() if python_home else find_managed_python_home(py_ver)
     stage_standalone_python(resolved_python_home, output, py_ver)
@@ -302,8 +302,8 @@ def prepare_linux_runtime(
     py_major_minor = ".".join(py_ver.split(".")[:2])
     site_packages = output / "python" / "lib" / f"python{py_major_minor}" / "site-packages"
     release.install_locked_wheels(site_packages, py_ver, "x86_64-unknown-linux-gnu")
-    release.stage_maafw_from_wheels(site_packages, output, maafw_ver)
-    validate_internal_symlinks(output / "maafw")
+    release.stage_obsycfw_from_wheels(site_packages, output, obsycfw_ver)
+    validate_internal_symlinks(output / "obsycfw")
     release.copy_runtime_assets(output)
 
     verify_linux_runtime(output, check_agent=True)
@@ -330,20 +330,20 @@ def package_linux(
     try:
         stage = prepare_linux_runtime(stage, python_home=python_home, verify=False)
 
-        binary_dst = stage / "MaaPetit"
-        daemon_dst = stage / "maapetitd"
+        binary_dst = stage / "Obsyc"
+        daemon_dst = stage / "obsycd"
         shutil.copy2(executable, binary_dst)
         os.chmod(binary_dst, 0o755)
-        shutil.copy2(executable.with_name("maapetitd"), daemon_dst)
+        shutil.copy2(executable.with_name("obsycd"), daemon_dst)
         os.chmod(daemon_dst, 0o755)
         # Keep Cargo's debug info for diagnostics. Hash only the final packaged copies.
         subprocess.run([strip, "--strip-debug", binary_dst, daemon_dst], check=True)
 
-        daemon_launcher = stage / "maapetitd.sh"
-        daemon_launcher.write_text(LAUNCHER_SCRIPT.replace('"$DIR/MaaPetit"', '"$DIR/maapetitd"'), encoding="utf-8", newline="\n")
+        daemon_launcher = stage / "obsycd.sh"
+        daemon_launcher.write_text(LAUNCHER_SCRIPT.replace('"$DIR/Obsyc"', '"$DIR/obsycd"'), encoding="utf-8", newline="\n")
         os.chmod(daemon_launcher, 0o755)
 
-        launcher_dst = stage / "MaaPetit.sh"
+        launcher_dst = stage / "Obsyc.sh"
         launcher_dst.write_text(LAUNCHER_SCRIPT, encoding="utf-8", newline="\n")
         os.chmod(launcher_dst, 0o755)
 
@@ -367,7 +367,7 @@ def package_linux(
             (p.relative_to(stage_resolved).as_posix() for p in entries),
         )
         out = (output_dir or (ROOT / "artifacts")).resolve()
-        archive_path = out / f"MaaPetit-v{version}-linux-x86_64.tar.gz"
+        archive_path = out / f"Obsyc-v{version}-linux-x86_64.tar.gz"
         write_tar_gz(archive_path, entries, stage)
         verify_tarball_relocatable(archive_path)
 

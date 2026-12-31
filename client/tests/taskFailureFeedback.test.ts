@@ -25,13 +25,13 @@ const rows = [
 ];
 const state = {
   instanceLogs: { one: rows, two: [row('9')] },
-  maaTaskIdMapping: { one: { 82: 'a' } },
+  obsycTaskIdMapping: { one: { 82: 'a' } },
 };
 
 describe('report a specific failure', () => {
   it('includes the nested message pipeline and keeps the original failure context after a retry', () => {
     const run: FeedbackRun = { taskId: 81, children: new Set() };
-    const child = { task_id: 101, name: 'MaaPetit_Daily_Message' };
+    const child = { task_id: 101, name: 'Obsyc_Daily_Message' };
     const mapping = { 81: 'a', 82: 'b' };
     trackFeedbackNode(run, 'Node.PipelineNode.Starting', child, mapping);
     const taskId = trackFeedbackNode(run, 'Node.Action.Starting', child, mapping);
@@ -39,14 +39,14 @@ describe('report a specific failure', () => {
     trackFeedbackNode(run, 'Node.PipelineNode.Succeeded', child, mapping);
     expect(trackFeedbackNode(run, 'Node.Action.Starting', child, mapping)).toBeUndefined();
     trackFeedbackNode(run, 'Node.PipelineNode.Failed', {
-      task_id: 81, name: 'Start', node_details: { name: 'MaaPetit_InlandLakeFishing' },
+      task_id: 81, name: 'Start', node_details: { name: 'Obsyc_InlandLakeFishing' },
     }, mapping);
     const focus: LogEntry = { ...row('2'), type: 'focus', feedbackOrigin: { afterId: '1', taskId } };
     const failed = { ...first, taskEvent: { ...first.taskEvent!, phase: run.phase, display: '1920×1080' } };
     const history = { ...state, instanceLogs: { one: [rows[0], focus, failed, ...rows.slice(4)] } };
     const failure = selectTaskFailure(history, 'one', { log: failed });
     expect(failure.logs).toEqual([focus, failed]);
-    expect(failure.phase).toEqual({ node: 'MaaPetit_InlandLakeFishing', stage: 'action' });
+    expect(failure.phase).toEqual({ node: 'Obsyc_InlandLakeFishing', stage: 'action' });
     expect(failure.display).toBe('1920×1080');
     const truncated = selectTaskFailure({ ...state, instanceLogs: { one: [failed] } }, 'one', { log: failed });
     expect(truncated).toMatchObject({ phase: failure.phase, display: failure.display, logs: [failed] });
@@ -73,7 +73,7 @@ describe('report a specific failure', () => {
     expect(taskCallbackOwner(mapping, 81)).toBeUndefined();
     expect(taskCallbackOwner(mapping, 82)).toBeUndefined();
     expect(taskCallbackOwner(mapping, 83)).toBe('one');
-    expect(selectTaskFailure({ ...state, maaTaskIdMapping: mapping }, 'one', detail).logs).toEqual([]);
+    expect(selectTaskFailure({ ...state, obsycTaskIdMapping: mapping }, 'one', detail).logs).toEqual([]);
   });
 
   it('keeps early callbacks on the reporting tab even if another tab has the same id', () => {
@@ -83,7 +83,7 @@ describe('report a specific failure', () => {
     const mapping = { one: { 82: 'a' }, two: { 82: 'c' } };
     const scoped = row('7', { ...second.taskEvent!, sourceInstanceId: 'one' });
     const entries = [rows[4], rows[5], scoped, rows[7]];
-    const refreshed = { maaTaskIdMapping: mapping, instanceLogs: { one: entries } };
+    const refreshed = { obsycTaskIdMapping: mapping, instanceLogs: { one: entries } };
     expect(selectTaskFailure(refreshed, 'one', detail).logs).toEqual(entries.slice(1));
   });
 
@@ -195,7 +195,7 @@ describe('report a specific failure', () => {
 
   it('never substitutes recent errors when the mapping or failure record is missing', () => {
     expect(selectTaskFailure(state, 'two', detail).logs).toEqual([]);
-    expect(selectTaskFailure({ ...state, maaTaskIdMapping: { one: { 81: 'a', 82: 'a' } } }, 'one', detail).logs).toEqual([]);
+    expect(selectTaskFailure({ ...state, obsycTaskIdMapping: { one: { 81: 'a', 82: 'a' } } }, 'one', detail).logs).toEqual([]);
     expect(selectTaskFailure({ ...state, instanceLogs: {} }, 'one', detail).logs).toEqual([]);
     const restart = row('9', { kind: 'started', taskId: 82 });
     expect(selectTaskFailure({ ...state, instanceLogs: { one: [...rows, restart] } }, 'one', detail).logs).toEqual([]);

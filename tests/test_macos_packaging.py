@@ -12,7 +12,7 @@ for extra in (ROOT / "src", ROOT / "scripts"):
 
 import release
 import release_macos
-from maapetit.agent.runtime_paths import data_directory
+from obsyc.agent.runtime_paths import data_directory
 
 
 class TestMacPackaging(unittest.TestCase):
@@ -23,22 +23,22 @@ class TestMacPackaging(unittest.TestCase):
         self.assertNotIn("opencv-python", [w["package"] for w in lock["wheels"]])
 
     def test_bundle_and_source_data_locations(self):
-        source = Path("/tmp/maapetit-source")
-        fake_home = Path("/tmp/maapetit-home")
+        source = Path("/tmp/obsyc-source")
+        fake_home = Path("/tmp/obsyc-home")
         with mock.patch.dict("os.environ", {}, clear=True), \
              mock.patch.object(Path, "home", return_value=fake_home):
             self.assertEqual(data_directory(source), source)
-            app = Path("/Applications/MaaPetit.app/Contents/Resources/runtime")
+            app = Path("/Applications/Obsyc.app/Contents/Resources/runtime")
             self.assertEqual(data_directory(app), fake_home / "Library/Application Support/MXU")
-        with mock.patch.dict("os.environ", {"MAAPETIT_DATA_DIR": "/tmp/maapetit-data"}):
-            self.assertEqual(data_directory(source), Path("/tmp/maapetit-data"))
+        with mock.patch.dict("os.environ", {"OBSYC_DATA_DIR": "/tmp/obsyc-data"}):
+            self.assertEqual(data_directory(source), Path("/tmp/obsyc-data"))
 
     def test_mcp_macos_running_detection(self):
-        from maapetit.mcp import config_store
+        from obsyc.mcp import config_store
 
         with mock.patch.object(
             config_store.subprocess, "run",
-            return_value=mock.Mock(returncode=0, stdout="/Applications/MaaPetit.app/Contents/MacOS/MaaPetit\n/usr/sbin/syslogd\n"),
+            return_value=mock.Mock(returncode=0, stdout="/Applications/Obsyc.app/Contents/MacOS/Obsyc\n/usr/sbin/syslogd\n"),
         ):
             self.assertTrue(config_store._macos_running())
         with mock.patch.object(
@@ -52,13 +52,13 @@ class TestMacPackaging(unittest.TestCase):
     def test_notarization_rejects_invalid_status_even_when_command_succeeds(self):
         with mock.patch.object(release_macos.subprocess, "run", return_value=mock.Mock(stdout='{"status": "Invalid"}')):
             with self.assertRaises(RuntimeError):
-                release_macos.notarize(Path("MaaPetit.zip"), "notary-profile")
+                release_macos.notarize(Path("Obsyc.zip"), "notary-profile")
 
     def test_sign_supports_fixed_self_signed_certificate_without_timestamp(self):
         with mock.patch.object(release_macos.subprocess, "run") as run:
-            release_macos.sign(Path("MaaPetit.app"), "MaaPetit Release Cert", executable=True, self_signed=True)
+            release_macos.sign(Path("Obsyc.app"), "Obsyc Release Cert", executable=True, self_signed=True)
         cmd = run.call_args.args[0]
-        self.assertIn("MaaPetit Release Cert", cmd)
+        self.assertIn("Obsyc Release Cert", cmd)
         self.assertIn("--entitlements", cmd)
         self.assertNotIn("--timestamp", cmd)
         self.assertNotIn("runtime", cmd)
@@ -76,7 +76,7 @@ class TestMacPackaging(unittest.TestCase):
         # Shared composite action pins minimum deployment target matching Info.plist (14.0)
         self.assertIn("MACOSX_DEPLOYMENT_TARGET", build_action)
         self.assertIn("default: '14.0'", build_action)
-        self.assertIn("MaaPetit-macOS-ARM64", build_action)
+        self.assertIn("Obsyc-macOS-ARM64", build_action)
 
         # build-macos.yml: primary macos-15 -> fallback macos-26 when it fails
         # or is cancelled before acquiring a runner, but not on workflow cancellation.
@@ -166,7 +166,7 @@ class TestMacPackaging(unittest.TestCase):
 
         # Integrity signing wiring stays intact across composite action, primary/fallback pools, and caller
         self.assertIn("INTEGRITY_SIGNING_KEY", build_action)
-        self.assertIn("MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE", build_action)
+        self.assertIn("OBSYC_REQUIRE_INTEGRITY_SIGNATURE", build_action)
         self.assertEqual(macos_wf.count("integrity-signing-key:"), 2)
         self.assertEqual(macos_wf.count("require-integrity-signature:"), 2)
         self.assertIn("INTEGRITY_SIGNING_KEY", macos_job.group(1))

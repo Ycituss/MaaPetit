@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 import cv2
 
-from maapetit.agent import glenn_sell_vision as gv
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.vision import read_image
+from obsyc.agent import glenn_sell_vision as gv
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.vision import read_image
 
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "glenn_sell"
 FIXTURE_MAIN = FIXTURE_DIR / "glenn_sell_0_main.png"
@@ -278,7 +278,7 @@ class GlennSellVisionFixtureTests(unittest.TestCase):
 
             def run_recognition(self, entry: str, image, override: dict[str, object]):
                 del entry
-                node_cfg = override["MaaPetit_Daily_OCR"]
+                node_cfg = override["Obsyc_Daily_OCR"]
                 assert isinstance(node_cfg, dict)
                 self.calls.append({"shape": image.shape, "override": node_cfg})
                 # Both inputs are now cropped. The preprocessed badge is monochrome.

@@ -9,26 +9,26 @@ from typing import get_args
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.free.l3.free_cook import FreeCookResult
-from maapetit.agent.cooking.ingredients.l3.ingredient_list import IngredientListMacros
-from maapetit.agent.cooking.names import MaterialIndex
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, TabReading
-from maapetit.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, scan_inventory
-from maapetit.agent.cooking.recipes.l4.recipe_scan import RecipeReport, scan_recipes
-from maapetit.agent.cooking.stock.units import Used
-from maapetit.agent.cooking.stove.l3.cook import CookRun
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.layers.l4.task_report import run_task
-from maapetit.agent.shared import account_files
-from maapetit.agent.shared.backpack_record import backpack_path
-from maapetit.agent.shared.current_account import AccountUnknown, GameAccount, RunAccount, Unread
-from maapetit.agent.shared.l4.reading import AccountReport, KeptReport
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking import record
+from obsyc.agent.cooking.dish.l4.account import Account
+from obsyc.agent.cooking.free.l3.free_cook import FreeCookResult
+from obsyc.agent.cooking.ingredients.l3.ingredient_list import IngredientListMacros
+from obsyc.agent.cooking.names import MaterialIndex
+from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from obsyc.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, TabReading
+from obsyc.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, scan_inventory
+from obsyc.agent.cooking.recipes.l4.recipe_scan import RecipeReport, scan_recipes
+from obsyc.agent.cooking.stock.units import Used
+from obsyc.agent.cooking.stove.l3.cook import CookRun
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.layers.l4 import task_report
+from obsyc.agent.layers.l4.task_report import run_task
+from obsyc.agent.shared import account_files
+from obsyc.agent.shared.backpack_record import backpack_path
+from obsyc.agent.shared.current_account import AccountUnknown, GameAccount, RunAccount, Unread
+from obsyc.agent.shared.l4.reading import AccountReport, KeptReport
+from obsyc.agent.task_control import TaskStopped
 from tests.backpack_file import put_stock
 from tests.cooking_stock_parts import survey
 from tests.test_cooking_inventory_scan import FakeList, distinct_rows
@@ -48,7 +48,7 @@ def reads(*uids):
 @pytest.fixture
 def two_accounts(tmp_path, monkeypatch):
     """The client treats the first one as current. It has learned the fish soup and has fish, the other one nothing."""
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("obsyc.agent.shared.account_files._root", lambda root=None: tmp_path)
     for key in (FIRST, OTHER):
         put_stock(key, {GRASS_CARP: [9, 0, 0], SALMON: [9, 0, 0]})
     record.mark_unlocked(FIRST, [FISH_SOUP], explored=True)

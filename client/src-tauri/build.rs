@@ -12,7 +12,7 @@ fn main() {
     println!("cargo:rerun-if-changed=icons/icon.png");
     println!("cargo:rerun-if-changed=../package.json");
 
-    // Cargo 会并行执行 `mxu/build.rs` 与 `maapetit-web/build.rs`：
+    // Cargo 会并行执行 `mxu/build.rs` 与 `obsyc-web/build.rs`：
     // - `tauri_build::build()` 仅在 `../dist` 已存在时才会发出 `cargo:rerun-if-changed=../dist`；
     // - release 构建下 `tauri::tauri_build_context!()` 也要求 `frontendDist` 目录存在。
     // 使用 `create_dir_all` + `create_new(true)` 保证并行初始化时既不产生 Windows 文件竞争，

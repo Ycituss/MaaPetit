@@ -6,15 +6,15 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import diagnostics, fishing_vision, ui_overlays
-from maapetit.agent.action import tree_chopping_controls
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.stamina import (
+from obsyc.agent import diagnostics, fishing_vision, ui_overlays
+from obsyc.agent.action import tree_chopping_controls
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.stamina import (
     EatFailure, FoodBagBackoff, FoodStatus, FoodVision, StaminaBlocked, StaminaDepleted,
     StaminaReady, StaminaService, StaminaStopped, StaminaTrigger, ToolIdlePolicy,
 )
-from maapetit.agent.stamina import engine
-from maapetit.agent.task_control import task_time
+from obsyc.agent.stamina import engine
+from obsyc.agent.task_control import task_time
 
 
 class RuntimeStub:
@@ -193,14 +193,14 @@ def test_ultrawide_hud_and_map_use_current_geometry(session):
 @pytest.mark.parametrize("mode", ["coastal", "bazaar", "inland"])
 @pytest.mark.parametrize("empty", [False, True])
 def test_fishing_task_result_and_ledger(session, monkeypatch, mode, empty, tmp_path):
-    from maapetit.agent.action import bazaar_bridge_fishing as bazaar
-    from maapetit.agent.action import coastal_fishing as coastal
-    from maapetit.agent.action import inland_lake_fishing as inland
-    from maapetit.agent import telemetry
-    from maapetit.agent.fishing_stats import FishingSessionTracker
-    from maapetit.agent.game_keys import GameKeys
-    from maapetit.agent.game_view import DisplayProfile
-    from maapetit.agent.network_recovery import NetworkOk
+    from obsyc.agent.action import bazaar_bridge_fishing as bazaar
+    from obsyc.agent.action import coastal_fishing as coastal
+    from obsyc.agent.action import inland_lake_fishing as inland
+    from obsyc.agent import telemetry
+    from obsyc.agent.fishing_stats import FishingSessionTracker
+    from obsyc.agent.game_keys import GameKeys
+    from obsyc.agent.game_view import DisplayProfile
+    from obsyc.agent.network_recovery import NetworkOk
 
     rt, food, service = session
     food.metrics = service.metrics
@@ -228,7 +228,7 @@ def test_fishing_task_result_and_ledger(session, monkeypatch, mode, empty, tmp_p
         world.sleep = rt.sleep
         world.ocr = rt.ocr
         monkeypatch.setattr(inland, "relative_camera", Mock(return_value=True))
-        monkeypatch.setattr("maapetit.agent.navigation.controller.relative_camera", Mock(return_value=True))
+        monkeypatch.setattr("obsyc.agent.navigation.controller.relative_camera", Mock(return_value=True))
         result = inland.run_inland_lake_fishing(
             world, world, {"route_end_mode": "stop", "max_grid_steps": 30, "no_catch_stop_minutes": 0},
             fishing_vision=fish, coastal_vision=cast, food_vision=food, dialogue_detector=dialogue,
@@ -331,7 +331,7 @@ def test_resident_skips_prompt_ocr_during_unrelated_npc_dialogue(session):
 
 
 def _make_hud_frame(vision: FoodVision, *, with_z: bool = True, digit: int | None = None) -> np.ndarray:
-    from maapetit.agent.stamina import portable
+    from obsyc.agent.stamina import portable
 
     frame = np.full((720, 1280, 3), (74, 90, 80), dtype=np.uint8)
     if with_z and vision._z_tpl is not None:
@@ -509,7 +509,7 @@ def test_food_vision_diagnose_hud_edge_inputs_and_ultrawide(tmp_path):
     cv2.error("opencv failure"),
 ])
 def test_hud_probe_catches_narrow_diagnostic_errors(monkeypatch, err):
-    from maapetit.agent.stamina.recovery import RecoveryGuard
+    from obsyc.agent.stamina.recovery import RecoveryGuard
 
     rt = RuntimeStub()
     vision = FoodVision(runtime=rt)
@@ -520,12 +520,12 @@ def test_hud_probe_catches_narrow_diagnostic_errors(monkeypatch, err):
 
 
 @pytest.mark.parametrize("exc_factory", [
-    lambda: __import__("maapetit.agent.task_control", fromlist=["TaskStopped"]).TaskStopped("stopped"),
-    lambda: __import__("maapetit.agent.task_control", fromlist=["FocusLost"]).FocusLost(),
-    lambda: __import__("maapetit.agent.navigation.models", fromlist=["GameWindowClosed"]).GameWindowClosed("closed"),
+    lambda: __import__("obsyc.agent.task_control", fromlist=["TaskStopped"]).TaskStopped("stopped"),
+    lambda: __import__("obsyc.agent.task_control", fromlist=["FocusLost"]).FocusLost(),
+    lambda: __import__("obsyc.agent.navigation.models", fromlist=["GameWindowClosed"]).GameWindowClosed("closed"),
 ])
 def test_hud_probe_propagates_control_flow_errors(monkeypatch, exc_factory):
-    from maapetit.agent.stamina.recovery import RecoveryGuard
+    from obsyc.agent.stamina.recovery import RecoveryGuard
 
     rt = RuntimeStub()
     vision = FoodVision(runtime=rt)
@@ -538,7 +538,7 @@ def test_hud_probe_propagates_control_flow_errors(monkeypatch, exc_factory):
 
 
 def test_hud_probe_handles_duck_typed_vision_and_non_dict_return():
-    from maapetit.agent.stamina.recovery import RecoveryGuard
+    from obsyc.agent.stamina.recovery import RecoveryGuard
 
     rt = RuntimeStub()
     duck_bad = SimpleNamespace(

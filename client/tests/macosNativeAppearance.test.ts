@@ -9,7 +9,7 @@ const windowPreferences = read('../src/hooks/app/useWindowPreferences.ts');
 const startup = read('../src/hooks/app/useAppStartup.ts');
 const capabilities = read('../src-tauri/capabilities/default.json');
 const rustShell = read('../src-tauri/src/lib.rs');
-const css = read('../src/maapetit.css');
+const css = read('../src/obsyc.css');
 const themes = read('../src/themes/index.ts');
 
 const setTheme = vi.fn<(theme: 'light' | 'dark' | null) => Promise<void>>();

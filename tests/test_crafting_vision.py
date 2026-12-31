@@ -1,4 +1,4 @@
-"""Offline unit tests for resident crafting assist vision (`src/maapetit/agent/action/assist/crafting_vision.py`)."""
+"""Offline unit tests for resident crafting assist vision (`src/obsyc/agent/action/assist/crafting_vision.py`)."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ import unittest
 import cv2
 import numpy as np
 
-from maapetit.agent.action.assist.crafting_vision import CraftingSkipController, CraftingVision
+from obsyc.agent.action.assist.crafting_vision import CraftingSkipController, CraftingVision
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -239,8 +239,8 @@ class TestCraftingVision(unittest.TestCase):
 
         self.assertIn("AssistCrafting", tasks["option"])
         self.assertEqual(tasks["option"]["AssistCrafting"]["default_case"], "No")
-        self.assertIn("MaaPetit_Assist_Crafting", pipeline)
-        self.assertIs(pipeline["MaaPetit_Assist_Crafting"]["custom_action_param"]["value"], False)
+        self.assertIn("Obsyc_Assist_Crafting", pipeline)
+        self.assertIs(pipeline["Obsyc_Assist_Crafting"]["custom_action_param"]["value"], False)
         self.assertIn("option.AssistCrafting.label", zh)
         self.assertIn("option.AssistCrafting.description", zh)
         self.assertIn("option.AssistCrafting.label", en)
@@ -253,8 +253,8 @@ class TestCraftingUltrawideAnchors(unittest.TestCase):
     SCALE = 0.75  # 5120x2160
 
     def test_right_edge_confirm_arms_skip(self) -> None:
-        from maapetit.agent.game_view import hud_x
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.game_view import hud_x
+        from obsyc.agent.vision import anisotropic_scale
 
         vision = CraftingVision(horizontal_scale_fn=lambda: self.SCALE)
         confirm = cv2.imdecode(

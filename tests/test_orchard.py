@@ -9,15 +9,15 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action import tree_chopping_orchard as action
-from maapetit.agent.action.tree_chopping_orchard import Controller, Options, run_orchard
-from maapetit.agent.stamina.vision import FoodStatus
-from maapetit.agent.game_view import REFERENCE_VIEWPORT, GameViewport
-from maapetit.agent.navigation.controller import ForegroundInput
-from maapetit.agent.orchard import OrchardError, Point, Pulse, Tree
-from maapetit.agent.orchard.harvest import Attempt, HarvestLog
-from maapetit.agent.task_control import FocusLost, TaskStopped, task_session
-from maapetit.agent.telemetry import telemetry_scope
+from obsyc.agent.action import tree_chopping_orchard as action
+from obsyc.agent.action.tree_chopping_orchard import Controller, Options, run_orchard
+from obsyc.agent.stamina.vision import FoodStatus
+from obsyc.agent.game_view import REFERENCE_VIEWPORT, GameViewport
+from obsyc.agent.navigation.controller import ForegroundInput
+from obsyc.agent.orchard import OrchardError, Point, Pulse, Tree
+from obsyc.agent.orchard.harvest import Attempt, HarvestLog
+from obsyc.agent.task_control import FocusLost, TaskStopped, task_session
+from obsyc.agent.telemetry import telemetry_scope
 from tests.test_focus_lost_debounce import _FakeContext
 from tests.test_orchard_map import scene
 
@@ -59,7 +59,7 @@ def test_simultaneous_pan_and_move():
 def test_walk_mode_reads_bottom_anchored_sprint_and_releases_configured_key(height):
     import cv2
 
-    from maapetit.agent.game_keys import GameKeys, parse_key
+    from obsyc.agent.game_keys import GameKeys, parse_key
     from tests.test_resident_sprint import sprint_frame
 
     frame = sprint_frame(running=False)
@@ -111,9 +111,9 @@ def test_focus_change_during_input_check_never_sends_old_movement():
 
 @pytest.mark.parametrize("nested", ["guard", "movement", "mouse", "swipe", "food", "camera", "drag"])
 def test_nested_input_aborts_on_focus_loss_even_if_next_poll_recovers(monkeypatch, nested):
-    from maapetit.agent.daily.runtime import Runtime
-    from maapetit.agent.game_keys import Binding
-    from maapetit.agent.navigation import controller as inputs
+    from obsyc.agent.daily.runtime import Runtime
+    from obsyc.agent.game_keys import Binding
+    from obsyc.agent.navigation import controller as inputs
 
     adapter = object.__new__(inputs.Win32ForegroundInput)
     adapter.controller = MagicMock(info={"type": "win32", "hwnd": 42})
@@ -199,7 +199,7 @@ def test_focus_loss_never_replays_cleanup_or_continues_after_skipped_cleanup(in_
 
 
 def test_only_an_explicit_input_probe_latches_focus_loss_and_still_allows_release():
-    from maapetit.agent.navigation.controller import Win32ForegroundInput
+    from obsyc.agent.navigation.controller import Win32ForegroundInput
 
     adapter = object.__new__(Win32ForegroundInput)
     adapter.user32 = MagicMock()
@@ -224,8 +224,8 @@ def test_only_an_explicit_input_probe_latches_focus_loss_and_still_allows_releas
 @pytest.mark.parametrize("camera", [True, False])
 @pytest.mark.parametrize("height", [1080, 1200])
 def test_fullscreen_focus_loss_in_bounds_check_cancels_before_mouse_input(camera, height):
-    from maapetit.agent.game_keys import GameKeys
-    from maapetit.agent.navigation import controller as inputs
+    from obsyc.agent.game_keys import GameKeys
+    from obsyc.agent.navigation import controller as inputs
     from tests.test_cursor_bounds import _FakeWin32User32, _make_win32_adapter
 
     screen = _FakeWin32User32(client_origin=(0, 0), client_size=(1920, height),
@@ -254,7 +254,7 @@ def test_overlay_focus_loss_prevents_next_input_even_if_game_is_back(monkeypatch
     window = MagicMock()
     window.game_is_foreground.return_value = False
     monkeypatch.setattr(action.sys, "platform", "win32")
-    monkeypatch.setitem(action.sys.modules, "maapetit.agent.recipe_hint_window", window)
+    monkeypatch.setitem(action.sys.modules, "obsyc.agent.recipe_hint_window", window)
     c = fake_controller()
     c.rt.controller.info = {"type": "win32", "hwnd": 42}
     with task_session(_FakeContext(), 1) as session:
@@ -275,7 +275,7 @@ def test_overlay_focus_loss_prevents_next_input_even_if_game_is_back(monkeypatch
 
 @pytest.mark.parametrize("name", ["forward", "primary_action"])
 def test_failed_key_down_releases_the_configured_binding_even_after_stop(name):
-    from maapetit.agent.game_keys import GameKeys
+    from obsyc.agent.game_keys import GameKeys
 
     adapter = MagicMock()
     adapter.bindings = GameKeys()
@@ -289,7 +289,7 @@ def test_failed_key_down_releases_the_configured_binding_even_after_stop(name):
 
 @pytest.mark.parametrize("name", ["forward", "primary_action"])
 def test_inner_hold_does_not_release_an_already_pressed_input(name):
-    from maapetit.agent.game_keys import GameKeys
+    from obsyc.agent.game_keys import GameKeys
 
     adapter = MagicMock()
     adapter.bindings = GameKeys()
@@ -483,7 +483,7 @@ def test_axe_icon_hidden_during_swing_and_stop_safely():
 
 @pytest.mark.parametrize("misses", [0, 1, 2])
 def test_swing_retries_missing_uid_on_fresh_frames_before_reserving(tmp_path, monkeypatch, misses):
-    import maapetit.agent.account_state as acct
+    import obsyc.agent.account_state as acct
 
     monkeypatch.setattr(acct, "STATE_PATH", tmp_path / "account.json")
     c = fake_controller()
@@ -511,7 +511,7 @@ def test_swing_retries_missing_uid_on_fresh_frames_before_reserving(tmp_path, mo
 
 @pytest.mark.parametrize("text", ["UID:987654321", "UID:12345678", "", "123456789"])
 def test_changed_or_unreadable_uid_prevents_reservation_and_swing(tmp_path, monkeypatch, text):
-    import maapetit.agent.account_state as acct
+    import obsyc.agent.account_state as acct
 
     monkeypatch.setattr(acct, "STATE_PATH", tmp_path / "account.json")
     c = fake_controller()
@@ -601,8 +601,8 @@ def test_unreliable_uid_suffix_and_conflicting_frames_never_open_a_ledger(tmp_pa
 
 
 def test_uid_rejects_a_suffix_below_the_normal_ocr_threshold():
-    from maa.define import OCRResult, Rect
-    from maapetit.agent.daily.runtime import Runtime
+    from obsyc.define import OCRResult, Rect
+    from obsyc.agent.daily.runtime import Runtime
 
     prefix = OCRResult(Rect(1120, 700, 120, 16), .99, "UID:123456789")
     tail = OCRResult(Rect(1241, 700, 12, 16), .2, "0")
@@ -744,9 +744,9 @@ def test_single_map_entry_and_optional_code_share_the_same_task_contract():
 
 
 def test_selected_tree_round_trip_counts_only_new_wood_then_skips_on_restart(tmp_path, monkeypatch):
-    import maapetit.agent.account_state as acct
-    from maapetit.agent.navigation.orchard_view import player
-    from maapetit.agent.orchard.map import Atlas, publish
+    import obsyc.agent.account_state as acct
+    from obsyc.agent.navigation.orchard_view import player
+    from obsyc.agent.orchard.map import Atlas, publish
 
     monkeypatch.setattr(acct, "STATE_PATH", tmp_path / "account.json")
     island = scene()

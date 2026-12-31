@@ -115,7 +115,7 @@ export function closestRecorderKey(midi: number, pitches: readonly number[]) {
   return choices.sort((a, b) => a.cost - b.cost)[0];
 }
 
-/** Build the exact payload consumed by the `maapetit.music_play` action. */
+/** Build the exact payload consumed by the `obsyc.music_play` action. */
 export function buildInstrumentPlayback(
   plan: Pick<TilePlan, 'steps'>,
   leadInMsOrOptions: number | InstrumentPlaybackOptions = AUTOPLAY_LEAD_IN_MS,

@@ -187,7 +187,7 @@ export function reportImage(report: string, shots: Shot[]): HTMLCanvasElement | 
   ctx.fillRect(0, 0, 1120, height);
   ctx.fillStyle = '#17675e';
   ctx.font = 'bold 32px system-ui, sans-serif';
-  ctx.fillText('MaaPetit', 48, 68);
+  ctx.fillText('Obsyc', 48, 68);
   ctx.font = font;
   let y = 120;
   for (const line of lines) {

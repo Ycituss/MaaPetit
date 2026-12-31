@@ -276,7 +276,7 @@ async fn show_bell(
                     loaded.notify_one();
                 }
             })
-            .title("MaaPetit StarDash")
+            .title("Obsyc StarDash")
             .visible(false)
             .focused(false)
             .focusable(false)
@@ -287,7 +287,7 @@ async fn show_bell(
             .always_on_top(true)
             .skip_taskbar(true)
             .inner_size(36., 36.);
-    if let Some(data_dir) = maapetit_core::webview_data_dir() {
+    if let Some(data_dir) = obsyc_core::webview_data_dir() {
         builder = builder.data_directory(data_dir.to_path_buf());
     }
     let mut bell = Bell {

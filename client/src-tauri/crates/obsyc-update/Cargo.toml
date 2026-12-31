@@ -1,0 +1,27 @@
+[package]
+name = "obsyc-update"
+version.workspace = true
+edition = "2021"
+publish = false
+
+[dependencies]
+semver.workspace = true
+tempfile = "3"
+obsyc-config.workspace = true
+obsyc-platform.workspace = true
+obsyc-storage.workspace = true
+bytes = "1"
+flate2.workspace = true
+futures-util.workspace = true
+log.workspace = true
+reqwest = { workspace = true, features = ["stream", "json", "socks"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar = "0.4"
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
+urlencoding.workspace = true
+zip.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winsafe = { workspace = true, features = ["advapi", "kernel"] }

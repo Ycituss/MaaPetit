@@ -1,6 +1,6 @@
 import pytest
 
-from maapetit.agent.action.music_play import (
+from obsyc.agent.action.music_play import (
     INSTRUMENT_KEYS,
     PLAY_KEYS,
     MusicPlayEvent,
@@ -176,8 +176,8 @@ def test_music_play_action_run_executes_timeline_and_handles_errors(monkeypatch)
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from maapetit.agent.action import music_play as mod
-    from maapetit.agent.task_control import TaskStopped
+    from obsyc.agent.action import music_play as mod
+    from obsyc.agent.task_control import TaskStopped
 
     fake_rt = Mock()
     monkeypatch.setattr(mod, "Runtime", lambda _ctx: fake_rt)
@@ -223,8 +223,8 @@ class _FakeTimelineAdapter:
         self.wait_calls = 0
 
     def wait(self, seconds: float, *, restore: bool = True) -> None:
-        from maapetit.agent.navigation.models import NavigationError
-        from maapetit.agent.task_control import TaskStopped
+        from obsyc.agent.navigation.models import NavigationError
+        from obsyc.agent.task_control import TaskStopped
 
         self.wait_calls += 1
         if not 0 <= seconds <= 8:
@@ -235,7 +235,7 @@ class _FakeTimelineAdapter:
         self.clock[0] += seconds
 
     def press_key(self, code: int) -> None:
-        from maapetit.agent.navigation.models import NavigationError
+        from obsyc.agent.navigation.models import NavigationError
 
         self.held.add(code)
         self.events.append(("down", code))
@@ -250,7 +250,7 @@ class _FakeTimelineAdapter:
 
 
 def _make_timeline_runtime(monkeypatch, adapter: _FakeTimelineAdapter):
-    from maapetit.agent.daily import runtime as runtime_mod
+    from obsyc.agent.daily import runtime as runtime_mod
 
     monkeypatch.setattr(runtime_mod._wall_time, "monotonic", lambda: adapter.clock[0])
     rt = runtime_mod.Runtime.__new__(runtime_mod.Runtime)
@@ -260,7 +260,7 @@ def _make_timeline_runtime(monkeypatch, adapter: _FakeTimelineAdapter):
 
 
 def test_runtime_play_key_timeline_executes_normal_sequence(monkeypatch):
-    from maapetit.agent.game_keys import parse_key
+    from obsyc.agent.game_keys import parse_key
 
     clock = [100.0]
     adapter = _FakeTimelineAdapter(clock)
@@ -288,7 +288,7 @@ def test_runtime_play_key_timeline_executes_normal_sequence(monkeypatch):
 
 
 def test_runtime_play_key_timeline_chunks_waits_over_eight_seconds(monkeypatch):
-    from maapetit.agent.game_keys import parse_key
+    from obsyc.agent.game_keys import parse_key
 
     clock = [0.0]
     adapter = _FakeTimelineAdapter(clock)
@@ -313,8 +313,8 @@ def test_runtime_play_key_timeline_chunks_waits_over_eight_seconds(monkeypatch):
 
 
 def test_runtime_play_key_timeline_releases_key_when_down_fails(monkeypatch):
-    from maapetit.agent.game_keys import parse_key
-    from maapetit.agent.navigation.models import NavigationError
+    from obsyc.agent.game_keys import parse_key
+    from obsyc.agent.navigation.models import NavigationError
 
     code_a = parse_key("A").code
     clock = [0.0]
@@ -329,8 +329,8 @@ def test_runtime_play_key_timeline_releases_key_when_down_fails(monkeypatch):
 
 
 def test_runtime_play_key_timeline_isolates_release_errors_on_task_stopped(monkeypatch):
-    from maapetit.agent.game_keys import parse_key
-    from maapetit.agent.task_control import TaskStopped
+    from obsyc.agent.game_keys import parse_key
+    from obsyc.agent.task_control import TaskStopped
 
     code_a = parse_key("A").code
     code_d = parse_key("D").code

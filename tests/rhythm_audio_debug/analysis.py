@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from maapetit.agent import rhythm_audio as ra
-from maapetit.agent.rhythm_dsp import fir_filter, ncc, read_wav
+from obsyc.agent import rhythm_audio as ra
+from obsyc.agent.rhythm_dsp import fir_filter, ncc, read_wav
 
 from . import charts, media
 

@@ -18,14 +18,14 @@ import {
   waitForResResult,
   waitForTaskResult,
 } from './callbackCache';
-import { maaService } from './maaService';
+import { obsycService } from './obsycService';
 import { dailyWindowReserved, reserveDailyWindow } from './explorationService';
 import { stopInstanceTasks, type RunCleanup } from './taskStopService';
 
-export const MINIMAP_NAV_INSTANCE_ID = 'maapetit-minimap-nav';
+export const MINIMAP_NAV_INSTANCE_ID = 'obsyc-minimap-nav';
 const INSTANCE_ID = MINIMAP_NAV_INSTANCE_ID;
 
-type AllStatesSnapshot = Awaited<ReturnType<typeof maaService.getAllStates>>;
+type AllStatesSnapshot = Awaited<ReturnType<typeof obsycService.getAllStates>>;
 
 let pending: Promise<void> | null = null;
 let cancellation: AbortController | null = null;
@@ -48,7 +48,7 @@ function hasOtherRunningBackendInstance(backend: AllStatesSnapshot): boolean {
 function isAnotherTaskStarting(): boolean {
   return (
     typeof document !== 'undefined'
-    && document.documentElement?.dataset?.maapetitStarting === 'yes'
+    && document.documentElement?.dataset?.obsycStarting === 'yes'
   );
 }
 
@@ -90,7 +90,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       // 若主界面任务面板中用户已手动启动 `minimap_goto`，其 Python 循环会自动热读取新定点，无需报错。
       return;
     }
-    const initialBackend = await maaService.getAllStates();
+    const initialBackend = await obsycService.getAllStates();
     check();
     if (
       dailyWindowReserved()
@@ -112,7 +112,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
     );
     const resource = pi?.resource[0];
     if (!pi || !controller || !resource) throw new Error('请先等待项目资源加载完成。');
-    if (requiresUnlockedWorkstation(controller.type) && await maaService.isWorkstationLocked()) {
+    if (requiresUnlockedWorkstation(controller.type) && await obsycService.isWorkstationLocked()) {
       throw new Error('请解锁桌面后再使用小地图定点寻路。');
     }
     check();
@@ -121,7 +121,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
     }
     release = await reserveDailyWindow();
     check();
-    const backendAfterReserve = await maaService.getAllStates();
+    const backendAfterReserve = await obsycService.getAllStates();
     check();
     if (
       isAnotherTaskStarting()
@@ -130,10 +130,10 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
     ) {
       return;
     }
-    if (!useAppStore.getState().maaInitialized) await maaService.init();
+    if (!useAppStore.getState().obsycInitialized) await obsycService.init();
     await startGlobalCallbackListener();
     check();
-    await maaService.createInstance(INSTANCE_ID);
+    await obsycService.createInstance(INSTANCE_ID);
     created = true;
     const latestAfterCreate = useAppStore.getState();
     const latestActiveInstance = latestAfterCreate.instances.find(
@@ -149,15 +149,15 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
     );
     if (!connection) throw new Error('未找到运行中的游戏窗口，请先启动《星布谷地》。');
     check();
-    runId = await maaService.beginManual(INSTANCE_ID);
+    runId = await obsycService.beginManual(INSTANCE_ID);
     check();
-    const ctrlId = await maaService.connectController(INSTANCE_ID, connection.config, runId);
+    const ctrlId = await obsycService.connectController(INSTANCE_ID, connection.config, runId);
     useAppStore
       .getState()
       .registerCtrlIdName(INSTANCE_ID, ctrlId, connection.deviceName, connection.targetType);
     if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error('连接游戏窗口失败。');
     check();
-    const resources = await maaService.loadResource(
+    const resources = await obsycService.loadResource(
       INSTANCE_ID,
       computeResourcePaths(resource, controller, useAppStore.getState().basePath),
       runId,
@@ -180,10 +180,10 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       controllerName: controller.name,
       resourceName: resource.name,
       language: latest.language,
-      maaVersion: latest.maaVersion,
+      obsycVersion: latest.obsycVersion,
       translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)],
     });
-    latest.registerEntryTaskName('MaaPetit_MinimapGoto', '小地图定点寻路测试');
+    latest.registerEntryTaskName('Obsyc_MinimapGoto', '小地图定点寻路测试');
     const baseOverrides = generateTaskPipelineOverride(
       task,
       pi,
@@ -191,11 +191,11 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       resource.name,
       latest.globalOptionValues,
     );
-    const ids = await maaService.startTasks(
+    const ids = await obsycService.startTasks(
       INSTANCE_ID,
       [
         {
-          entry: 'MaaPetit_MinimapGoto',
+          entry: 'Obsyc_MinimapGoto',
           task_name: 'minimap_goto',
           selected_task_id: INSTANCE_ID,
           pipeline_override: baseOverrides,
@@ -223,7 +223,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
     try {
       if (runId && !await stopInstanceTasks(INSTANCE_ID, runId,
         cleanup === 'preparationFailed' && signal.aborted ? 'preparationCancelled' : cleanup)) throw new Error("小地图导航尚未停止");
-      if (created) await maaService.destroyInstance(INSTANCE_ID);
+      if (created) await obsycService.destroyInstance(INSTANCE_ID);
     } catch {
       // 忽略清理异常
     }

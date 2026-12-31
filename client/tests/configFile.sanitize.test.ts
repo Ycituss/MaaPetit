@@ -84,8 +84,8 @@ describe('configService.sanitizeCredentialBackup', () => {
             { id: 'sealed', type: 'serverChanMax', sendKey: 'enc:v2:kept' },
             { id: 'empty', type: 'serverChanMax', sendKey: '' },
             { id: 'tg', type: 'telegram', botToken: 'secret', chatId: '-77777', messageThreadId: '33' },
-            { id: 'bk', type: 'bark', enabled: true, deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive' },
-            { id: 'bk-sealed', type: 'bark', enabled: false, deviceKey: 'enc:v2:kept', group: 'MaaPetit', level: 'active' },
+            { id: 'bk', type: 'bark', enabled: true, deviceKey: 'SyntheticBarkDeviceKey22', group: 'Obsyc', level: 'timeSensitive' },
+            { id: 'bk-sealed', type: 'bark', enabled: false, deviceKey: 'enc:v2:kept', group: 'Obsyc', level: 'active' },
           ],
         },
       },
@@ -98,7 +98,7 @@ describe('configService.sanitizeCredentialBackup', () => {
     expect(configs[1].sendKey).toBe('enc:v2:kept');
     expect(configs[2].sendKey).toBe('');
     expect(configs[3]).toEqual({ id: 'tg', type: 'telegram', enabled: false });
-    expect(configs[4]).toEqual({ id: 'bk', type: 'bark', enabled: true, group: 'MaaPetit', level: 'timeSensitive' });
+    expect(configs[4]).toEqual({ id: 'bk', type: 'bark', enabled: true, group: 'Obsyc', level: 'timeSensitive' });
     expect(configs[5].deviceKey).toBe('enc:v2:kept');
   });
 
@@ -170,17 +170,17 @@ describe('configService.sanitizeCredentialBackup', () => {
 
 describe('backupLabel', () => {
   it('shows host wall time for current and legacy backup names', () => {
-    expect(backupLabel('mxu-MaaPetit-20261218-090510.345678.json')).toBe('2026-12-18 09:05:10');
-    expect(backupLabel('mxu-MaaPetit-20261218-090510-2.json')).toBe('2026-12-18 09:05:10');
+    expect(backupLabel('mxu-Obsyc-20261218-090510.345678.json')).toBe('2026-12-18 09:05:10');
+    expect(backupLabel('mxu-Obsyc-20261218-090510-2.json')).toBe('2026-12-18 09:05:10');
     expect(backupLabel('manual.json')).toBe('manual.json');
   });
 });
 
 describe('configService.parseBackupSuffix', () => {
   it('parses only the numeric suffix after the timestamp', () => {
-    expect(parseBackupSuffix('mxu-MaaPetit-20260501-120000.json')).toBe(0);
-    expect(parseBackupSuffix('mxu-MaaPetit-20260501-120000-1.json')).toBe(1);
-    expect(parseBackupSuffix('mxu-MaaPetit-20260501-120000-10.json')).toBe(10);
-    expect(parseBackupSuffix('mxu-MaaPetit-20260501-120000-abc.json')).toBe(0);
+    expect(parseBackupSuffix('mxu-Obsyc-20260501-120000.json')).toBe(0);
+    expect(parseBackupSuffix('mxu-Obsyc-20260501-120000-1.json')).toBe(1);
+    expect(parseBackupSuffix('mxu-Obsyc-20260501-120000-10.json')).toBe(10);
+    expect(parseBackupSuffix('mxu-Obsyc-20260501-120000-abc.json')).toBe(0);
   });
 });

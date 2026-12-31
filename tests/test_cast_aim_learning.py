@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from maapetit.agent import cast_aim_entry as entry_mod
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent.cast_aim_calibration import CastAimGainStore
-from maapetit.agent.cast_aim_learning import (
+from obsyc.agent import cast_aim_entry as entry_mod
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent.cast_aim_calibration import CastAimGainStore
+from obsyc.agent.cast_aim_learning import (
     VIEW_SECTORS,
     view_gain_filename,
     view_sector_for_target,
@@ -81,7 +81,7 @@ class GuardedCastAimLearningTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        env = patch.dict(os.environ, {"MAAPETIT_DATA_DIR": str(self.root)})
+        env = patch.dict(os.environ, {"OBSYC_DATA_DIR": str(self.root)})
         env.start()
         self.addCleanup(env.stop)
         self.base = CastAimGainStore("pond", (1280, 720))
@@ -280,7 +280,7 @@ class SectorScopedEntryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
-        env = patch.dict(os.environ, {"MAAPETIT_DATA_DIR": str(root)})
+        env = patch.dict(os.environ, {"OBSYC_DATA_DIR": str(root)})
         env.start()
         self.addCleanup(env.stop)
         base = CastAimGainStore("pond", (1280, 720))
@@ -348,7 +348,7 @@ class SectorScopedEntryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
-        env = patch.dict(os.environ, {"MAAPETIT_DATA_DIR": str(root)})
+        env = patch.dict(os.environ, {"OBSYC_DATA_DIR": str(root)})
         env.start()
         self.addCleanup(env.stop)
         base = CastAimGainStore("pond", (1280, 720))
@@ -381,7 +381,7 @@ class SectorScopedEntryTests(unittest.TestCase):
     def test_view_learning_inherits_needs_local_false_and_cannot_reenable_local_gain(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp.name})
+        env = patch.dict(os.environ, {"OBSYC_DATA_DIR": tmp.name})
         env.start()
         self.addCleanup(env.stop)
         base = CastAimGainStore("coastal", (1280, 720))

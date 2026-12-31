@@ -53,7 +53,7 @@ export function GameKeyInput({ value, onChange, placeholder, disabled, className
     let pendingKey: { code: string; name: string } | null = null;
     let chord = false;
     let pendingMouse: string | null = null;
-    document.documentElement.dataset.maapetitKeyCapture = 'active';
+    document.documentElement.dataset.obsycKeyCapture = 'active';
     const finish = (name: string) => {
       onChangeRef.current(name);
       setCapturing(false);
@@ -148,7 +148,7 @@ export function GameKeyInput({ value, onChange, placeholder, disabled, className
     captureRef.current?.focus();
     return () => {
       // Also block delayed native global-shortcut callbacks from this captured keystroke.
-      document.documentElement.dataset.maapetitKeyCapture = String(Date.now() + 1000);
+      document.documentElement.dataset.obsycKeyCapture = String(Date.now() + 1000);
       window.removeEventListener('keydown', keyDown, true);
       window.removeEventListener('keyup', keyUp, true);
       window.removeEventListener('mousedown', mouseDown, true);

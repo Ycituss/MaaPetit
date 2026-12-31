@@ -1,6 +1,6 @@
 /**
  * The marks of the handbooks: what the player has collected, whom they have met and where they have been. The host keeps them for
- * each account (`maapetit-account/src/marks.rs`), so the desktop client and the pages in the local network show the same. The
+ * each account (`obsyc-account/src/marks.rs`), so the desktop client and the pages in the local network show the same. The
  * dishes are the exception: they are in the cooking record, where a task that cooks adds what it has learned (`collectedRecipes.ts`).
  *
  * A thing without a mark is a thing nobody marked. Whoever wants to rule something out by it asks `whole`. Whoever changes

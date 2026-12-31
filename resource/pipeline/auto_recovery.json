@@ -1,7 +1,7 @@
 {
-  "MaaPetit_AutoRecovery": {
+  "Obsyc_AutoRecovery": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.auto_recovery"
+    "custom_action": "obsyc.auto_recovery"
   }
 }

@@ -1,67 +1,67 @@
 {
-  "MaaPetit_FocusLost": {
+  "Obsyc_FocusLost": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "mode": "pause"
     }
   },
-  "MaaPetit_DisplayProfile": {
+  "Obsyc_DisplayProfile": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "profile": "Windowed16x9"
     }
   },
-  "MaaPetit_MouseMotion": {
+  "Obsyc_MouseMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "speed": "instant"
     }
   },
-  "MaaPetit_DirectMLAcceleration": {
+  "Obsyc_DirectMLAcceleration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "enabled": false,
       "device": "auto"
     }
   },
-  "MaaPetit_NetworkReconnect": {
+  "Obsyc_NetworkReconnect": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "enabled": true,
       "max_retries": 3,
       "max_wait_seconds": 90
     }
   },
-  "MaaPetit_PlayerPositionCalibration": {
+  "Obsyc_PlayerPositionCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "mode": "image_recognition"
     }
   },
-  "MaaPetit_MapCheckpointDensity": {
+  "Obsyc_MapCheckpointDensity": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "density": "medium"
     }
   },
-  "MaaPetit_WaterSurface": {
+  "Obsyc_WaterSurface": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "obsyc.feature_settings",
     "custom_action_param": {
       "surface": "default"
     }

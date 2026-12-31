@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.ingredients.l2.stack_list import StackList
-from maapetit.agent.cooking.vision.ingredient_grid import (
+from obsyc.agent.cooking.ingredients.l2.stack_list import StackList
+from obsyc.agent.cooking.vision.ingredient_grid import (
     COLUMN_X,
     EXPLORE_LIST,
     FREE_LIST,
@@ -18,8 +18,8 @@ from maapetit.agent.cooking.vision.ingredient_grid import (
     TRACK_X,
     ListLayout,
 )
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.game_view import GameViewport
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
 from tests._stove_list import StoveList, picture_of
 from tests.blank import blank
 from tests.drawn_lists import Drawn

@@ -1,5 +1,5 @@
-from maapetit.agent.album.l2.album import AlbumList, AlbumVision
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.album.l2.album import AlbumList, AlbumVision
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
 from tests import test_album_scan as albums
 from tests.drawn_lists import Drawn
 

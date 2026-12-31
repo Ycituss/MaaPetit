@@ -9,11 +9,11 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from maapetit.agent.game_view import ocr_roi
-from maapetit.agent.img_types import Frame, OCRHit
-from maapetit.agent.layers.l1 import TextHit
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.shared import phone, reward_page, world_hud
+from obsyc.agent.game_view import ocr_roi
+from obsyc.agent.img_types import Frame, OCRHit
+from obsyc.agent.layers.l1 import TextHit
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.shared import phone, reward_page, world_hud
 
 WORDS = (*reward_page.PROMPTS, *reward_page.TITLES, *world_hud.NAMES, *phone.APPS)
 

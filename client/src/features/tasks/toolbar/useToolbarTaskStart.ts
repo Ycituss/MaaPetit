@@ -25,7 +25,7 @@ import {
   formatInputOptionViolation,
   validateInstanceInputOptions,
 } from '@/tasks';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { configRevision } from '@/stores/configFile';
 import {
   beginTaskStart,
@@ -42,7 +42,7 @@ import { findLockedRunBlocker } from '@/utils/lockedSecrets';
 import { loggers } from '@/utils/logger';
 import { computeResourcePaths } from '@/utils/resourcePath';
 import { isResourceDirty, verifyAndFinalizeResourceLoad } from '@/utils/resourceLoadGuard';
-import type { TaskConfig, ControllerConfig } from '@/types/maa';
+import type { TaskConfig, ControllerConfig } from '@/types/obsyc';
 import { normalizeAgentConfigs } from '@/types/interface';
 import {
   buildDesktopWindowControllerConfig,
@@ -105,8 +105,8 @@ export function useToolbarTaskStart(
     language,
     // 调试设置
     tcpCompatMode,
-    // MaaFramework 版本
-    maaVersion,
+    // ObsycFramework 版本
+    obsycVersion,
   } = useAppStore(
     useShallow((state) => ({
       collapseAllTasks: state.collapseAllTasks,
@@ -130,7 +130,7 @@ export function useToolbarTaskStart(
       interfaceTranslations: state.interfaceTranslations,
       language: state.language,
       tcpCompatMode: state.tcpCompatMode,
-      maaVersion: state.maaVersion,
+      obsycVersion: state.obsycVersion,
     })),
   );
 
@@ -147,14 +147,14 @@ export function useToolbarTaskStart(
   const translations = interfaceTranslations[langKey];
 
   /**
-   * 初始化 MaaFramework
+   * 初始化 ObsycFramework
    */
-  const ensureMaaInitialized = async () => {
+  const ensureObsycInitialized = async () => {
     try {
-      await maaService.getVersion();
+      await obsycService.getVersion();
       return true;
     } catch {
-      await maaService.init();
+      await obsycService.init();
       return true;
     }
   };
@@ -452,7 +452,7 @@ export function useToolbarTaskStart(
       // ADB、Linux 和 PlayCover 均可在锁屏时运行。
       if (
         !useSavedPlan && requiresUnlockedWorkstation(controller.type) &&
-        (await maaService.isWorkstationLocked())
+        (await obsycService.isWorkstationLocked())
       ) {
         return failStart(t('taskList.autoConnect.workstationLocked'));
       }
@@ -518,7 +518,7 @@ export function useToolbarTaskStart(
               });
 
               throwIfPreActionStopped(targetId, runId);
-              const exitCode = await maaService.runPretask(
+              const exitCode = await obsycService.runPretask(
                 targetId, runId, item.exec, args, basePath, item.cancel_on_stop,
               );
               throwIfPreActionStopped(targetId, runId);
@@ -579,7 +579,7 @@ export function useToolbarTaskStart(
               await flushSaveConfigAsync();
             }
             throwIfPreActionStopped(targetId, runId);
-            const exitCode = await maaService.runPretask(
+            const exitCode = await obsycService.runPretask(
               targetId,
               runId,
               program,
@@ -630,7 +630,7 @@ export function useToolbarTaskStart(
 
               // 检查是否应跳过已运行的前置程序
               if (preAction.skipIfRunning) {
-                if (await maaService.isProcessRunning(programPath)) {
+                if (await obsycService.isProcessRunning(programPath)) {
                   log.info(`实例 ${targetInstance.name}: 前置程序已在运行，跳过执行:`, processName);
                   addLog(targetId, {
                     type: 'info',
@@ -647,7 +647,7 @@ export function useToolbarTaskStart(
               });
 
               throwIfPreActionStopped(targetId, runId);
-              const exitCode = await maaService.runAction(
+              const exitCode = await obsycService.runAction(
                 targetId,
                 runId,
                 programPath,
@@ -701,7 +701,7 @@ export function useToolbarTaskStart(
                 throwIfPreActionStopped(targetId, runId);
                 try {
                   if (controllerType === 'Adb') {
-                    const devices = await maaService.findAdbDevices();
+                    const devices = await obsycService.findAdbDevices();
                     if (savedDevice?.adbDeviceName) {
                       deviceFound = !!findMatchingAdbDevice(devices, savedDevice);
                     } else {
@@ -709,14 +709,14 @@ export function useToolbarTaskStart(
                     }
                   } else if (isDesktopWindowControllerType(controllerType)) {
                     const { classRegex, titleRegex } = getDesktopWindowFilters(controller);
-                    const windows = await maaService.findWin32Windows(classRegex, titleRegex);
+                    const windows = await obsycService.findWin32Windows(classRegex, titleRegex);
                     if (savedDevice?.windowName) {
                       deviceFound = windows.some((w) => w.window_name === savedDevice.windowName);
                     } else {
                       deviceFound = windows.length > 0;
                     }
                   } else if (controllerType === 'WlRoots') {
-                    const sockets = await maaService.findWlrootsSockets();
+                    const sockets = await obsycService.findWlrootsSockets();
                     if (savedDevice?.wlrSocketPath) {
                       deviceFound = sockets.includes(savedDevice.wlrSocketPath);
                     } else {
@@ -752,7 +752,7 @@ export function useToolbarTaskStart(
                 ) {
                   try {
                     if (controllerType === 'Adb') {
-                      const devices = await maaService.findAdbDevices();
+                      const devices = await obsycService.findAdbDevices();
                       if (devices.length > 0) {
                         addLog(targetId, {
                           type: 'info',
@@ -763,7 +763,7 @@ export function useToolbarTaskStart(
                       }
                     } else if (isDesktopWindowControllerType(controllerType)) {
                       const { classRegex, titleRegex } = getDesktopWindowFilters(controller);
-                      const windows = await maaService.findWin32Windows(classRegex, titleRegex);
+                      const windows = await obsycService.findWin32Windows(classRegex, titleRegex);
                       if (windows.length > 0) {
                         addLog(targetId, {
                           type: 'info',
@@ -773,7 +773,7 @@ export function useToolbarTaskStart(
                         });
                       }
                     } else if (controllerType === 'WlRoots') {
-                      const sockets = await maaService.findWlrootsSockets();
+                      const sockets = await obsycService.findWlrootsSockets();
                       if (sockets.length > 0) {
                         addLog(targetId, {
                           type: 'info',
@@ -829,7 +829,7 @@ export function useToolbarTaskStart(
 
         // 查询后端真实连接状态，纠正前端可能过时的缓存
         if (isTargetConnected && !needsReconnect) {
-          const backendState = await maaService.getInstanceState(targetId);
+          const backendState = await obsycService.getInstanceState(targetId);
           if (!backendState || backendState.connectionStatus !== 'Connected') {
             log.warn(
               `实例 ${targetInstance.name}: 后端${backendState ? '连接已断开' : '实例不存在'}，但前端缓存为已连接，强制重新连接`,
@@ -843,8 +843,8 @@ export function useToolbarTaskStart(
         if (!isTargetConnected || needsReconnect) {
           const controllerType = controller?.type;
 
-          await ensureMaaInitialized();
-          await maaService.createInstance(targetId).catch((err) => {
+          await ensureObsycInitialized();
+          await obsycService.createInstance(targetId).catch((err) => {
             log.warn('创建实例失败（可能已存在）:', err);
           });
           setInstanceConnectionStatus(targetId, 'Connecting');
@@ -860,7 +860,7 @@ export function useToolbarTaskStart(
             onPhaseChange?.('searching');
 
             if (controllerType === 'Adb' && savedDevice.adbDeviceName) {
-              const devices = await maaService.findAdbDevices();
+              const devices = await obsycService.findAdbDevices();
               const matchedDevice = findMatchingAdbDevice(devices, savedDevice);
               if (!matchedDevice) {
                 return failStart(
@@ -880,7 +880,7 @@ export function useToolbarTaskStart(
               targetType = 'device';
             } else if (isDesktopWindowControllerType(controllerType) && savedDevice.windowName) {
               const { classRegex, titleRegex } = getDesktopWindowFilters(controller);
-              const windows = await maaService.findWin32Windows(classRegex, titleRegex);
+              const windows = await obsycService.findWin32Windows(classRegex, titleRegex);
               const matchedWindow =
                 windows.find((w) => w.window_name === savedDevice.windowName) ??
                 (windows.length === 1 ? windows[0] : undefined);
@@ -897,7 +897,7 @@ export function useToolbarTaskStart(
               deviceName = matchedWindow.window_name || matchedWindow.class_name;
               targetType = 'window';
             } else if (controllerType === 'WlRoots' && savedDevice.wlrSocketPath) {
-              const sockets = await maaService.findWlrootsSockets();
+              const sockets = await obsycService.findWlrootsSockets();
               if (!sockets.includes(savedDevice.wlrSocketPath)) {
                 return failStart(
                   t('taskList.autoConnect.deviceNotFound', { name: savedDevice.wlrSocketPath }),
@@ -936,7 +936,7 @@ export function useToolbarTaskStart(
             onPhaseChange?.('searching');
 
             if (controllerType === 'Adb') {
-              const devices = await maaService.findAdbDevices();
+              const devices = await obsycService.findAdbDevices();
               if (devices.length === 0) {
                 return failStart(t('taskList.autoConnect.noDeviceFound'));
               }
@@ -962,7 +962,7 @@ export function useToolbarTaskStart(
               targetType = 'device';
             } else if (isDesktopWindowControllerType(controllerType)) {
               const { classRegex, titleRegex } = getDesktopWindowFilters(controller);
-              const windows = await maaService.findWin32Windows(classRegex, titleRegex);
+              const windows = await obsycService.findWin32Windows(classRegex, titleRegex);
               if (windows.length === 0) {
                 return failStart(t('taskList.autoConnect.noWindowFound'));
               }
@@ -983,7 +983,7 @@ export function useToolbarTaskStart(
               deviceName = firstWindow.window_name || firstWindow.class_name;
               targetType = 'window';
             } else if (controllerType === 'WlRoots') {
-              const sockets = await maaService.findWlrootsSockets();
+              const sockets = await obsycService.findWlrootsSockets();
               if (sockets.length === 0) {
                 return failStart(t('taskList.autoConnect.noDeviceFound'));
               }
@@ -1049,7 +1049,7 @@ export function useToolbarTaskStart(
             // 提前注册回调收集器，await 完成后再发起连接，避免竞态
             const collectedCallbacks: Array<{ message: string; details: { ctrl_id?: number } }> =
               [];
-            const unsubscribe = await maaService.onCallback((message, details) => {
+            const unsubscribe = await obsycService.onCallback((message, details) => {
               if (
                 message === 'Controller.Action.Succeeded' ||
                 message === 'Controller.Action.Failed'
@@ -1060,7 +1060,7 @@ export function useToolbarTaskStart(
 
             let ctrlId: number;
             try {
-              ctrlId = await maaService.connectController(targetId, config, runId);
+              ctrlId = await obsycService.connectController(targetId, config, runId);
             } catch (err) {
               unsubscribe();
               throw err;
@@ -1069,7 +1069,7 @@ export function useToolbarTaskStart(
             // 注册 ctrl_id 与设备名/类型的映射
             registerCtrlIdName(targetId, ctrlId, deviceName, targetType);
 
-            // 等待连接完成（同时监听 maa-callback 和 state-changed 两条路径）
+            // 等待连接完成（同时监听 obsyc-callback 和 state-changed 两条路径）
             connectResult = await new Promise<boolean>((resolve) => {
               let resolved = false;
 
@@ -1102,7 +1102,7 @@ export function useToolbarTaskStart(
                 }
               }, 30000);
 
-              // 路径 1：继续监听新的 maa-callback（Controller.Action.Succeeded/Failed）
+              // 路径 1：继续监听新的 obsyc-callback（Controller.Action.Succeeded/Failed）
               let unlistenCb: (() => void) | undefined;
               // 路径 2：监听 state-changed（兜底：后端已广播 connected 但 Action.Succeeded 可能因竞态丢失）
               // Tauri 桌面端走 app.emit() → listen()，WebSocket 端走 wsService
@@ -1119,7 +1119,7 @@ export function useToolbarTaskStart(
                 return;
               }
 
-              maaService
+              obsycService
                 .onCallback((message, details) => {
                   if (resolved) return;
                   if (details.ctrl_id !== ctrlId) return;
@@ -1137,7 +1137,7 @@ export function useToolbarTaskStart(
                   }
                 })
                 .catch((err) => {
-                  log.error(`实例 ${targetInstance.name}: 注册 maa-callback 监听失败:`, err);
+                  log.error(`实例 ${targetInstance.name}: 注册 obsyc-callback 监听失败:`, err);
                   handleFailure();
                 });
               const handleStateChanged = (instanceId: string, kind: string) => {
@@ -1189,28 +1189,28 @@ export function useToolbarTaskStart(
 
       try {
         releaseExploration = await reserveDailyWindow();
-        runId = await maaService.beginManual(targetId, options?.desktopStartup);
+        runId = await obsycService.beginManual(targetId, options?.desktopStartup);
         // 在写入本地运行态与前置控制态前立即登记保护，防止切回前台时已在途的旧空闲快照
         // 随后返回并误覆写 isRunning 或触发 onRuntimeSnapshotSynced 静默取消本次启动。
         beginTaskStart(targetId);
-        endRenewal = maaService.keepPreparationAlive(targetId, runId);
+        endRenewal = obsycService.keepPreparationAlive(targetId, runId);
         updateInstance(targetId, {
           activeRunId: runId, activeRunStartedAt: Date.now(), isRunning: true, runFrameSize: undefined,
         });
         await beginPreActionControl(targetId, runId);
         // 在后端登记占用，桌面端空闲断开会跳过正在开始任务的实例（包括 WebUI 发起的）
-        releaseWindowHold = await maaService.holdWindow(targetId).catch((err) => {
+        releaseWindowHold = await obsycService.holdWindow(targetId).catch((err) => {
           log.warn(`实例 ${targetInstance.name}: 登记窗口占用失败:`, err);
           return undefined;
         });
         if (useSavedPlan) {
-          await ensureMaaInitialized();
+          await ensureObsycInitialized();
           await flushSaveConfigAsync();
           throwIfPreActionStopped(targetId, runId);
           onPhaseChange?.('searching');
           setInstanceConnectionStatus(targetId, 'Connecting');
           markedConnecting = true;
-          await maaService.prepareSaved(targetId, runId, configRevision(), compatibleTasks.map(task => task.id));
+          await obsycService.prepareSaved(targetId, runId, configRevision(), compatibleTasks.map(task => task.id));
           throwIfPreActionStopped(targetId, runId);
           setInstanceConnectionStatus(targetId, 'Connected');
         } else {
@@ -1219,7 +1219,7 @@ export function useToolbarTaskStart(
         }
 
         // 查询后端真实状态，纠正前端可能过时的缓存
-        const backendState = await maaService.getInstanceState(targetId);
+        const backendState = await obsycService.getInstanceState(targetId);
         if (backendState && !backendState.resourceLoaded && instanceResourceLoaded[targetId]) {
           log.warn(
             `实例 ${targetInstance.name}: 后端资源未加载，但前端缓存为已加载，重置缓存并强制重载`,
@@ -1243,7 +1243,7 @@ export function useToolbarTaskStart(
           // 计算完整的资源路径（包括 controller.attach_resource_path）
           const resourcePaths = computeResourcePaths(resource, controller, basePath);
 
-          const resIds = await maaService.loadResource(targetId, resourcePaths, runId);
+          const resIds = await obsycService.loadResource(targetId, resourcePaths, runId);
 
           // 注册 res_id 与资源名的映射
           const resDisplayName = resolveI18nText(resource.label, translations) || resource.name;
@@ -1258,7 +1258,7 @@ export function useToolbarTaskStart(
             requestedPathCount: resourcePaths.length,
             resIds,
             waitForResult: (resId) => waitForResResult(resId, 60000),
-            destroyResource: (id) => maaService.destroyResource(id, runId),
+            destroyResource: (id) => obsycService.destroyResource(id, runId),
           });
           setInstanceResourceLoaded(targetId, loadOutcome.ok);
 
@@ -1369,7 +1369,7 @@ export function useToolbarTaskStart(
               resourceName,
               translations,
               language,
-              maaVersion,
+              obsycVersion,
             })
           : undefined;
 
@@ -1381,7 +1381,7 @@ export function useToolbarTaskStart(
         // 任务可能在 startTasks 返回前就瞬时结束，先启动全局回调缓存再提交。
         await startGlobalCallbackListener();
 
-        const startedTaskIds = await maaService.startTasks(
+        const startedTaskIds = await obsycService.startTasks(
           targetId,
           taskConfigs,
           agentConfigs,
@@ -1472,7 +1472,7 @@ export function useToolbarTaskStart(
         if (runId) {
           await endPreActionControl(targetId, runId);
           if (preparation !== 'submitted') {
-            await maaService.stopTask(targetId, runId, preparation).catch(error => log.warn('取消准备失败', error));
+            await obsycService.stopTask(targetId, runId, preparation).catch(error => log.warn('取消准备失败', error));
             void reconcileStartError(targetId, preparation === 'preparationCancelled');
           }
         }

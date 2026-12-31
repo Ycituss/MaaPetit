@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.stock.units import QUALITIES
-from maapetit.agent.cooking.plans.l4.limits import Limits
-from maapetit.agent.cooking.plans.l4.reserve import parse_reserve
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking.stock.units import QUALITIES
+from obsyc.agent.cooking.plans.l4.limits import Limits
+from obsyc.agent.cooking.plans.l4.reserve import parse_reserve
 from tests.cooking_stock_parts import stacks
 
 CASES = json.loads((Path(__file__).parent / "fixtures" / "stock_cases.json").read_text(encoding="utf-8"))

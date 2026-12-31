@@ -523,7 +523,7 @@ def _section_overview_and_prep() -> str:
     return f"""
 <div class="cover">
   <h1>鱼塘自动钓鱼 · 白线路线摆放说明</h1>
-  <div class="sub">MaaPetit ·「鱼塘自动钓鱼」任务 · 耕种土路 + 绿茵场白线 + 轻量 AI 水面分割方案</div>
+  <div class="sub">Obsyc ·「鱼塘自动钓鱼」任务 · 耕种土路 + 绿茵场白线 + 轻量 AI 水面分割方案</div>
 </div>
 
 <p>鱼塘自动钓鱼会沿着一条<b>印着白线的土路</b>自动巡逻，同时使用轻量本地 AI 模型实时识别鱼塘水面与鱼影。
@@ -640,7 +640,7 @@ def _section_usage_options_faq() -> str:
     return """
 <h2>8. 开始运行</h2>
 <ol class="steps">
-  <li>在 MaaPetit 左栏底部点「<b>添加任务</b> → 自动钓鱼、做菜与砍树」，加入并勾选「<b>鱼塘自动钓鱼</b>」。</li>
+  <li>在 Obsyc 左栏底部点「<b>添加任务</b> → 自动钓鱼、做菜与砍树」，加入并勾选「<b>鱼塘自动钓鱼</b>」。</li>
   <li>确认背包里有<b>鱼竿</b>，快捷栏放好<b>便携食物</b>。</li>
   <li>进游戏，人站到<b>白线路上</b>（开放线站在起点，环塘闭环站在任意一段直路上），把镜头大致转到<b>白线朝屏幕上方</b>，确保前方一段白线不被树冠挡住。</li>
   <li>点「<b>开始任务</b>」（或按 <kbd>F10</kbd>）。之后不要动鼠标和键盘。</li>
@@ -691,7 +691,7 @@ def _section_usage_options_faq() -> str:
   <li>启动前角色站在白线上，镜头大致朝向白线前方（白线朝屏幕上方）。</li>
 </ul>
 
-<div class="footer">MaaPetit · 鱼塘自动钓鱼白线路线摆放说明 · 由 scripts/render_pond_fishing_guide.py 生成</div>
+<div class="footer">Obsyc · 鱼塘自动钓鱼白线路线摆放说明 · 由 scripts/render_pond_fishing_guide.py 生成</div>
 """
 
 
@@ -699,7 +699,7 @@ def build_html() -> str:
     body = _section_overview_and_prep() + _section_examples_and_rules() + _section_usage_options_faq()
     return (
         '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
-        "<title>MaaPetit 鱼塘自动钓鱼 · 白线路线摆放说明</title>"
+        "<title>Obsyc 鱼塘自动钓鱼 · 白线路线摆放说明</title>"
         f"<style>{CSS}</style></head><body>\n{body}\n</body></html>\n"
     )
 
@@ -709,7 +709,7 @@ def build_html() -> str:
 
 def find_browser() -> str | None:
     candidates = [
-        os.environ.get("MAAPETIT_PDF_BROWSER"),
+        os.environ.get("OBSYC_PDF_BROWSER"),
         shutil.which("msedge"),
         shutil.which("chrome"),
         shutil.which("google-chrome"),
@@ -923,7 +923,7 @@ def main(argv: list[str] | None = None) -> int:
 
     browser = find_browser()
     if browser is None:
-        print("找不到 Edge / Chrome；设置 MAAPETIT_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
+        print("找不到 Edge / Chrome；设置 OBSYC_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as tmp:
         html_path = Path(tmp) / "pond-fishing-guide.html"

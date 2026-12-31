@@ -2,7 +2,7 @@
 
 Synthetic OCR boxes and pixel frames cover anchor-based extraction, same-line
 fragment joining, UI noise rejection, yellow selection-border detection, and the
-no-selection fallback. No screenshot or Maa runtime is required.
+no-selection fallback. No screenshot or Obsyc runtime is required.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import unittest
 
 import numpy as np
 
-from maapetit.agent.shop_item_vision import (
+from obsyc.agent.shop_item_vision import (
     ShopOcrBox,
     detect_yellow_selection_box,
     extract_selected_card_item_name,

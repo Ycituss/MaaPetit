@@ -12,10 +12,10 @@ import { eachReminderOnce, markedSent, readReminder, refusedReminder, settledRem
 
 const items = listOf(readShoppingItem);
 // It was a list of favorites once, and kept its key
-const list = createDeviceRecord<readonly ShoppingItem[]>('maapetit.aggregator.favorites', { ...items, read: (stored) => eachItemOnce(items.read(stored)) }, null);
+const list = createDeviceRecord<readonly ShoppingItem[]>('obsyc.aggregator.favorites', { ...items, read: (stored) => eachItemOnce(items.read(stored)) }, null);
 
 const entries = listOf(readReminder);
-const reminders = createDeviceRecord<readonly ShoppingReminder[]>('maapetit.aggregator.itemSubscriptions', { ...entries, read: (stored) => eachReminderOnce(entries.read(stored)) }, null);
+const reminders = createDeviceRecord<readonly ShoppingReminder[]>('obsyc.aggregator.itemSubscriptions', { ...entries, read: (stored) => eachReminderOnce(entries.read(stored)) }, null);
 
 const useSavedList = create<{ items: readonly ShoppingItem[] }>(() => ({ items: list.read() }));
 const saved = createWorkingCopy(list, (now) => useSavedList.setState({ items: now }));

@@ -7,7 +7,7 @@ import { flushFileLogs } from '@/utils/logger';
 
 export type BadPathType = 'root' | 'temp' | 'patch' | 'incomplete';
 
-const RELEASES_URL = 'https://github.com/architect9331/MaaPetit/releases';
+const RELEASES_URL = 'https://github.com/Ycituss/Obsyc/releases';
 
 interface BadPathModalProps {
   show: boolean;
@@ -75,11 +75,11 @@ export function BadPathModal({ show, type }: BadPathModalProps) {
           : type === 'incomplete' && isLinux
             ? t(
                 'badPath.linuxIncompleteDescription',
-                '未在程序目录找到 MaaFramework 动态库（maafw/libMaaFramework.so）。请重新下载并完整解压 Linux 发行包，或将 Linux 版 MaaFramework 动态库放入 maafw 目录后重试。',
+                '未在程序目录找到 ObsycFramework 动态库（obsycfw/libObsycFramework.so）。请重新下载并完整解压 Linux 发行包，或将 Linux 版 ObsycFramework 动态库放入 obsycfw 目录后重试。',
               )
             : t(
                 'badPath.incompleteDescription',
-                '未在程序目录找到完整的核心框架（maafw）或内置 Python 运行环境，可能是只解压了一部分、单独拖出了主程序，或被安全软件误删隔离。请重新下载完整包解压到独立文件夹。',
+                '未在程序目录找到完整的核心框架（obsycfw）或内置 Python 运行环境，可能是只解压了一部分、单独拖出了主程序，或被安全软件误删隔离。请重新下载完整包解压到独立文件夹。',
               );
 
   return (
@@ -105,7 +105,7 @@ export function BadPathModal({ show, type }: BadPathModalProps) {
               {t('badPath.packageGuideTitle', '请认准正确的文件名：')}
             </p>
             <p className="text-text-secondary">
-              {t('badPath.packageFullLine', '✅ 完整包：MaaPetit-vX.X.X-win-x86_64.zip（首次或重装请下这个）')}
+              {t('badPath.packageFullLine', '✅ 完整包：Obsyc-vX.X.X-win-x86_64.zip（首次或重装请下这个）')}
             </p>
             <p className="text-text-muted">
               {t('badPath.packagePatchLine', '❌ 增量包：*-from-v*.patch.zip（仅供软件内自动更新，无需手动下载）')}
@@ -115,7 +115,7 @@ export function BadPathModal({ show, type }: BadPathModalProps) {
           <p className="text-xs leading-5 text-text-muted">
             {t(
               'badPath.hint',
-              '小提示：建议解压到一个专门的文件夹，比如「D:\\MaaPetit」，别放桌面或者下载文件夹，那样更方便管理。',
+              '小提示：建议解压到一个专门的文件夹，比如「D:\\Obsyc」，别放桌面或者下载文件夹，那样更方便管理。',
             )}
           </p>
         ) : null}

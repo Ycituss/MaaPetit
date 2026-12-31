@@ -354,7 +354,7 @@ export default {
     "sharedCreatures": "{{count}} loài chung",
     "cookingLevel": "Cấp nấu ăn {{level}}",
     "stamina": "Sức Mạnh +{{value}}",
-    "recipeSource": "Dữ liệu công thức MaaPetit",
+    "recipeSource": "Dữ liệu công thức Obsyc",
     "unlocked": "Đã có trong bộ sưu tập",
     "markUnlocked": "Đánh dấu đã sưu tập",
     "ingredients": "Nguyên liệu và công thức",
@@ -688,8 +688,8 @@ export default {
       "hotkeyUpdated": "Đã đặt phím tắt chụp thành {{hotkey}}",
       "hotkeyFailed": "Không thể đăng ký phím tắt toàn cục {{hotkey}} (có thể xung đột với ứng dụng khác). Nhấn để đổi.",
       "errors": {
-        "maaUnavailable": "Công cụ nhận dạng chưa được khởi tạo. Vui lòng thử lại sau giây lát.",
-        "toolkitUnavailable": "Không có thư viện tìm cửa sổ (thiếu runtime MaaToolkit).",
+        "obsycUnavailable": "Công cụ nhận dạng chưa được khởi tạo. Vui lòng thử lại sau giây lát.",
+        "toolkitUnavailable": "Không có thư viện tìm cửa sổ (thiếu runtime ObsycToolkit).",
         "windowNotFound": "Không tìm thấy cửa sổ game Petit Planet đang chạy.",
         "captureFailed": "Không thể chụp cửa sổ game. Hãy đảm bảo cửa sổ không bị thu nhỏ.",
         "resourceNotFound": "Không tìm thấy thư mục mô hình OCR tích hợp. Vui lòng kiểm tra các tệp cài đặt.",
@@ -1056,12 +1056,12 @@ export default {
       'Hãy chọn các phím tắt khác nhau cho bắt đầu tác vụ, dừng tác vụ và bật/tắt Hỗ trợ thường trú.',
     hotkeysGlobal: 'Phím tắt toàn cục',
     hotkeysGlobalHint:
-      'Mặc định tắt. Phím tắt thường chỉ hoạt động khi MaaPetit đang được chọn. Bật mục này để bắt đầu hoặc dừng tác vụ và bật/tắt Hỗ trợ thường trú khi đang chơi hoặc khi MaaPetit bị thu nhỏ. Trên Windows, bật mục này để dùng nút giữa hoặc nút bên của chuột.',
+      'Mặc định tắt. Phím tắt thường chỉ hoạt động khi Obsyc đang được chọn. Bật mục này để bắt đầu hoặc dừng tác vụ và bật/tắt Hỗ trợ thường trú khi đang chơi hoặc khi Obsyc bị thu nhỏ. Trên Windows, bật mục này để dùng nút giữa hoặc nút bên của chuột.',
     hotkeysMouseKeysUnsupported: 'Nền tảng này chỉ hỗ trợ phím và tổ hợp phím bàn phím; nút bên và nút giữa chuột chỉ có trên Windows',
     hotkeysWaylandWarning: 'Đây là phiên Wayland: phím tắt toàn cục dựa vào cơ chế bắt phím của X11 nên có thể hiện là đã bật nhưng không bao giờ kích hoạt. Nên dùng các nút trong ứng dụng hoặc menu khay hệ thống.',
     hotkeysGlobalOnlyStart: 'Với phím dùng chung, chỉ hành động đầu tiên trong danh sách được thực thi',
     hotkeysGlobalConflict:
-      '{{combo}} đang được sử dụng nên không thể hoạt động toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. Hãy chọn phím khác, hoặc đóng ứng dụng đang dùng phím đó (kể cả các bản MaaPetit khác) rồi tắt và bật lại phím tắt toàn cục.',
+      '{{combo}} đang được sử dụng nên không thể hoạt động toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. Hãy chọn phím khác, hoặc đóng ứng dụng đang dùng phím đó (kể cả các bản Obsyc khác) rồi tắt và bật lại phím tắt toàn cục.',
     hotkeysGlobalRegisterFailed:
       'Không thể đăng ký {{combo}} toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. {{error}}',
     minimizeToTray: 'Thu nhỏ xuống khay khi đóng',
@@ -1564,19 +1564,19 @@ export default {
     uinputSizeRequired: 'UInput cần chiều rộng và chiều cao màn hình tính bằng pixel (ví dụ 1920 × 1080).',
     playcover: 'PlayCover (macOS)',
     macos: 'Cửa sổ macOS',
-    macosPermissionsHint: 'Nhấp Cấp quyền để yêu cầu cả hai quyền. Bật MaaPetit trong System Settings và khởi động lại ứng dụng nếu cần.',
+    macosPermissionsHint: 'Nhấp Cấp quyền để yêu cầu cả hai quyền. Bật Obsyc trong System Settings và khởi động lại ứng dụng nếu cần.',
     macosScreenCapture: 'Ghi màn hình',
     macosAccessibility: 'Trợ năng',
     macosGrantPermissions: 'Cấp quyền',
     macosPermissionsRequired:
-      'Cần quyền Ghi màn hình (Screen Recording) và Trợ năng (Accessibility). Nhấp Cấp quyền để mở cài đặt tương ứng, sau đó khởi động lại MaaPetit.',
+      'Cần quyền Ghi màn hình (Screen Recording) và Trợ năng (Accessibility). Nhấp Cấp quyền để mở cài đặt tương ứng, sau đó khởi động lại Obsyc.',
     macosUnsupportedPlatform: 'Bộ điều khiển cửa sổ macOS gốc chỉ có trên macOS.',
     macosVersionRequired:
-      'Bộ điều khiển cửa sổ macOS gốc yêu cầu MaaFramework v5.10.0-beta.1 trở lên.',
+      'Bộ điều khiển cửa sổ macOS gốc yêu cầu ObsycFramework v5.10.0-beta.1 trở lên.',
     macosSystemVersionRequired: 'Bộ điều khiển cửa sổ macOS gốc yêu cầu macOS 14.0 trở lên.',
     macosSystemVersionDetectionFailed:
       'Không thể phát hiện phiên bản macOS hiện tại. Hãy xem nhật ký để biết chi tiết.',
-    linuxVersionRequired: 'Bộ điều khiển Linux yêu cầu MaaFramework v5.13.0-beta.3 trở lên.',
+    linuxVersionRequired: 'Bộ điều khiển Linux yêu cầu ObsycFramework v5.13.0-beta.3 trở lên.',
     gamepad: 'Tay cầm',
     connecting: 'Đang kết nối...',
     connected: 'Đã kết nối',
@@ -1628,9 +1628,9 @@ export default {
     incompatibleController: 'Bộ điều khiển hiện tại không hỗ trợ',
   },
 
-  // MaaFramework
-  maa: {
-    notInitialized: 'MaaFramework chưa được khởi tạo',
+  // ObsycFramework
+  obsyc: {
+    notInitialized: 'ObsycFramework chưa được khởi tạo',
     initFailed: 'Khởi tạo thất bại',
     version: 'Phiên bản',
     needConnection: 'Vui lòng kết nối thiết bị trước',
@@ -1664,7 +1664,7 @@ export default {
     collapse: 'Thu gọn các bảng phía trên',
     scrollToLogs: 'Xem nhật ký',
     freeOpenSourceNotice:
-      '[Thông báo miễn phí & mã nguồn mở] MaaPetit hoàn toàn miễn phí, mã nguồn mở và không bao giờ được tác giả bán. Nếu bạn đã trả tiền để có nó, hãy yêu cầu hoàn tiền và báo cáo người bán ngay lập tức! Repo: https://github.com/architect9331/MaaPetit · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '[Thông báo miễn phí & mã nguồn mở] Obsyc hoàn toàn miễn phí, mã nguồn mở và không bao giờ được tác giả bán. Nếu bạn đã trả tiền để có nó, hãy yêu cầu hoàn tiền và báo cáo người bán ngay lập tức! Repo: https://github.com/Ycituss/Obsyc · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     // Log messages
     messages: {
       // Connection messages
@@ -1738,10 +1738,10 @@ export default {
     supportProjectHint: 'Gắn sao cho {{projectName}} trên GitHub',
     freeNoticeTitle: 'Tuyên bố miễn phí & mã nguồn mở',
     freeNoticeBody:
-      'MaaPetit hoàn toàn miễn phí và mã nguồn mở. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn thương mại nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay lập tức!',
+      'Obsyc hoàn toàn miễn phí và mã nguồn mở. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn thương mại nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay lập tức!',
     freeNoticeChannels: 'Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135 · Kho mã chính thức:',
     freeNoticeMirrorNote:
-      'Lưu ý: MirrorChyan chỉ là kênh tải tốc độ cao tùy chọn của bên thứ ba. Bản thân MaaPetit hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
+      'Lưu ý: MirrorChyan chỉ là kênh tải tốc độ cao tùy chọn của bên thứ ba. Bản thân Obsyc hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
   },
 
   // Debug
@@ -1859,7 +1859,7 @@ export default {
     title: 'Gỡ lỗi',
     versions: 'Phiên bản',
     interfaceVersion: 'Phiên bản {{name}}',
-    maafwVersion: 'Phiên bản maafw',
+    obsycfwVersion: 'Phiên bản obsycfw',
     mxuVersion: 'Phiên bản mxu',
     environment: 'Môi trường',
     envTauri: 'Tauri Desktop',
@@ -2038,7 +2038,7 @@ export default {
     invalidCode: 'Mã ghép nối không hợp lệ hoặc đã hết hạn',
     unavailable: 'Không thể kết nối với máy chủ',
     originForbidden: 'Máy chủ hoặc nguồn truy cập này chưa được cho phép. Hãy kiểm tra địa chỉ hoặc cài đặt Cho phép truy cập qua LAN.',
-    localSettings: 'Thay đổi cài đặt máy chủ trên máy tính chạy MaaPetit.',
+    localSettings: 'Thay đổi cài đặt máy chủ trên máy tính chạy Obsyc.',
     running: 'Đang chạy',
     notListening: 'Không lắng nghe',
     addressHint: 'Chọn địa chỉ cùng mạng với thiết bị của bạn. Mục này ảnh hưởng đến Sao chép, Mở và địa chỉ trong mã QR ghép nối, không thay đổi phạm vi lắng nghe.',
@@ -2052,10 +2052,10 @@ export default {
     portHint: 'Cổng lắng nghe tùy chỉnh của máy chủ Web (mặc định 12701, cần khởi động lại)',
     allowLanAccess: 'Cho phép truy cập qua LAN',
     publicOrigin: 'Origin công khai (Reverse Proxy)',
-    publicOriginHint: 'Nhập Origin công khai khi truy cập qua reverse proxy / tunnel đáng tin cậy (vd: https://maa.example.com). Độc lập với truy cập LAN: proxy có thể kết nối trực tiếp tới listener cục bộ mà không cần mở LAN. Để trống là tắt rõ ràng, không quay lại biến môi trường (cần khởi động lại)',
-    publicOriginFromEnv: 'Tin cậy công khai hiện đến từ biến môi trường MAAPETIT_PUBLIC_ORIGIN; bấm Tắt tin cậy công khai để bỏ qua biến môi trường và tắt rõ ràng (cần khởi động lại)',
+    publicOriginHint: 'Nhập Origin công khai khi truy cập qua reverse proxy / tunnel đáng tin cậy (vd: https://obsyc.example.com). Độc lập với truy cập LAN: proxy có thể kết nối trực tiếp tới listener cục bộ mà không cần mở LAN. Để trống là tắt rõ ràng, không quay lại biến môi trường (cần khởi động lại)',
+    publicOriginFromEnv: 'Tin cậy công khai hiện đến từ biến môi trường OBSYC_PUBLIC_ORIGIN; bấm Tắt tin cậy công khai để bỏ qua biến môi trường và tắt rõ ràng (cần khởi động lại)',
     publicOriginDisableEnv: 'Tắt tin cậy công khai (bỏ qua biến môi trường)',
-    publicOriginPlaceholder: 'https://maa.example.com',
+    publicOriginPlaceholder: 'https://obsyc.example.com',
     publicOriginInvalid: 'Nhập Origin http(s)://, không kèm đường dẫn hoặc tham số',
     publicOriginWarning: 'Chỉ tin cậy Origin này; hãy cấu hình HTTPS và kiểm soát truy cập trên proxy.',
     publicOriginPendingRestart: 'Chờ khởi động lại',
@@ -2065,7 +2065,7 @@ export default {
     cookieMissing: 'Ghép nối đã được đăng ký nhưng trình duyệt không lưu cookie phiên. Hãy kiểm tra proxy chuyển tiếp đầy đủ header Set-Cookie rồi thử lại.',
     allowLanAccessHint: 'HTTP không mã hóa. Chỉ dùng trên mạng đáng tin cậy.',
     lanWarningTitle: 'Cho phép truy cập qua LAN bằng HTTP?',
-    lanWarning: 'Người khác trên mạng có thể chặn mã ghép nối, phiên đăng nhập và ảnh chụp trò chơi hoặc điều khiển MaaPetit. Chỉ bật trên mạng gia đình đáng tin cậy. Không mở dịch vụ ra Internet.',
+    lanWarning: 'Người khác trên mạng có thể chặn mã ghép nối, phiên đăng nhập và ảnh chụp trò chơi hoặc điều khiển Obsyc. Chỉ bật trên mạng gia đình đáng tin cậy. Không mở dịch vụ ra Internet.',
     enableLanHttp: 'Bật HTTP qua LAN',
     restartMessage: 'Khởi động lại để áp dụng',
     restartHintShort: 'Cần khởi động lại sau khi đổi cổng hoặc bật/tắt máy chủ',
@@ -2090,7 +2090,7 @@ export default {
     qrCameraHint: 'Hãy quét bằng camera hệ thống hoặc trình duyệt mặc định. Mở trong trình duyệt tích hợp rồi chuyển sang trình duyệt ngoài sẽ làm mất mã ghép nối.',
     qrError: 'Không thể tạo mã QR',
     inviteDetected: 'Đã phát hiện lời mời ghép nối',
-    inviteHint: 'Xác nhận kết nối tới dịch vụ MaaPetit Web tại:',
+    inviteHint: 'Xác nhận kết nối tới dịch vụ Obsyc Web tại:',
     enterManually: 'Nhập mã thủ công',
     copyLink: 'Sao chép liên kết ghép nối',
     copyLinkHint: 'Liên kết chứa mã ghép nối dùng một lần. Chỉ dùng trên thiết bị tin cậy và không chia sẻ.',
@@ -2106,7 +2106,7 @@ export default {
     connectionAddress: 'Địa chỉ kết nối',
     localOnlyTag: 'Chỉ máy này',
     showQrButton: 'Hiện mã QR',
-    localOnlyPairingHint: 'Để quét mã QR bằng điện thoại, hãy bật "Cho phép truy cập qua LAN" và khởi động lại MaaPetit.',
+    localOnlyPairingHint: 'Để quét mã QR bằng điện thoại, hãy bật "Cho phép truy cập qua LAN" và khởi động lại Obsyc.',
     lanNoNicHint: 'Không phát hiện giao diện LAN phù hợp. Hãy dùng liên kết cục bộ hoặc kiểm tra kết nối mạng.',
     lanUnsupportedNicHint: 'Địa chỉ mạng đang chọn không hỗ trợ ghép nối LAN. Hãy chọn mạng khác hoặc dùng mã ghép nối.',
     pairStatusError: 'Không thể lấy trạng thái máy chủ hoặc phiên. Đã tạm dừng mã QR và liên kết ghép nối.',
@@ -2248,12 +2248,12 @@ export default {
     viewDetails: 'Xem chi tiết',
     noDownloadUrl: 'Không có liên kết tải xuống. Hãy điền CDK hoặc kiểm tra môi trường mạng',
     platformNoPackage: 'Hiện chưa có gói cập nhật cài đặt được cho Linux; "Kiểm tra cập nhật" ở đây chỉ so sánh số phiên bản upstream. Để nâng cấp, hãy theo dõi các bản dựng Linux tar.gz trên GitHub Releases.',
-    platformNoPackageMacOS: 'Hãy dừng tác vụ trước. MaaPetit sẽ tải và xác minh bản mới từ GitHub rồi khởi động lại.',
+    platformNoPackageMacOS: 'Hãy dừng tác vụ trước. Obsyc sẽ tải và xác minh bản mới từ GitHub rồi khởi động lại.',
     macInstall: 'Cập nhật ngay',
     githubToken: 'GitHub Token (tùy chọn)',
     githubTokenPlaceholder: 'ghp_... hoặc github_pat_...',
     githubTokenHint:
-      'GitHub Token chỉ được dùng cho các yêu cầu API cập nhật của GitHub và được quản lý bởi kho thông tin xác thực của hệ điều hành (Windows Credential Manager / macOS Keychain / Linux Secret Service). MaaPetit không còn lưu token hay CDK đầy đủ trong tệp cấu hình, bản sao lưu hay tệp xuất.',
+      'GitHub Token chỉ được dùng cho các yêu cầu API cập nhật của GitHub và được quản lý bởi kho thông tin xác thực của hệ điều hành (Windows Credential Manager / macOS Keychain / Linux Secret Service). Obsyc không còn lưu token hay CDK đầy đủ trong tệp cấu hình, bản sao lưu hay tệp xuất.',
     githubTokenSaved: 'Đã lưu token (kết thúc bằng {{last4}})',
     cdkSaved: 'Đã lưu CDK (kết thúc bằng {{last4}})',
     credentialConfigured: 'Đã cấu hình',
@@ -2282,7 +2282,7 @@ export default {
       'Nhấp Personal access tokens, rồi Fine-grained tokens.',
     githubTokenGuideFineStep4: 'Nhấp Generate new token.',
     githubTokenGuideFineStep5:
-      'Nhập Token name bất kỳ, ví dụ MaaPetit-Update. Ở Expiration, chọn 90 ngày hoặc 1 năm. Ở Repository access, chọn Public repositories (read-only).',
+      'Nhập Token name bất kỳ, ví dụ Obsyc-Update. Ở Expiration, chọn 90 ngày hoặc 1 năm. Ở Repository access, chọn Public repositories (read-only).',
     githubTokenGuideFineStep6:
       'Ở Permissions bạn không cần chọn gì: đọc thông tin phát hành công khai thuộc quyền chỉ đọc công khai và không cần quyền bổ sung. Cuối cùng nhấp Generate token và sao chép chuỗi bắt đầu bằng github_pat_. Chuỗi này chỉ hiển thị một lần, nên hãy sao chép ngay.',
     githubTokenGuideOpenLink: 'Mở trang tạo token GitHub (đã điền sẵn tên)',
@@ -2290,7 +2290,7 @@ export default {
     githubTokenGuideClassicStep1:
       'Vào Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic).',
     githubTokenGuideClassicStep2:
-      'Nhập MaaPetit-Update vào Note. Ở Expiration, chọn 90 ngày.',
+      'Nhập Obsyc-Update vào Note. Ở Expiration, chọn 90 ngày.',
     githubTokenGuideClassicStep3:
       'Không chọn Scope nào: token không có scope chỉ đọc được thông tin công khai, đủ cho ứng dụng này. Tuyệt đối không chọn repo, vì quyền này cho phép đọc và ghi vào mọi kho mã riêng tư của bạn.',
     githubTokenGuideNotesTitle: 'Cần biết',
@@ -2485,10 +2485,10 @@ export default {
 
   // Version warning
   versionWarning: {
-    title: 'Phiên bản MaaFramework quá thấp',
+    title: 'Phiên bản ObsycFramework quá thấp',
     message:
-      'Phiên bản MaaFramework hiện tại ({{current}}) thấp hơn phiên bản tối thiểu được hỗ trợ ({{minimum}}). Một số tính năng có thể không hoạt động đúng.',
-    suggestion: 'Hãy liên hệ nhà phát triển dự án để cập nhật MaaFramework.',
+      'Phiên bản ObsycFramework hiện tại ({{current}}) thấp hơn phiên bản tối thiểu được hỗ trợ ({{minimum}}). Một số tính năng có thể không hoạt động đúng.',
+    suggestion: 'Hãy liên hệ nhà phát triển dự án để cập nhật ObsycFramework.',
     understand: 'Tôi đã hiểu',
     downloadFullPackage: 'Tải gói đầy đủ',
     dismiss: 'Bỏ qua',
@@ -2518,7 +2518,7 @@ export default {
     downloadingFile: "Đang tải {{filename}}",
     downloadBlockedHint: "Nếu tải bị chặn, hãy nhấn Thử lại bên dưới hoặc tải trực tiếp từ trang chính thức của Microsoft.",
     title: 'Thiếu hoặc lỗi thời thư viện runtime',
-    description: 'MaaFramework cần Microsoft Visual C++ Runtime mới nhất để hoạt động đúng.',
+    description: 'ObsycFramework cần Microsoft Visual C++ Runtime mới nhất để hoạt động đúng.',
     downloading: 'Đang tải runtime...',
     downloadFailed: 'Tải xuống thất bại',
     waitingInstall:
@@ -2564,16 +2564,16 @@ export default {
       'Tệp nén bản vá (.patch.zip) chỉ chứa các tệp đã thay đổi, không có framework lõi hay Python runtime, nên giải nén trực tiếp sẽ không thể kết nối với cửa sổ game. Hãy tải và giải nén gói portable đầy đủ.',
     incompleteTitle: 'Thiếu framework lõi hoặc tệp runtime',
     incompleteDescription:
-      'Thư mục này thiếu framework lõi (maafw) hoặc Python runtime đi kèm. Lỗi này thường xảy ra khi tệp nén chỉ được giải nén một phần, tệp exe bị chuyển ra ngoài riêng lẻ, hoặc phần mềm diệt virus đã cách ly tệp. Hãy tải và giải nén gói đầy đủ vào một thư mục riêng.',
+      'Thư mục này thiếu framework lõi (obsycfw) hoặc Python runtime đi kèm. Lỗi này thường xảy ra khi tệp nén chỉ được giải nén một phần, tệp exe bị chuyển ra ngoài riêng lẻ, hoặc phần mềm diệt virus đã cách ly tệp. Hãy tải và giải nén gói đầy đủ vào một thư mục riêng.',
     linuxIncompleteDescription:
-      'Không tìm thấy thư viện MaaFramework (maafw/libMaaFramework.so) trong thư mục ứng dụng. Hãy giải nén lại toàn bộ tệp nén bản phát hành Linux hoặc đặt các thư viện MaaFramework cho Linux vào thư mục maafw rồi thử lại.',
+      'Không tìm thấy thư viện ObsycFramework (obsycfw/libObsycFramework.so) trong thư mục ứng dụng. Hãy giải nén lại toàn bộ tệp nén bản phát hành Linux hoặc đặt các thư viện ObsycFramework cho Linux vào thư mục obsycfw rồi thử lại.',
     packageGuideTitle: 'Chọn đúng tệp tải xuống:',
-    packageFullLine: '✅ Gói đầy đủ: MaaPetit-vX.X.X-win-x86_64.zip (dùng tệp này khi cài mới)',
+    packageFullLine: '✅ Gói đầy đủ: Obsyc-vX.X.X-win-x86_64.zip (dùng tệp này khi cài mới)',
     packagePatchLine: '❌ Tệp bản vá: *-from-v*.patch.zip (chỉ dành cho trình tự động cập nhật tích hợp)',
     patchOverlayToast:
       'Phát hiện tệp bản vá gia tăng còn sót lại (changes.json). Hãy dùng trình cập nhật tích hợp hoặc giải nén gói đầy đủ để tránh tệp không khớp.',
     downloadFull: 'Tải gói đầy đủ',
-    hint: 'Mẹo: Nên giải nén vào một thư mục riêng như "D:\\MaaXXX". Tránh Desktop hoặc Downloads để dễ quản lý.',
+    hint: 'Mẹo: Nên giải nén vào một thư mục riêng như "D:\\ObsycXXX". Tránh Desktop hoặc Downloads để dễ quản lý.',
     exit: 'Thoát',
   },
   // Proxy Settings
@@ -2788,7 +2788,7 @@ export default {
       AssistFlowerPairs: {
         label: 'Trợ lý lai hoa',
         shortLabel: 'Lai hoa',
-        hint: 'Bao gồm nhãn vật phẩm. Xem hạt trong túi và cây khi xây dựng, rồi nhấn Ctrl+D để xem cặp trong MaaPetit.',
+        hint: 'Bao gồm nhãn vật phẩm. Xem hạt trong túi và cây khi xây dựng, rồi nhấn Ctrl+D để xem cặp trong Obsyc.',
       },
       AssistHarvestStats: {
         label: 'Thống kê thu hoạch thường trú',
@@ -2897,17 +2897,17 @@ export default {
     stepPrepare: 'Chuẩn bị game',
     freeNoticeTitle: 'Tuyên bố miễn phí & mã nguồn mở',
     freeNoticeBody:
-      'MaaPetit hoàn toàn miễn phí và mã nguồn mở 100%. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay!',
+      'Obsyc hoàn toàn miễn phí và mã nguồn mở 100%. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay!',
     freeNoticeChannels:
-      'Kho mã chính thức: https://github.com/architect9331/MaaPetit · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      'Kho mã chính thức: https://github.com/Ycituss/Obsyc · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     freeNoticeMirrorNote:
-      'Lưu ý: MirrorChyan chỉ là máy chủ tải tốc độ cao bên thứ ba tùy chọn. Bản thân MaaPetit hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
+      'Lưu ý: MirrorChyan chỉ là máy chủ tải tốc độ cao bên thứ ba tùy chọn. Bản thân Obsyc hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
     disclaimerBody:
-      'MaaPetit là công cụ mã nguồn mở không chính thức, không liên kết với nhà phát triển game. Công cụ chỉ tương tác với Petit Planet qua ảnh chụp màn hình và mô phỏng thao tác, không sửa tệp game hay đọc/ghi bộ nhớ, tuy nhiên công cụ bên thứ ba vẫn có thể vi phạm điều khoản game. ',
+      'Obsyc là công cụ mã nguồn mở không chính thức, không liên kết với nhà phát triển game. Công cụ chỉ tương tác với Petit Planet qua ảnh chụp màn hình và mô phỏng thao tác, không sửa tệp game hay đọc/ghi bộ nhớ, tuy nhiên công cụ bên thứ ba vẫn có thể vi phạm điều khoản game. ',
     disclaimerRisk: 'Bạn tự chịu rủi ro khi sử dụng.',
-    acceptNotice: 'Tôi hiểu MaaPetit hoàn toàn miễn phí, mã nguồn mở và chấp nhận thông báo trên',
+    acceptNotice: 'Tôi hiểu Obsyc hoàn toàn miễn phí, mã nguồn mở và chấp nhận thông báo trên',
     goalsPrompt:
-      'Chọn những việc bạn muốn MaaPetit đảm nhận. Bạn có thể thêm, bớt hoặc điều chỉnh tác vụ bất cứ lúc nào.',
+      'Chọn những việc bạn muốn Obsyc đảm nhận. Bạn có thể thêm, bớt hoặc điều chỉnh tác vụ bất cứ lúc nào.',
     groupDailyTitle: 'Hằng ngày trọn gói (T0 + T1)',
     groupDailyDetail:
       'Làm mới lúc 06:00 mỗi ngày: Thẻ tháng, Điểm danh sự kiện, Vòng quay miễn phí, Bù nhìn nông trại, Đơn Hàng Sao, Chợ Xanh Hôm Nay, Chợ Ngân hà, Góc Phố Nhỏ, Hộp thư & Dấu Chân Loomix',
@@ -2920,7 +2920,7 @@ export default {
     prepareItem2:
       'Xác nhận phím Điện thoại / Bản đồ / Ba lô / Tương tác trong Cài đặt tác vụ khớp với phím trong game.',
     prepareItem3:
-      'Chạy MaaPetit bằng quyền Administrator nếu game chạy với quyền nâng cao để chụp màn hình và nhập liệu hoạt động đúng.',
+      'Chạy Obsyc bằng quyền Administrator nếu game chạy với quyền nâng cao để chụp màn hình và nhập liệu hoạt động đúng.',
     prepareItem4:
       'Petit Planet làm mới nhiệm vụ hằng ngày lúc 06:00 mỗi ngày, Chợ Xanh Hôm Nay làm mới giá lúc 12:00 / 20:00.',
     prev: 'Quay lại',
@@ -2928,7 +2928,7 @@ export default {
     start: 'Bắt đầu',
     stepSelectTasks: 'Chọn tác vụ hằng ngày',
     stepConnectWindow: 'Phát hiện & Kết nối cửa sổ',
-    welcomeTitle: 'Chào mừng đến với MaaPetit',
+    welcomeTitle: 'Chào mừng đến với Obsyc',
     welcomeSubtitle: 'Trợ lý tự động hóa & lập kế hoạch cày cuốc trên máy tính cho Petit Planet. Hoàn thành {{count}} bước để bắt đầu.',
     githubRepo: 'Kho GitHub chính thức',
     qqGroup: 'Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
@@ -3006,15 +3006,15 @@ export default {
   aiAssistantSection: {
     title: 'Trợ lý AI',
     description:
-      'Để Codex hoặc Claude Code của riêng bạn cấu hình MaaPetit qua MCP bằng cách đọc tác vụ, tùy chọn và hướng dẫn. MaaPetit không bao giờ gọi mô hình nào hay tải dữ liệu lên.',
+      'Để Codex hoặc Claude Code của riêng bạn cấu hình Obsyc qua MCP bằng cách đọc tác vụ, tùy chọn và hướng dẫn. Obsyc không bao giờ gọi mô hình nào hay tải dữ liệu lên.',
     allowWrite: 'Cho phép AI sửa cấu hình',
     allowWriteHint:
-      'Tạo lệnh có thể sửa lựa chọn tác vụ và tùy chọn. Tự sao lưu trước khi ghi và yêu cầu đóng MaaPetit; AI không thể bắt đầu tác vụ hay điều khiển game.',
+      'Tạo lệnh có thể sửa lựa chọn tác vụ và tùy chọn. Tự sao lưu trước khi ghi và yêu cầu đóng Obsyc; AI không thể bắt đầu tác vụ hay điều khiển game.',
     codexTitle: 'Codex (~/.codex/config.toml)',
     skillTitle: 'Skill: Sao chép vào ~/.claude/skills hoặc ~/.codex/skills',
     promptTitle: 'Sau đó thử hỏi',
     promptSample:
-      'Dùng maapetit để giúp tôi thiết lập MaaPetit cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
+      'Dùng obsyc để giúp tôi thiết lập Obsyc cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
     copy: 'Sao chép',
     copied: 'Đã sao chép',
     copyAria: 'Sao chép {{title}}',
@@ -4174,7 +4174,7 @@ export default {
     errorExportInsideGameDir: 'Chọn thư mục xuất nằm ngoài thư mục trò chơi và ảnh chụp.',
     desktopOnlyTitle: "Chỉ có trên ứng dụng máy tính",
     desktopOnlyDesc:
-      "Xuất album cục bộ cần truy cập trực tiếp thư mục trò chơi trên máy. Vui lòng mở trong ứng dụng MaaPetit trên máy tính.",
+      "Xuất album cục bộ cần truy cập trực tiếp thư mục trò chơi trên máy. Vui lòng mở trong ứng dụng Obsyc trên máy tính.",
   },
 
   minimap: {
@@ -5304,7 +5304,7 @@ export default {
     connecting: 'Đang chuẩn bị và kết nối với game...',
     stopped: 'Đã dừng chế tạo nội thất',
     failed: 'Chưa chế tạo xong nội thất. Hãy kiểm tra màn hình game',
-    notSaved: 'Chưa bắt đầu vì không lưu được lần chế tạo này trên thiết bị. Hãy đóng các trang MaaPetit khác đang mở hoặc kiểm tra bộ nhớ rồi thử lại.',
+    notSaved: 'Chưa bắt đầu vì không lưu được lần chế tạo này trên thiết bị. Hãy đóng các trang Obsyc khác đang mở hoặc kiểm tra bộ nhớ rồi thử lại.',
     changed: 'Chưa bắt đầu vì hàng đợi đã được thay đổi ở trang khác. Hãy kiểm tra hàng đợi rồi bắt đầu lại.',
     account: {
       other: 'Tài khoản lúc chế tạo không phải tài khoản ứng dụng đang mở, nên đã đánh dấu vào sổ tay của tài khoản đó.',

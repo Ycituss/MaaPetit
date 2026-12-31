@@ -14,21 +14,21 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent import file_io
-from maapetit.agent.shared.backpack_record import INGREDIENTS, backpack_path, read_file
-from maapetit.agent.shared.inventory import InventoryError, clean_unresolved
-from maapetit.agent.cooking.names import MaterialIndex
-from maapetit.agent.cooking.record import (
+from obsyc.agent import file_io
+from obsyc.agent.shared.backpack_record import INGREDIENTS, backpack_path, read_file
+from obsyc.agent.shared.inventory import InventoryError, clean_unresolved
+from obsyc.agent.cooking.names import MaterialIndex
+from obsyc.agent.cooking.record import (
     CookingRecordError,
     mark_unlocked,
     merge_inventory_levels,
     read_record,
     record_path,
 )
-from maapetit.agent.shared.current_account import default_account_key
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
-from maapetit.agent.layers.l1.overlay import MAX_PICTURES, _thumbnails, guarded
-from maapetit.agent.cooking.ingredients.l2.ingredient_list import (
+from obsyc.agent.shared.current_account import default_account_key
+from obsyc.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
+from obsyc.agent.layers.l1.overlay import MAX_PICTURES, _thumbnails, guarded
+from obsyc.agent.cooking.ingredients.l2.ingredient_list import (
     Cell,
     IngredientListVision,
     PageCells,
@@ -39,9 +39,9 @@ from maapetit.agent.cooking.ingredients.l2.ingredient_list import (
     DigitReader,
     stack_crop,
 )
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.cooking.vision.ingredients import stack_stars, SWATCHES
-from maapetit.agent.cooking.vision.ingredient_grid import (
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+from obsyc.agent.cooking.vision.ingredients import stack_stars, SWATCHES
+from obsyc.agent.cooking.vision.ingredient_grid import (
     COLUMN_X,
     DETAIL_NAME_AREA,
     FIRST_ROW_Y,
@@ -55,15 +55,15 @@ from maapetit.agent.cooking.vision.ingredient_grid import (
     cell_centers,
     list_thumb,
 )
-from maapetit.agent.cooking.ingredients.l3.ingredient_list import (
+from obsyc.agent.cooking.ingredients.l3.ingredient_list import (
     IngredientListMacros,
     PageReading,
     MAX_UNREAD,
 )
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.cooking.ingredients.l4 import inventory_scan
-from maapetit.agent.cooking.ingredients.l4.inventory_scan import (
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.cooking.ingredients.l4 import inventory_scan
+from obsyc.agent.cooking.ingredients.l4.inventory_scan import (
     FailurePictures,
     InventoryReport,
     InventoryScan,
@@ -71,8 +71,8 @@ from maapetit.agent.cooking.ingredients.l4.inventory_scan import (
     inventory_scan_task,
     scan_inventory,
 )
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.layers.l4 import task_report
+from obsyc.agent.task_control import TaskStopped
 from tests.backpack_file import put_section
 from tests._fake_msvcrt import FakeMsvcrt
 from tests._stove_list import KitchenList
@@ -202,7 +202,7 @@ class TallyTest(unittest.TestCase):
         self.assertEqual(unresolved, [{"rank": None, "stars": 0, "count": None}] * 2)
 
     def test_a_gap_says_whether_a_page_showed_its_row(self):
-        from maapetit.agent.cooking.ingredients.l4.inventory_scan import explain_gaps
+        from obsyc.agent.cooking.ingredients.l4.inventory_scan import explain_gaps
 
         lines = explain_gaps([(2, 1), (2, 3), (9, 0)], {1: (0, 6), 2: (2, 8), 3: (10, 16)})
         self.assertEqual(lines, ["第 3 行第 2、4 格没有找到格子：第 1、2 屏认出的行范围包括这一行，可能是格子的外圈没认出来。",
@@ -745,7 +745,7 @@ def run(tmp_path, monkeypatch):
     """Runs the task on a list, in the game of nobody we know. Its report, what it said and what stood beside the game."""
     monkeypatch.setattr(inventory_scan, "report_path", lambda: tmp_path / "inventory-scan.json")
     monkeypatch.setattr(task_report, "write_message", lambda *_: None)
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("obsyc.agent.shared.account_files._root", lambda root=None: tmp_path)
     monkeypatch.setattr(inventory_scan, "data_directory", lambda root: tmp_path)
 
     def run(vision, params=CASE["params"]):
@@ -975,7 +975,7 @@ class ExploreListLayoutTest(unittest.TestCase):
         return frame
 
     def test_rings_thumb_and_cut_edge_where_the_explore_page_draws_them(self):
-        from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST, FREE_LIST
+        from obsyc.agent.cooking.vision.ingredient_grid import EXPLORE_LIST, FREE_LIST
 
         frame = self.frame([243, 313, 640], (209, 254))
         cells = cell_centers(frame, EXPLORE_LIST)
@@ -991,8 +991,8 @@ class ExploreListLayoutTest(unittest.TestCase):
 
     def test_the_strip_arrow_below_the_sixth_category_scrolls_to_vegetables(self):
         """Run of 2026-12-20 11:44: 谷物 selected, 蔬菜类 under the strip's down arrow at 636."""
-        from maapetit.agent.cooking.ingredients.l2.ingredient_list import STRIP_STEP, strip_position
-        from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
+        from obsyc.agent.cooking.ingredients.l2.ingredient_list import STRIP_STEP, strip_position
+        from obsyc.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
 
         panel = np.full((720, 1280, 3), (212, 234, 236), np.uint8)
         cv2.rectangle(panel, (39, 549), (87, 597), (30, 50, 80), -1)  # the selected 谷物 at 573
@@ -1007,8 +1007,8 @@ class ExploreListLayoutTest(unittest.TestCase):
         scrolled one category down, so 水果类 to 其他 sat at 222, 286, ... 610, no arrows and no
         selected box in view; clicking where a strip at its top puts them (250 and down) missed
         蔬菜类 and 水果类."""
-        from maapetit.agent.cooking.ingredients.l2.ingredient_list import strip_icons, strip_position
-        from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
+        from obsyc.agent.cooking.ingredients.l2.ingredient_list import strip_icons, strip_position
+        from obsyc.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
 
         panel = np.full((720, 1280, 3), (212, 234, 236), np.uint8)
         centres = [222, 286, 349, 415, 480, 545, 610]
@@ -1029,8 +1029,8 @@ class ExploreListLayoutTest(unittest.TestCase):
         """The 探索菜肴 page's strip has no arrows. 水果类 selected at 222: its box reaches above
         the strip's top (203) and is still read; the one at 222 can be clicked, and 全部, hidden
         above, is reached by dragging the strip. The same at the bottom for 其他."""
-        from maapetit.agent.cooking.ingredients.l2.ingredient_list import STRIP_STEP, strip_position
-        from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
+        from obsyc.agent.cooking.ingredients.l2.ingredient_list import STRIP_STEP, strip_position
+        from obsyc.agent.cooking.vision.ingredient_grid import EXPLORE_LIST
 
         panel = np.full((720, 1280, 3), (212, 234, 236), np.uint8)
         cv2.rectangle(panel, (39, 198), (87, 246), (30, 50, 80), -1)  # the selected 水果类 at 222
@@ -1165,7 +1165,7 @@ class VisionTest(unittest.TestCase):
                 for spot in spots:
                     cv2.circle(frame, spot, RING_RADIUS, SWATCHES[rank], -1)
                     self.crab(frame, spot)
-                with patch("maapetit.agent.cooking.vision.ingredient_grid._covered_rings", return_value=[]):
+                with patch("obsyc.agent.cooking.vision.ingredient_grid._covered_rings", return_value=[]):
                     self.assertEqual(len(cell_centers(frame)), len(cells) - len(spots))  # no ring of their own
                 found = cell_centers(frame)
                 self.assertEqual(len(found), len(cells))  # and nothing at the two free spots of the last row
@@ -1331,19 +1331,19 @@ class VisionTest(unittest.TestCase):
                 self.assertEqual(vision.count_at(panel, center, 1.0), expected)
 
 
-@unittest.skipUnless(os.environ.get("MAAPETIT_TEST_FRAMES"), "needs recorded free-cooking frames (UID masked)")
+@unittest.skipUnless(os.environ.get("OBSYC_TEST_FRAMES"), "needs recorded free-cooking frames (UID masked)")
 class ReplayTest(unittest.TestCase):
-    """Run with MAAPETIT_TEST_FRAMES pointing at 1280x720 PNGs of the 全部 list."""
+    """Run with OBSYC_TEST_FRAMES pointing at 1280x720 PNGs of the 全部 list."""
 
     def test_recorded_pages_name_most_cells(self):
         import cv2
 
-        from maapetit.agent.cooking.ingredient_pictures import ingredient_pictures
+        from obsyc.agent.cooking.ingredient_pictures import ingredient_pictures
 
         atlas = ingredient_pictures().atlas
         vision = IngredientListVision(FakeOps([np.zeros((720, 1280, 3), np.uint8)]), atlas)  # type: ignore[arg-type]
         total = named = 0
-        for path in sorted(Path(os.environ["MAAPETIT_TEST_FRAMES"]).glob("*.png")):
+        for path in sorted(Path(os.environ["OBSYC_TEST_FRAMES"]).glob("*.png")):
             cells = vision.cells(Observation(cv2.imread(str(path)))).cells
             total += len(cells)
             named += sum(c.name is not None for c in cells)

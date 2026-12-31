@@ -24,7 +24,7 @@ function commit(revision: number, scene: SessionCommit['data']['scene'] = 'fish'
 function row(revision: number, scene: 'fish' | 'shore' = 'fish') {
   const id = commit(revision, scene).data.session_id;
   return {
-    id, session_id: id, meta: { maa_run_id: run }, started_at: start, status: 'running',
+    id, session_id: id, meta: { obsyc_run_id: run }, started_at: start, status: 'running',
     revision, catches: revision - 100, duration_secs: 120, gold_rarity_catches: 1,
     new_catches: 1, radiant_catches: 1, purple_catches: 0,
   };
@@ -35,7 +35,7 @@ function fish(revision: number, key = 'a'): FishingStatsResponse {
   return {
     selected_key: key, accounts: ['a', 'b'].map(key => ({ key, label: key, days_count: 1 })),
     stats: { schema_version: 1, scope: 'fish', account_key: key, days: { [day]: { sessions: [
-      session, { ...session, session_id: 'other', meta: { maa_run_id: 'run-b' }, catches: 50 },
+      session, { ...session, session_id: 'other', meta: { obsyc_run_id: 'run-b' }, catches: 50 },
     ] } } },
   };
 }

@@ -13,7 +13,7 @@ import { getInterfaceLangKey } from '@/i18n';
 import { isTauri } from '@/utils/paths';
 import { focusWindow } from '@/utils/windowUtils';
 import { startGlobalCallbackListener, waitForCtrlResult, waitForResResult, waitForTaskResult } from '@/services/callbackCache';
-import { maaService } from '../services/maaService';
+import { obsycService } from '../services/obsycService';
 import { syncDisplayProfile } from '../services/displayProfileService';
 import { dailyWindowReserved, reserveDailyWindow } from '../services/explorationService';
 import { stopInstanceTasks, type RunCleanup } from '../services/taskStopService';
@@ -66,7 +66,7 @@ export async function runWorkbenchTask({
     const state = useAppStore.getState();
     const busy = `请等待当前任务结束后再${label}。`;
     const starting =
-      typeof document !== 'undefined' && document.documentElement?.dataset?.maapetitStarting === 'yes';
+      typeof document !== 'undefined' && document.documentElement?.dataset?.obsycStarting === 'yes';
     if (starting || dailyWindowReserved() || state.instances.some((instance) => instance.isRunning)) {
       throw new Error(busy);
     }
@@ -81,36 +81,36 @@ export async function runWorkbenchTask({
     );
     const resource = pi?.resource[0];
     if (!pi || !controller || !resource) throw new Error('请先加载项目资源。');
-    if (requiresUnlockedWorkstation(controller.type) && await maaService.isWorkstationLocked()) {
+    if (requiresUnlockedWorkstation(controller.type) && await obsycService.isWorkstationLocked()) {
       throw new Error(`请解锁桌面后再${label}。`);
     }
     check();
     release = await reserveDailyWindow();
     check();
-    const backend = await maaService.getAllStates();
+    const backend = await obsycService.getAllStates();
     if (!backend) throw new Error('无法读取任务状态。');
     if (Object.values(backend.instances).some((item) => item.isRunning)) throw new Error(busy);
-    if (!state.maaInitialized) await maaService.init();
+    if (!state.obsycInitialized) await obsycService.init();
     await startGlobalCallbackListener();
     check();
-    await maaService.createInstance(instanceId);
+    await obsycService.createInstance(instanceId);
     created = true;
     const connection = await connectPreferredController(controller, activeInstance?.savedDevice, {
       mode: state.hdrCaptureMode,
       brightness: state.hdrBrightness,
     });
     if (!connection) throw new Error('请先打开游戏。');
-    runId = await maaService.beginManual(instanceId);
-    stopKeepAlive = maaService.keepPreparationAlive?.(instanceId, runId);
-    const ctrlId = await maaService.connectController(instanceId, connection.config, runId);
+    runId = await obsycService.beginManual(instanceId);
+    stopKeepAlive = obsycService.keepPreparationAlive?.(instanceId, runId);
+    const ctrlId = await obsycService.connectController(instanceId, connection.config, runId);
     state.registerCtrlIdName(instanceId, ctrlId, connection.deviceName, connection.targetType);
     if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error('连接游戏窗口失败。');
     await syncDisplayProfile(instanceId);
     check();
     // Re-read store after init() and syncDisplayProfile() so updated display profile
-    // globalOptionValues and maaVersion are never lost to an earlier snapshot.
+    // globalOptionValues and obsycVersion are never lost to an earlier snapshot.
     const latest = useAppStore.getState();
-    const resources = await maaService.loadResource(
+    const resources = await obsycService.loadResource(
       instanceId,
       computeResourcePaths(resource, controller, latest.basePath),
       runId,
@@ -122,12 +122,12 @@ export async function runWorkbenchTask({
     const definition = { ...pi, task: [...pi.task, { name: taskName, label, entry }] };
     const override = JSON.parse(generateTaskPipelineOverride(task, definition, controller.name, resource.name, latest.globalOptionValues) || '[]');
     const envs = buildPiEnvVars({ projectInterface: pi, controllerName: controller.name, resourceName: resource.name,
-      language: latest.language, maaVersion: latest.maaVersion,
+      language: latest.language, obsycVersion: latest.obsycVersion,
       translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)] });
     latest.registerEntryTaskName(entry, label);
     await onSubmit?.(runId);
     check();
-    const ids = await maaService.startTasks(instanceId, [{ entry, task_name: taskName, selected_task_id: instanceId,
+    const ids = await obsycService.startTasks(instanceId, [{ entry, task_name: taskName, selected_task_id: instanceId,
       pipeline_override: JSON.stringify([...override, { [entry]: { custom_action_param: params } }]) }],
     normalizeAgentConfigs(pi.agent), latest.basePath, latest.tcpCompatMode, envs, { name: controller.name, type: controller.type }, undefined, runId);
     stopKeepAlive?.();
@@ -161,7 +161,7 @@ export async function runWorkbenchTask({
         );
         if (!stopped) toast.error(`${label}尚未停止，请稍后再试。`);
       }
-      if (created && stopped) await maaService.destroyInstance(instanceId);
+      if (created && stopped) await obsycService.destroyInstance(instanceId);
     } catch (error) {
       toast.error(String(error instanceof Error ? error.message : error));
     }

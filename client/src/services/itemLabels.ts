@@ -10,7 +10,7 @@ export interface LabelSnapshot {
   stock: Record<string, number> | null;
 }
 
-const prefix = '__MAAPETIT_LABELS_V1__';
+const prefix = '__OBSYC_LABELS_V1__';
 let current: LabelSnapshot | null = null;
 const listeners = new Set<() => void>();
 let expiry: ReturnType<typeof setTimeout> | undefined;

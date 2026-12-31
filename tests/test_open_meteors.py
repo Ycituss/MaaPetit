@@ -1,4 +1,4 @@
-"""Unit tests for automatic Flying/Drifting Meteor opening (`maapetit.open_meteors`)."""
+"""Unit tests for automatic Flying/Drifting Meteor opening (`obsyc.open_meteors`)."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import open_meteors
-from maapetit.agent.action.open_meteors import (
+from obsyc.agent.action import open_meteors
+from obsyc.agent.action.open_meteors import (
     BAG_CLOSE_X_PT,
     BAG_CONSUMABLES_TAB_PT,
     BAG_GRID_ROI,
@@ -30,10 +30,10 @@ from maapetit.agent.action.open_meteors import (
     detect_meteors,
     run_open_meteors,
 )
-from maapetit.agent.claim_assist import load_resource_bgr
-from maapetit.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
-from maapetit.agent.vision import anisotropic_scale
-from maapetit.agent.zh_text import zh_text_matches
+from obsyc.agent.claim_assist import load_resource_bgr
+from obsyc.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
+from obsyc.agent.vision import anisotropic_scale
+from obsyc.agent.zh_text import zh_text_matches
 
 from tests._reads import read_in_place
 
@@ -601,17 +601,17 @@ def test_zh_tw_ocr_open_retry_and_backpack_full_graceful_stop() -> None:
 def test_routine_pipeline_and_agent_registration_consistency() -> None:
     routine = json.loads((ROOT / "tasks" / "Routine.json").read_text(encoding="utf-8"))
     common = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-    main_src = (ROOT / "src" / "maapetit" / "agent" / "main.py").read_text(encoding="utf-8")
+    main_src = (ROOT / "src" / "obsyc" / "agent" / "main.py").read_text(encoding="utf-8")
 
     task = next(item for item in routine["task"] if item["name"] == "open_meteors")
-    assert task["entry"] == "MaaPetit_OpenMeteors"
+    assert task["entry"] == "Obsyc_OpenMeteors"
     assert task["group"] == ["routine"]
     assert task["default_check"] is False
     assert task["option"] == ["Meteor_Types", "Meteor_MaxOpen"]
 
-    node = common["MaaPetit_OpenMeteors"]
+    node = common["Obsyc_OpenMeteors"]
     assert node["action"] == "Custom"
-    assert node["custom_action"] == "maapetit.open_meteors"
+    assert node["custom_action"] == "obsyc.open_meteors"
     assert node["custom_action_param"] == {"meteor_types": "all", "max_open": 0}
     assert node["timeout"] >= 300000
 
@@ -619,9 +619,9 @@ def test_routine_pipeline_and_agent_registration_consistency() -> None:
         cases = routine["option"][opt_name]["cases"]
         assert cases
         for case in cases:
-            assert "MaaPetit_OpenMeteors" in case["pipeline_override"]
+            assert "Obsyc_OpenMeteors" in case["pipeline_override"]
 
-    assert "import maapetit.agent.action.open_meteors" in main_src
+    assert "import obsyc.agent.action.open_meteors" in main_src
     assert isinstance(OpenMeteorsAction(), OpenMeteorsAction)
 
 

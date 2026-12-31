@@ -27,7 +27,7 @@ const cooking = JSON.parse(readFileSync(new URL('../../tasks/Cooking.json', impo
 const options = cooking.option;
 const projectInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'Obsyc',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'] }],
   task: cooking.task.filter((task) => task.name === 'auto_cook'),
@@ -190,10 +190,10 @@ describe('the editor context', () => {
       ...input('AutoCook_Plan', planOptionValue(plan.entries)),
       ...input('AutoCook_Reserve', reserveOptionValue(plan.reserve)),
     };
-    const params = nodeParams(task(values), projectInterface, 'MaaPetit_AutoCook', 'petit_windows', 'default');
+    const params = nodeParams(task(values), projectInterface, 'Obsyc_AutoCook', 'petit_windows', 'default');
     expect(params).toMatchObject({ max_quality: 'purple', max_stars: 2 });
     expect(planFromOption(params.plan as string)).toEqual(plan.entries);
     expect(reserveFromOption(params.reserve as string)).toEqual(plan.reserve);
-    expect(nodeParams(undefined, projectInterface, 'MaaPetit_AutoCook')).toEqual({});
+    expect(nodeParams(undefined, projectInterface, 'Obsyc_AutoCook')).toEqual({});
   });
 });

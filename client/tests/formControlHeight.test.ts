@@ -66,9 +66,9 @@ it.each(['normal', 'disabled', 'error'] as const)('uses standard controls for cu
   expect(html).toContain('mp-control-sm');
 });
 
-// After pnpm build, set MAAPETIT_TEST_BROWSER to an Edge/Chromium executable and run
+// After pnpm build, set OBSYC_TEST_BROWSER to an Edge/Chromium executable and run
 // pnpm exec vitest run tests/formControlHeight.test.ts. No browser driver is required.
-const browser = process.env.MAAPETIT_TEST_BROWSER;
+const browser = process.env.OBSYC_TEST_BROWSER;
 it.runIf(browser)('measures the built CSS across themes, states and zoom levels', () => {
   const dist = new URL('../dist/', import.meta.url);
   const index = readFileSync(new URL('index.html', dist), 'utf8');
@@ -91,7 +91,7 @@ it.runIf(browser)('measures the built CSS across themes, states and zoom levels'
     applyTheme(mode, 'quece');
     return { mode, variables };
   });
-  const dir = mkdtempSync(join(tmpdir(), 'maapetit-controls-'));
+  const dir = mkdtempSync(join(tmpdir(), 'obsyc-controls-'));
   try {
     const page = join(dir, 'controls.html');
     writeFileSync(page, `<!doctype html><html lang="en"><meta charset="utf-8">

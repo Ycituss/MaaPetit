@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent import start_game
+from obsyc.agent import start_game
 
 from tests._reads import read_in_place
 
@@ -251,12 +251,12 @@ def _stub_job(succeeded=True, value=None):
 
 
 def _patch_prepare_game_env(monkeypatch, *, clock, setup_cost, game_windows, actions, window_alive=None):
-    import maa.controller as maa_controller
-    import maa.library as maa_library
-    import maa.resource as maa_resource
-    import maa.tasker as maa_tasker
-    import maapetit.agent.client_config as client_config
-    import maapetit.agent.registration as registration
+    import obsyc.controller as obsyc_controller
+    import obsyc.library as obsyc_library
+    import obsyc.resource as obsyc_resource
+    import obsyc.tasker as obsyc_tasker
+    import obsyc.agent.client_config as client_config
+    import obsyc.agent.registration as registration
 
     posted_tasks = []
     action_iter = iter(actions)
@@ -305,20 +305,20 @@ def _patch_prepare_game_env(monkeypatch, *, clock, setup_cost, game_windows, act
     def fake_local_registration(_resource):
         act = next(action_iter)
         current_action["value"] = act
-        yield {"maapetit.start_game": act}
+        yield {"obsyc.start_game": act}
 
     monkeypatch.setattr(sys, "platform", "win32")
-    monkeypatch.setattr(start_game, "_configure_maafw_dir", lambda: None)
+    monkeypatch.setattr(start_game, "_configure_obsycfw_dir", lambda: None)
     monkeypatch.setattr(start_game, "save_record", lambda _record: None)
     monkeypatch.setattr(start_game, "startup_step", lambda _record, _stage: nullcontext())
     monkeypatch.setattr(start_game, "focus_window", lambda _hwnd: True)
     monkeypatch.setattr(start_game, "game_window", game_windows)
     monkeypatch.setattr(start_game.time, "monotonic", lambda: clock["t"])
     monkeypatch.setattr(start_game.time, "sleep", lambda dt: clock.__setitem__("t", clock["t"] + dt))
-    monkeypatch.setattr(maa_library.Library, "open", staticmethod(lambda _dir: None))
-    monkeypatch.setattr(maa_resource, "Resource", FakeResource)
-    monkeypatch.setattr(maa_controller, "Win32Controller", FakeController)
-    monkeypatch.setattr(maa_tasker, "Tasker", FakeTasker)
+    monkeypatch.setattr(obsyc_library.Library, "open", staticmethod(lambda _dir: None))
+    monkeypatch.setattr(obsyc_resource, "Resource", FakeResource)
+    monkeypatch.setattr(obsyc_controller, "Win32Controller", FakeController)
+    monkeypatch.setattr(obsyc_tasker, "Tasker", FakeTasker)
     monkeypatch.setattr(client_config, "mxu_config", lambda _root: {})
     monkeypatch.setattr(registration, "local_registration", fake_local_registration)
     if window_alive is not None:
@@ -351,8 +351,8 @@ def test_prepare_game_allows_minimum_timeout_30_after_setup_overhead(monkeypatch
     start_game.prepare_game(30, record)
     assert len(posted) == 1
     entry, override = posted[0]
-    assert entry == "MaaPetit_StartGame"
-    param = override["MaaPetit_StartGame"]["custom_action_param"]
+    assert entry == "Obsyc_StartGame"
+    param = override["Obsyc_StartGame"]["custom_action_param"]
     assert param == {"timeout": 28, "bootstrap": True, "allow_restart": True}
     assert record["success"] is True
     assert record["stage"] == "ready"
@@ -380,7 +380,7 @@ def test_prepare_game_uses_sub_30s_remaining_budget_instead_of_aborting(
     record = {"remaining_seconds": remaining_seconds}
     start_game.prepare_game(900, record)
     assert len(posted) == 1
-    param = posted[0][1]["MaaPetit_StartGame"]["custom_action_param"]
+    param = posted[0][1]["Obsyc_StartGame"]["custom_action_param"]
     assert param["timeout"] == expected_timeout
     assert param["bootstrap"] is True
     assert record["success"] is True
@@ -433,9 +433,9 @@ def test_prepare_game_reconnects_after_hot_update_restart_with_under_30s_left(mo
     record = {}
     start_game.prepare_game(30, record)
     assert len(posted) == 2
-    assert posted[0][1]["MaaPetit_StartGame"]["custom_action_param"]["timeout"] == 29
+    assert posted[0][1]["Obsyc_StartGame"]["custom_action_param"]["timeout"] == 29
     # 30 - 1 (setup1) - 18 (action1) - 0.5 (2 sleeps waiting restart) - 1 (setup2) = 9.5 -> 9
-    assert posted[1][1]["MaaPetit_StartGame"]["custom_action_param"]["timeout"] == 9
+    assert posted[1][1]["Obsyc_StartGame"]["custom_action_param"]["timeout"] == 9
     assert record["success"] is True
     assert record["restarts"] == 1
     assert record["game_hwnd"] == 2002
@@ -452,8 +452,8 @@ def test_prepare_game_reconnects_after_hot_update_restart_with_under_30s_left(mo
 def test_start_game_action_bootstrap_allows_sub_30s_timeout_while_standalone_clamps_30(
     monkeypatch, param_json, expected_timeout
 ):
-    from maapetit.agent.action import start_game as sg_action
-    from maapetit.agent.network_recovery import NetworkOk
+    from obsyc.agent.action import start_game as sg_action
+    from obsyc.agent.network_recovery import NetworkOk
 
     read_in_place(monkeypatch)
     clock = {"t": 100.0}
@@ -478,7 +478,7 @@ def test_start_game_action_bootstrap_allows_sub_30s_timeout_while_standalone_cla
     monkeypatch.setattr(sg_action.wall_time, "monotonic", lambda: clock["t"])
 
     action = sg_action.StartGameAction()
-    argv = SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param=param_json)
+    argv = SimpleNamespace(node_name="Obsyc_StartGame", custom_action_param=param_json)
     ok = action.run(fake_ctx, argv)
 
     assert ok is False
@@ -487,17 +487,17 @@ def test_start_game_action_bootstrap_allows_sub_30s_timeout_while_standalone_cla
 
 
 def _patch_launch_game_env(monkeypatch, *, clock):
-    import maa.library as maa_library
-    import maa.tasker as maa_tasker
+    import obsyc.library as obsyc_library
+    import obsyc.tasker as obsyc_tasker
 
-    monkeypatch.setattr(start_game, "_configure_maafw_dir", lambda: None)
+    monkeypatch.setattr(start_game, "_configure_obsycfw_dir", lambda: None)
     monkeypatch.setattr(start_game, "save_record", lambda _record: None)
     monkeypatch.setattr(start_game, "startup_step", lambda _record, _stage: nullcontext())
     monkeypatch.setattr(start_game.time, "monotonic", lambda: clock["t"])
     monkeypatch.setattr(start_game.time, "sleep", lambda dt: clock.__setitem__("t", clock["t"] + dt))
-    monkeypatch.setattr(maa_library.Library, "open", staticmethod(lambda _dir: None))
-    monkeypatch.setattr(maa_tasker.Tasker, "set_log_dir", staticmethod(lambda _dir: None))
-    monkeypatch.setattr(maa_tasker.Tasker, "set_save_on_error", staticmethod(lambda _flag: None))
+    monkeypatch.setattr(obsyc_library.Library, "open", staticmethod(lambda _dir: None))
+    monkeypatch.setattr(obsyc_tasker.Tasker, "set_log_dir", staticmethod(lambda _dir: None))
+    monkeypatch.setattr(obsyc_tasker.Tasker, "set_save_on_error", staticmethod(lambda _flag: None))
 
 
 @pytest.mark.parametrize(
@@ -661,7 +661,7 @@ def test_launch_game_direct_petitplanet_exe_never_relaunches_when_running(monkey
 
 
 def test_launch_game_macos_existing_launcher_window_does_not_reinvoke_host(monkeypatch):
-    from maapetit.agent.mac import host as mac_host
+    from obsyc.agent.mac import host as mac_host
 
     clock = {"t": 0.0}
     _patch_launch_game_env(monkeypatch, clock=clock)

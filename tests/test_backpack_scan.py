@@ -1,4 +1,4 @@
-"""The backpack scan (``maapetit.next.bag_scan``), from the parameters to the report.
+"""The backpack scan (``obsyc.next.bag_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the backpack's curved grid, answers keys,
 clicks, drags and the wheel, and "reads" text it knows is there. The items are made up; how well
@@ -17,37 +17,37 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.album import pictures as album_pictures
-from maapetit.agent.album.pictures import album_picture
-from maapetit.agent.shared import backpack_grid as bag_grid
-from maapetit.agent.shared.backpack_grid import BackpackCells
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS, PAGE_ROI, TITLE_ROI
-from maapetit.agent.shared.l2 import backpack_panel as backpack
-from maapetit.agent.backpack.l2.backpack import BackpackVision
-from maapetit.agent.backpack.l3.backpack import BackpackMacros
-from maapetit.agent.backpack.l4 import backpack_scan as bag_scan
-from maapetit.agent.backpack.l4.backpack_scan import BackpackPlan, backpack_scan_task
-from maapetit.agent.backpack.names import BackpackNames
-from maapetit.agent.game_view import GameViewport, hud_roi
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l2.paging import Join, JoinedRows, Move, Sign
-from maapetit.agent.layers.l3.coverage import SEEN, Walk
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.shared import current_account, item_cell, item_lists, item_names, item_pictures, kept_pictures
-from maapetit.agent.shared.item_icons import DISH_ATLAS, INGREDIENT_ATLAS, icon_atlas
-from maapetit.agent.shared.item_lists import NEIGHBOR_VERSION, ListedItems, backpack_goods
-from maapetit.agent.shared.item_matching import ItemMatcher, Look
-from maapetit.agent.shared.item_pictures import DISC_COLOURS, EARED_WHITE, cell_picture, icon_picture
-from maapetit.agent.shared.kept_pictures import load_pictures, save_pictures
-from maapetit.agent.shared.seen_cells import SeenCells
-from maapetit.agent.shared.world_hud import NAMES_ROI
-from maapetit.agent.stats_accounts import compute_uid_ocr_roi
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.vision import read_image
-from maapetit.agent.zh_text import normalize_zh_ocr
+from obsyc.agent.album import pictures as album_pictures
+from obsyc.agent.album.pictures import album_picture
+from obsyc.agent.shared import backpack_grid as bag_grid
+from obsyc.agent.shared.backpack_grid import BackpackCells
+from obsyc.agent.shared.backpack_tabs import BACKPACK_TABS, PAGE_ROI, TITLE_ROI
+from obsyc.agent.shared.l2 import backpack_panel as backpack
+from obsyc.agent.backpack.l2.backpack import BackpackVision
+from obsyc.agent.backpack.l3.backpack import BackpackMacros
+from obsyc.agent.backpack.l4 import backpack_scan as bag_scan
+from obsyc.agent.backpack.l4.backpack_scan import BackpackPlan, backpack_scan_task
+from obsyc.agent.backpack.names import BackpackNames
+from obsyc.agent.game_view import GameViewport, hud_roi
+from obsyc.agent.img_types import OCRHit
+from obsyc.agent.layers.l1 import Observation
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+from obsyc.agent.layers.l2.paging import Join, JoinedRows, Move, Sign
+from obsyc.agent.layers.l3.coverage import SEEN, Walk
+from obsyc.agent.layers.l4 import task_report
+from obsyc.agent.shared import current_account, item_cell, item_lists, item_names, item_pictures, kept_pictures
+from obsyc.agent.shared.item_icons import DISH_ATLAS, INGREDIENT_ATLAS, icon_atlas
+from obsyc.agent.shared.item_lists import NEIGHBOR_VERSION, ListedItems, backpack_goods
+from obsyc.agent.shared.item_matching import ItemMatcher, Look
+from obsyc.agent.shared.item_pictures import DISC_COLOURS, EARED_WHITE, cell_picture, icon_picture
+from obsyc.agent.shared.kept_pictures import load_pictures, save_pictures
+from obsyc.agent.shared.seen_cells import SeenCells
+from obsyc.agent.shared.world_hud import NAMES_ROI
+from obsyc.agent.stats_accounts import compute_uid_ocr_roi
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.vision import read_image
+from obsyc.agent.zh_text import normalize_zh_ocr
 from tests.blank import blank
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -593,7 +593,7 @@ def test_a_uid_of_another_account_that_reads_only_once_is_not_ignored(kept, monk
 
 
 def test_an_account_is_certain_when_active_or_the_only_one(tmp_path):
-    from maapetit.agent.shared.current_account import certain_account_key, default_account_key
+    from obsyc.agent.shared.current_account import certain_account_key, default_account_key
     assert certain_account_key(tmp_path) == "default"
     folder = tmp_path / "config" / "backpack" / "CN"
     folder.mkdir(parents=True)
@@ -1691,7 +1691,7 @@ def test_icons_come_from_the_pack_and_what_it_lacks_from_the_client(tmp_path):
 
 
 def test_icons_are_looked_for_where_the_client_keeps_its_data(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("OBSYC_DATA_DIR", str(tmp_path))
     installed = tmp_path / "cache/resource-packs/living-icons.npz"
     single = tmp_path / "cache/aggregator/icons/肤色 #2.png"
     for path in (installed, single):

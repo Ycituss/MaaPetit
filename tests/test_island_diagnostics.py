@@ -5,13 +5,13 @@ from unittest.mock import patch
 import pytest
 
 from island_baseline import distribution, summarize
-from maapetit.agent import client_events as events, fishing_stats, harvest_stats
+from obsyc.agent import client_events as events, fishing_stats, harvest_stats
 
 
 @pytest.mark.parametrize('scene', ['fish', 'insect', 'shore'])
 def test_only_successful_commits_carry_private_timing(scene, tmp_path, monkeypatch):
-    monkeypatch.setenv('PI_MAAPETIT_ACCOUNT_REF_KEY', 'synthetic')
-    monkeypatch.setenv('PI_MAAPETIT_FISHING_STATS', '1')
+    monkeypatch.setenv('PI_OBSYC_ACCOUNT_REF_KEY', 'synthetic')
+    monkeypatch.setenv('PI_OBSYC_FISHING_STATS', '1')
     monkeypatch.setattr(events, 'ISLAND_TIMING', True)
     if scene == 'fish':
         module = fishing_stats
@@ -63,10 +63,10 @@ def test_report_does_not_cross_sessions_or_conflate_unobserved_frames(tmp_path):
 @pytest.mark.parametrize('mode', ['coastal', 'bazaar_bridge'])
 def test_sync_attributes_earliest_pending_confirmation_after_rollover(mode, tmp_path, monkeypatch):
     from datetime import datetime, timedelta
-    from maapetit.agent.daily.clock import SERVER_TIMEZONE
+    from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
-    monkeypatch.setenv('PI_MAAPETIT_ACCOUNT_REF_KEY', 'test')
-    monkeypatch.setenv('PI_MAAPETIT_FISHING_STATS', '1')
+    monkeypatch.setenv('PI_OBSYC_ACCOUNT_REF_KEY', 'test')
+    monkeypatch.setenv('PI_OBSYC_FISHING_STATS', '1')
     monkeypatch.setattr(events, 'ISLAND_TIMING', True)
     before = datetime(2026, 12, 20, 5, 59, 59, tzinfo=SERVER_TIMEZONE)
     with patch.object(events, '_write_event_line') as send, patch.object(

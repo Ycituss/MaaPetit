@@ -1,5 +1,5 @@
 {
-  "maapetit-cooking-autocook-plan-v1": {"entries": [{"recipe": "菠香烤鱼串", "portions": 5, "materials": ["41002", null], "target": "cook"}, {"recipe": "炒鲜蔬", "portions": 5, "materials": [null, null], "target": "cook"}], "maxStars": 3, "maxQuality": "gold", "reserve": {}, "stopWhenFull": false},
-  "maapetit-cooking-explore-plan-v1": {"entries": [{"recipe": "甜瓜花茶", "portions": 0, "materials": [null, null, null], "target": "unlock"}], "maxStars": 3, "maxQuality": "gold", "reserve": {}, "stopWhenFull": false},
-  "maapetit-album-kept-v1": {"cuisine CN:500000001": ["恬恬莓米酿"]}
+  "obsyc-cooking-autocook-plan-v1": {"entries": [{"recipe": "菠香烤鱼串", "portions": 5, "materials": ["41002", null], "target": "cook"}, {"recipe": "炒鲜蔬", "portions": 5, "materials": [null, null], "target": "cook"}], "maxStars": 3, "maxQuality": "gold", "reserve": {}, "stopWhenFull": false},
+  "obsyc-cooking-explore-plan-v1": {"entries": [{"recipe": "甜瓜花茶", "portions": 0, "materials": [null, null, null], "target": "unlock"}], "maxStars": 3, "maxQuality": "gold", "reserve": {}, "stopWhenFull": false},
+  "obsyc-album-kept-v1": {"cuisine CN:500000001": ["恬恬莓米酿"]}
 }

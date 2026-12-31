@@ -1,7 +1,7 @@
 """Offline tests for the key pipeline (steps + timed OCR section with saved results).
 
 These tests use fake runtimes and patched OCR/publish functions; they do not require
-the game, a real Maa session, or network access. They cover ordered steps and key
+the game, a real Obsyc session, or network access. They cover ordered steps and key
 events, timed OCR during presses, suppression of intermediate logs, gate/hold_until stop behavior,
 shop_probe title and card scanning, result cleanup, history persistence, and the
 publish_shop_items step.
@@ -19,20 +19,20 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from maapetit.agent.action.shop_item_scan import ShopItemScanAction
-from maapetit.agent.shop_item_scan import (
+from obsyc.agent.action.shop_item_scan import ShopItemScanAction
+from obsyc.agent.shop_item_scan import (
     ShopItemScanRunner,
     KeyStep,
     PipelineResult,
     prune_prefix_texts,
 )
-from maapetit.agent.aggregator_publish import (
+from obsyc.agent.aggregator_publish import (
     AggregatorConnectionError,
     AggregatorPublishError,
     ShopPublishResult,
 )
-from maapetit.agent.shop_item_vision import ShopItemRecognition
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.shop_item_vision import ShopItemRecognition
+from obsyc.agent.task_control import TaskStopped
 
 _DETECTED_CARD_CENTERS = [
     (610, 296), (770, 296), (930, 296), (1090, 296),
@@ -197,19 +197,19 @@ class ShopItemScanTests(unittest.TestCase):
         _FakeRuntime._active_clock = self._clock
         self.addCleanup(setattr, _FakeRuntime, "_active_clock", None)
         self.monotonic_patch = patch(
-            "maapetit.agent.shop_item_scan.time.monotonic",
+            "obsyc.agent.shop_item_scan.time.monotonic",
             side_effect=self._clock.now,
         )
         self.monotonic_patch.start()
         self.addCleanup(self.monotonic_patch.stop)
         self.catalog_patch = patch(
-            "maapetit.agent.shop_item_scan.check_shop_item_catalog_item",
+            "obsyc.agent.shop_item_scan.check_shop_item_catalog_item",
             return_value=True,
         )
         self.catalog_mock = self.catalog_patch.start()
         self.addCleanup(self.catalog_patch.stop)
         self.detect_patch = patch(
-            "maapetit.agent.shop_item_scan.detect_coin_centers",
+            "obsyc.agent.shop_item_scan.detect_coin_centers",
             return_value=list(_DETECTED_CARD_CENTERS),
         )
         self.detect_mock = self.detect_patch.start()
@@ -377,7 +377,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["优雅紫色连衣裙"]),
             ):
                 result = runner.run(
@@ -426,7 +426,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=recognition,
             ):
                 result = runner.run(
@@ -501,7 +501,7 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="shop", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=recognition,
             ):
                 result = runner.run(
@@ -532,7 +532,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(
                     ["测试商品A", "短", "测试商品B", "测试商品A"]
                 ),
@@ -565,7 +565,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["测试商品A", "测试商品B"]),
             ):
                 result = runner.run(
@@ -601,7 +601,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["短", "测试商品A", "测试商品B"]),
             ):
                 result = runner.run(
@@ -628,7 +628,7 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(
                     [
                         "短",
@@ -656,11 +656,11 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="short_cache", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(
                     ["测试商品A", "测试商品B", "测试商品C"]
                 ),
-            ), patch("maapetit.agent.shop_item_scan.MAX_SAMPLES_PER_SECTION", 2):
+            ), patch("obsyc.agent.shop_item_scan.MAX_SAMPLES_PER_SECTION", 2):
                 result = runner.run(
                     [
                         {"start_recognize": {"mode": "shop_item"}, "interval_s": 0.05},
@@ -700,12 +700,12 @@ class ShopItemScanTests(unittest.TestCase):
                 },
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=ShopItemRecognition(
                     "测试商品", ["测试商品"], "fallback"
                 ),
             ), patch(
-                "maapetit.agent.shop_item_scan.publish_shop_items",
+                "obsyc.agent.shop_item_scan.publish_shop_items",
                 return_value=outcome,
             ) as publish_mock:
                 result = runner.run(
@@ -748,7 +748,7 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="publish_skip", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.publish_shop_items"
+                "obsyc.agent.shop_item_scan.publish_shop_items"
             ) as publish_mock:
                 result = runner.run([{"publish_shop_items": {}}])
         publish_mock.assert_not_called()
@@ -769,10 +769,10 @@ class ShopItemScanTests(unittest.TestCase):
             # OCR titles and coin detections are supplied by mocks; no real screenshots.
             title_centers = [(640, 95), (810, 95), (975, 95), (1140, 95)]
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=ShopItemRecognition("测试商品", [], "fallback"),
             ), patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_title",
+                "obsyc.agent.shop_item_scan.recognize_shop_title",
                 side_effect=title_centers,
             ):
                 result = runner.run(
@@ -801,10 +801,10 @@ class ShopItemScanTests(unittest.TestCase):
             )
             title_centers = [(836, 96), (1160, 96)]
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=ShopItemRecognition("测试商品", [], "fallback"),
             ), patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_title",
+                "obsyc.agent.shop_item_scan.recognize_shop_title",
                 side_effect=title_centers,
             ):
                 result = runner.run(
@@ -833,7 +833,7 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="probe_missing", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_title",
+                "obsyc.agent.shop_item_scan.recognize_shop_title",
                 return_value=None,
             ):
                 result = runner.run(
@@ -882,7 +882,7 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="offline", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["测试商品"]),
             ):
                 result = runner.run(
@@ -932,10 +932,10 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["测试商品"]),
             ), patch(
-                "maapetit.agent.shop_item_scan.publish_shop_items",
+                "obsyc.agent.shop_item_scan.publish_shop_items",
                 return_value=ShopPublishResult(published_items=["测试商品"]),
             ):
                 result = runner.run(
@@ -962,10 +962,10 @@ class ShopItemScanTests(unittest.TestCase):
                 publish_identity={"starCode": "TEST1234"},
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=_sequence_recognizer(["测试商品"]),
             ), patch(
-                "maapetit.agent.shop_item_scan.publish_shop_items"
+                "obsyc.agent.shop_item_scan.publish_shop_items"
             ) as publish_mock:
                 result = runner.run(
                     [
@@ -1025,7 +1025,7 @@ class ShopItemScanTests(unittest.TestCase):
         rt = _FakeRuntime()
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="history_cap", history_dir=tmp)
-            with patch("maapetit.agent.shop_item_scan.MAX_HISTORY_ENTRIES", 2):
+            with patch("obsyc.agent.shop_item_scan.MAX_HISTORY_ENTRIES", 2):
                 for index in range(3):
                     runner._append_history(
                         {"at": f"2026-12-16T00:00:0{index}+08:00", "name": "history_cap"}
@@ -1059,7 +1059,7 @@ class ShopItemScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             runner = ShopItemScanRunner(rt, name="stopped_hold", history_dir=tmp)
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 side_effect=TaskStopped("stopped"),
             ):
                 with self.assertRaises(TaskStopped):
@@ -1086,12 +1086,12 @@ class ShopItemScanTests(unittest.TestCase):
             publish_uploaded=True,
         )
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}]},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(
@@ -1110,12 +1110,12 @@ class ShopItemScanTests(unittest.TestCase):
         rt = _FakeRuntime()
         result = PipelineResult()
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}]},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(
@@ -1144,10 +1144,10 @@ class ShopItemScanTests(unittest.TestCase):
                 },
             )
             with patch(
-                "maapetit.agent.shop_item_scan.recognize_shop_item",
+                "obsyc.agent.shop_item_scan.recognize_shop_item",
                 return_value=ShopItemRecognition("测试商品", ["测试商品"], "fallback"),
             ), patch(
-                "maapetit.agent.shop_item_scan.publish_shop_items",
+                "obsyc.agent.shop_item_scan.publish_shop_items",
                 side_effect=AggregatorConnectionError("timed out"),
             ):
                 result = runner.run(
@@ -1172,12 +1172,12 @@ class ShopItemScanTests(unittest.TestCase):
         rt = _FakeRuntime()
         result = PipelineResult(publish_uploaded=True, summary_logged=True)
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}]},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(
@@ -1198,12 +1198,12 @@ class ShopItemScanTests(unittest.TestCase):
             summary_logged=True,
         )
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}]},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(
@@ -1223,12 +1223,12 @@ class ShopItemScanTests(unittest.TestCase):
             catalog_status="network_error",
         )
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}], "publish_star_code": "TEST1234"},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(
@@ -1256,12 +1256,12 @@ class ShopItemScanTests(unittest.TestCase):
             summary_logged=True,
         )
         with patch(
-            "maapetit.agent.action.shop_item_scan.Runtime", return_value=rt
+            "obsyc.agent.action.shop_item_scan.Runtime", return_value=rt
         ), patch(
-            "maapetit.agent.action.shop_item_scan.parse_custom_param",
+            "obsyc.agent.action.shop_item_scan.parse_custom_param",
             return_value={"steps": [{}], "publish_star_code": "TEST1234"},
         ), patch(
-            "maapetit.agent.action.shop_item_scan.ShopItemScanRunner"
+            "obsyc.agent.action.shop_item_scan.ShopItemScanRunner"
         ) as runner_cls:
             runner_cls.return_value.run.return_value = result
             ok = ShopItemScanAction.run.__wrapped__(

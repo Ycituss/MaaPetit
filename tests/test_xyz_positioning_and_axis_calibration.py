@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import (
+from obsyc.agent.navigation import (
     AxisIntersectionCalibrator,
     CoordinateMapper,
     ElevationProvider,
@@ -36,22 +36,22 @@ from maapetit.agent.navigation import (
     solve_intersection_cell,
     unregister_position_calibrator,
 )
-from maapetit.agent.navigation.game_cache import WorldGrid
-from maapetit.agent.navigation.map_player_locator import (
+from obsyc.agent.navigation.game_cache import WorldGrid
+from obsyc.agent.navigation.map_player_locator import (
     MapOrangeArrowInfo,
     MapPlayerDetection,
     MapPlayerLocateState,
     locate_map_player,
 )
-from maapetit.agent.navigation.minimap_bridge import _serialize_pose
-from maapetit.agent.navigation.pose_fusion import PoseEstimator2D, reprobe_player_on_map
-from maapetit.agent.navigation.terrain_cost import (
+from obsyc.agent.navigation.minimap_bridge import _serialize_pose
+from obsyc.agent.navigation.pose_fusion import PoseEstimator2D, reprobe_player_on_map
+from obsyc.agent.navigation.terrain_cost import (
     SEA_HEIGHT_M,
     TERRAIN_CLIFF_1,
     TERRAIN_FLAT,
     TERRAIN_WATER_DEEP,
 )
-from maapetit.agent.navigation.jump_edges import LEVEL_M
+from obsyc.agent.navigation.jump_edges import LEVEL_M
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -74,14 +74,14 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
     assert cases["AxisIntersection"]["pipeline_override"][POSITION_CALIBRATION_NODE]["custom_action_param"]["mode"] == "axis_intersection"
     assert cases["GridDiff"]["pipeline_override"][POSITION_CALIBRATION_NODE]["custom_action_param"]["mode"] == "grid_diff"
 
-    from maapetit.agent.navigation import (
+    from obsyc.agent.navigation import (
         MAP_CHECKPOINT_DENSITY_NODE,
         MAP_CHECKPOINT_DENSITY_OPTION,
         MapCheckpointDensity,
         checkpoint_density_spec,
         resolve_map_checkpoint_density,
     )
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, apply_checkpoint_density_to_pose_config
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, apply_checkpoint_density_to_pose_config
 
     assert MAP_CHECKPOINT_DENSITY_OPTION in runtime_opt["global_option"]
     assert MAP_CHECKPOINT_DENSITY_OPTION in engine["option"]
@@ -98,7 +98,7 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
 
     pipeline = json.loads((ROOT / "resource" / "pipeline" / "runtime_options.json").read_text(encoding="utf-8"))
     node = pipeline[POSITION_CALIBRATION_NODE]
-    assert node["custom_action"] == "maapetit.feature_settings"
+    assert node["custom_action"] == "obsyc.feature_settings"
     assert node["custom_action_param"]["mode"] == "image_recognition"
     assert pipeline[MAP_CHECKPOINT_DENSITY_NODE]["custom_action_param"]["density"] == "medium"
 
@@ -130,7 +130,7 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
     em = est_low.should_reprobe_map(now_sec=15.0, hard_stalled=True)
     assert em.should_reprobe is True and em.forced is True
 
-    # 检查点密度解析优先级：explicit > context > mxu-MaaPetit.json > default
+    # 检查点密度解析优先级：explicit > context > mxu-Obsyc.json > default
     class _FakeDensityCtx:
         def __init__(self, d: str) -> None:
             self._d = d
@@ -143,7 +143,7 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         fake_root = Path(tmp)
         assert resolve_map_checkpoint_density(root=fake_root) == MapCheckpointDensity.MEDIUM
-        cfg_path = fake_root / "config" / "mxu-MaaPetit.json"
+        cfg_path = fake_root / "config" / "mxu-Obsyc.json"
         cfg_path.parent.mkdir(parents=True, exist_ok=True)
         cfg_path.write_text(
             json.dumps({"globalOptionValues": {MAP_CHECKPOINT_DENSITY_OPTION: {"type": "select", "caseName": "low"}}}),
@@ -154,7 +154,7 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
         assert resolve_map_checkpoint_density(_FakeDensityCtx("high"), root=fake_root, explicit_density="inherit") == MapCheckpointDensity.HIGH
         assert resolve_map_checkpoint_density(_FakeDensityCtx("high"), root=fake_root, explicit_density="low") == MapCheckpointDensity.LOW
 
-    # 优先级测试：explicit > context > mxu-MaaPetit.json > default
+    # 优先级测试：explicit > context > mxu-Obsyc.json > default
     class _FakeCtx:
         def __init__(self, mode: str) -> None:
             self._mode = mode
@@ -168,7 +168,7 @@ def test_runtime_option_pipeline_and_i18n_and_mode_resolution() -> None:
         fake_root = Path(tmp)
         assert resolve_position_calibration_mode(root=fake_root) == "image_recognition"
 
-        cfg_path = fake_root / "config" / "mxu-MaaPetit.json"
+        cfg_path = fake_root / "config" / "mxu-Obsyc.json"
         cfg_path.parent.mkdir(parents=True, exist_ok=True)
         cfg_path.write_text(
             json.dumps({
@@ -572,7 +572,7 @@ def test_query_player_position_routing_and_custom_registry() -> None:
         assert get_position_calibrator("custom_test_algo") is not None
         with tempfile.TemporaryDirectory() as tmp:
             fake_root = Path(tmp)
-            cfg_path = fake_root / "config" / "mxu-MaaPetit.json"
+            cfg_path = fake_root / "config" / "mxu-Obsyc.json"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_path.write_text(
                 json.dumps({"globalOptionValues": {POSITION_CALIBRATION_OPTION: {"type": "select", "caseName": "custom_test_algo"}}}),
@@ -667,7 +667,7 @@ def test_foot_pos_pose_estimator_minimap_bridge_and_mcp_tools() -> None:
             yaw_deg=45.0, yaw_known=True, calibration_mode="axis_intersection",
             grid_cell=(106, 75), world_grid_xy=(426, 202),
         )
-        with mock.patch("maapetit.agent.navigation.positioning.query_player_position", return_value=dummy_pos) as qmock:
+        with mock.patch("obsyc.agent.navigation.positioning.query_player_position", return_value=dummy_pos) as qmock:
             got = svc.query_position(mock.Mock(), mode="axis_intersection")
             assert got is not None
             assert got.xyz == (6.0, 3.0, 0.8)
@@ -677,7 +677,7 @@ def test_foot_pos_pose_estimator_minimap_bridge_and_mcp_tools() -> None:
 
 
 def test_drag_content_normalizes_1080p_and_settings_nested_global_option() -> None:
-    from maapetit.agent.navigation.axis_intersection_calibrator import _drag_content
+    from obsyc.agent.navigation.axis_intersection_calibrator import _drag_content
 
     calls: list[tuple[int, int, int, int]] = []
 
@@ -697,7 +697,7 @@ def test_drag_content_normalizes_1080p_and_settings_nested_global_option() -> No
 
     with tempfile.TemporaryDirectory() as tmp:
         fake_root = Path(tmp)
-        cfg_path = fake_root / "config" / "mxu-MaaPetit.json"
+        cfg_path = fake_root / "config" / "mxu-Obsyc.json"
         cfg_path.parent.mkdir(parents=True, exist_ok=True)
         cfg_path.write_text(
             json.dumps({
@@ -730,7 +730,7 @@ def test_axis_intersection_returns_none_when_edge_not_reached() -> None:
     assert cal_short.calibrate(rt_v, coord_mapper=mapper, edge_pair="top_left", ensure_map_open=False, close_on_finish=False) is None
 
     # 2) 垂直轴触边但水平轴未触边：同样必须返回 None 交由上层回退。
-    from maapetit.agent.navigation.axis_intersection_calibrator import AxisSlideResult, ChunkFrameMeasurement
+    from obsyc.agent.navigation.axis_intersection_calibrator import AxisSlideResult, ChunkFrameMeasurement
     rt_h = _VirtualMapRuntime(
         world_img,
         player_world_px=(64.0 * cell_px, 48.0 * cell_px),
@@ -749,7 +749,7 @@ def test_axis_intersection_returns_none_when_edge_not_reached() -> None:
     )
     cal_h = AxisIntersectionCalibrator(settle_s=0.0, max_edge_steps=5)
     with mock.patch(
-        "maapetit.agent.navigation.axis_intersection_calibrator.slide_to_map_edge",
+        "obsyc.agent.navigation.axis_intersection_calibrator.slide_to_map_edge",
         side_effect=[v_ok, h_fail],
     ):
         assert cal_h.calibrate(rt_h, coord_mapper=mapper, edge_pair="top_left", ensure_map_open=False, close_on_finish=False) is None
@@ -757,10 +757,10 @@ def test_axis_intersection_returns_none_when_edge_not_reached() -> None:
 
 def test_reprobe_and_calibrators_propagate_task_stopped() -> None:
     from types import SimpleNamespace
-    from maapetit.agent.navigation.map_panorama import IslandPanoramaCache
-    from maapetit.agent.navigation.pose_fusion import reprobe_player_on_map
-    from maapetit.agent.navigation.positioning import ImageRecognitionCalibrator
-    from maapetit.agent.task_control import TaskStopped
+    from obsyc.agent.navigation.map_panorama import IslandPanoramaCache
+    from obsyc.agent.navigation.pose_fusion import reprobe_player_on_map
+    from obsyc.agent.navigation.positioning import ImageRecognitionCalibrator
+    from obsyc.agent.task_control import TaskStopped
 
     class _StopCalibrator:
         mode = "stop_probe_test"
@@ -782,8 +782,8 @@ def test_reprobe_and_calibrators_propagate_task_stopped() -> None:
 
     # 校验校准器 finally 中的 close_map_safe 若抛出 TaskStopped 也不会被吞掉。
     rt_close = SimpleNamespace(stopped=False, log=lambda *_a, **_kw: None)
-    with mock.patch("maapetit.agent.navigation.positioning.locate_player_on_map_closed_loop") as loc_m, \
-         mock.patch("maapetit.agent.navigation.positioning.close_map_safe", side_effect=TaskStopped("stop_on_close")):
+    with mock.patch("obsyc.agent.navigation.positioning.locate_player_on_map_closed_loop") as loc_m, \
+         mock.patch("obsyc.agent.navigation.positioning.close_map_safe", side_effect=TaskStopped("stop_on_close")):
         loc_m.return_value = SimpleNamespace(
             succeeded=False,
             final_state=SimpleNamespace(value="not_found"),
@@ -800,7 +800,7 @@ def test_reprobe_and_calibrators_propagate_task_stopped() -> None:
 
 
 def test_dump_debug_tiles_masks_uid(tmp_path: Path) -> None:
-    from maapetit.agent.action.island_map import _dump_debug_tiles
+    from obsyc.agent.action.island_map import _dump_debug_tiles
 
     full_frame = np.full((720, 1280, 3), (200, 210, 220), dtype=np.uint8)
     out_dir = _dump_debug_tiles(tmp_path / "debug_tiles", [full_frame])
@@ -841,7 +841,7 @@ def test_green_grid_phase_to_continuous_unwraps_1row_offset_and_parallax() -> No
 
 def test_motion_calibration_accepts_32px_walk_and_sprint_speeds() -> None:
     """32 px/cell 精矫正底图实测步行 ~156 px/s 与冲刺 ~221 px/s 不得被旧 140 px/s 上限拒收。"""
-    from maapetit.agent.navigation.motion_calibration import (
+    from obsyc.agent.navigation.motion_calibration import (
         V_SPRINT_MAX_PX_S,
         V_WALK_MAX_PX_S,
         solve_axis_speeds,

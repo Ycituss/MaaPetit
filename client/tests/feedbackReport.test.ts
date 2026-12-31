@@ -32,7 +32,7 @@ describe('feedback report', () => {
     ] });
     expect(formatFeedback(draft, snapshot, true, t)).toBe([
       '[problem] timeout', '[steps] 1. Start\n2. Wait', '[expected] continue',
-      '[environment] MaaPetit: 1.2.3 · OS: Windows x64 · Elevated: false\ndisplay: 1080p',
+      '[environment] Obsyc: 1.2.3 · OS: Windows x64 · Elevated: false\ndisplay: 1080p',
       '[tasks] fishing_coastal (failed)\nphase: reel', '[logs]\nnoLogs',
     ].join('\n\n'));
   });
@@ -84,7 +84,7 @@ describe('feedback report', () => {
       hook,
       { id: 'q', type: 'qqBot', appId: '', userOpenid: '', appSecret: 'probeBot' },
       { id: 'tg', type: 'telegram', enabled: false, botToken: 'probeTelegram', chatId: 'probeChat', messageThreadId: 'probeTopic' },
-      { id: 'bk', type: 'bark', enabled: false, deviceKey: 'probeBarkKey', group: 'MaaPetit', level: 'active' },
+      { id: 'bk', type: 'bark', enabled: false, deviceKey: 'probeBarkKey', group: 'Obsyc', level: 'active' },
       { id: 'm', type: 'serverChanMax', sendKey: 'probeMax' },
     ] as const;
     const messages = [hook.url, hook.headers, hook.body, 'probeRoute probeBot probeMax probeTelegram probeChat probeTopic probeBarkKey', JSON.stringify(configs)];
@@ -114,6 +114,6 @@ describe('feedback report', () => {
     const snapshot = captureFeedback({ ...state, activeInstanceId: null }, { entries: [] });
     expect(snapshot).toEqual({ tasks: [], logs: [], archiveLogs: [], environment: [] });
     expect(formatFeedback(draft, snapshot, true, t)).toContain('[environment] display: 1080p');
-    expect(feedbackUrl).toBe('https://github.com/architect9331/MaaPetit/issues/new?template=bug_report.yml');
+    expect(feedbackUrl).toBe('https://github.com/Ycituss/Obsyc/issues/new?template=bug_report.yml');
   });
 });

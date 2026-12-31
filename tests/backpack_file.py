@@ -3,13 +3,13 @@
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
-from maapetit.agent.shared.account_files import locked_files, now
-from maapetit.agent.shared.backpack_record import INGREDIENTS, write_section
+from obsyc.agent.shared.account_files import locked_files, now
+from obsyc.agent.shared.backpack_record import INGREDIENTS, write_section
 
 
 def put_stock(key: str, items: Mapping[str, Sequence[int]], *, root: Path | None = None, unresolved: Iterable[Mapping[str, object]] = (),
               whole: bool = True, carried: Mapping[str, Sequence[int]] | None = None) -> None:
-    """The ingredients after a scan of the list at the stove (``keep_ingredients`` in ``maapetit-account/src/backpack.rs``): the counts, and the stacks that were
+    """The ingredients after a scan of the list at the stove (``keep_ingredients`` in ``obsyc-account/src/backpack.rs``): the counts, and the stacks that were
     ``unresolved``. ``carried``: the numbers from before of what a scan did not see that saw only a part of it (not ``whole``)."""
     at = now()
     more = {"unresolved": [*unresolved], "coverage": "" if whole else "partial", "carried": carried, "carried_at": at if carried else None}

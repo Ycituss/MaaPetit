@@ -1,6 +1,6 @@
 # 游戏音频采集
 
-`src/maapetit/agent/game_audio.py` 提供共享的游戏音频采集组件 `GameAudioCapture`：通过 WASAPI 回环录下游戏播放的声音，转换成 48 kHz 单声道、每块 20 ms 的音频块，交给需要听声音的任务使用。组件经 `ctypes` 直接调用 Windows 音频接口，运行时只依赖 NumPy，不引入新的 Python 包。需要游戏音频的任务应复用它，不要各自再写一份采集代码。
+`src/obsyc/agent/game_audio.py` 提供共享的游戏音频采集组件 `GameAudioCapture`：通过 WASAPI 回环录下游戏播放的声音，转换成 48 kHz 单声道、每块 20 ms 的音频块，交给需要听声音的任务使用。组件经 `ctypes` 直接调用 Windows 音频接口，运行时只依赖 NumPy，不引入新的 Python 包。需要游戏音频的任务应复用它，不要各自再写一份采集代码。
 
 ## 音频来源
 
@@ -19,8 +19,8 @@
 ## 基本用法
 
 ```python
-from maapetit.agent.game_audio import GameAudioCapture, window_process_id
-from maapetit.agent.navigation.controller import is_win32_controller_info
+from obsyc.agent.game_audio import GameAudioCapture, window_process_id
+from obsyc.agent.navigation.controller import is_win32_controller_info
 
 info = runtime.controller.info
 pid = window_process_id(info["hwnd"]) if is_win32_controller_info(info) else None
@@ -113,7 +113,7 @@ with GameAudioCapture(pid) as capture:  # pid 为 None 时录系统回环
 在本机录一段声音并打印统计，不保存音频：
 
 ```powershell
-uv run --frozen python -m maapetit.agent.game_audio --seconds 10
+uv run --frozen python -m obsyc.agent.game_audio --seconds 10
 ```
 
 加 `--pid` 并给出进程 ID 时只录该进程，加 `--no-fallback` 时禁止回退到系统回环。输出包括实际来源、流的格式、块数与断档、电平、送达延迟、块间隔偏差和大致的 CPU 占用。打不开来源、没有收到数据或录制中途出错时，退出码为 1。

@@ -1,6 +1,6 @@
 # Architecture
 
-MaaPetit runs as a single desktop process (`MaaPetit.exe`, built from the Tauri 2 Rust binary `mxu.exe`) paired with an isolated Python 3.12.10 Agent child process managed through MaaFramework IPC.
+Obsyc runs as a single desktop process (`Obsyc.exe`, built from the Tauri 2 Rust binary `mxu.exe`) paired with an isolated Python 3.12.10 Agent child process managed through ObsycFramework IPC.
 
 ## Four-Layer System Diagram
 
@@ -20,22 +20,22 @@ MaaPetit runs as a single desktop process (`MaaPetit.exe`, built from the Tauri 
                                      | C FFI + ControllerBound RAII
                                      v
 +-------------------------------------------------------------------------+
-|  MaaFramework 5.14.2 (maafw/*.dll)                                      |
+|  ObsycFramework 5.14.2 (obsycfw/*.dll)                                      |
 |  - Win32Controller (FramePool + Seize) or CustomController (HDR BGR)    |
 |  - Resource bundle (pipeline/*.json + PP-OCRv6 small) at 720p short side|
 +------------------------------------+------------------------------------+
                                      | AgentServer Unix/Win32 socket IPC
                                      v
 +-------------------------------------------------------------------------+
-|  Python 3.12.10 Agent (python -m maapetit.agent)                         |
+|  Python 3.12.10 Agent (python -m obsyc.agent)                         |
 |  - registration.py (@agent_action / @agent_recognition + FailureEvidence|
 |  - task_control.py (ForegroundSession) & mouse_guard.py (SHM client)    |
-|  - ort_ctypes.py v2 -> maafw/onnxruntime_maa.dll (fish_det, coastal_seg)|
+|  - ort_ctypes.py v2 -> obsycfw/onnxruntime_obs.dll (fish_det, coastal_seg)|
 |  - navigation/ (6 modules), fishing/cooking/daily/resident-assist loops |
 +-------------------------------------------------------------------------+
 
-External setup sidecar (src/maapetit/mcp/):
-  AI Client  <-- stdio JSON-RPC 2.0 -->  python -m maapetit.mcp
+External setup sidecar (src/obsyc/mcp/):
+  AI Client  <-- stdio JSON-RPC 2.0 -->  python -m obsyc.mcp
   Read-only by default. Writes require --allow-write and the app closed.
 ```
 
@@ -43,7 +43,7 @@ External setup sidecar (src/maapetit/mcp/):
 
 The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle between the Tauri window (WebView2 on Windows, WebKitGTK on Linux) and the embedded Axum web server:
 
-- **Queue & configuration UI**: parses `interface.json` and its imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/mxu-MaaPetit.json`.
+- **Queue & configuration UI**: parses `interface.json` and its imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/mxu-Obsyc.json`.
 - **Theme engine**: supports dark and light modes with 8 accent presets (`quece` default, `petit`, `starlight`, `sakura`, `terracotta`, `violet`, `twilight`, `crimson`) under `client/src/themes/presets/accents/`. On macOS the window backdrop is an `NSVisualEffectView` whose material follows `NSApplication.appearance`, not the DOM `dark` class, so `utils/nativeAppearance.ts` pushes the applied theme to the native window through `setTheme`. The follow-system theme passes `null` to hand the appearance back to the OS; forcing a concrete appearance would otherwise make the WebView report it as the preferred colour scheme and corrupt how the system appearance is resolved. Windows Mica and the Linux GTK compositor follow the theme on their own and skip this sync.
 - **Offline planning workbenches**: pure client-side calculators requiring no game connection:
   - `client/src/catalog/cropPlantingData.ts`: 17 crops, 68 radiant crop kings, 153 fruit entries, 6 mutation color tags, 5-tier `RADIANT_PITY_TABLE`, and 12 planting progression levels (`PLANTING_LEVELS`).
@@ -64,15 +64,15 @@ The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle be
   - `services/`: what takes the host, the network or the game window, or goes on in the background, such as the connection, the updates, the notifications and the search of the community market. It sees `stores/` and uses no component; `records/` and `catalog/` do not use it.
   - `stores/`: the settings of the program and how it stands just now, how both are kept and read. Which settings there are, and what each is when the file has nothing of it, is said by two lists in `stores/settings.ts`. It lies below `services/` and uses none of them; what it needs of the host it asks itself.
   - `utils/`, `types/`, `notifications/`: what works from what it is handed and does not look at how the program stands, so that everybody can use it.
-- **Mobile layout**: `hooks/useIsMobile.ts` tracks viewport changes below the 768 px breakpoint. The navigation column never disappears: below the 1080 px breakpoint it automatically collapses to a 56 px icon rail (icons plus hairline group dividers) and expands again at 1080 px or wider, and the expanded state always reflows the main column inline instead of using an overlay. Manual toggles override the current state until the next breakpoint crossing. Collapsing and expanding share one transition selected by `data-nav-collapsed` on the `mp-nav-shell` wrapper (`.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed` in `maapetit.css`): the rail width interpolates while expanded labels fade out before the rail markers fade in, and the reverse happens on expansion. The app's interface-motion switch and the system reduced-motion preference turn the whole transition into an instant switch. The collapse toggle is an ordinary row at the bottom of the rail sharing the `mp-nav-row` height and padding with the settings entry, so it sits directly on the navigation surface: it needs no surface variable, border, shadow or reveal animation, and it cannot leave the pointer or leave a ghost behind while the rail interpolates. Narrow-screen sheets keep using `MobileSheet.tsx` in `components/ui/`.
+- **Mobile layout**: `hooks/useIsMobile.ts` tracks viewport changes below the 768 px breakpoint. The navigation column never disappears: below the 1080 px breakpoint it automatically collapses to a 56 px icon rail (icons plus hairline group dividers) and expands again at 1080 px or wider, and the expanded state always reflows the main column inline instead of using an overlay. Manual toggles override the current state until the next breakpoint crossing. Collapsing and expanding share one transition selected by `data-nav-collapsed` on the `mp-nav-shell` wrapper (`.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed` in `obsyc.css`): the rail width interpolates while expanded labels fade out before the rail markers fade in, and the reverse happens on expansion. The app's interface-motion switch and the system reduced-motion preference turn the whole transition into an instant switch. The collapse toggle is an ordinary row at the bottom of the rail sharing the `mp-nav-row` height and padding with the settings entry, so it sits directly on the navigation surface: it needs no surface variable, border, shadow or reveal animation, and it cannot leave the pointer or leave a ghost behind while the rail interpolates. Narrow-screen sheets keep using `MobileSheet.tsx` in `components/ui/`.
 
 ## Tauri 2 Rust Host (`client/src-tauri/`)
 
-`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `mxu` (`src/`, renamed to `MaaPetit.exe`), the headless daemon `crates/maapetit-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
+`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `mxu` (`src/`, renamed to `Obsyc.exe`), the headless daemon `crates/obsyc-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
 
-- **Command handlers by crate**: MaaFramework lifecycle in `crates/maapetit-maa` (`crates/maapetit-maa/src/commands/maa_core.rs`, `crates/maapetit-maa/src/agent.rs`), fishing harvest aggregation in `crates/maapetit-account` (`crates/maapetit-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/maapetit-update` (`crates/maapetit-update/src/update.rs`, `crates/maapetit-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/maapetit-telemetry` (`crates/maapetit-telemetry/src/task_diagnostics.rs`, `crates/maapetit-telemetry/src/diagnostic_upload.rs`, `crates/maapetit-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
-- **Host services**: `crates/maapetit-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/maapetit-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/maapetit-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
-- **`crates/maapetit-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `MAAPETIT_REPLACE_PID`.
+- **Command handlers by crate**: ObsycFramework lifecycle in `crates/obsyc-obsyc` (`crates/obsyc-obsyc/src/commands/obsyc_core.rs`, `crates/obsyc-obsyc/src/agent.rs`), fishing harvest aggregation in `crates/obsyc-account` (`crates/obsyc-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/obsyc-update` (`crates/obsyc-update/src/update.rs`, `crates/obsyc-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/obsyc-telemetry` (`crates/obsyc-telemetry/src/task_diagnostics.rs`, `crates/obsyc-telemetry/src/diagnostic_upload.rs`, `crates/obsyc-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
+- **Host services**: `crates/obsyc-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/obsyc-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/obsyc-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
+- **`crates/obsyc-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `OBSYC_REPLACE_PID`.
 - **`crates/system/platform/src/mouse_guard.rs`**: hosts a low-level Windows mouse hook (`WH_MOUSE_LL`) controlled over named shared memory (`"MPMG"`, magic `0x4D50_4D47`) so background synthetic clicks are never deflected by physical mouse movement.
 - **`client/src-tauri/src/webview2/`**: detects missing Microsoft Edge WebView2 runtimes on clean Windows installations (`detection.rs`, `dialog.rs`, `install.rs`) and guides bootstrap installation.
 
@@ -86,37 +86,37 @@ Standard 8-bit window capture blows out highlights and shifts UI template colors
 | `display.rs` | Queries Windows `DisplayConfig` to detect true HDR output on the game window's monitor (excluding Windows 11 Auto Color Management) and reads the SDR white level (fallback `DEFAULT_SDR_WHITE_NITS = 203.0`, clamped `80..=1000` nit) |
 | `wgc_capture.rs` | Captures `R16G16B16A16_FLOAT` (scRGB FP16, `FP16_MAX = 65504.0`) frames via Windows Graphics Capture, crops client bounds within `CROP_ROUNDING_TOLERANCE_PX = 2`, and dispatches GPU tone mapping |
 | `shader.rs` & `hdr_tonemap.hlsl` | Dynamically loads Windows' built-in `d3dcompiler_47.dll` at runtime via `libloading` to compile the embedded `hdr_tonemap.hlsl` (`cs_5_0`) D3D11 Compute Shader. Adds **zero new Cargo crates** (`Cargo.lock` unchanged) and requires **no `fxc.exe`** on build hosts |
-| `controller_proxy.rs` | Wraps the native `Win32Controller` using `MaaCustomControllerCreate`, writing tone-mapped 8-bit BGR pixels directly into MaaFramework's frame buffer with **zero PNG encode/decode round-trip** while delegating mouse/keyboard `Seize` input to the inner Win32 handle |
-| `ffi.rs` | Raw C ABI declarations for MaaFramework custom controller callbacks and buffer setters |
+| `controller_proxy.rs` | Wraps the native `Win32Controller` using `ObsycCustomControllerCreate`, writing tone-mapped 8-bit BGR pixels directly into ObsycFramework's frame buffer with **zero PNG encode/decode round-trip** while delegating mouse/keyboard `Seize` input to the inner Win32 handle |
+| `ffi.rs` | Raw C ABI declarations for ObsycFramework custom controller callbacks and buffer setters |
 | `managed.rs` | `ManagedController`, `BoundTasker`, and `BoundAgentClient` (`ControllerBound` RAII wrappers) enforcing strict teardown order so native callbacks never outlive the proxy |
 
-`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/maapetit/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
+`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/obsyc/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
 
 ### Notification delivery
 
 The host records the run outcome independently of delivery. The [notification system](notification-architecture.md) selects recipients for each event, rechecks authorization before sending, and records a result for each channel.
 
-### Axum Web Server (`crates/maapetit-web`)
+### Axum Web Server (`crates/obsyc-web`)
 
 - **Port and binding** — The default is `127.0.0.1:12701`. The desktop can try the next port when busy and binds `0.0.0.0` only after the user confirms `allowLanHttp` and restarts. The daemon requires an available port and a separate `--allow-lan` flag for LAN access. Both serve unencrypted HTTP.
-- **Endpoints** under `/api` include `/ws` (WebSocket state, log, and frame stream), `/interface`, `/account-state`, `/fishing-stats`, `/logs`, `/heartbeat`, `/maa/state`, `/maa/devices`, `/maa/windows`, and `/maa/instances/:id/*` for instance queue control and live screenshots from phones or LAN browsers.
+- **Endpoints** under `/api` include `/ws` (WebSocket state, log, and frame stream), `/interface`, `/account-state`, `/fishing-stats`, `/logs`, `/heartbeat`, `/obsyc/state`, `/obsyc/devices`, `/obsyc/windows`, and `/obsyc/instances/:id/*` for instance queue control and live screenshots from phones or LAN browsers.
 - **The pages of the desktop app** ask at the same addresses, in the same process and with no network in between (`inside.rs`, the `api` command), and hear of changes by Tauri events. What only the desktop can do, such as windows, files and programs, has Tauri commands of its own.
 
-## Python 3.12 Agent Core (`maapetit.agent`)
+## Python 3.12 Agent Core (`obsyc.agent`)
 
-`main.py` (invoked via `python -m maapetit.agent <socket_id>`) resolves the app root via `maapetit.paths.app_root()`, sets `MAAFW_BINARY_PATH` to `<root>/maafw` when present, imports modules from `action/`, `recognition/` and the `wiring/` of each feature's package to register actions and recognizers, and connects `AgentServer` to the `<socket_id>` passed by MaaFramework.
+`main.py` (invoked via `python -m obsyc.agent <socket_id>`) resolves the app root via `obsyc.paths.app_root()`, sets `OBSYCFW_BINARY_PATH` to `<root>/obsycfw` when present, imports modules from `action/`, `recognition/` and the `wiring/` of each feature's package to register actions and recognizers, and connects `AgentServer` to the `<socket_id>` passed by ObsycFramework.
 
 ### Execution Guards & Cooperative Control
 
-- **`registration.py`**: `@agent_action(name, stop_on_failure=...)` and `@agent_recognition(name)` wrap every callback in `action_profile`, `message_scope`, `telemetry_scope`, and `task_session`. Unhandled Python exceptions are caught, logged with `FailureEvidence` snapshots, reported to the UI via `MaaPetit_Daily_Message`, and converted to `False` so `ctypes` boolean callbacks never return undefined values. `local_registration(resource)` rebinds fresh handler instances with completion `Event` guards when the startup coordinator runs a local MaaFramework session.
-- **`task_control.py`**: `ForegroundSession` implements cooperative foreground monitoring based on `MaaPetit_FocusLost` (`pause`, `return`, or `background`), caches a single `context.tasker.controller` proxy per root scope, subtracts `paused_seconds` from active deadlines, and runs `validate_frame()` against `GameDisplayProfile` (`Windowed16x9` or `Fullscreen16x10`) before permitting clicks. Pause transitions are lock-protected, and `active_seconds()` exposes a non-blocking active-time snapshot (monotonic time minus settled and in-flight pauses) for the standalone Spot/Coastal/Bazaar fishing-stat `duration_secs` (the resident assist keeps the plain monotonic clock), safe for nested callbacks and cross-thread use.
+- **`registration.py`**: `@agent_action(name, stop_on_failure=...)` and `@agent_recognition(name)` wrap every callback in `action_profile`, `message_scope`, `telemetry_scope`, and `task_session`. Unhandled Python exceptions are caught, logged with `FailureEvidence` snapshots, reported to the UI via `Obsyc_Daily_Message`, and converted to `False` so `ctypes` boolean callbacks never return undefined values. `local_registration(resource)` rebinds fresh handler instances with completion `Event` guards when the startup coordinator runs a local ObsycFramework session.
+- **`task_control.py`**: `ForegroundSession` implements cooperative foreground monitoring based on `Obsyc_FocusLost` (`pause`, `return`, or `background`), caches a single `context.tasker.controller` proxy per root scope, subtracts `paused_seconds` from active deadlines, and runs `validate_frame()` against `GameDisplayProfile` (`Windowed16x9` or `Fullscreen16x10`) before permitting clicks. Pause transitions are lock-protected, and `active_seconds()` exposes a non-blocking active-time snapshot (monotonic time minus settled and in-flight pauses) for the standalone Spot/Coastal/Bazaar fishing-stat `duration_secs` (the resident assist keeps the plain monotonic clock), safe for nested callbacks and cross-thread use.
 - **`mouse_guard.py`**: pairs with Rust's `WH_MOUSE_LL` hook during `background` cursor borrows (`450 ms` renewable lease). It waits until physical mouse buttons and cursor motion are idle, blocks physical hand motion from shifting the target click, accumulates physical `(accum_dx, accum_dy)` deltas in shared memory, and restores the cursor to `saved + delta` (clamped to the virtual desktop).
 
 ### Zero-Wheel ONNX Inference (`ort_ctypes.py` v2)
 
-Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` binds directly to the C API (`OrtGetApiBase`, API versions `17`, `14`, `10`) of `onnxruntime_maa.dll` already bundled inside MaaFramework:
+Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` binds directly to the C API (`OrtGetApiBase`, API versions `17`, `14`, `10`) of `onnxruntime_obs.dll` already bundled inside ObsycFramework:
 
-- `find_onnxruntime_dll()` probes `MAAFW_BINARY_PATH`, `<repo>/maafw/`, `<cwd>/maafw/`, `<python>/../maafw/`, and `importlib.util.find_spec("maa")` `bin/onnxruntime_maa.dll`.
+- `find_onnxruntime_dll()` probes `OBSYCFW_BINARY_PATH`, `<repo>/obsycfw/`, `<cwd>/obsycfw/`, `<python>/../obsycfw/`, and `importlib.util.find_spec("obsyc")` `bin/onnxruntime_obs.dll`.
 - Every `OrtSessionOptions`, `OrtSession`, `OrtValue`, `OrtTensorTypeAndShapeInfo`, allocator string, and `OrtStatus` pointer is deterministically freed on both normal and error paths.
 - Callers (`coastal_ai.py`, `fishing_vision.py`) guard session access under lock (`net is None` check before inference) and fall back cleanly to OpenCV `cv2.dnn` if the DLL is unavailable.
 
@@ -144,8 +144,8 @@ Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` bind
 
 ### DirectML and Humanized Mouse Motion
 
-- **DirectML**: Vision inference defaults to CPU. `MAAPETIT_ORT_DML` overrides the switch. On Windows, enable it in Display & Vision Engine and choose a device for the next task. Automatic selection tries `MAAPETIT_DML_DEVICE` first, then probes in DXGI order, trying indirect displays that Windows reports as lacking render support last. The picker labels these displays and shows their driver names when available. Manual selection matches the saved device identity instead of using the environment index. If no unique match exists or initialization fails, inference falls back to CPU without trying another GPU. Refresh and reselect after a hardware or identity change. Inference logs report the actual backend, GPU index and name, and fallback reasons per model. This does not affect the game, UI or HDR capture GPU.
-- **Humanized mouse motion**: `MouseMotionSpeed` in `options/Runtime.json` sets `MaaPetit_MouseMotion` for `navigation/controller.py`. The default `instant` sends one movement; `brisk`, `natural` and `relaxed` vary step counts and timing. Frame-by-frame control loops can use `relative_camera(..., humanize=False)` to avoid adding latency to their own corrections.
+- **DirectML**: Vision inference defaults to CPU. `OBSYC_ORT_DML` overrides the switch. On Windows, enable it in Display & Vision Engine and choose a device for the next task. Automatic selection tries `OBSYC_DML_DEVICE` first, then probes in DXGI order, trying indirect displays that Windows reports as lacking render support last. The picker labels these displays and shows their driver names when available. Manual selection matches the saved device identity instead of using the environment index. If no unique match exists or initialization fails, inference falls back to CPU without trying another GPU. Refresh and reselect after a hardware or identity change. Inference logs report the actual backend, GPU index and name, and fallback reasons per model. This does not affect the game, UI or HDR capture GPU.
+- **Humanized mouse motion**: `MouseMotionSpeed` in `options/Runtime.json` sets `Obsyc_MouseMotion` for `navigation/controller.py`. The default `instant` sends one movement; `brisk`, `natural` and `relaxed` vary step counts and timing. Frame-by-frame control loops can use `relative_camera(..., humanize=False)` to avoid adding latency to their own corrections.
 
 ### Typed State Machines, Network Recovery and Quotas
 
@@ -154,7 +154,7 @@ Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` bind
 
 ### Redeem Codes
 
-`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/maapetit-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
+`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/obsyc-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
 
 ## Managing credentials in the Web UI
 
@@ -169,14 +169,14 @@ Pairing codes are single-use. The browser cookie has a rolling one-year lifetime
 Telemetry endpoints are declared in `interface.json` (`telemetry.sentry`), subject to five strict code-level boundaries:
 
 1. **Blocked in dev/debug builds**: `stores/telemetrySwitch.ts` (`isTelemetryBlockedByBuild()`) disables reporting whenever `import.meta.env.DEV` is true or the build is non-production.
-2. **No default PII**: Rust initializes Sentry (`crates/maapetit-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
+2. **No default PII**: Rust initializes Sentry (`crates/obsyc-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
 3. **Three user opt-out switches**: users can independently toggle `helpImproveSoftware` (error & crash diagnostics, failure logs, and UID-masked failure bundles), `helpImproveUsageTelemetry` (PII-free usage & performance JSON stats, at most 40 events/day per device), and `helpImproveCoastalSamples` (UID-masked visual scene sampling for fishing and white-line route tasks, at most 8 frames/day per device, prioritizing failure and dark-lighting scenes).
 4. **Free-text redaction**: `summarizeInputValue()` in `services/telemetryService.ts` collapses every free-text input (`StartGameProgram`, `Redeem_Codes`, `Nav_CustomNpc`, pickup/dialogue keywords, webhook URLs) to `'filled'` or `'empty'`, never transmitting raw strings or local paths.
 5. **Mandatory UID masking on images**: `coastal_samples.py` passes fishing and white-line route frames through `diagnostics.diagnostic_image(frame, full_frame=True)` before JPEG encoding and upload. It blacks out the two places where the player UID shows: the bottom-right corner, and the line under the name in the title of the in-game phone. A screenshot alone does not tell whether the phone is open, so both are blacked out in every one. The game can also have black bars around it, which look like the scene at night. The function therefore ignores the pixels. It works out from the size of the screenshot where the game may be (all of it, or the middle at 16:10, 16:9 or 21:9 between bars) and blacks out both places in each position. Screenshots the host uploads or exports and the client's feedback screenshots follow the same rule with the numbers in `resource/data/diagnostic_images.json`. When a task fails, the host masks the PNG and JPEG files in `on_error/` again before uploading them. It leaves out files that do not decode or do not have the size of a whole game picture and records how many in `attachment.warnings` of the event.
 
 ## Aggregator publishing permissions
 
-This is the migration contract for [#1437](https://github.com/architect9331/MaaPetit/issues/1437). [#719](https://github.com/architect9331/MaaPetit/issues/719) defines combined queries, limits, validity windows and sharing across publication sources. Before migration, browser storage and Agent state files may still contain plaintext.
+This is the migration contract for [#1437](https://github.com/Ycituss/Obsyc/issues/1437). [#719](https://github.com/Ycituss/Obsyc/issues/719) defines combined queries, limits, validity windows and sharing across publication sources. Before migration, browser storage and Agent state files may still contain plaintext.
 
 | Caller | Custody and management scope |
 | --- | --- |
@@ -192,4 +192,4 @@ If the host is unavailable, the vault is locked or existing state cannot be read
 
 On first opening the market, the desktop or paired browser hands its old client identifier and per-channel records to the host. Browsers send old values only in a secure context. A LAN HTTP page with old values leaves them intact and stops migration. Site storage belongs to its original origin. Changing the address does not move it. Keep the original site data. Like indexes use opaque references. Star codes, UIDs and names remain in the local profile manager, where you can remove them. Clear unsent drafts in the publish dialog.
 
-Start automatic tasks through a host. The host migrates `config/aggregator/publish_state.json` before the first post. A standalone Agent cannot publish directly. Encrypted files in `config/aggregator` are isolated by directory and source. OS key names start with `config-v2:MaaPetit-publication-` and bind to the directory and device. If migration fails, keep the original, resolve storage or keychain errors and reopen the page or task. After upstream acceptance check the post first.
+Start automatic tasks through a host. The host migrates `config/aggregator/publish_state.json` before the first post. A standalone Agent cannot publish directly. Encrypted files in `config/aggregator` are isolated by directory and source. OS key names start with `config-v2:Obsyc-publication-` and bind to the directory and device. If migration fails, keep the original, resolve storage or keychain errors and reopen the page or task. After upstream acceptance check the post first.

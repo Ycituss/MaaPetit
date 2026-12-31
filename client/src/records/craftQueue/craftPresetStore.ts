@@ -2,7 +2,7 @@
 import { createDeviceRecord, mapOf } from '@/records/device';
 import { sameCrafts, sanitizeCraftQueue, type CraftBatch } from './craftQueue';
 
-export const craftPresets = createDeviceRecord('maapetit-craft-presets-v1', mapOf<CraftBatch>((stored, name) => {
+export const craftPresets = createDeviceRecord('obsyc-craft-presets-v1', mapOf<CraftBatch>((stored, name) => {
   if (!name.trim() || !Array.isArray(stored)) return null;
   const entries = sanitizeCraftQueue(stored);
   return entries.length && entries.length === stored.length ? entries : null;

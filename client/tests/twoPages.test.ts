@@ -56,7 +56,7 @@ const correction = (raw: string, label: string): Change => ({ rememberChoices })
 const recipes = (saved: unknown) => (saved as { entries: { recipe: string; portions: number | 'skip' }[] }).entries.map(({ recipe, portions }) => [recipe, portions]);
 const queued = { entries: [{ id: CHAIR, count: 2 }, { id: BED, count: 1 }], made: {}, unsettled: null, settled: null };
 const run = { session: 's', run: 'r', made: {} };
-const started = { kept: { ...queued, unsettled: { session: 's', run: 'r', taken: {} } }, beside: { 'maapetit-craft-run-v1': run } };
+const started = { kept: { ...queued, unsettled: { session: 's', run: 'r', taken: {} } }, beside: { 'obsyc-craft-run-v1': run } };
 const profile = (id: string) => ({ id, label: id, starCode: 'AB12CD34', authorName: '', authorUid: '' });
 const planned = { entries: [{ recipe: '时鱼汤', portions: 5, materials: [] }, { recipe: '天然沙拉', portions: 2, materials: [] }] };
 
@@ -67,7 +67,7 @@ const observed = (day: string): Observation => ({
 
 /** By key: what was kept, and `beside` it under other keys, what one page and then the other does, and what of it has to be there in the end */
 const CHANGES: Record<string, { says: string; kept?: unknown; beside?: Record<string, unknown>; one: Change; other: Change; both: (saved: never) => [saved: unknown, both: unknown] }[]> = {
-  'maapetit-craft-presets-v1': [
+  'obsyc-craft-presets-v1': [
     { says: 'each saves a different preset', one: ({ editCraftPreset }) => editCraftPreset('a', null, queued.entries),
       other: ({ editCraftPreset }) => editCraftPreset('b', null, [{ id: LAMP, count: 3 }]),
       both: (saved) => [saved, { a: queued.entries, b: [{ id: LAMP, count: 3 }] }] },
@@ -76,7 +76,7 @@ const CHANGES: Record<string, { says: string; kept?: unknown; beside?: Record<st
       other: ({ editCraftPreset }) => editCraftPreset('a', queued.entries, null),
       both: (saved) => [saved, { a: [{ id: BED, count: 4 }] }] },
   ],
-  'maapetit-craft-queue-v1': [
+  'obsyc-craft-queue-v1': [
     { says: 'a stale import cannot replace a queue changed in another window', kept: queued,
       one: ({ crafts }) => crafts.atLeast([{ id: LAMP, count: 3 }]),
       other: ({ crafts }) => crafts.importBatch(queued.entries, [{ id: CHAIR, count: 7 }], true),
@@ -93,47 +93,47 @@ const CHANGES: Record<string, { says: string; kept?: unknown; beside?: Record<st
     { says: 'both take off what was made', ...started, one: ({ crafts }) => crafts.take('s', [{ id: CHAIR, made: 1 }]), other: ({ crafts }) => crafts.take('s', [{ id: CHAIR, made: 1 }]),
       both: ({ entries }: typeof queued) => [entries[0], { id: CHAIR, count: 1 }] },
   ],
-  'maapetit-craft-run-v1': [
+  'obsyc-craft-run-v1': [
     // The host makes one queue at a time, and the page that comes second goes on with that one
     { says: 'each starts a run', one: ({ crafts }) => crafts.begin('s', 'r', []), other: ({ crafts }) => crafts.begin('t', 'q', []), both: (saved) => [saved, run] },
     { says: 'one starts a run, one adds a piece', one: ({ crafts }) => crafts.begin('s', 'r', []), other: ({ crafts }) => crafts.atLeast([{ id: LAMP, count: 1 }]), both: (saved) => [saved, run] },
   ],
-  'maapetit-cooking-autocook-plan-v1': [
+  'obsyc-cooking-autocook-plan-v1': [
     { says: 'one adds a dish, one sets the portions of another', kept: planned, one: ({ cook }) => cook.atLeast([{ recipe: '菌菇汤', portions: 3 }]), other: ({ cook }) => cook.editEntries((entries) => entries.map((entry) => (entry.recipe === '时鱼汤' ? { ...entry, portions: 9 } : entry))),
       both: (saved) => [recipes(saved), [['时鱼汤', 9], ['天然沙拉', 2], ['菌菇汤', 3]]] },
     { says: 'one sets the quality, one what is kept back', kept: planned, one: ({ cook }) => cook.change({ maxQuality: 'purple' }), other: ({ cook }) => cook.editReserve((reserve) => ({ ...reserve, 41002: { keep: { 1: 4 } } })),
       both: ({ maxQuality, reserve }: { maxQuality: string; reserve: object }) => [[maxQuality, reserve], ['purple', { 41002: { keep: { 1: 4 } } }]] },
     { says: 'one adds a dish, one empties the plan', kept: planned, one: ({ cook }) => cook.atLeast([{ recipe: '菌菇汤' }]), other: ({ cook }) => cook.clear(), both: (saved) => [recipes(saved), [['菌菇汤', 5]]] },
   ],
-  'maapetit-cooking-explore-plan-v1': [
+  'obsyc-cooking-explore-plan-v1': [
     { says: 'each adds a dish', one: ({ explore }) => explore.atLeast([{ recipe: '时鱼汤' }]), other: ({ explore }) => explore.atLeast([{ recipe: '菌菇汤' }]), both: (saved) => [recipes(saved).map(([recipe]) => recipe), ['时鱼汤', '菌菇汤']] },
   ],
-  'maapetit-gift-plan-v1': [
+  'obsyc-gift-plan-v1': [
     { says: 'each sets another option', one: ({ giftPlanOptions }) => giftPlanOptions.change((now) => ({ ...now, goal: 'visits' })), other: ({ giftPlanOptions }) => giftPlanOptions.change((now) => ({ ...now, giveLast: false })),
       both: (saved) => [saved, { goal: 'visits', giveLast: false }] },
   ],
-  'maapetit-flower-inventory-v1': [
+  'obsyc-flower-inventory-v1': [
     { says: 'one counts a flower, a scan another', kept: { 'moon_rose:mauve': 2 }, one: ({ flowers }) => flowers.setCount('lily', 'mauve', 3), other: ({ flowers }) => flowers.counted({ 'moon_rose:mauve': 5 }),
       both: (saved) => [saved, { 'moon_rose:mauve': 5, 'lily:mauve': 3 }] },
   ],
-  'maapetit-flower-ledger-v1': [
+  'obsyc-flower-ledger-v1': [
     { says: 'each notes something else about a flower', one: ({ flowers }) => flowers.setNote('lily', 'mauve', 'reserve', 2), other: ({ flowers }) => flowers.setNote('lily', 'mauve', 'picked', 1),
       both: ({ 'lily:mauve': { reserve, picked } }: Record<string, StockNote>) => [[reserve, picked], [2, 1]] },
   ],
-  'maapetit-flower-plan-v1': [
+  'obsyc-flower-plan-v1': [
     { says: 'one sets the goal, one the edge of the bed', one: ({ garden }) => garden.change({ objective: 'max_expected' }), other: ({ garden }) => garden.change({ boundaryMode: 'walled' }),
       both: ({ plan: { objective, boundaryMode } }: SavedFlowerPlan) => [[objective, boundaryMode], ['max_expected', 'walled']] },
     { says: 'one goes to another tab, one sets the goal', one: ({ garden }) => garden.setShowSimulator(true), other: ({ garden }) => garden.change({ objective: 'max_expected' }),
       both: ({ plan: { objective }, showSimulator }: SavedFlowerPlan) => [[objective, showSimulator], ['max_expected', true]] },
   ],
-  'maapetit-flower-journal-v1': [
+  'obsyc-flower-journal-v1': [
     { says: 'one writes a day down, one takes another out', kept: [observed('2026-01-01')], one: ({ journal }) => journal.add(observed('2026-01-02')), other: ({ journal }) => journal.remove('2026-01-01'),
       both: (saved: Observation[]) => [saved.map(({ day }) => day), ['2026-01-02']] },
   ],
-  'maapetit-crop-meta-v1': [
+  'obsyc-crop-meta-v1': [
     { says: 'one sets the level, one the pity', one: ({ crops }) => crops.setLevel(9), other: ({ crops }) => crops.setPity(3), both: (saved) => [saved, { plantingLevel: 9, pityCount: 3 }] },
   ],
-  'maapetit-daily-checklist-v1': [
+  'obsyc-daily-checklist-v1': [
     {
       says: 'one ticks an item, one ticks another on the same day',
       one: ({ checklist }) => checklist.toggleItem('buy_star_anchors', 1, 'server_daily', 'cn', Date.UTC(2026, 11, 28, 8, 0, 0)),
@@ -154,46 +154,46 @@ const CHANGES: Record<string, { says: string; kept?: unknown; beside?: Record<st
     },
   ],
   // One number each: the later one counts
-  'maapetit-flower-max-count-v1': [{ says: 'each sets another limit', one: ({ garden }) => garden.setMaxFlowerCount(50), other: ({ garden }) => garden.setMaxFlowerCount(60), both: (saved) => [saved, 60] }],
-  'maapetit-flower-solver-seconds-v1': [{ says: 'each sets another time', one: ({ garden }) => garden.setSeconds(9), other: ({ garden }) => garden.setSeconds(12), both: (saved) => [saved, 12] }],
-  'maapetit-album-corrections-v1': [
+  'obsyc-flower-max-count-v1': [{ says: 'each sets another limit', one: ({ garden }) => garden.setMaxFlowerCount(50), other: ({ garden }) => garden.setMaxFlowerCount(60), both: (saved) => [saved, 60] }],
+  'obsyc-flower-solver-seconds-v1': [{ says: 'each sets another time', one: ({ garden }) => garden.setSeconds(9), other: ({ garden }) => garden.setSeconds(12), both: (saved) => [saved, 12] }],
+  'obsyc-album-corrections-v1': [
     { says: 'each remembers a name', one: correction('草鱼王', '草鱼'), other: correction('青鱼王', '青鱼'), both: (saved: { raw: string }[]) => [saved.map(({ raw }) => raw), ['草鱼王', '青鱼王']] },
   ],
-  'maapetit-album-kept-v1': [
+  'obsyc-album-kept-v1': [
     { says: 'each spares a mark', one: ({ keepMarks }) => keepMarks([{ group: 'creature', ids: ['41002'], names: [] }], ME), other: ({ keepMarks }) => keepMarks([{ group: 'creature', ids: ['41006'], names: [] }], ME),
       both: (saved) => [saved, { [`creature ${ME}`]: ['41002', '41006'] }] },
   ],
-  'maapetit.aggregator.favorites': [
+  'obsyc.aggregator.favorites': [
     { says: 'one puts a thing on the list, one sets how many of another', kept: [{ itemName: '桌子', quantity: 1 }], one: ({ setShoppingQuantity }) => setShoppingQuantity({ itemName: '灯' }, 2), other: ({ setShoppingQuantity }) => setShoppingQuantity({ itemName: '桌子' }, 5),
       both: (saved) => [saved, [{ itemName: '灯', quantity: 2 }, { itemName: '桌子', quantity: 5 }]] },
     { says: 'one puts a thing on the list, one takes another off', kept: [{ itemName: '桌子', quantity: 1 }], one: ({ setShoppingQuantity }) => setShoppingQuantity({ itemName: '灯' }, 2), other: ({ removeShoppingItem }) => removeShoppingItem('桌子'),
       both: (saved) => [saved, [{ itemName: '灯', quantity: 2 }]] },
   ],
-  'maapetit.aggregator.itemSubscriptions': [
+  'obsyc.aggregator.itemSubscriptions': [
     { says: 'one adds a reminder, one takes another away', kept: [{ id: 'a', itemName: '桌子', remindAt: 5 }], one: ({ addShoppingReminder }) => addShoppingReminder('灯', 6), other: ({ removeShoppingReminder }) => removeShoppingReminder('a'),
       both: (saved: { itemName: string }[]) => [saved.map(({ itemName }) => itemName), ['灯']] },
   ],
-  'maapetit.aggregator.vegetablePriceSubscriptions': [
+  'obsyc.aggregator.vegetablePriceSubscriptions': [
     { says: 'one adds a crop, one sets the price of another', kept: [{ id: 'a', crop: '番茄', target: 40 }], one: ({ addPriceAlert }) => addPriceAlert('小麦', 20), other: ({ setPriceTarget }) => setPriceTarget('a', 30),
       both: (saved: { crop: string; target: number }[]) => [saved.map(({ crop, target }) => [crop, target]), [['小麦', 20], ['番茄', 30]]] },
   ],
-  'maapetit.aggregator.identities': [
+  'obsyc.aggregator.identities': [
     { says: 'each saves the dialog with one more in it', kept: { profiles: [profile('a')], defaultId: 'a' }, one: ({ opened, saveIdentities }) => saveIdentities({ ...opened, profiles: [...opened.profiles, profile('b')] }, opened),
       other: ({ opened, saveIdentities }) => saveIdentities({ profiles: [...opened.profiles, profile('c')], defaultId: 'c' }, opened), both: (saved) => [saved, { profiles: ['a', 'c', 'b'].map(profile), defaultId: 'c' }] },
   ],
-  'maapetit.aggregator.publishDrafts.v1': [
+  'obsyc.aggregator.publishDrafts.v1': [
     { says: 'each writes a draft for another list', one: ({ keepPublishDraft }) => keepPublishDraft('shop', { channel: 'shop', names: '灯' }), other: ({ keepPublishDraft }) => keepPublishDraft('wanted', { channel: 'wanted', itemName: '桌子', itemCount: '1', post: '' }),
       both: (saved) => [Object.keys(saved), ['shop', 'wanted']] },
   ],
-  'maapetit.aggregator.liked-items.client': [
+  'obsyc.aggregator.liked-items.client': [
     { says: 'one likes a post, one no longer does another', kept: ['shop:a'], one: ({ keepLike }) => keepLike('client', 'shop:b', true), other: ({ keepLike }) => keepLike('client', 'shop:a', false), both: (saved) => [saved, ['shop:b']] },
   ],
-  'maapetit.aggregator.myWantedOffers': [
+  'obsyc.aggregator.myWantedOffers': [
     { says: 'one offers help, one takes his back', kept: ['a'], one: ({ keepOffer }) => keepOffer('b', true), other: ({ keepOffer }) => keepOffer('a', false), both: (saved) => [saved, ['b']] },
   ],
 };
 /** What is one choice and no more: the later one counts */
-const CHOICES = ['maapetit.aggregator.viewMode', 'maapetit.aggregator.shopOcrHotkey', 'maapetit.aggregator.identity'];
+const CHOICES = ['obsyc.aggregator.viewMode', 'obsyc.aggregator.shopOcrHotkey', 'obsyc.aggregator.identity'];
 
 describe.each(Object.keys(CHANGES))('two pages with %s', (key) => {
   it.each(CHANGES[key])('$says', async ({ kept: before, beside, one, other, both }) => {

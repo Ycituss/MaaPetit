@@ -28,7 +28,7 @@ vi.mock('@/stores/configFile', () => ({
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'Obsyc',
   controller: [
     { name: 'petit_windows', type: 'Win32' },
     { name: 'petit_macos', type: 'MacOS' },
@@ -36,13 +36,13 @@ const testInterface: ProjectInterface = {
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
     child_exec: './python/python.exe',
-    child_args: ['-u', '-m', 'maapetit.agent'],
+    child_args: ['-u', '-m', 'obsyc.agent'],
   },
   task: [
     {
       name: 'start_game',
       label: '启动游戏',
-      entry: 'MaaPetit_StartGame',
+      entry: 'Obsyc_StartGame',
       group: ['game_control'],
       controller: ['petit_windows', 'petit_macos'],
       option: ['StartGameProgram', 'StartGameTimeout'],
@@ -51,14 +51,14 @@ const testInterface: ProjectInterface = {
     {
       name: 'claim_mail',
       label: '领取飞件箱',
-      entry: 'MaaPetit_ClaimMail',
+      entry: 'Obsyc_ClaimMail',
       group: ['routine'],
       default_check: true,
     },
     {
       name: 'close_game',
       label: '关闭游戏',
-      entry: 'MaaPetit_CloseGame',
+      entry: 'Obsyc_CloseGame',
       group: ['game_control'],
       default_check: false,
     },
@@ -72,7 +72,7 @@ const testInterface: ProjectInterface = {
       type: 'input',
       inputs: [{ name: 'seconds', default: '900', pipeline_type: 'int' }],
       pipeline_override: {
-        MaaPetit_StartGame: { custom_action_param: { timeout: '{seconds}' } },
+        Obsyc_StartGame: { custom_action_param: { timeout: '{seconds}' } },
       },
     },
   },
@@ -125,7 +125,7 @@ describe('startGameTask helpers & legacy migration', () => {
     );
     expect(cmd.program).toBe('./python/python.exe');
     expect(cmd.timeout).toBe(240);
-    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'maapetit.agent.start_game']);
+    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'obsyc.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({
       StartGameProgram: { path: 'D:/Game/launcher.exe' },
       StartGameTimeout: { seconds: '240' },
@@ -246,13 +246,13 @@ describe('startGameTask helpers & legacy migration', () => {
         connected: false,
         resourceLoaded: false,
       },
-      'MaaPetit',
+      'Obsyc',
       undefined,
       undefined,
       testInterface.option,
     );
 
-    const decoded = await importTabConfigFromText('MaaPetit', exported);
+    const decoded = await importTabConfigFromText('Obsyc', exported);
     expect(decoded.tabName).toBe('旧版重启流');
     expect(decoded.payload.selectedTasks.map((t) => t.taskName)).toEqual([
       'close_game',
@@ -289,7 +289,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
       ],
       testInterface,
-      'MaaPetit',
+      'Obsyc',
     );
     expect(tasks.map((t) => t.taskName)).toEqual(['close_game', 'start_game', 'start_game']);
     expect(tasks[1].optionValues.StartGameProgram).toEqual({
@@ -322,8 +322,8 @@ describe('startGameTask helpers & legacy migration', () => {
         'petit_windows',
         'default',
       ),
-    ) as Array<{ MaaPetit_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
-    expect(emptyTimeoutOverride[0]?.MaaPetit_StartGame?.custom_action_param?.timeout).toBe(900);
+    ) as Array<{ Obsyc_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
+    expect(emptyTimeoutOverride[0]?.Obsyc_StartGame?.custom_action_param?.timeout).toBe(900);
 
     const minFilledInterface: ProjectInterface = {
       ...testInterface,
@@ -392,7 +392,7 @@ describe('startGameTask helpers & legacy migration', () => {
         hasNativeTaskId: false,
       }),
     ).toBe(true);
-    // Running instance, segment 0 pending normal task (has native maaTaskId): editable.
+    // Running instance, segment 0 pending normal task (has native obsycTaskId): editable.
     expect(
       canEditTaskOptions({
         isInstanceRunning: true,
@@ -401,7 +401,7 @@ describe('startGameTask helpers & legacy migration', () => {
         hasNativeTaskId: true,
       }),
     ).toBe(true);
-    // Running instance, segment 1+ pending task (not yet submitted to MAA): readonly.
+    // Running instance, segment 1+ pending task (not yet submitted to OBSYC): readonly.
     expect(
       canEditTaskOptions({
         isInstanceRunning: true,
@@ -410,7 +410,7 @@ describe('startGameTask helpers & legacy migration', () => {
         hasNativeTaskId: false,
       }),
     ).toBe(false);
-    // Running instance, pending start_game (even with native maaTaskId): readonly.
+    // Running instance, pending start_game (even with native obsycTaskId): readonly.
     expect(
       canEditTaskOptions({
         isInstanceRunning: true,

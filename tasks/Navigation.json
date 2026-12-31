@@ -14,7 +14,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_MapPlayerLocate": {
+        "Obsyc_MapPlayerLocate": {
           "custom_action_param": {
             "target_name": "{target_name}"
           }
@@ -31,7 +31,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_MapPlayerLocate": {
+            "Obsyc_MapPlayerLocate": {
               "custom_action_param": {
                 "close_on_finish": true
               }
@@ -42,7 +42,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_MapPlayerLocate": {
+            "Obsyc_MapPlayerLocate": {
               "custom_action_param": {
                 "close_on_finish": false
               }
@@ -61,7 +61,7 @@
           "name": "inherit",
           "label": "$option.MinimapGoto_CheckpointDensity.case.inherit",
           "pipeline_override": {
-            "MaaPetit_MinimapGoto": {
+            "Obsyc_MinimapGoto": {
               "custom_action_param": {
                 "map_checkpoint_density": "inherit"
               }
@@ -72,7 +72,7 @@
           "name": "low",
           "label": "$option.MapCheckpointDensity.case.low",
           "pipeline_override": {
-            "MaaPetit_MinimapGoto": {
+            "Obsyc_MinimapGoto": {
               "custom_action_param": {
                 "map_checkpoint_density": "low"
               }
@@ -83,7 +83,7 @@
           "name": "medium",
           "label": "$option.MapCheckpointDensity.case.medium",
           "pipeline_override": {
-            "MaaPetit_MinimapGoto": {
+            "Obsyc_MinimapGoto": {
               "custom_action_param": {
                 "map_checkpoint_density": "medium"
               }
@@ -94,7 +94,7 @@
           "name": "high",
           "label": "$option.MapCheckpointDensity.case.high",
           "pipeline_override": {
-            "MaaPetit_MinimapGoto": {
+            "Obsyc_MinimapGoto": {
               "custom_action_param": {
                 "map_checkpoint_density": "high"
               }
@@ -114,7 +114,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_MapPlayerLocate",
+      "entry": "Obsyc_MapPlayerLocate",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -135,7 +135,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_MinimapGoto",
+      "entry": "Obsyc_MinimapGoto",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -155,7 +155,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_CoastalRouteTest",
+      "entry": "Obsyc_CoastalRouteTest",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

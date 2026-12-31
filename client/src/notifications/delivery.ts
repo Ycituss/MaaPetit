@@ -5,7 +5,7 @@ export type DeliveryPhase = typeof deliveryPhases[number];
 export const segmentStates = ['not_started', 'in_flight', 'accepted', 'rejected', 'unknown'] as const;
 export type SegmentState = typeof segmentStates[number];
 
-/** Closed set of typed error codes emitted by `maapetit_notification::DeliveryCode`. */
+/** Closed set of typed error codes emitted by `obsyc_notification::DeliveryCode`. */
 export const deliveryErrorCodes = [
   'private_webhook_denied',
   'invalid_config',

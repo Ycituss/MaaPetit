@@ -189,12 +189,12 @@ export function createPreferencesSlice(set: AppStore['setState'], get: AppStore[
     saveDraw: false,
     setSaveDraw: async (enabled) => {
       set({ saveDraw: enabled });
-      // 调用 MaaFramework API 设置全局选项
+      // 调用 ObsycFramework API 设置全局选项
       try {
-        const request = savingDraw.then(() => apiPost<boolean>('/maa/save-draw', { enabled }));
+        const request = savingDraw.then(() => apiPost<boolean>('/obsyc/save-draw', { enabled }));
         savingDraw = request.catch(() => undefined);
         await request;
-        loggers.maa.info('设置保存调试图像:', enabled);
+        loggers.obsyc.info('设置保存调试图像:', enabled);
       } catch (err) {
         loggers.app.error('设置保存调试图像失败:', err);
       }

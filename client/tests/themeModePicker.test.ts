@@ -9,7 +9,7 @@ const appearance = readFileSync(
   new URL('../src/features/settings/basic/AppearanceSection.tsx', import.meta.url),
   'utf8',
 );
-const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/obsyc.css', import.meta.url), 'utf8');
 
 /**
  * `ThemeMode` is the resolved pair ('light' | 'dark'); the picker needs the tri-state

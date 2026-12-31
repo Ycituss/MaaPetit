@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import {
   isDeveloperTask,
   isTaskAvailable,
@@ -387,7 +387,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
         );
 
         // 调用 PostTask（使用注册表中的 entry）
-        const maaTaskId = await maaService.runTask(
+        const obsycTaskId = await obsycService.runTask(
           instance.id,
           instance.activeRunId,
           specialTask.entry,
@@ -395,11 +395,11 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
           addedTask.id,
         );
 
-        log.info(`特殊任务已追加, maaTaskId:`, maaTaskId);
+        log.info(`特殊任务已追加, obsycTaskId:`, obsycTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         registerTaskIdName(
-          maaTaskId,
+          obsycTaskId,
           addedTask.customName || t(specialTask.taskDef.label || specialTask.taskName),
         );
       } catch {
@@ -463,7 +463,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
         );
 
         // 调用 PostTask
-        const maaTaskId = await maaService.runTask(
+        const obsycTaskId = await obsycService.runTask(
           instance.id,
           instance.activeRunId,
           task.entry,
@@ -471,12 +471,12 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
           addedTask.id,
         );
 
-        log.info('任务已追加, maaTaskId:', maaTaskId);
+        log.info('任务已追加, obsycTaskId:', obsycTaskId);
 
         // 注册 task_id 与任务名的映射（用于日志显示）
         const taskDisplayName =
           addedTask.customName || resolveI18nText(task.label, langKey) || addedTask.taskName;
-        registerTaskIdName(maaTaskId, taskDisplayName);
+        registerTaskIdName(obsycTaskId, taskDisplayName);
       } catch (err) {
         log.error('追加任务失败:', err);
       }

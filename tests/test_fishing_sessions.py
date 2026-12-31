@@ -11,11 +11,11 @@ from unittest.mock import patch
 
 import pytest
 
-from maapetit.agent import fish_rarity as fr_mod
-from maapetit.agent import fishing_stats as fs_mod
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent import task_control as tc_mod
-from maapetit.agent.stats_sessions import reconcile_running_sessions
+from obsyc.agent import fish_rarity as fr_mod
+from obsyc.agent import fishing_stats as fs_mod
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent import task_control as tc_mod
+from obsyc.agent.stats_sessions import reconcile_running_sessions
 
 
 class FishingStatsLedgerTests(unittest.TestCase):
@@ -29,22 +29,22 @@ class FishingStatsLedgerTests(unittest.TestCase):
         ]
         for plan, native_id, expected in cases:
             with self.subTest(plan=plan, native_id=native_id), tempfile.TemporaryDirectory() as directory:
-                with patch.dict("os.environ", {"PI_MAAPETIT_RUN_PLAN": plan, "PI_MAAPETIT_FISHING_STATS": "1"}):
+                with patch.dict("os.environ", {"PI_OBSYC_RUN_PLAN": plan, "PI_OBSYC_FISHING_STATS": "1"}):
                     tracker = fs_mod.FishingSessionTracker(
                         "coastal", root=Path(directory),
-                        meta={"maa_task_id": native_id, "maa_run_id": "untrusted"},
+                        meta={"obsyc_task_id": native_id, "obsyc_run_id": "untrusted"},
                     )
                     tracker.sync(casts=1)
                     self.assertTrue(tracker.flush(force=True))
                     tracker.sync(meta={f"diagnostic_{i}": i for i in range(24)})
                     self.assertTrue(tracker.finish(meta={
-                        " maa_task_id ": 99,
-                        "maa_run_id": "foreign-run",
+                        " obsyc_task_id ": 99,
+                        "obsyc_run_id": "foreign-run",
                     }))
                 ledger = json.loads(fs_mod.stats_path(Path(directory), "default").read_text(encoding="utf-8"))
                 [entry] = ledger["days"][tracker.day_key]["sessions"]
-                self.assertEqual(entry.get("meta", {}).get("maa_run_id"), expected)
-                self.assertEqual(entry.get("meta", {}).get("maa_task_id"), native_id)
+                self.assertEqual(entry.get("meta", {}).get("obsyc_run_id"), expected)
+                self.assertEqual(entry.get("meta", {}).get("obsyc_task_id"), native_id)
 
     def test_live_upsert_and_totals_recomputation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,7 +93,7 @@ class FishingStatsLedgerTests(unittest.TestCase):
             self.assertEqual(totals["by_mode"]["coastal"]["catches"], 3)
 
     def test_confirmed_catch_limit_is_stored_separately_from_the_local_label(self) -> None:
-        from maapetit.agent.fishing_stop import FishingStopController, FishingStopPolicy
+        from obsyc.agent.fishing_stop import FishingStopController, FishingStopPolicy
 
         policy = FishingStopPolicy("coastal", custom_enabled=True, target_catches=3)
         reason = FishingStopController(policy, now_fn=lambda: 0).catch_reason(3)
@@ -109,7 +109,7 @@ class FishingStatsLedgerTests(unittest.TestCase):
             self.assertEqual(session["stop_reason"], "已钓够 3 条")
 
     def test_only_a_confirmed_duration_limit_produces_a_numeric_reason(self) -> None:
-        from maapetit.agent.fishing_stop import FishingStopController, FishingStopPolicy
+        from obsyc.agent.fishing_stop import FishingStopController, FishingStopPolicy
 
         clock = [0.0]
         policy = FishingStopPolicy("inland_lake", custom_enabled=True, max_duration_minutes=2)
@@ -608,7 +608,7 @@ class StaleRunningSessionReconciliationTests(unittest.TestCase):
         stale = {"mode": "assist", "status": "running", "started_at": "2026-12-16T09:00:00+08:00"}
         hosted = {
             "session_id": "hosted", "mode": "coastal", "status": "running",
-            "started_at": "2026-12-16T10:00:00+08:00", "meta": {"maa_run_id": "run-a"},
+            "started_at": "2026-12-16T10:00:00+08:00", "meta": {"obsyc_run_id": "run-a"},
         }
         days = {"2026-12-16": {"sessions": [stale, hosted]}}
         self.assertEqual(
@@ -624,13 +624,13 @@ class StaleRunningSessionReconciliationTests(unittest.TestCase):
             root = Path(directory)
             for run in ("run-a", "run-b"):
                 plan = json.dumps({"schema_version": 1, "id": run})
-                with patch.dict("os.environ", {"PI_MAAPETIT_RUN_PLAN": plan, "PI_MAAPETIT_FISHING_STATS": "1"}):
-                    tracker = fs_mod.FishingSessionTracker("coastal", root=root, meta={"maa_task_id": 7})
+                with patch.dict("os.environ", {"PI_OBSYC_RUN_PLAN": plan, "PI_OBSYC_FISHING_STATS": "1"}):
+                    tracker = fs_mod.FishingSessionTracker("coastal", root=root, meta={"obsyc_task_id": 7})
                     tracker.sync(casts=1)
                     self.assertTrue(tracker.flush(force=True))
             ledger = json.loads(fs_mod.stats_path(root, "default").read_text(encoding="utf-8"))
             entries = [entry for day in ledger["days"].values() for entry in day["sessions"]]
-            self.assertEqual({entry["meta"]["maa_run_id"]: entry["status"] for entry in entries}, {
+            self.assertEqual({entry["meta"]["obsyc_run_id"]: entry["status"] for entry in entries}, {
                 "run-a": "running",
                 "run-b": "running",
             })

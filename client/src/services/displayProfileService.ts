@@ -7,7 +7,7 @@
  */
 import { useAppStore } from '@/stores/appStore';
 import { loggers } from '@/utils/logger';
-import { maaService } from './maaService';
+import { obsycService } from './obsycService';
 
 const log = loggers.config;
 
@@ -65,7 +65,7 @@ export async function syncDisplayProfile(
   onFrameSize?: (size: string) => void,
 ): Promise<DisplayProfileCase | null> {
   try {
-    const size = await maaService.captureFrameSize(instanceId);
+    const size = await obsycService.captureFrameSize(instanceId);
     if (!size) return null;
     if (size.width > 0 && size.height > 0) onFrameSize?.(`${size.width}×${size.height}`);
     const profile = displayProfileFromFrameSize(size.width, size.height);

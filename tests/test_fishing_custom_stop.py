@@ -10,15 +10,15 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent import fishing_shared as fs_mod
-from maapetit.agent import fishing_stop
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit import mcp as mcp_server
-from maapetit.agent import task_control
-from maapetit.agent.action import auto_recovery, coastal_fishing as cf_mod
-from maapetit.agent.action.coastal_patrol import scan as scan_mod
-from maapetit.agent.game_view import DisplayProfile
-from maapetit.agent.navigation import controller as nav_ctrl
+from obsyc.agent import fishing_shared as fs_mod
+from obsyc.agent import fishing_stop
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc import mcp as mcp_server
+from obsyc.agent import task_control
+from obsyc.agent.action import auto_recovery, coastal_fishing as cf_mod
+from obsyc.agent.action.coastal_patrol import scan as scan_mod
+from obsyc.agent.game_view import DisplayProfile
+from obsyc.agent.navigation import controller as nav_ctrl
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -380,12 +380,12 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
             patch.object(action, "_verify_fish_multi_angle", return_value=(fish_shadow, 0)),
             patch.object(action, "_finish_cast_and_reel", side_effect=_fake_finish_cast_and_reel),
             patch.object(cf_mod, "ensure_stamina", return_value=fs_mod.StaminaReady(frame=runtime._frame)),
-            patch("maapetit.agent.telemetry.record_task_metrics", lambda **kw: None),
+            patch("obsyc.agent.telemetry.record_task_metrics", lambda **kw: None),
         ]
         with ExitStack() as stack:
             for ctx in patches:
                 stack.enter_context(ctx)
-            argv = SimpleNamespace(custom_action_param=json.dumps(params), node_name="MaaPetit_CoastalFishing", task_detail=SimpleNamespace(task_id=101))
+            argv = SimpleNamespace(custom_action_param=json.dumps(params), node_name="Obsyc_CoastalFishing", task_detail=SimpleNamespace(task_id=101))
             result = action.run(SimpleNamespace(), argv)
 
         return result, runtime, adapter, stats_holder[0] if stats_holder else None
@@ -562,7 +562,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
             outcomes=["miss", "escaped", "caught"] * 15,
         )
         self.assertTrue(result)
-        self.assertEqual(stats.meta["maa_task_id"], 101)
+        self.assertEqual(stats.meta["obsyc_task_id"], 101)
         self.assertEqual(stats.progress[:3], [(1, 0, 0, 1), (2, 0, 1, 1), (3, 1, 1, 1)])
         self.assertEqual(stats.finished_kwargs["catches"], 13)
         self.assertGreater(stats.finished_kwargs["casts"], 20)
@@ -691,7 +691,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
             ({"no_catch_stop_minutes": 0, "max_catches": 2},
              ["miss", "miss", "caught", "miss", "caught"], False, 301, [True, False, True, False]),
         ):
-            with self.subTest(params=params), patch("maapetit.agent.client_events._write_event_line") as emit:
+            with self.subTest(params=params), patch("obsyc.agent.client_events._write_event_line") as emit:
                 def visit(*args, **kwargs):
                     emit.assert_not_called()
                     return recovered
@@ -701,7 +701,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
                                       per_outcome_active_s=seconds, pause_after_outcome={1: 600})
                 self.assertEqual(
                     [call.args[0] for call in emit.call_args_list],
-                    ["__MAAPETIT_FISHING_NO_CATCH_V2__" + json.dumps(
+                    ["__OBSYC_FISHING_NO_CATCH_V2__" + json.dumps(
                         {"task": 101, "cycle": i // 2 + 1, "active": active}
                     ) for i, active in enumerate(expected)],
                 )
@@ -711,7 +711,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
         ticks = iter([0.0, 299.999, 300.0])
         controller = fishing_stop.FishingStopController(policy, now_fn=lambda: next(ticks))
         controller.start(101)
-        with patch("maapetit.agent.client_events._write_event_line") as emit:
+        with patch("obsyc.agent.client_events._write_event_line") as emit:
             controller.patrol()
             controller.patrol()
             emit.assert_not_called()
@@ -735,7 +735,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
             policy = fishing_stop.parse_fishing_stop_policy({"no_catch_stop_minutes": minutes}, mode="inland_lake")
             controller = fishing_stop.FishingStopController(policy, now_fn=clock.monotonic)
             controller.start(32)
-            with self.subTest(minutes=minutes), patch("maapetit.agent.client_events._write_event_line") as emit:
+            with self.subTest(minutes=minutes), patch("obsyc.agent.client_events._write_event_line") as emit:
                 clock.advance_active(300)
                 controller.patrol()
                 if minutes == 5:
@@ -747,15 +747,15 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
                 clock.advance_active(300)
                 controller.patrol()
                 self.assertEqual(
-                    [json.loads(call.args[0].removeprefix("__MAAPETIT_FISHING_NO_CATCH_V2__"))
+                    [json.loads(call.args[0].removeprefix("__OBSYC_FISHING_NO_CATCH_V2__"))
                      for call in emit.call_args_list],
                     [{"task": 32, "cycle": n, "active": active}
                      for n, active in [(1, True), (1, False), (2, True)]],
                 )
 
     def test_alert_uses_product_minutes_and_resets_only_on_a_catch(self) -> None:
-        with patch("maapetit.agent.client_events.NO_CATCH_MINUTES", 2), patch(
-            "maapetit.agent.client_events._write_event_line"
+        with patch("obsyc.agent.client_events.NO_CATCH_MINUTES", 2), patch(
+            "obsyc.agent.client_events._write_event_line"
         ) as emit:
             watch = fishing_stop.FishingCatchWatch(101, 0)
             watch.patrol(119)
@@ -767,14 +767,14 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
             self.assertEqual(emit.call_count, 2)
             watch.patrol(361)
             self.assertEqual(
-                [json.loads(call.args[0].removeprefix("__MAAPETIT_FISHING_NO_CATCH_V2__"))
+                [json.loads(call.args[0].removeprefix("__OBSYC_FISHING_NO_CATCH_V2__"))
                  for call in emit.call_args_list],
                 [{"task": 101, "cycle": cycle, "active": active}
                  for cycle, active in [(1, True), (1, False), (2, True)]],
             )
 
     def test_coastal_alert_boundary_and_missing_task(self) -> None:
-        with patch("maapetit.agent.client_events._write_event_line") as emit:
+        with patch("obsyc.agent.client_events._write_event_line") as emit:
             fishing_stop.FishingCatchWatch(None, 0).patrol(300)
             watch = fishing_stop.FishingCatchWatch(101, 10)
             watch.patrol(309.99)
@@ -954,7 +954,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
 
     def test_coastal_scheduled_footprints_wiring_and_patrol_idle_trigger(self) -> None:
         import sys
-        from maapetit.agent.claim_assist import HudFootprintsClaimResult
+        from obsyc.agent.claim_assist import HudFootprintsClaimResult
 
         clock = _FakeClock()
         seen_calls: list[tuple[str, str, str | None]] = []
@@ -1008,7 +1008,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
         self.assertGreaterEqual(len(pitch_calls), 2)
 
     def test_coastal_idle_orders_run_before_due_footprints(self):
-        from maapetit.agent.claim_assist import HudFootprintsClaimResult
+        from obsyc.agent.claim_assist import HudFootprintsClaimResult
         events = []
         def claim(*_args, **_kwargs):
             events.append("footprints")
@@ -1028,8 +1028,8 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
 
     def test_periodic_footprints_mode_wired_into_coastal_startup_and_patrol_idle(self):
         import sys
-        from maapetit.agent.action import coastal_fishing as cf_mod
-        from maapetit.agent.claim_assist import HudFootprintsClaimResult
+        from obsyc.agent.action import coastal_fishing as cf_mod
+        from obsyc.agent.claim_assist import HudFootprintsClaimResult
 
         clock = _FakeClock()
         seen_calls: list[tuple[str, int, str | None]] = []
@@ -1083,7 +1083,7 @@ class CoastalFishingCustomStopTests(unittest.TestCase):
         self.assertGreaterEqual(len(pitch_calls), 2)
 
 
-class FishingCustomStopSchemaAndMcpTests(unittest.TestCase):
+class FishingCustomStopScheobsycndMcpTests(unittest.TestCase):
     def test_no_catch_alert_is_opt_in_for_each_fishing_task(self):
         manifest = json.loads((ROOT / "tasks/Fishing.json").read_text(encoding="utf-8"))
         key = "SharedFishing_NoCatchNotify"
@@ -1121,7 +1121,7 @@ class FishingCustomStopSchemaAndMcpTests(unittest.TestCase):
         option = data["option"][key]
         self.assertEqual(option["default_case"], "No")
         self.assertEqual({
-            c["name"]: c["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"]
+            c["name"]: c["pipeline_override"]["Obsyc_CoastalFishing"]["custom_action_param"]
             for c in option["cases"]
         }, {"Yes": {"auto_recover": True}, "No": {"auto_recover": False}})
         cases = {c["name"]: c for c in option["cases"]}
@@ -1131,14 +1131,14 @@ class FishingCustomStopSchemaAndMcpTests(unittest.TestCase):
         choices = {c["name"]: c for c in switch["cases"]}
         self.assertNotIn("option", choices["No"])
         for name, case in choices.items():
-            params = case["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"]
+            params = case["pipeline_override"]["Obsyc_CoastalFishing"]["custom_action_param"]
             self.assertEqual(params, {"use_star_code": name == "Yes"})
         self.assertEqual(choices["Yes"]["option"], ["CoastalFishing_StarCode"])
         code = data["option"]["CoastalFishing_StarCode"]
         self.assertEqual(code["type"], "input")
         self.assertTrue(code["inputs"][0]["password"])
         self.assertEqual(code["inputs"][0]["default"], "")
-        self.assertEqual(code["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"],
+        self.assertEqual(code["pipeline_override"]["Obsyc_CoastalFishing"]["custom_action_param"],
                          {"star_code": "{star_code}"})
 
     def test_only_coastal_exposes_the_no_catch_timeout_option(self) -> None:
@@ -1147,7 +1147,7 @@ class FishingCustomStopSchemaAndMcpTests(unittest.TestCase):
         self.assertEqual([task["name"] for task in data["task"] if key in task.get("option", [])], ["fishing_coastal"])
         option = data["option"][key]
         self.assertEqual(option["inputs"][0]["default"], "5")
-        self.assertEqual(option["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"],
+        self.assertEqual(option["pipeline_override"]["Obsyc_CoastalFishing"]["custom_action_param"],
                          {"no_catch_stop_minutes": "{minutes}"})
 
     def test_mcp_checked_value_validates_custom_stop_limits(self) -> None:

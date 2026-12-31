@@ -3,7 +3,7 @@ import { createDeviceRecord, savedText, saveText } from '@/records/device';
 import { defaultIdentity, editedIdentities, readIdentities, tidyIdentities, type AggregatorIdentity, type Identities } from './identities';
 
 /** The single identity from before there could be several. An earlier version still reads the default one there */
-const BEFORE = 'maapetit.aggregator.identity';
+const BEFORE = 'obsyc.aggregator.identity';
 
 function before(): unknown {
   try {
@@ -13,7 +13,7 @@ function before(): unknown {
   }
 }
 
-const saved = createDeviceRecord<Identities>('maapetit.aggregator.identities', { read: (stored) => readIdentities(stored, before()) }, null);
+const saved = createDeviceRecord<Identities>('obsyc.aggregator.identities', { read: (stored) => readIdentities(stored, before()) }, null);
 
 export const savedIdentities = saved.read;
 

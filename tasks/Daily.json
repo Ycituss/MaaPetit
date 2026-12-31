@@ -17,7 +17,7 @@
           "name": "vip_card",
           "label": "$option.Daily_Modules.case.vip_card",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "vip_card": true
@@ -30,7 +30,7 @@
           "name": "activity_center",
           "label": "$option.Daily_Modules.case.activity_center",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "activity_center": true
@@ -43,7 +43,7 @@
           "name": "daily_shop",
           "label": "$option.Daily_Modules.case.daily_shop",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "daily_shop": true
@@ -56,7 +56,7 @@
           "name": "little_corner",
           "label": "$option.Daily_Modules.case.little_corner",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "little_corner": true
@@ -69,7 +69,7 @@
           "name": "letter_box",
           "label": "$option.Daily_Modules.case.letter_box",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "letter_box": true
@@ -82,7 +82,7 @@
           "name": "lemi_footprints",
           "label": "$option.Daily_Modules.case.lemi_footprints",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "lemi_footprints": true
@@ -109,7 +109,7 @@
           "name": "scarecrow_farm",
           "label": "$option.Daily_T1_Modules.case.scarecrow_farm",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "scarecrow_farm": true
@@ -122,7 +122,7 @@
           "name": "star_express",
           "label": "$option.Daily_T1_Modules.case.star_express",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "star_express": true
@@ -135,7 +135,7 @@
           "name": "crop_market",
           "label": "$option.Daily_T1_Modules.case.crop_market",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "crop_market": true
@@ -148,7 +148,7 @@
           "name": "galactic_bazaar",
           "label": "$option.Daily_T1_Modules.case.galactic_bazaar",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "galactic_bazaar": true
@@ -161,7 +161,7 @@
           "name": "footprint_router",
           "label": "$option.Daily_T1_Modules.case.footprint_router",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "footprint_router": true
@@ -182,7 +182,7 @@
           "name": "rebel_stone",
           "label": "$option.Daily_T2_Modules.case.rebel_stone",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "rebel_stone": true
@@ -195,7 +195,7 @@
           "name": "npc_social",
           "label": "$option.Daily_T2_Modules.case.npc_social",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "npc_social": true
@@ -208,7 +208,7 @@
           "name": "luca_tree",
           "label": "$option.Daily_T2_Modules.case.luca_tree",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "modules": {
                   "luca_tree": true
@@ -229,7 +229,7 @@
           "name": "0",
           "label": "$option.Daily_BuyStarAnchors.case.0",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "buy_star_anchors": 0
               }
@@ -240,7 +240,7 @@
           "name": "1",
           "label": "$option.Daily_BuyStarAnchors.case.1",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "buy_star_anchors": 1
               }
@@ -251,7 +251,7 @@
           "name": "3",
           "label": "$option.Daily_BuyStarAnchors.case.3",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "buy_star_anchors": 3
               }
@@ -270,12 +270,12 @@
           "name": "0",
           "label": "$option.Daily_CropMarketMinRatio.case.0",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "crop_market_min_ratio": 0
               }
             },
-            "MaaPetit_CropMarket": {
+            "Obsyc_CropMarket": {
               "custom_action_param": {
                 "crop_market_min_ratio": 0
               }
@@ -286,12 +286,12 @@
           "name": "150",
           "label": "$option.Daily_CropMarketMinRatio.case.150",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "crop_market_min_ratio": 150
               }
             },
-            "MaaPetit_CropMarket": {
+            "Obsyc_CropMarket": {
               "custom_action_param": {
                 "crop_market_min_ratio": 150
               }
@@ -302,12 +302,12 @@
           "name": "200",
           "label": "$option.Daily_CropMarketMinRatio.case.200",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "crop_market_min_ratio": 200
               }
             },
-            "MaaPetit_CropMarket": {
+            "Obsyc_CropMarket": {
               "custom_action_param": {
                 "crop_market_min_ratio": 200
               }
@@ -326,7 +326,7 @@
           "name": "1",
           "label": "$option.Daily_StarExpressMaxOrders.case.1",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "star_express_max_orders": 1
               }
@@ -337,7 +337,7 @@
           "name": "2",
           "label": "$option.Daily_StarExpressMaxOrders.case.2",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "star_express_max_orders": 2
               }
@@ -348,7 +348,7 @@
           "name": "3",
           "label": "$option.Daily_StarExpressMaxOrders.case.3",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "star_express_max_orders": 3
               }
@@ -367,7 +367,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "check_main_ui": true
               }
@@ -378,7 +378,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "check_main_ui": false
               }
@@ -397,7 +397,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "skip_completed_today": true
               }
@@ -408,7 +408,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "skip_completed_today": false
               }
@@ -427,7 +427,7 @@
           "name": "3",
           "label": "$option.Daily_LittleCornerBrowseCount.case.3",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "little_corner_browse_count": 3
               }
@@ -438,7 +438,7 @@
           "name": "5",
           "label": "$option.Daily_LittleCornerBrowseCount.case.5",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "little_corner_browse_count": 5
               }
@@ -449,7 +449,7 @@
           "name": "8",
           "label": "$option.Daily_LittleCornerBrowseCount.case.8",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "little_corner_browse_count": 8
               }
@@ -468,7 +468,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "delete_read_mail": true
               }
@@ -479,7 +479,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_DailyRoutine": {
+            "Obsyc_DailyRoutine": {
               "custom_action_param": {
                 "delete_read_mail": false
               }
@@ -499,7 +499,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_DailyRoutine",
+      "entry": "Obsyc_DailyRoutine",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -507,7 +507,7 @@
         "petit_macos"
       ],
       "pipeline_override": {
-        "MaaPetit_DailyRoutine": {
+        "Obsyc_DailyRoutine": {
           "custom_action_param": {
             "modules": {
               "vip_card": false,
@@ -554,7 +554,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_CropMarket",
+      "entry": "Obsyc_CropMarket",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -576,7 +576,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "MaaPetit_GalacticBazaar",
+      "entry": "Obsyc_GalacticBazaar",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent import fishing_audio as fa
-from maapetit.agent import fishing_shared as fs
-from maapetit.agent import fishing_vision as fv
-from maapetit.agent.fishing_shared import CastMiss
+from obsyc.agent import fishing_audio as fa
+from obsyc.agent import fishing_shared as fs
+from obsyc.agent import fishing_vision as fv
+from obsyc.agent.fishing_shared import CastMiss
 from tests._fishing_fakes import FakeFishingVision, FakeRuntime
 
 
@@ -544,7 +544,7 @@ class KnockOptionWiringTests(unittest.TestCase):
         self.assertEqual(option["default_case"], "Yes")
         for case, expected in (("Yes", True), ("No", False)):
             case_cfg = next(c for c in option["cases"] if c["name"] == case)
-            override = case_cfg["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]
+            override = case_cfg["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]
             self.assertIs(override["knock_sound_gate"], expected)
         yes_cfg = next(c for c in option["cases"] if c["name"] == "Yes")
         self.assertIn("InlandLakeFishing_KnockSoundWait", yes_cfg["option"])
@@ -562,7 +562,7 @@ class KnockOptionWiringTests(unittest.TestCase):
             self.assertIsNotNone(pattern.fullmatch(value), value)
         for value in ("0", "3", "21", "99", "abc", "6.5"):
             self.assertIsNone(pattern.fullmatch(value), value)
-        override = wait_opt["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]
+        override = wait_opt["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]
         self.assertEqual(override["knock_silence_seconds"], "{seconds}")
 
         for locale in ("zh_cn", "en_us"):
@@ -580,14 +580,14 @@ class KnockOptionWiringTests(unittest.TestCase):
         pipeline = json.loads(
             (root / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8")
         )
-        default = pipeline["MaaPetit_InlandLakeFishing"]["custom_action_param"]
+        default = pipeline["Obsyc_InlandLakeFishing"]["custom_action_param"]
         self.assertIs(default["knock_sound_gate"], True)
         self.assertEqual(default["knock_silence_seconds"], 8.0)
         # The runtime fallback constant must match the UI/pipeline default.
         self.assertEqual(fa.KNOCK_SILENCE_SECONDS, 8.0)
 
     def test_aim_result_has_default_release_timestamp(self) -> None:
-        from maapetit.agent.coastal_vision import AimResult
+        from obsyc.agent.coastal_vision import AimResult
 
         self.assertIsNone(AimResult("cancelled", None).released_at)
         self.assertEqual(AimResult("hit_cast", None, released_at=12.5).released_at, 12.5)

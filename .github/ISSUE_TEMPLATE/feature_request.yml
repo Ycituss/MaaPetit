@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        MaaPetit 仅基于纯视觉识别与外部模拟键鼠实现，不涉及内存/封包修改或自动付费/抽卡操作。
-        提交功能建议前，请先查阅 [功能永久不予实现声明](https://github.com/architect9331/MaaPetit/blob/main/docs/zh-cn/develop/non-goals.md) / [Permanent Non-Goals Statement](https://github.com/architect9331/MaaPetit/blob/main/docs/en-us/develop/non-goals.md)。
+        Obsyc 仅基于纯视觉识别与外部模拟键鼠实现，不涉及内存/封包修改或自动付费/抽卡操作。
+        提交功能建议前，请先查阅 [功能永久不予实现声明](https://github.com/Ycituss/Obsyc/blob/main/docs/zh-cn/develop/non-goals.md) / [Permanent Non-Goals Statement](https://github.com/Ycituss/Obsyc/blob/main/docs/en-us/develop/non-goals.md)。
 
   - type: textarea
     id: problem

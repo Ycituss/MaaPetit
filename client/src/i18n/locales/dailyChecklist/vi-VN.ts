@@ -24,7 +24,7 @@ export default {
   openNeighborHandbook: 'Mở Sổ tay hàng xóm',
   customizeTitle: 'Tùy chỉnh Checklist Hằng Ngày',
   customizeDesc: 'Ẩn/hiện các mục, thêm việc cá nhân và bật tự đồng bộ với quy trình tự động.',
-  autoSyncLabel: 'Tự đánh dấu khi task MaaPetit chạy xong',
+  autoSyncLabel: 'Tự đánh dấu khi task Obsyc chạy xong',
   autoSyncHint: 'Tự động tích mục tương ứng sau khi nhận thư, sự kiện, dấu chân, cẩm nang hoặc chợ ngân hà thành công.',
   addCustomTitle: 'Thêm mục tự tạo',
   customNameLabel: 'Tên mục',

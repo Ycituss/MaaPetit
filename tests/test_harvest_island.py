@@ -1,12 +1,12 @@
 from unittest.mock import patch
 
-from maapetit.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
-from maapetit.agent.action.assist.harvest_vision import CreatureCatchObservation
+from obsyc.agent.action.assist.harvest_ledgers import ResidentHarvestCoordinator
+from obsyc.agent.action.assist.harvest_vision import CreatureCatchObservation
 
 
 def test_insect_action_and_recognition_are_distinct(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
-    with patch("maapetit.agent.debug_hud._send_packet") as send, patch.object(
+    with patch("obsyc.agent.debug_hud._send_packet") as send, patch.object(
         coord, "resolve_account_key", return_value=None
     ):
         coord.activity("insect")
@@ -31,7 +31,7 @@ def test_insect_action_and_recognition_are_distinct(tmp_path):
 
 def test_shore_switch_keeps_separate_session_totals(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
-    with patch("maapetit.agent.debug_hud._send_packet") as send, patch.object(
+    with patch("obsyc.agent.debug_hud._send_packet") as send, patch.object(
         coord, "resolve_account_key", return_value=None
     ):
         insect = CreatureCatchObservation("蝴蝶", "insect", "purple")
@@ -54,9 +54,9 @@ def test_shore_switch_keeps_separate_session_totals(tmp_path):
 
 def test_retry_is_bounded_and_next_input_recovers_confirmed_snapshot(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
-    with patch("maapetit.agent.debug_hud._send_packet") as send, patch(
-        "maapetit.agent.debug_hud.time.time_ns", return_value=123000
-    ), patch("maapetit.agent.debug_hud._LAST_HARVEST_US", 0):
+    with patch("obsyc.agent.debug_hud._send_packet") as send, patch(
+        "obsyc.agent.debug_hud.time.time_ns", return_value=123000
+    ), patch("obsyc.agent.debug_hud._LAST_HARVEST_US", 0):
         coord.activity("shore")
         assert send.call_args.args[0]["sessionId"] == "empty"
         coord._apply_observation(None, CreatureCatchObservation("椰子螺", "shore", "gold"), None)
@@ -84,12 +84,12 @@ def test_late_dialogue_cannot_restore_expired_tracker(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = CreatureCatchObservation("蝴蝶", "insect", "purple")
     upgrade = CreatureCatchObservation("蝴蝶", "insect", "purple", is_new=True)
-    with patch("maapetit.agent.debug_hud._send_packet") as send:
+    with patch("obsyc.agent.debug_hud._send_packet") as send:
         coord._apply_observation(None, obs, None)
         tracker = coord.insect_tracker
         assert tracker is not None
         send.reset_mock()
-        with patch("maapetit.agent.action.assist.harvest_ledgers.server_day_key", return_value="2099-01-01"):
+        with patch("obsyc.agent.action.assist.harvest_ledgers.server_day_key", return_value="2099-01-01"):
             coord.retry_activity(coord._retry_at)
             coord._apply_observation(None, upgrade, None, mode="upgrade")
             send.assert_not_called()
@@ -102,7 +102,7 @@ def test_late_dialogue_cannot_restore_expired_tracker(tmp_path):
 def test_other_scene_account_switch_invalidates_cached_totals(tmp_path):
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
     obs = CreatureCatchObservation("蝴蝶", "insect", "purple")
-    with patch("maapetit.agent.debug_hud._send_packet") as send, patch.object(
+    with patch("obsyc.agent.debug_hud._send_packet") as send, patch.object(
         coord, "resolve_account_key", side_effect=["CN:100000001", "CN:100000002", None]
     ):
         coord._apply_observation(None, obs, None)
@@ -119,10 +119,10 @@ def test_other_scene_account_switch_invalidates_cached_totals(tmp_path):
 
 
 def test_activity_binds_run_and_day_without_account_identity(tmp_path, monkeypatch):
-    monkeypatch.setenv("PI_MAAPETIT_RUN_PLAN", '{"schema_version":1,"id":"run-a"}')
+    monkeypatch.setenv("PI_OBSYC_RUN_PLAN", '{"schema_version":1,"id":"run-a"}')
     coord = ResidentHarvestCoordinator(harvest_stats_on=False, root=tmp_path)
-    with patch("maapetit.agent.debug_hud._send_packet") as send, patch(
-        "maapetit.agent.action.assist.harvest_ledgers.server_day_key", return_value="2026-12-20"
+    with patch("obsyc.agent.debug_hud._send_packet") as send, patch(
+        "obsyc.agent.action.assist.harvest_ledgers.server_day_key", return_value="2026-12-20"
     ):
         for scene in ("insect", "fish", "shore", "idle"):
             coord.activity(scene)

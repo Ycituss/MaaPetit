@@ -8,7 +8,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_IslandMapInit",
+      "entry": "Obsyc_IslandMapInit",
       "controller": [
         "petit_windows"
       ],
@@ -28,7 +28,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_IslandMapUpdate",
+      "entry": "Obsyc_IslandMapUpdate",
       "controller": [
         "petit_windows"
       ],

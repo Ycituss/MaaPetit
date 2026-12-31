@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.free.l3.free import FreeCookMacros
-from maapetit.agent.cooking.plans.l4 import auto_cook
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.layers.l3.coverage import Whole
+from obsyc.agent.cooking import record
+from obsyc.agent.cooking.free.l3.free import FreeCookMacros
+from obsyc.agent.cooking.plans.l4 import auto_cook
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.layers.l3.coverage import Whole
 from tests import test_cooking_auto_cook as listed
 from tests import test_cooking_explore as tray
 from tests.backpack_file import put_stock
@@ -99,8 +99,8 @@ class Bag:
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
     """An account without a record, and no report of the task."""
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
-    monkeypatch.setattr("maapetit.agent.telemetry.record_task_metrics", lambda **said: None)
+    monkeypatch.setattr("obsyc.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("obsyc.agent.telemetry.record_task_metrics", lambda **said: None)
 
 
 def scanned(bag):
@@ -163,7 +163,7 @@ def test_the_record_has_what_is_left_after_dishes_of_both_kinds(known):
 def test_a_new_reason_holds_everywhere_without_a_word_to_anybody_below(monkeypatch, dish, puts):
     """Two 草鱼 are for a guest. Nobody but ``Limits`` is told: the slots, the stove, free cooking and the ledger ask it, and look
     into no reason (``cooking.stock.allowance``). Whoever looks into one again eats these two here."""
-    from maapetit.agent.cooking.plans.l4.limits import Limit, Limits
+    from obsyc.agent.cooking.plans.l4.limits import Limit, Limits
 
     @dataclass(frozen=True)
     class ForAGuest(Limit):

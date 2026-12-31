@@ -18,7 +18,7 @@ export interface ClientConfigSnapshotInput {
   projectVersion?: string;
   clientVersion?: string;
   mode?: string;
-  maafwVersion?: string | null;
+  obsycfwVersion?: string | null;
   os?: string;
   osVersion?: string;
   arch?: string;
@@ -67,7 +67,7 @@ export interface ClientConfigDiagnosticSnapshot {
 /** 与 Rust `ExportClientContext` 对齐的可选载荷。 */
 export interface ExportClientContextPayload {
   clientVersion?: string;
-  maafwVersion?: string;
+  obsycfwVersion?: string;
   currentLogFile?: string;
   locale?: string;
   timezone?: string;
@@ -160,7 +160,7 @@ export function buildClientConfigSnapshot(
   push('projectVersion', input.projectVersion ?? projectInterface?.version);
   push('clientVersion', input.clientVersion);
   push('mode', input.mode);
-  push('maafwVersion', input.maafwVersion);
+  push('obsycfwVersion', input.obsycfwVersion);
 
   push('os', input.os);
   push('osVersion', input.osVersion);
@@ -254,7 +254,7 @@ const EXPORT_TOP_LEVEL_KEYS = new Set([
   'timezone',
   'currentLogFile',
   'fileLoggerStatus',
-  'maafwVersion',
+  'obsycfwVersion',
   'integrityStatus',
   'integritySummary',
 ]);
@@ -265,7 +265,7 @@ export function toExportClientContext(
   const values = new Map(snapshot.entries.map(({ key, value }) => [key, value] as const));
   return {
     clientVersion: values.get('clientVersion'),
-    maafwVersion: values.get('maafwVersion'),
+    obsycfwVersion: values.get('obsycfwVersion'),
     currentLogFile: values.get('currentLogFile'),
     locale: values.get('locale'),
     timezone: values.get('timezone'),

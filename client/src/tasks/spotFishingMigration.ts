@@ -26,7 +26,7 @@ function isHelper(name: string) {
 /** Keep the original object when no migration was necessary. Never auto-select pond fishing. */
 export function migrateSpotFlow<T extends Flow>(flow: T, context: Context): T {
   const { projectInterface: pi, globalOptionValues, devMode } = context;
-  if (pi?.name !== 'MaaPetit' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
+  if (pi?.name !== 'Obsyc' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
   if (!flow.tasks.some((task) => task.taskName === 'fishing_spot')) return flow;
 
   // 迁移早于常规导入的勾选恢复。最近关闭和分享导入也需要保留本次判断所用的勾选值。

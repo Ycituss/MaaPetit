@@ -1,5 +1,5 @@
 {
-  "entry": "MaaPetit_CookingRecipeScanNext",
+  "entry": "Obsyc_CookingRecipeScanNext",
   "params": { "session": "0123456789abcdef0123456789abcdef" },
   "file": "recipe-scan.json",
   "read": ["GET /scan-report?report=recipe-scan&session=0123456789abcdef0123456789abcdef"],

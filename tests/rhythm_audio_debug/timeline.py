@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from maapetit.agent import rhythm_audio as ra
+from obsyc.agent import rhythm_audio as ra
 
 from . import charts
 

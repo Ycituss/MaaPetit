@@ -7,7 +7,7 @@
       "group": ["game_control"],
       "controller": ["petit_windows", "petit_macos"],
       "option": ["StartGameProgram", "StartGameTimeout"],
-      "entry": "MaaPetit_StartGame",
+      "entry": "Obsyc_StartGame",
       "default_check": true
     }
   ],
@@ -28,7 +28,7 @@
         {"name": "seconds", "default": "900", "pipeline_type": "int", "verify": "^(?:[3-9][0-9]|[1-8][0-9]{2}|900)$", "pattern_msg": "$option.StartGameTimeout.input.seconds.pattern_msg"}
       ],
       "pipeline_override": {
-        "MaaPetit_StartGame": {"custom_action_param": {"timeout": "{seconds}"}}
+        "Obsyc_StartGame": {"custom_action_param": {"timeout": "{seconds}"}}
       }
     }
   }

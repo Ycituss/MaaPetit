@@ -13,8 +13,8 @@ import inspect
 
 import pytest
 
-from maapetit.agent.layers.l2.paging import Join, PagedList, RowList, Sign
-from maapetit.agent.layers.l3.coverage import ListReader, Whole
+from obsyc.agent.layers.l2.paging import Join, PagedList, RowList, Sign
+from obsyc.agent.layers.l3.coverage import ListReader, Whole
 from tests._packages import ROOT, modules
 from tests.drawn_lists import DRAWN_LISTS, Drawn
 
@@ -38,7 +38,7 @@ def test_every_list_is_asked():
         kind = lists.pop()
         lists += kind.__subclasses__()
         # One that says nothing of the list itself is the list that it adds something to
-        if not inspect.isabstract(kind) and kind.__module__.startswith("maapetit.") and vars(kind).keys() & of_a_list:
+        if not inspect.isabstract(kind) and kind.__module__.startswith("obsyc.") and vars(kind).keys() & of_a_list:
             found.add(kind.__name__)
     assert found == set(DRAWN), "each needs a file in tests/drawn_lists that draws it"
 

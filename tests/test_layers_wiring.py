@@ -18,22 +18,22 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.layers.l1 import Command, Observation, Sent
-from maapetit.agent.layers.l1 import runtime_adapter
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.cooking.recipes.l2.recipe_list import RecipeCard, RecipePage, RecipeListVision
-from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-from maapetit.agent.cooking.slots.l2.picker import IngredientPicker
-from maapetit.agent.cooking import ingredient_pictures
-from maapetit.agent.shared import item_icons
-from maapetit.agent.layers.l3.checkpoint import Requirement, checkpoint
-from maapetit.agent.cooking.stove.l3.cook_policy import PREPARE_REQUIRES
-from maapetit.agent.cooking.wiring import (
+from obsyc.agent.layers.l1 import Command, Observation, Sent
+from obsyc.agent.layers.l1 import runtime_adapter
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.recipes.l2.recipe_list import RecipeCard, RecipePage, RecipeListVision
+from obsyc.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+from obsyc.agent.cooking.slots.l2.picker import IngredientPicker
+from obsyc.agent.cooking import ingredient_pictures
+from obsyc.agent.shared import item_icons
+from obsyc.agent.layers.l3.checkpoint import Requirement, checkpoint
+from obsyc.agent.cooking.stove.l3.cook_policy import PREPARE_REQUIRES
+from obsyc.agent.cooking.wiring import (
     auto_cook as cooking_auto_cook,
     inventory_scan as cooking_inventory_scan,
     recipe_scan as cooking_recipe_scan,
 )
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.task_control import TaskStopped
 from tests._packages import NO_SETTING, registered_tasks, start
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
@@ -103,7 +103,7 @@ class AssemblyTest(unittest.TestCase):
         together. It looks at nothing and writes nothing, and does so for every callback anew."""
         for name, action in registered_tasks().items():
             with self.subTest(name), \
-                    patch("maapetit.agent.shared.account_files.LockedFiles.save", side_effect=AssertionError):
+                    patch("obsyc.agent.shared.account_files.LockedFiles.save", side_effect=AssertionError):
                 for ops in (OnlyLogs(), OnlyLogs()):
                     self.assertEqual(start(action, {NO_SETTING: True}, ops), (False, 1))
                     self.assertEqual(len(ops.said), 1)
@@ -140,10 +140,10 @@ class KitchenOnDemandTest(unittest.TestCase):
     def test_the_selected_dish_builds_neither_the_recipe_list_nor_the_slot_picker(self):
         from contextlib import contextmanager
 
-        from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision
-        from maapetit.agent.cooking.stove.l3.cook import CookRun
-        from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-        from maapetit.agent.cooking.wiring import kitchen as cooking
+        from obsyc.agent.cooking.stove.l2.stove import CookingStoveVision
+        from obsyc.agent.cooking.stove.l3.cook import CookRun
+        from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+        from obsyc.agent.cooking.wiring import kitchen as cooking
 
         @contextmanager
         def overlay():
@@ -155,9 +155,9 @@ class KitchenOnDemandTest(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             built = {name: stack.enter_context(patch.object(cooking, name)) for name in heavy}
             stoves = stack.enter_context(patch.object(cooking, "CookingStoveVision", wraps=CookingStoveVision))
-            stack.enter_context(patch("maapetit.agent.cooking.plans.l4.auto_cook.run_single",
+            stack.enter_context(patch("obsyc.agent.cooking.plans.l4.auto_cook.run_single",
                                       return_value=CookRun(rounds=2, stop_reason="ingredients_exhausted")))
-            stack.enter_context(patch("maapetit.agent.telemetry.record_task_metrics"))
+            stack.enter_context(patch("obsyc.agent.telemetry.record_task_metrics"))
             kitchen = cooking.kitchen(ops)  # type: ignore[arg-type]
             self.assertTrue(auto_cook_task(kitchen, {}))
             self.assertEqual({name: mock.call_count + mock.load.call_count for name, mock in built.items()},
@@ -322,7 +322,7 @@ class FallbackTest(unittest.TestCase):
         runtime.swipe = lambda *args, **kwargs: False  # refused midway: uncertain
         ops = RuntimeOps(runtime)
         cards = RecipeListVision(ops).card_list
-        with patch("maapetit.agent.layers.l1.runtime_adapter.native_input", side_effect=native):
+        with patch("obsyc.agent.layers.l1.runtime_adapter.native_input", side_effect=native):
             self.assertFalse(cards.scroll(ops.observe(), upward=False, other_way=False, half=False).sure)
             self.assertEqual(wheel, [])  # somebody has to look first
             self.assertTrue(cards.scroll(ops.observe(), upward=False, other_way=True, half=False).sure)
@@ -334,9 +334,9 @@ class FallbackTest(unittest.TestCase):
                 runtime = FakeRuntime()
                 inventory = IngredientListVision(RuntimeOps(runtime), SimpleNamespace())  # type: ignore[arg-type]
                 labels = iter(header)
-                with patch("maapetit.agent.layers.l1.runtime_adapter.native_input", return_value=False), \
+                with patch("obsyc.agent.layers.l1.runtime_adapter.native_input", return_value=False), \
                         patch.object(IngredientListVision, "category", side_effect=lambda *a: next(labels)), \
-                        patch("maapetit.agent.cooking.ingredients.l2.ingredient_list.strip_position", return_value=(300, False)):
+                        patch("obsyc.agent.cooking.ingredients.l2.ingredient_list.strip_position", return_value=(300, False)):
                     inventory.select_category(0, "全部")
                 self.assertEqual([name for name, *_ in runtime.sent], ["click"] * clicks)
 
@@ -416,7 +416,7 @@ class StaleBasisTest(unittest.TestCase):
         self.assertTrue(self.picker.click(self.ops.observe(), (9, 9)).sent)  # makes ``old`` stale
         page = RecipePage((RecipeCard((201, 300), 1, False),), 0, None)
         with patch.object(self.recipe_list, "page", return_value=page), \
-                patch("maapetit.agent.cooking.recipes.l2.recipe_list.card_selected", return_value=True):
+                patch("obsyc.agent.cooking.recipes.l2.recipe_list.card_selected", return_value=True):
             self.assertIsNotNone(self.recipe_list.select(old, self.CARD))
         self.assertEqual([name for name, *_ in self.runtime.sent], ["click", "click"])
         self.assertEqual(self.runtime.sent[-1], ("click", 201, 300))  # aimed from the fresh picture
@@ -434,8 +434,8 @@ class StaleBasisTest(unittest.TestCase):
             "drag": lambda: self.ops.drag((1, 2), (3, 4), duration_ms=10, basis=old),
             "move": lambda: self.ops.move(1, 2, basis=old),
         }
-        with patch("maapetit.agent.layers.l1.runtime_adapter.native_input") as native, \
-                patch("maapetit.agent.game_view.click_panel") as panel:
+        with patch("obsyc.agent.layers.l1.runtime_adapter.native_input") as native, \
+                patch("obsyc.agent.game_view.click_panel") as panel:
             for name, send in commands.items():
                 with self.subTest(name):
                     self.assertTrue(send().stale)

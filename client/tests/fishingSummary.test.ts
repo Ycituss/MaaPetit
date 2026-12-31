@@ -114,10 +114,10 @@ describe('collectFishingSessions', () => {
   it.each(intervalModes)('%s 账号缓存为空时按模式和本轮任务编号匹配，保留零渔获', async (mode) => {
     mockGetState.mockReturnValue({ data: null } as never);
     const live = {
-      mode, status: 'running', ended_at: null, meta: { maa_task_id: 101 },
+      mode, status: 'running', ended_at: null, meta: { obsyc_task_id: 101 },
       casts: 2, catches: 0, fish: {}, escaped: 1, timeouts: 1,
     };
-    const first = makeStats([rawSession({ ...live, meta: { maa_task_id: 102 } })]);
+    const first = makeStats([rawSession({ ...live, meta: { obsyc_task_id: 102 } })]);
     first.accounts.push({ ...first.accounts[0], key: 'other' });
     mockGet.mockResolvedValueOnce(first).mockResolvedValueOnce(makeStats([
       rawSession(live),
@@ -133,7 +133,7 @@ describe('collectFishingSessions', () => {
   });
 
   it('任务编号不符、归属不唯一或读取时切换账号均不外发统计', async () => {
-    const live = rawSession({ mode: 'coastal', status: 'running', ended_at: null, meta: { maa_task_id: 101 } });
+    const live = rawSession({ mode: 'coastal', status: 'running', ended_at: null, meta: { obsyc_task_id: 101 } });
     mockGet.mockResolvedValueOnce(makeStats([live]));
     expect(await loadFishingAggregate(RUN_START, RUN_END, 'coastal_progress', { taskId: 102, runStartedAt: RUN_START })).toBeNull();
     mockGet.mockResolvedValueOnce(makeStats([live, live]));
@@ -150,7 +150,7 @@ describe('collectFishingSessions', () => {
     const task = { taskId: 101, runStartedAt: RUN_START };
     const live = { mode, status: 'running', ended_at: null };
     const legacy = rawSession({ ...live, started_at: '2026-01-01T10:21:00+08:00' });
-    const other = { ...legacy, meta: { maa_task_id: 102 } };
+    const other = { ...legacy, meta: { obsyc_task_id: 102 } };
     for (const sessions of [[rawSession(live)], [legacy, legacy], [other, legacy], [other]]) {
       mockGet.mockResolvedValue(makeStats(sessions));
       expect(await loadFishingAggregate(start, RUN_END, scope, task)).toBeNull();
@@ -164,7 +164,7 @@ describe('collectFishingSessions', () => {
     const scope = `${mode}_progress` as FishingProgressScope;
     const restored = RUN_START + 10 * 60_000;
     const task = { taskId: 101, runStartedAt: restored, restored: true };
-    const live = rawSession({ mode, status: 'running', ended_at: null, meta: { maa_task_id: 101 } });
+    const live = rawSession({ mode, status: 'running', ended_at: null, meta: { obsyc_task_id: 101 } });
     for (const updated_at of ['2026-01-01T10:10:00+08:00', '2026-01-01T11:01:00+08:00']) {
       mockGet.mockResolvedValueOnce(makeStats([{ ...live, updated_at }]));
       expect(await loadFishingAggregate(restored, RUN_END, scope, task)).toBeNull();

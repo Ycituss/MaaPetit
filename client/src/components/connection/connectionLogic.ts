@@ -1,4 +1,4 @@
-import type { GamescopeInstance } from '@/types/maa';
+import type { GamescopeInstance } from '@/types/obsyc';
 import type { getLinuxDiscoveryNeeds } from '@/services/controller';
 
 /** 将 uinput 尺寸输入字符串解析为正整数；空串或非法输入返回 undefined */

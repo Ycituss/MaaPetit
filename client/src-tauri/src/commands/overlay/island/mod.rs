@@ -11,7 +11,7 @@ use windows::{
 };
 
 pub(super) mod business;
-use maapetit_island::{self as native, comparison, window::Popup, Capsule};
+use obsyc_island::{self as native, comparison, window::Popup, Capsule};
 pub(super) mod diagnostics;
 mod filters;
 mod icons;

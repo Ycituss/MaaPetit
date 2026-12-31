@@ -8,19 +8,19 @@ import struct
 import cv2
 import numpy as np
 
-from maapetit.agent.action.coastal_route_test import run_coastal_route_test
-from maapetit.agent.action.minimap_goto import run_minimap_goto
-from maapetit.agent.file_io import write_json
-from maapetit.agent.navigation.flat_map import ChunkGrid, rectify_to_square_chunks
-from maapetit.agent.navigation.game_cache import GameCacheSet, WorldGrid
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import ClassicalVoxelObjectDetector, MapObjectResult
-from maapetit.agent.navigation.minimap_bridge import (
+from obsyc.agent.action.coastal_route_test import run_coastal_route_test
+from obsyc.agent.action.minimap_goto import run_minimap_goto
+from obsyc.agent.file_io import write_json
+from obsyc.agent.navigation.flat_map import ChunkGrid, rectify_to_square_chunks
+from obsyc.agent.navigation.game_cache import GameCacheSet, WorldGrid
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import ClassicalVoxelObjectDetector, MapObjectResult
+from obsyc.agent.navigation.minimap_bridge import (
     MinimapStatePublisher,
     default_minimap_nav_target_path,
     read_minimap_nav_target,
 )
-from maapetit.agent.navigation.weighted_grid import TERRAIN_FLAT, WeightedTraversableGrid
+from obsyc.agent.navigation.weighted_grid import TERRAIN_FLAT, WeightedTraversableGrid
 
 
 def _make_btid_bytes(scene: int, map_id: int, cells: list[tuple[int, int]]) -> bytes:
@@ -146,10 +146,10 @@ def test_minimap_goto_plans_logs_and_arrives(tmp_path: Path, monkeypatch) -> Non
         )
 
     monkeypatch.setattr(
-        "maapetit.agent.action.minimap_goto._locate_player_anchor",
+        "obsyc.agent.action.minimap_goto._locate_player_anchor",
         lambda *a, **kw: SimpleNamespace(x=pos_px[0], y=pos_px[1], yaw_deg=0.0, yaw_known=True, confidence=0.95),
     )
-    monkeypatch.setattr("maapetit.agent.action.minimap_goto.pitch_to_top_down", lambda *a, **kw: None)
+    monkeypatch.setattr("obsyc.agent.action.minimap_goto.pitch_to_top_down", lambda *a, **kw: None)
 
     logs: list[str] = []
 
@@ -206,8 +206,8 @@ def test_minimap_goto_plans_logs_and_arrives(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_align_chunk_grid_lighting_invariant_sunset_sea() -> None:
-    from maapetit.agent.navigation.flat_map import detect_chunk_grid
-    from maapetit.agent.navigation.game_cache_map import align_chunk_grid_to_world
+    from obsyc.agent.navigation.flat_map import detect_chunk_grid
+    from obsyc.agent.navigation.game_cache_map import align_chunk_grid_to_world
 
     # 6x5 区块 = 96x80 格，模拟黄昏暖光海面 BGR=(76,101,64) [HSV H=70 < 75] 与暖色雪陆 BGR=(63,160,195)。
     cx, cy, cs = 6, 5, 16
@@ -254,7 +254,7 @@ def test_align_chunk_grid_lighting_invariant_sunset_sea() -> None:
 
 
 def test_map_player_locator_zoom_max_after_found_and_dark_vignette_arrow() -> None:
-    from maapetit.agent.navigation.map_player_locator import (
+    from obsyc.agent.navigation.map_player_locator import (
         MapPlayerLocateState,
         locate_map_player,
         locate_player_on_map_closed_loop,
@@ -322,12 +322,12 @@ def test_map_player_locator_zoom_max_after_found_and_dark_vignette_arrow() -> No
 
 
 def test_coastal_patrol_plan_image_and_vector_modulator(tmp_path: Path) -> None:
-    from maapetit.agent.action.coastal_route_test import (
+    from obsyc.agent.action.coastal_route_test import (
         VectorMoveModulator,
         build_coastal_patrol_plan,
         render_coastal_patrol_image,
     )
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
+    from obsyc.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
 
     # 32x32 格岛屿：外圈 6 格为深海，中间 20x20 格为可通行陆地。
     gh, gw = 32, 32
@@ -376,13 +376,13 @@ def test_coastal_patrol_plan_image_and_vector_modulator(tmp_path: Path) -> None:
 
 def test_coastal_dock_bypass_and_shallow_shoal_edge() -> None:
     from types import SimpleNamespace
-    from maapetit.agent.action._island_flat import (
+    from obsyc.agent.action._island_flat import (
         _encode_mask_runs,
         compute_coastal_dock_mask,
         decode_mask_runs,
     )
-    from maapetit.agent.action.coastal_route_test import build_coastal_patrol_plan
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
+    from obsyc.agent.action.coastal_route_test import build_coastal_patrol_plan
+    from obsyc.agent.navigation.terrain_cost import TERRAIN_WATER_DEEP
 
     # 44x48 格海岛：干地 [8:28, 8:40]，南侧浅滩 [28:38, 18:40]（h=-0.35m，内含 3x3 礁石洞），
     # 西南外伸架空码头 [28:39, 10:15]（h=+0.45m，不在 SeaCatchingArea 内，引桥 [27, 11:14] h=+0.18m）。
@@ -436,8 +436,8 @@ def test_coastal_dock_bypass_and_shallow_shoal_edge() -> None:
 
 
 def test_southern_crop_tab_bar_mask_and_seam_healing() -> None:
-    from maapetit.agent.action._flat_wasd import _SAFE_CROP, _build_crop_valid_mask
-    from maapetit.agent.navigation.seam_compositor import composite_rows
+    from obsyc.agent.action._flat_wasd import _SAFE_CROP, _build_crop_valid_mask
+    from obsyc.agent.navigation.seam_compositor import composite_rows
 
     # 南缘裁剪下界必须扩展至 >= 0.79，避免截断岛屿最南端约 5.7 行（row 186..191）。
     assert _SAFE_CROP[3] >= 0.79
@@ -472,16 +472,16 @@ def test_southern_crop_tab_bar_mask_and_seam_healing() -> None:
 
 
 def test_zoom_max_pan_damping_and_dpp_sigma_yaw_recovery() -> None:
-    from maapetit.agent.action.minimap_goto import _locate_player_anchor
-    from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
-    from maapetit.agent.navigation.map_player_locator import (
+    from obsyc.agent.action.minimap_goto import _locate_player_anchor
+    from obsyc.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
+    from obsyc.agent.navigation.map_player_locator import (
         MapPlayerDetection,
         MapPlayerLocateFrameResult,
         MapPlayerLocateState,
         plan_pan_direction,
     )
-    from maapetit.agent.navigation.map_session import MapViewSession
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.map_session import MapViewSession
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
 
     # 1. 放大到最大倍率后按键时长必须显著衰减，且同轴反向时再次减半防乒乓发散。
     det = MapPlayerDetection(
@@ -526,7 +526,7 @@ def test_zoom_max_pan_damping_and_dpp_sigma_yaw_recovery() -> None:
     pc.meta = {"stitch_mode": "flat_wasd_rows", "flat_rectified": True}
     seen_modes: list[str] = []
 
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
     orig_reprobe = mg_mod.reprobe_player_on_map
     try:
         mg_mod.reprobe_player_on_map = lambda *a, **kw: (seen_modes.append(kw.get("zoom_mode", "")), None)[1]

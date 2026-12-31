@@ -40,7 +40,7 @@ struct WorkerProcess {
 
 impl WorkerProcess {
     fn new(child: Child) -> Self {
-        let job = maapetit_maa::child_process_job(&child)
+        let job = obsyc_obsyc::child_process_job(&child)
             .map_err(|err| {
                 log::warn!("Story auction: failed to bind worker Job Object: {err}");
             })
@@ -159,25 +159,25 @@ fn run(
     free: [f64; 2],
     events: Channel<String>,
 ) -> Result<Outcome, &'static str> {
-    let root = maapetit_storage::get_exe_directory().map_err(|err| {
+    let root = obsyc_storage::get_exe_directory().map_err(|err| {
         log::warn!("Story auction: failed to resolve executable directory: {err}");
         FAILED
     })?;
     let python =
-        maapetit_maa::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
+        obsyc_obsyc::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
     let mut command = Command::new(&python);
-    // A source checkout uses the Maa wheel's own binaries, a package uses maafw/.
-    let binaries = root.join("maafw");
+    // A source checkout uses the Obsyc wheel's own binaries, a package uses obsycfw/.
+    let binaries = root.join("obsycfw");
     if binaries.is_dir() {
-        command.env("MAAFW_BINARY_PATH", binaries);
+        command.env("OBSYCFW_BINARY_PATH", binaries);
     }
     let child = command
         .creation_flags(0x08000000)
-        .args(["-m", "maapetit.agent.story_auction"])
+        .args(["-m", "obsyc.agent.story_auction"])
         .arg(hwnd.to_string())
         .args(solo.into_iter().chain(free).map(|s| s.to_string()))
         .current_dir(&root)
-        .env("MAAPETIT_ROOT", &root)
+        .env("OBSYC_ROOT", &root)
         .env("PYTHONUTF8", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

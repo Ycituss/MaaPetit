@@ -9,19 +9,19 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.coastal_ai import (
+from obsyc.agent.coastal_ai import (
     FISH_MODEL_PATH,
     _Cv2ModelNet,
     _infer_net,
     _model_id_from_path,
 )
-import maapetit.agent.model_metrics as model_metrics
-import maapetit.agent.ort_ctypes as ort_ctypes
-from maapetit.agent import message_log
-from maapetit.agent import registration as registration
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.model_metrics import (
+import obsyc.agent.model_metrics as model_metrics
+import obsyc.agent.ort_ctypes as ort_ctypes
+from obsyc.agent import message_log
+from obsyc.agent import registration as registration
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.model_metrics import (
     SAMPLE_CAP,
     ColdOnce,
     ModelMetrics,
@@ -34,8 +34,8 @@ from maapetit.agent.model_metrics import (
 class TestModelMetrics(unittest.TestCase):
     def setUp(self) -> None:
         # Tests validate the enabled path by default; switch-specific tests
-        # override MAAPETIT_MODEL_METRICS explicitly.
-        env = patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "1"})
+        # override OBSYC_MODEL_METRICS explicitly.
+        env = patch.dict(os.environ, {"OBSYC_MODEL_METRICS": "1"})
         env.start()
         self.addCleanup(env.stop)
 
@@ -188,7 +188,7 @@ class TestModelMetrics(unittest.TestCase):
         state = random.getstate()
         self.addCleanup(random.setstate, state)
         for enabled in ("0", "1"):
-            with self.subTest(enabled=enabled), patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": enabled}):
+            with self.subTest(enabled=enabled), patch.dict(os.environ, {"OBSYC_MODEL_METRICS": enabled}):
                 reports = []
                 with model_metrics_scope(flush=reports.append) as metrics:
                     for _ in range(SAMPLE_CAP + 1):
@@ -202,12 +202,12 @@ class TestModelMetrics(unittest.TestCase):
                 self.assertEqual(random.getstate(), state)
 
     def test_environment_switch_is_read_at_runtime(self) -> None:
-        with patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "0"}):
+        with patch.dict(os.environ, {"OBSYC_MODEL_METRICS": "0"}):
             with model_metrics_scope() as scope:
                 self.assertIsNone(scope)
                 self.assertEqual(run_with_metrics("ocr/rec", "ort:cpu", lambda: 7), 7)
                 self.assertFalse(model_metrics._read_enabled())
-        with patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "1"}):
+        with patch.dict(os.environ, {"OBSYC_MODEL_METRICS": "1"}):
             self.assertTrue(model_metrics._read_enabled())
             with model_metrics_scope() as scope:
                 self.assertIsNotNone(scope)
@@ -224,14 +224,14 @@ class TestModelMetrics(unittest.TestCase):
 
     def test_environment_switch_values(self) -> None:
         for raw in ("0", "false", "FALSE", "off", "no"):
-            with patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": raw}):
+            with patch.dict(os.environ, {"OBSYC_MODEL_METRICS": raw}):
                 self.assertFalse(model_metrics._read_enabled())
         for raw in ("1", "true", "", "on"):
-            with patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": raw}):
+            with patch.dict(os.environ, {"OBSYC_MODEL_METRICS": raw}):
                 self.assertTrue(model_metrics._read_enabled())
 
     def test_disabled_environment_does_not_create_attempts(self) -> None:
-        with patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "0"}):
+        with patch.dict(os.environ, {"OBSYC_MODEL_METRICS": "0"}):
             with patch.object(model_metrics, "_begin_unattributed") as begin_unattributed:
                 with model_metrics_scope() as scope:
                     self.assertIsNone(scope)
@@ -387,7 +387,7 @@ class TestModelMetrics(unittest.TestCase):
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         with model_metrics_scope() as scope:
             self.assertEqual(runtime.ocr(frame=frame), [])
-        state = scope.snapshot()[("ocr_runtime", "maa:ocr")]
+        state = scope.snapshot()[("ocr_runtime", "obsyc:ocr")]
         self.assertEqual(state["attempts"], 1)
         self.assertEqual(state["success"], 1)
         self.assertEqual(runtime.context.calls, 1)

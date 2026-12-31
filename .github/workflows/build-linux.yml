@@ -97,21 +97,21 @@ jobs:
         run: |
           pnpm --dir client install --frozen-lockfile
           pnpm --dir client run build:app
-          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p maapetit-daemon
+          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p obsyc-daemon
           ls -lh client/src-tauri/target/release/mxu
 
       - name: Package and verify portable Linux tar.gz
         env:
           INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
+          OBSYC_REQUIRE_INTEGRITY_SIGNATURE: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
         run: |
           uv run --no-project python scripts/package_linux.py package
           ls -lh artifacts/
 
       - uses: actions/upload-artifact@v6
         with:
-          name: MaaPetit-Linux-x86_64
-          path: artifacts/MaaPetit-*-linux-x86_64.tar.gz*
+          name: Obsyc-Linux-x86_64
+          path: artifacts/Obsyc-*-linux-x86_64.tar.gz*
           if-no-files-found: error
           retention-days: 14
 
@@ -130,7 +130,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: MaaPetit-Linux-x86_64
+          name: Obsyc-Linux-x86_64
           path: artifacts
 
       - name: Upload Linux archive to GitHub Release
@@ -142,16 +142,16 @@ jobs:
         run: |
           ls -lh artifacts/
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" artifacts/MaaPetit-*-linux-x86_64.tar.gz* \
+            gh release upload "$RELEASE_TAG" artifacts/Obsyc-*-linux-x86_64.tar.gz* \
               --repo "$GITHUB_REPOSITORY" --clobber
             echo "existing_release_updated=true" >> "$GITHUB_OUTPUT"
           elif [ "$CREATE_RELEASE" = "true" ]; then
-            gh release create "$RELEASE_TAG" artifacts/MaaPetit-*-linux-x86_64.tar.gz* \
+            gh release create "$RELEASE_TAG" artifacts/Obsyc-*-linux-x86_64.tar.gz* \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --prerelease \
-              --title "MaaPetit $RELEASE_TAG (Linux Preview)" \
-              --notes "Linux x86_64 预编译便携包（tar.gz）。解压后运行 \`./MaaPetit.sh\` 启动。"
+              --title "Obsyc $RELEASE_TAG (Linux Preview)" \
+              --notes "Linux x86_64 预编译便携包（tar.gz）。解压后运行 \`./Obsyc.sh\` 启动。"
           else
             echo "::error::Release $RELEASE_TAG does not exist yet. Wait for Build Windows x64 to publish it, or set create_release=true."
             exit 1

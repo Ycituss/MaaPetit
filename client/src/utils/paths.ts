@@ -55,13 +55,13 @@ export const isWindowsOS = (os?: string) => detectPlatform(os) === 'windows';
  * 只在需要判断「全局快捷键 / 屏幕捕获等 X11-only 能力能不能用」时使用。
  * 通过 `navigator.userAgent` 判断不可靠，这里改为读 Tauri 注入到前端的会话提示：
  * 后端启动时若检测到 `XDG_SESSION_TYPE=wayland` 或存在 `WAYLAND_DISPLAY`，
- * 会把它写进 `window.__MAAPETIT_SESSION__`。
+ * 会把它写进 `window.__OBSYC_SESSION__`。
  * 无法判断时返回 `false`（宁可假设 X11 也不误报不可用）。
  */
 export const isWaylandSession = (): boolean => {
   if (typeof window === 'undefined') return false;
-  const injected = (window as unknown as { __MAAPETIT_SESSION__?: { type?: string } })
-    .__MAAPETIT_SESSION__;
+  const injected = (window as unknown as { __OBSYC_SESSION__?: { type?: string } })
+    .__OBSYC_SESSION__;
   if (injected?.type) return injected.type.toLowerCase() === 'wayland';
   return false;
 };

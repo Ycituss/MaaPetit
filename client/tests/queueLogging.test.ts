@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { apiPost } from '@/utils/backendApi';
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
-import { maaService } from '../src/services/maaService';
+import { obsycService } from '../src/services/obsycService';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('@/utils/backendApi', () => ({ apiPost: vi.fn() }));
@@ -18,12 +18,12 @@ afterEach(() => {
 
 it.each(['desktop', 'web'])('submits private queue payloads without logging them on %s', async (host) => {
   vi.stubGlobal('document', { documentElement: { dataset: {} } });
-  vi.spyOn(maaService, 'getAllStates').mockResolvedValue({
+  vi.spyOn(obsycService, 'getAllStates').mockResolvedValue({
     instances: {},
-  } as Awaited<ReturnType<typeof maaService.getAllStates>>);
+  } as Awaited<ReturnType<typeof obsycService.getAllStates>>);
   const logs = vi.fn();
   for (const level of ['debug', 'info', 'warn', 'error'] as const) {
-    vi.spyOn(loggers.maa, level).mockImplementation(logs);
+    vi.spyOn(loggers.obsyc, level).mockImplementation(logs);
   }
   const desktop = host === 'desktop';
   vi.mocked(isTauri).mockReturnValue(desktop);
@@ -38,11 +38,11 @@ it.each(['desktop', 'web'])('submits private queue payloads without logging them
     { entry: 'Normal', pipeline_override: '{"count":12,"arg":"private-password"}' },
   ];
   const original = structuredClone(tasks);
-  const submitted = await maaService.startTasks(
+  const submitted = await obsycService.startTasks(
     'test', tasks, undefined, undefined, undefined, undefined, undefined, ['private-password'],
   );
   expect(submitted).toEqual(ids);
-  expect(await maaService.runTask('test', 'run', tasks[0].entry, tasks[0].pipeline_override)).toBe(5);
+  expect(await obsycService.runTask('test', 'run', tasks[0].entry, tasks[0].pipeline_override)).toBe(5);
 
   const submit = desktop ? invoke : apiPost;
   expect(submit).toHaveBeenCalledTimes(2);

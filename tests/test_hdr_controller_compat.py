@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from maapetit.agent.action import close_game as cg_mod
-from maapetit.agent.action import start_game as sg_mod
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.navigation.controller import ForegroundInput, is_win32_controller_info
-from maapetit.agent.navigation.models import NavigationError
+from obsyc.agent.action import close_game as cg_mod
+from obsyc.agent.action import start_game as sg_mod
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent.navigation.controller import ForegroundInput, is_win32_controller_info
+from obsyc.agent.navigation.models import NavigationError
 
 
 class TestHdrControllerInfoCompat(unittest.TestCase):
@@ -62,10 +62,10 @@ class TestHdrControllerInfoCompat(unittest.TestCase):
         )
         with (
             mock.patch.object(ctypes, "WinDLL", return_value=fake_dll, create=True),
-            mock.patch("maapetit.agent.navigation.controller.os", SimpleNamespace(name="nt")),
+            mock.patch("obsyc.agent.navigation.controller.os", SimpleNamespace(name="nt")),
             mock.patch.dict(
                 "sys.modules",
-                {"maa.define": SimpleNamespace(MaaWin32ScreencapMethodEnum=fake_win32_enum)},
+                {"obsyc.define": SimpleNamespace(ObsycWin32ScreencapMethodEnum=fake_win32_enum)},
             ),
         ):
             fi = ForegroundInput(ctrl_ok, lambda: False)
@@ -100,7 +100,7 @@ class TestHdrControllerInfoCompat(unittest.TestCase):
     @mock.patch.object(cg_mod, "sys", SimpleNamespace(platform="win32"))
     def test_close_game_accepts_custom_proxy_and_skips_invalid_custom(self) -> None:
         action = cg_mod.CloseGameAction()
-        argv = SimpleNamespace(node_name="MaaPetit_CloseGame", custom_action_param="{}")
+        argv = SimpleNamespace(node_name="Obsyc_CloseGame", custom_action_param="{}")
 
         logs_bad: list[str] = []
         rt_bad = SimpleNamespace(
@@ -154,7 +154,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
         self.assertFalse(fv_mod.is_hdr_tonemap_active(None))
         self.assertFalse(fv_mod.is_hdr_tonemap_active(_BrokenCtrl()))
 
-        with mock.patch("maapetit.agent.coastal_samples._is_windows_hdr_enabled", return_value=True):
+        with mock.patch("obsyc.agent.coastal_samples._is_windows_hdr_enabled", return_value=True):
             # Active GPU tonemap exempts HDR heartbeat even when OS DisplayConfig reports HDR.
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_on))
             # Inactive / missing / None preserves legacy OS HDR heartbeat fallback.
@@ -190,7 +190,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
                 return now["t"] < 1.8
 
             with (
-                mock.patch("maapetit.agent.coastal_samples._is_windows_hdr_enabled", return_value=True),
+                mock.patch("obsyc.agent.coastal_samples._is_windows_hdr_enabled", return_value=True),
                 mock.patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, h, **_k: holds.append(h) or True),
             ):
                 fv_mod.run_reel_loop(
@@ -230,7 +230,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
         ctrl_bad_mon = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_tonemap": False, "hdr_monitor_active": 0}
         )
-        with mock.patch("maapetit.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr:
+        with mock.patch("obsyc.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr:
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_tm))
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_sdr_mon))
             os_hdr.assert_not_called()
@@ -238,7 +238,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
             self.assertTrue(fv_mod._detect_windows_hdr_active(ctrl_bad_mon))
             os_hdr.assert_called_once()
 
-        with mock.patch("maapetit.agent.coastal_samples._is_windows_hdr_enabled", return_value=False) as os_hdr:
+        with mock.patch("obsyc.agent.coastal_samples._is_windows_hdr_enabled", return_value=False) as os_hdr:
             self.assertTrue(fv_mod._detect_windows_hdr_active(ctrl_hdr_mon))
             os_hdr.assert_not_called()
 
@@ -277,7 +277,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
             return now["t"] < 1.8
 
         with (
-            mock.patch("maapetit.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr,
+            mock.patch("obsyc.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr,
             mock.patch.object(
                 fv_mod, "_detect_windows_hdr_active", wraps=fv_mod._detect_windows_hdr_active
             ) as spy_detect,
@@ -305,7 +305,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
     """Verify `coastal_samples` records per-monitor `hdr` and `hdr_tonemap` when controller is passed."""
 
     def test_collect_environment_metadata_per_monitor_and_fallback(self) -> None:
-        from maapetit.agent import coastal_samples as cs_mod
+        from obsyc.agent import coastal_samples as cs_mod
 
         ctrl_dual_sdr = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_monitor_active": False, "hdr_tonemap": False}
@@ -336,7 +336,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
         from pathlib import Path
         import tempfile
         import numpy as np
-        from maapetit.agent import coastal_samples as cs_mod
+        from obsyc.agent import coastal_samples as cs_mod
 
         ctrl = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_monitor_active": False, "hdr_tonemap": False}
@@ -357,10 +357,10 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
             mock.patch.dict(
                 "os.environ",
                 {
-                    "PI_MAAPETIT_COASTAL_SAMPLES": "1",
-                    "PI_MAAPETIT_DEV_MODE": "0",
-                    "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://example.invalid/upload",
-                    "PI_MAAPETIT_APP_VERSION": "0.1.0",
+                    "PI_OBSYC_COASTAL_SAMPLES": "1",
+                    "PI_OBSYC_DEV_MODE": "0",
+                    "PI_OBSYC_COASTAL_UPLOAD_URL": "https://example.invalid/upload",
+                    "PI_OBSYC_APP_VERSION": "0.1.0",
                 },
                 clear=False,
             ),
@@ -387,7 +387,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
 
     def test_upload_masked_frame_embeds_hdr_tonemap(self) -> None:
         import numpy as np
-        from maapetit.agent import coastal_samples as cs_mod
+        from obsyc.agent import coastal_samples as cs_mod
 
         embedded: list[dict] = []
         frame = np.full((180, 320, 3), 120, dtype=np.uint8)

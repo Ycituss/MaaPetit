@@ -1,15 +1,15 @@
-"""Deprecated compatibility shim for ``python -m maapetit.mcp``.
+"""Deprecated compatibility shim for ``python -m obsyc.mcp``.
 
 TODO: Remove this shim in v0.4.0 (track via follow-up deprecation issue).
 """
 import sys
 
-from maapetit.mcp import main
+from obsyc.mcp import main
 
 if __name__ == "__main__":
     print(
         "Warning: ai/mcp_server.py is deprecated and will be removed in v0.4.0; "
-        "use `python -m maapetit.mcp` instead.",
+        "use `python -m obsyc.mcp` instead.",
         file=sys.stderr,
     )
     main()

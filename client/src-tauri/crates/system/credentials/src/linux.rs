@@ -113,7 +113,7 @@ pub fn set(service: &str, account: &str, secret: &str) -> Result<(), String> {
     let mut props: HashMap<String, Value<'static>> = HashMap::new();
     props.insert(
         "org.freedesktop.Secret.Item.Label".to_string(),
-        Value::new("MaaPetit credential"),
+        Value::new("Obsyc credential"),
     );
     props.insert(
         "org.freedesktop.Secret.Item.Attributes".to_string(),

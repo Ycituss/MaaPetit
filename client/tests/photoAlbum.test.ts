@@ -217,7 +217,7 @@ describe('photoAlbum entry grouping, naming & path resolution', () => {
     expect(isForbiddenExportTarget('F:\\miHoYo Launcher\\games\\PetitPlanet Game_Export', guards)).toBe(
       false,
     );
-    expect(isForbiddenExportTarget('C:\\Users\\Demo\\Pictures\\MaaPetit_Photos', guards)).toBe(false);
+    expect(isForbiddenExportTarget('C:\\Users\\Demo\\Pictures\\Obsyc_Photos', guards)).toBe(false);
   });
 
   it('prevents autoDetectGameDir false positives on arbitrary existing folders while validating real PhData paths', async () => {

@@ -79,7 +79,7 @@ pub fn set(service: &str, account: &str, secret: &str) -> Result<(), String> {
     let blob_size = validate_secret_blob_len(bytes)?;
 
     let mut target = wide(&target_str);
-    let mut user = wide("MaaPetit");
+    let mut user = wide("Obsyc");
     let mut blob = ZeroizingBytes::from_slice(bytes);
 
     let credential = CREDENTIALW {
@@ -222,13 +222,13 @@ mod tests {
 
     #[test]
     fn windows_entry_points_reject_wildcards_nul_and_oversized_blobs() {
-        assert!(set("com.maapetit.mxu", "bad*key", "secret").is_err());
-        assert!(get("com.maapetit.mxu", "bad?key").is_err());
-        assert!(delete("com.maapetit.mxu", "bad\0key").is_err());
-        assert!(list_accounts("com.maapetit.*").is_err());
-        assert!(list_accounts("com.maapetit/sub").is_err());
+        assert!(set("com.obsyc.mxu", "bad*key", "secret").is_err());
+        assert!(get("com.obsyc.mxu", "bad?key").is_err());
+        assert!(delete("com.obsyc.mxu", "bad\0key").is_err());
+        assert!(list_accounts("com.obsyc.*").is_err());
+        assert!(list_accounts("com.obsyc/sub").is_err());
 
         let oversized = "x".repeat(MAX_BLOB_BYTES + 1);
-        assert!(set("com.maapetit.mxu", "valid:MaaPetit", &oversized).is_err());
+        assert!(set("com.obsyc.mxu", "valid:Obsyc", &oversized).is_err());
     }
 }

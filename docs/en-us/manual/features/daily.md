@@ -1,6 +1,6 @@
 # Daily Claims & Auto-Navigation
 
-Daily check-ins and reward modules in *Petit Planet* reset at **`06:00`** server time. MaaPetit splits daily claims into standalone tasks so you can enable only the features you have unlocked in-game.
+Daily check-ins and reward modules in *Petit Planet* reset at **`06:00`** server time. Obsyc splits daily claims into standalone tasks so you can enable only the features you have unlocked in-game.
 
 ## Daily Claim Tasks
 

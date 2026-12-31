@@ -11,11 +11,11 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.daily.runtime import OCRHit
-from maapetit.agent.daily.ui import GameUI
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.game_view import GameViewport, hud_roi, panel_x
-from maapetit.agent.network_recovery import (
+from obsyc.agent.daily.runtime import OCRHit
+from obsyc.agent.daily.ui import GameUI
+from obsyc.agent import fishing_vision as fv_mod
+from obsyc.agent.game_view import GameViewport, hud_roi, panel_x
+from obsyc.agent.network_recovery import (
     NETWORK_MODAL_ROI,
     NETWORK_RECONNECT_NODE,
     NetworkFatal,
@@ -36,7 +36,7 @@ from maapetit.agent.network_recovery import (
     load_network_reconnect_config,
     network_reconnect_override_from_mxu_config,
 )
-from maapetit.agent.shared.world_hud import NAMES_ROI
+from obsyc.agent.shared.world_hud import NAMES_ROI
 
 from tests._reads import read_in_place
 
@@ -1102,7 +1102,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(res.outcome, "network_failed")
 
     def test_start_game_aborts_and_returns_false_on_fatal_network_error(self) -> None:
-        from maapetit.agent.action import start_game as sg_mod
+        from obsyc.agent.action import start_game as sg_mod
 
         modal_frame = _synth_network_modal_frame()
         fake_tasker = SimpleNamespace(stopping=False, post_stop=Mock())
@@ -1133,7 +1133,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             diagnostic=Mock(),
         )
         action = sg_mod.StartGameAction()
-        argv = SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}')
+        argv = SimpleNamespace(node_name="Obsyc_StartGame", custom_action_param='{"timeout": 60}')
         t_val = {"t": 100.0}
         with (
             patch.object(sg_mod, "Runtime", return_value=fake_rt),
@@ -1192,7 +1192,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(g_kw._config.max_retries, 5)
 
     def test_check_and_recover_or_handback_and_start_game_dual_stages(self) -> None:
-        from maapetit.agent.action import start_game as sg_mod
+        from obsyc.agent.action import start_game as sg_mod
 
         clock = {"t": 0.0}
         clicks, logs, diags = [], [], []
@@ -1253,7 +1253,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         ):
             sg_mod.StartGameAction().run(
                 fake_ctx,
-                SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}'),
+                SimpleNamespace(node_name="Obsyc_StartGame", custom_action_param='{"timeout": 60}'),
             )
         self.assertEqual(seen_update_frames, [hb_frame])
         fake_rt0.click_box.assert_called_once()
@@ -1291,7 +1291,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         ):
             ok45 = sg_mod.StartGameAction().run(
                 fake_ctx,
-                SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}'),
+                SimpleNamespace(node_name="Obsyc_StartGame", custom_action_param='{"timeout": 60}'),
             )
         self.assertTrue(ok45)
         self.assertEqual(stage45_calls["n"], 3)
@@ -1302,7 +1302,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             self.assertNotEqual(call.args[0], ("验证码", "密码登录", "扫码登录"))
 
     def test_make_reel_network_checker_maps_all_four_outcomes(self) -> None:
-        from maapetit.agent import fishing_shared as fs
+        from obsyc.agent import fishing_shared as fs
 
         frame = np.zeros((16, 16, 3), dtype=np.uint8)
         fatal_msgs: list[str] = []
@@ -1326,7 +1326,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(fatal_msgs, ["超时失败"])
 
     def test_default_clock_honors_monkeypatched_task_time_monotonic(self) -> None:
-        from maapetit.agent import network_recovery as nr_mod
+        from obsyc.agent import network_recovery as nr_mod
 
         clock = {"t": 50.0}
         clicks, logs, diags = [], [], []
@@ -1358,7 +1358,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         cross_bridge,
         estimate_pose=None,
     ):
-        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
+        from obsyc.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         rt = SimpleNamespace(
@@ -1400,7 +1400,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             patch.object(action, "_navigate_to_spot", side_effect=navigate_to_spot),
             patch.object(action, "_fish_current_spot", fish_current_spot),
             patch.object(action, "_cross_bridge_to_opposite_bank", cross_bridge),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         ]
         if estimate_pose is not None:
             patches.append(patch.object(action, "_estimate_pose", return_value=estimate_pose))
@@ -1411,7 +1411,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         return ok, dismiss_mock, tracker
 
     def test_bazaar_nav_recovery_skips_popup_dismiss_and_fatal_sets_stop_patrol(self) -> None:
-        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
+        from obsyc.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         init_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")
@@ -1455,7 +1455,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(tracker_fat.finish.call_args.kwargs.get("status"), "interrupted")
 
     def test_bazaar_cross_bridge_recovery_skips_popup_dismiss_and_updates_next_pose(self) -> None:
-        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
+        from obsyc.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         south_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")

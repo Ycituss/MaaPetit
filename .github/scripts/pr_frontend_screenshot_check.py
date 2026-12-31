@@ -226,7 +226,7 @@ def fetch_pr_files(
                 "Accept": "application/vnd.github+json",
                 "Authorization": f"Bearer {token}",
                 "X-GitHub-Api-Version": "2022-11-28",
-                "User-Agent": "MaaPetit-PR-Frontend-Screenshot-Check",
+                "User-Agent": "Obsyc-PR-Frontend-Screenshot-Check",
             },
             method="GET",
         )
@@ -312,7 +312,7 @@ def publish_commit_status(
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json; charset=utf-8",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "MaaPetit-PR-Frontend-Screenshot-Check",
+            "User-Agent": "Obsyc-PR-Frontend-Screenshot-Check",
         },
         method="POST",
     )

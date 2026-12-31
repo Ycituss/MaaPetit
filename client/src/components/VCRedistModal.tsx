@@ -100,14 +100,14 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
 
       // 3. 重试加载 DLL
       setStatus('retrying');
-      log.info('尝试重新加载 MaaFramework...');
+      log.info('尝试重新加载 ObsycFramework...');
 
       try {
-        const version = await invoke<string>('retry_load_maa_library');
-        log.info(`MaaFramework 加载成功，版本: ${version}`);
+        const version = await invoke<string>('retry_load_obsyc_library');
+        log.info(`ObsycFramework 加载成功，版本: ${version}`);
         setStatus('success');
       } catch (retryErr) {
-        log.warn('重新加载 MaaFramework 失败:', retryErr);
+        log.warn('重新加载 ObsycFramework 失败:', retryErr);
         setStatus('failed');
         setError(t('vcredist.stillFailed', '安装完成，但加载仍然失败。请重启电脑后再试。'));
       }
@@ -213,7 +213,7 @@ export function VCRedistModal({ show, onClose }: VCRedistModalProps) {
         <p className="text-sm leading-[22px] text-text-secondary">
           {t(
             'vcredist.description',
-            'MaaFramework 需要最新版本的 Microsoft Visual C++ 运行库才能正常工作。',
+            'ObsycFramework 需要最新版本的 Microsoft Visual C++ 运行库才能正常工作。',
           )}
         </p>
 

@@ -13,21 +13,21 @@ from unittest.mock import MagicMock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.action import coastal_fishing as cf_mod
-from maapetit.agent.action.coastal_patrol import (
+from obsyc.agent.action import coastal_fishing as cf_mod
+from obsyc.agent.action.coastal_patrol import (
     casting as casting_mod,
     scan as scan_mod,
     turn as turn_mod,
 )
-from maapetit.agent.coastal_ai import PierAbsent
-from maapetit.agent import coastal_vision as cv_mod
-from maapetit.agent.game_keys import Binding
-from maapetit.agent.daily.runtime import OCRHit
-from maapetit.agent.navigation import beacon_nav as bn_mod
-from maapetit.agent.navigation import controller as nav_ctrl
-from maapetit.agent.navigation import map_return as mr_mod
-from maapetit.agent.navigation.models import NavigationError
-from maapetit.agent.navigation.smooth_turn import SmoothTurnConfig, SmoothTurnServo
+from obsyc.agent.coastal_ai import PierAbsent
+from obsyc.agent import coastal_vision as cv_mod
+from obsyc.agent.game_keys import Binding
+from obsyc.agent.daily.runtime import OCRHit
+from obsyc.agent.navigation import beacon_nav as bn_mod
+from obsyc.agent.navigation import controller as nav_ctrl
+from obsyc.agent.navigation import map_return as mr_mod
+from obsyc.agent.navigation.models import NavigationError
+from obsyc.agent.navigation.smooth_turn import SmoothTurnConfig, SmoothTurnServo
 
 
 def _draw_sprint_button(
@@ -386,7 +386,7 @@ class TestSmoothTurnStallStreakAndBackoff(unittest.TestCase):
             patch.object(action, "_walk_guarded", side_effect=_fake_walk),
             patch.object(action, "_smooth_turn_around", side_effect=_fake_smooth),
             patch.object(action, "_turn_around", side_effect=_fake_turn_around),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         )
         with ExitStack() as stack:
             for cm in patches:
@@ -782,7 +782,7 @@ class TestMapReturnAndCancelTracking(unittest.TestCase):
                 assert arrival_check_fn(dark_sea) is False and arrival_check_fn(dark_sea) is True
                 return True
 
-        with patch.object(bn_mod, "start_map_tracking", side_effect=lambda _r, _t, **kw: start_kwargs.append(kw) or True), patch.object(bn_mod, "cancel_map_tracking", side_effect=lambda _r, **kw: cancel_calls.append(kw.get("target_name")) or True), patch.object(bn_mod, "BeaconNavigator", _EarlyStopNav), patch.object(mr_mod, "relative_camera"), patch("maapetit.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc), patch("maapetit.agent.coastal_vision.detect_ocean_side", return_value="left"):
+        with patch.object(bn_mod, "start_map_tracking", side_effect=lambda _r, _t, **kw: start_kwargs.append(kw) or True), patch.object(bn_mod, "cancel_map_tracking", side_effect=lambda _r, **kw: cancel_calls.append(kw.get("target_name")) or True), patch.object(bn_mod, "BeaconNavigator", _EarlyStopNav), patch.object(mr_mod, "relative_camera"), patch("obsyc.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc), patch("obsyc.agent.coastal_vision.detect_ocean_side", return_value="left"):
             side, ok, _ = mr_mod.return_to_coast_via_map(
                 rt_r, _FakeTurnAdapter(), segment_fn=lambda _f: ocean_left, allow_npc_fallback=True
             )
@@ -862,7 +862,7 @@ class TestMapReturnAndCancelTracking(unittest.TestCase):
             patch.object(cf_mod, "detect_ocean_side", return_value=None),
             patch.object(cf_mod, "return_to_coast_via_map") as m_map_ret,
             patch.object(cf_mod, "recover_position", return_value=False) as recover,
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         ):
             for params in ({}, {"auto_recover": False}, {"auto_recover": "false"},
                            {"patrol_only": True, "auto_recover": True}):
@@ -987,8 +987,8 @@ class TestMapReturnAndCancelTracking(unittest.TestCase):
             patch.object(mr_mod, "relative_camera", side_effect=lambda _c, dx, dy, **_kw: yaws.append(dx) if dx else None),
             patch.object(bn_mod, "start_map_tracking") as m_start,
             patch.object(bn_mod, "cancel_map_tracking") as m_cancel,
-            patch("maapetit.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc),
-            patch("maapetit.agent.coastal_vision.detect_ocean_side", return_value="left"),
+            patch("obsyc.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc),
+            patch("obsyc.agent.coastal_vision.detect_ocean_side", return_value="left"),
         ):
             res = mr_mod.return_to_coast_via_map(rt_ok, ad_ok, segment_fn=lambda f: sea_oc if f is sea_f else empty_oc)
         self.assertEqual(res[:2], ("left", True))
@@ -1185,8 +1185,8 @@ class TestMapReturnAndCancelTracking(unittest.TestCase):
                 patch.object(bn_mod, "cancel_map_tracking", return_value=True),
                 patch.object(bn_mod, "BeaconNavigator", _InstantNav),
                 patch.object(mr_mod, "relative_camera", side_effect=lambda _c, dx, dy, **_kw: sweep_yaws.append(dx) if dx else None),
-                patch("maapetit.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc),
-                patch("maapetit.agent.coastal_vision.detect_ocean_side", side_effect=_det),
+                patch("obsyc.agent.coastal_vision.extend_ocean_with_surf", side_effect=lambda _f, oc: oc),
+                patch("obsyc.agent.coastal_vision.detect_ocean_side", side_effect=_det),
             ):
                 res = mr_mod.return_to_coast_via_map(
                     rt_s, _FakeTurnAdapter(), segment_fn=lambda _f: empty_oc, allow_npc_fallback=True

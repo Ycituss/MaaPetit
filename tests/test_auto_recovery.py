@@ -5,10 +5,10 @@ from unittest.mock import Mock, call, patch
 
 import numpy as np
 
-from maapetit.agent.action import auto_recovery
-from maapetit.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
-from maapetit.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
-from maapetit.agent.navigation.controller import LinuxForegroundInput, NavigationError
+from obsyc.agent.action import auto_recovery
+from obsyc.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
+from obsyc.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
+from obsyc.agent.navigation.controller import LinuxForegroundInput, NavigationError
 
 
 class AutoRecoveryPhoneTests(TestCase):

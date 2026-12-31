@@ -1,12 +1,12 @@
 //! 跨平台统一控制器句柄：默认零开销包装原生 `Controller`，Windows HDR 代理启用时持有 `HdrControllerHandle`。
 
-use maa_framework::agent_client::AgentClient;
-use maa_framework::buffer::MaaImageBuffer;
-use maa_framework::common::{MaaId, MaaStatus};
-use maa_framework::controller::Controller;
-use maa_framework::resource::Resource;
-use maa_framework::sys;
-use maa_framework::tasker::Tasker;
+use obsyc_framework::agent_client::AgentClient;
+use obsyc_framework::buffer::ObsycImageBuffer;
+use obsyc_framework::common::{ObsycId, ObsycStatus};
+use obsyc_framework::controller::Controller;
+use obsyc_framework::resource::Resource;
+use obsyc_framework::sys;
+use obsyc_framework::tasker::Tasker;
 use std::ops::{Deref, DerefMut};
 #[cfg(any(windows, target_os = "macos"))]
 use std::sync::Arc;
@@ -96,7 +96,7 @@ impl ManagedController {
         }
     }
 
-    pub fn post_connection(&self) -> Result<MaaId, String> {
+    pub fn post_connection(&self) -> Result<ObsycId, String> {
         match self {
             Self::Native(c) => c.post_connection().map_err(|e| e.to_string()),
             #[cfg(windows)]
@@ -106,7 +106,7 @@ impl ManagedController {
         }
     }
 
-    pub fn wait(&self, id: MaaId) -> MaaStatus {
+    pub fn wait(&self, id: ObsycId) -> ObsycStatus {
         match self {
             Self::Native(c) => c.wait(id),
             #[cfg(windows)]
@@ -116,7 +116,7 @@ impl ManagedController {
         }
     }
 
-    pub fn post_click(&self, x: i32, y: i32) -> Result<MaaId, String> {
+    pub fn post_click(&self, x: i32, y: i32) -> Result<ObsycId, String> {
         match self {
             Self::Native(c) => c.post_click(x, y).map_err(|e| e.to_string()),
             #[cfg(windows)]
@@ -126,7 +126,7 @@ impl ManagedController {
         }
     }
 
-    pub fn post_screencap(&self) -> Result<MaaId, String> {
+    pub fn post_screencap(&self) -> Result<ObsycId, String> {
         match self {
             Self::Native(c) => c.post_screencap().map_err(|e| e.to_string()),
             #[cfg(windows)]
@@ -136,7 +136,7 @@ impl ManagedController {
         }
     }
 
-    pub fn cached_image(&self) -> Result<MaaImageBuffer, String> {
+    pub fn cached_image(&self) -> Result<ObsycImageBuffer, String> {
         match self {
             Self::Native(c) => c.cached_image().map_err(|e| e.to_string()),
             #[cfg(windows)]
@@ -158,7 +158,7 @@ impl ManagedController {
         }
     }
 
-    pub fn add_sink<F>(&self, callback: F) -> Result<sys::MaaSinkId, String>
+    pub fn add_sink<F>(&self, callback: F) -> Result<sys::ObsycSinkId, String>
     where
         F: Fn(&str, &str) + Send + Sync + 'static,
     {

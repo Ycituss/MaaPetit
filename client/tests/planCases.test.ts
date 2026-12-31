@@ -41,13 +41,13 @@ it('has every setting of a plan in a case that does not leave it at its default'
 });
 
 it("takes every choice of the task's options for a setting, and has the same default", () => {
-  type Choice = { name: string; pipeline_override?: { MaaPetit_AutoCook?: { custom_action_param?: Record<string, unknown> } } };
+  type Choice = { name: string; pipeline_override?: { Obsyc_AutoCook?: { custom_action_param?: Record<string, unknown> } } };
   const { option: options } = JSON.parse(readFileSync('../tasks/Cooking.json', 'utf8')) as {
     option: Record<string, { default_case?: string; cases?: Choice[] }>;
   };
   const defaults = planSettingParams(DEFAULT_PLAN_SETTINGS);
   const offered = Object.entries(options).flatMap(([option, { default_case: usual, cases = [] }]) => cases.flatMap((choice) =>
-    Object.entries(choice.pipeline_override?.MaaPetit_AutoCook?.custom_action_param ?? {})
+    Object.entries(choice.pipeline_override?.Obsyc_AutoCook?.custom_action_param ?? {})
       .filter(([param]) => param in defaults).map(([param, value]) => ({ option, param, value, usual: choice.name === usual }))));
   expect(offered.map(({ param }) => param)).toEqual(expect.arrayContaining(['max_quality', 'max_stars', 'stop_when_daily_full']));
   for (const { option, param, value, usual } of offered) {

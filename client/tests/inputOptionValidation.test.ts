@@ -5,13 +5,13 @@ import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
 
 const fishingInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'Obsyc',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'], controller: ['petit_windows'] }],
   task: [
     {
       name: 'fishing_coastal',
-      entry: 'MaaPetit_CoastalFishing',
+      entry: 'Obsyc_CoastalFishing',
       option: ['CoastalFishing_MaxCatches', 'CoastalFishing_CustomStop'],
     },
   ],
@@ -23,7 +23,7 @@ const fishingInterface: ProjectInterface = {
         {
           name: '20',
           pipeline_override: {
-            MaaPetit_CoastalFishing: { custom_action_param: { max_catches: 20 } },
+            Obsyc_CoastalFishing: { custom_action_param: { max_catches: 20 } },
           },
         },
       ],
@@ -36,13 +36,13 @@ const fishingInterface: ProjectInterface = {
           name: 'Yes',
           option: ['CoastalFishing_CustomStopLimits'],
           pipeline_override: {
-            MaaPetit_CoastalFishing: { custom_action_param: { custom_stop: true } },
+            Obsyc_CoastalFishing: { custom_action_param: { custom_stop: true } },
           },
         },
         {
           name: 'No',
           pipeline_override: {
-            MaaPetit_CoastalFishing: { custom_action_param: { custom_stop: false } },
+            Obsyc_CoastalFishing: { custom_action_param: { custom_stop: false } },
           },
         },
       ],
@@ -68,7 +68,7 @@ const fishingInterface: ProjectInterface = {
         },
       ],
       pipeline_override: {
-        MaaPetit_CoastalFishing: {
+        Obsyc_CoastalFishing: {
           custom_action_param: {
             custom_target_catches: '{target_catches}',
             custom_max_duration_minutes: '{max_duration_minutes}',
@@ -100,7 +100,7 @@ describe('inputOptionValidation & pipelineOverride for custom fishing stop', () 
     const overrides = JSON.parse(
       generateTaskPipelineOverride(task, fishingInterface, 'petit_windows', 'default'),
     );
-    const merged = overrides[overrides.length - 1].MaaPetit_CoastalFishing.custom_action_param;
+    const merged = overrides[overrides.length - 1].Obsyc_CoastalFishing.custom_action_param;
     expect(merged.max_catches).toBe(20);
     expect(merged.custom_stop).toBe(false);
   });
@@ -145,7 +145,7 @@ describe('inputOptionValidation & pipelineOverride for custom fishing stop', () 
     const overrides = JSON.parse(
       generateTaskPipelineOverride(task, fishingInterface, 'petit_windows', 'default'),
     );
-    const merged = overrides[overrides.length - 1].MaaPetit_CoastalFishing.custom_action_param;
+    const merged = overrides[overrides.length - 1].Obsyc_CoastalFishing.custom_action_param;
     expect(merged.custom_stop).toBe(true);
     expect(merged.custom_target_catches).toBe(13);
     expect(merged.custom_max_duration_minutes).toBe(0);
@@ -162,7 +162,7 @@ describe('inputOptionValidation & pipelineOverride for custom fishing stop', () 
     const overrides = JSON.parse(
       generateTaskPipelineOverride(task, fishingInterface, 'petit_windows', 'default'),
     );
-    const merged = overrides[overrides.length - 1].MaaPetit_CoastalFishing.custom_action_param;
+    const merged = overrides[overrides.length - 1].Obsyc_CoastalFishing.custom_action_param;
     expect(merged.custom_target_catches).toBe(5);
     expect(merged.custom_max_duration_minutes).toBe(0);
   });

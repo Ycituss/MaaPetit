@@ -84,7 +84,7 @@ it('saves Bark once, keeps delivery off and pauses the channel when Device Key c
   await input('short', 0);
   expect(settings().configs).toMatchObject([{ type: 'bark', enabled: false, deviceKey: 'short', level: 'active' }]);
   expect(toggle().matches(':disabled')).toBe(true);
-  await input('MaaPetit', 1);
+  await input('Obsyc', 1);
   expect(toggle().matches(':disabled')).toBe(true);
   await input('SyntheticBarkDeviceKey22', 0);
   expect(settings().delivery.enable).toBe(false);
@@ -111,7 +111,7 @@ it('keeps Web Bark toggle usable for valid group edits and disables it for inval
   const toggle = () => dom.document.body.elements('article')[0].elements('button')
     .find(button => button.getAttribute('role') === 'switch')!;
   await click(i18n.t('notification.edit'));
-  await input('MaaPetit', 1);
+  await input('Obsyc', 1);
   expect(toggle().matches(':disabled')).toBe(false);
   await input('🐟'.repeat(49), 1);
   expect(toggle().matches(':disabled')).toBe(true);

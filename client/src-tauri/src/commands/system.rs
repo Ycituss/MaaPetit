@@ -4,12 +4,12 @@ use log::info;
 use std::sync::Arc;
 use tauri::{Manager, State};
 
-use maapetit_app::prepare::DesktopStartupQueue;
-use maapetit_core::{self as runtime, MouseHotkeyBinding, SystemInfo, WebView2DirInfo};
-use maapetit_maa::{EventBus, FailureNotice, MaaState};
+use obsyc_app::prepare::DesktopStartupQueue;
+use obsyc_core::{self as runtime, MouseHotkeyBinding, SystemInfo, WebView2DirInfo};
+use obsyc_obsyc::{EventBus, FailureNotice, ObsycState};
 
 /// The desktop owns at most one serving task.
-type Web = std::sync::Mutex<Option<maapetit_web::ServerHandle>>;
+type Web = std::sync::Mutex<Option<obsyc_web::ServerHandle>>;
 
 fn listener(state: &Web) -> Option<(u16, bool)> {
     state.lock().ok()?.as_ref()?.listener()
@@ -51,12 +51,12 @@ pub fn cleanup_before_exit(app_handle: &tauri::AppHandle) {
             handle.abort();
         }
     }
-    if let Some(state) = app_handle.try_state::<Arc<MaaState>>() {
-        tauri::async_runtime::block_on(maapetit_app::shutdown(&state));
+    if let Some(state) = app_handle.try_state::<Arc<ObsycState>>() {
+        tauri::async_runtime::block_on(obsyc_app::shutdown(&state));
     }
     runtime::cleanup_core_before_exit(
         app_handle
-            .try_state::<Arc<MaaState>>()
+            .try_state::<Arc<ObsycState>>()
             .as_deref()
             .map(Arc::as_ref),
     );
@@ -65,13 +65,13 @@ pub fn cleanup_before_exit(app_handle: &tauri::AppHandle) {
     super::minimap::shutdown(app_handle);
     // 服务停止后再放锁。等待遥测期间的新启动不应被转交给即将退出的旧进程。
     release_single_instance_lock(app_handle);
-    maapetit_telemetry::on_app_exit();
+    obsyc_telemetry::on_app_exit();
 }
 
 /// 幂等释放单实例锁：普通退出与 `restart_app` 在 `cleanup_before_exit` 末尾调用；
 /// `restart_as_admin` 因已先拉起新进程并由 `--replace-pid` 交接，可在清理前提前放锁避免超时。
 fn release_single_instance_lock(app_handle: &tauri::AppHandle) {
-    if let Some(guard) = app_handle.try_state::<maapetit_core::single_instance::InstanceGuard>() {
+    if let Some(guard) = app_handle.try_state::<obsyc_core::single_instance::InstanceGuard>() {
         guard.release();
     }
 }
@@ -80,11 +80,11 @@ fn release_single_instance_lock(app_handle: &tauri::AppHandle) {
 #[tauri::command]
 pub fn restart_app(
     app_handle: tauri::AppHandle,
-    state: State<'_, Arc<MaaState>>,
+    state: State<'_, Arc<ObsycState>>,
     after_update: Option<bool>,
 ) -> Result<(), String> {
     if after_update == Some(true) {
-        maapetit_maa::verify_update_restart(&state)?;
+        obsyc_obsyc::verify_update_restart(&state)?;
     }
     relaunch(&app_handle)
 }
@@ -95,7 +95,7 @@ pub(crate) fn relaunch(app_handle: &tauri::AppHandle) -> ! {
     // Windows 下传递当前 PID 给新进程做重启交接兜底（Unix 在多线程环境下不调用 set_var，且锁已同步释放）。
     #[cfg(windows)]
     std::env::set_var(
-        maapetit_core::single_instance::REPLACE_PID_ENV,
+        obsyc_core::single_instance::REPLACE_PID_ENV,
         std::process::id().to_string(),
     );
     app_handle.restart();
@@ -117,7 +117,7 @@ pub fn restart_as_admin(app_handle: tauri::AppHandle) -> Result<(), String> {
 
         let replace_params = format!(
             "--wait-for-host {} {}",
-            maapetit_core::single_instance::REPLACE_PID_ARG,
+            obsyc_core::single_instance::REPLACE_PID_ARG,
             std::process::id()
         );
         let result = ShellExecuteEx(&SHELLEXECUTEINFO {
@@ -156,7 +156,7 @@ pub fn get_system_info() -> SystemInfo {
 }
 
 // ============================================================================
-// 薄 Tauri 命令封装（委托给 maapetit_core）
+// 薄 Tauri 命令封装（委托给 obsyc_core）
 // ============================================================================
 
 #[tauri::command]
@@ -166,7 +166,7 @@ pub async fn run_and_wait(file_path: String) -> Result<i32, String> {
 
 #[tauri::command]
 pub fn is_process_running(program: String) -> bool {
-    maapetit_platform::check_process_running(&program)
+    obsyc_platform::check_process_running(&program)
 }
 
 #[tauri::command]
@@ -177,7 +177,7 @@ pub fn get_process_path_from_hwnd(hwnd: u64) -> Result<String, String> {
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn run_action(
-    state: State<'_, Arc<MaaState>>,
+    state: State<'_, Arc<ObsycState>>,
     instance_id: String,
     run_id: String,
     program: String,
@@ -200,7 +200,7 @@ pub async fn run_action(
 
 #[tauri::command]
 pub async fn run_pretask(
-    state: State<'_, Arc<MaaState>>,
+    state: State<'_, Arc<ObsycState>>,
     instance_id: String,
     run_id: String,
     program: String,
@@ -220,21 +220,21 @@ pub async fn run_pretask(
 }
 
 #[tauri::command]
-pub async fn retry_load_maa_library(state: State<'_, Arc<MaaState>>) -> Result<String, String> {
-    info!("retry_load_maa_library");
+pub async fn retry_load_obsyc_library(state: State<'_, Arc<ObsycState>>) -> Result<String, String> {
+    info!("retry_load_obsyc_library");
     state.library.load(None)
 }
 
 #[tauri::command]
-pub fn get_maa_library_failure(
-    state: State<'_, Arc<MaaState>>,
+pub fn get_obsyc_library_failure(
+    state: State<'_, Arc<ObsycState>>,
 ) -> Result<Option<FailureNotice>, String> {
     state.library.failure_notice()
 }
 
 #[tauri::command]
 pub fn check_vcredist_missing() -> bool {
-    maapetit_maa::check_vcredist_missing()
+    obsyc_obsyc::check_vcredist_missing()
 }
 
 #[tauri::command]
@@ -250,7 +250,7 @@ pub fn get_start_instance(target: State<'_, Option<Box<str>>>) -> Option<Box<str
 /// A WebView reload may restore selection, never replay an automatic launch.
 ///
 /// 桌面启动时，主窗口用 `claim_desktop_startup` 一次性领取含内置任务的队列，只有目标自动流和已选任务的 ID、名称，
-/// 没有动作参数。预检失败或取消时用 `cancel_desktop_startup` 结束待处理的请求。`maa_begin_manual` 的
+/// 没有动作参数。预检失败或取消时用 `cancel_desktop_startup` 结束待处理的请求。`obsyc_begin_manual` 的
 /// `desktopStartup: true` 仅用于这个队列：宿主复核保存的配置后接管本次启动，后续取消交接不再生效。指定
 /// `--quit-after-run` 时，提前失败或取消也会退出；已经取得运行预约的，等宿主记录结果后再退出。
 pub(crate) struct DesktopStartup {
@@ -354,13 +354,13 @@ pub fn get_web_server_port(web: State<'_, Web>) -> u16 {
 #[tauri::command]
 pub async fn get_web_server_info(
     web: State<'_, Web>,
-) -> Result<maapetit_web::WebServerInfo, String> {
+) -> Result<obsyc_web::WebServerInfo, String> {
     let (addr, public_origin, public_origin_source) = match web_snapshot(&web) {
         Some((port, lan, origin, source)) => (Some((port, lan)), origin, source),
         None => (None, None, "none"),
     };
     tauri::async_runtime::spawn_blocking(move || {
-        maapetit_web::web_server_info(addr, public_origin, public_origin_source)
+        obsyc_web::web_server_info(addr, public_origin, public_origin_source)
     })
     .await
     .map_err(|e| e.to_string())
@@ -474,7 +474,7 @@ fn render_pairing_qr_data_url(url: &str) -> Result<String, String> {
 
 /// Active paired browsers for the local settings page.
 #[tauri::command]
-pub fn web_sessions(web: State<'_, Web>) -> Result<maapetit_web::SessionSnapshot, String> {
+pub fn web_sessions(web: State<'_, Web>) -> Result<obsyc_web::SessionSnapshot, String> {
     Ok(web
         .lock()
         .map_err(|e| e.to_string())?
@@ -501,7 +501,7 @@ mod tests {
     fn only_main_can_claim_and_begin_the_deferred_instance_once() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let data = tempfile::tempdir().unwrap();
-        let store = maapetit_config::AppConfigState::open(&root, data.path());
+        let store = obsyc_config::AppConfigState::open(&root, data.path());
         let mut snapshot = store.snapshot();
         snapshot.value = std::sync::Arc::new(serde_json::json!({
             "instances": [
@@ -509,7 +509,7 @@ mod tests {
                 {"id":"regular", "tasks":[{"id":"b","taskName":"claim_mail","enabled":true}]}
             ]
         }));
-        let load = |id: &str| maapetit_app::prepare::desktop_startup_queue(&store, &snapshot, id);
+        let load = |id: &str| obsyc_app::prepare::desktop_startup_queue(&store, &snapshot, id);
         let mut native = Some("mixed".into());
         let startup = super::DesktopStartup::split(&mut native, load);
         assert!(native.is_none());

@@ -1,6 +1,6 @@
 # Game Audio Capture
 
-`src/maapetit/agent/game_audio.py` provides `GameAudioCapture`, a shared component that records what the game plays through WASAPI loopback and hands it out as mono 48 kHz blocks of 20 ms. It calls the Windows audio APIs through `ctypes` and needs nothing but NumPy at runtime, so it adds no Python package. Tasks that listen to the game should reuse it instead of writing their own capture.
+`src/obsyc/agent/game_audio.py` provides `GameAudioCapture`, a shared component that records what the game plays through WASAPI loopback and hands it out as mono 48 kHz blocks of 20 ms. It calls the Windows audio APIs through `ctypes` and needs nothing but NumPy at runtime, so it adds no Python package. Tasks that listen to the game should reuse it instead of writing their own capture.
 
 ## Audio Sources
 
@@ -19,8 +19,8 @@
 ## Basic Usage
 
 ```python
-from maapetit.agent.game_audio import GameAudioCapture, window_process_id
-from maapetit.agent.navigation.controller import is_win32_controller_info
+from obsyc.agent.game_audio import GameAudioCapture, window_process_id
+from obsyc.agent.navigation.controller import is_win32_controller_info
 
 info = runtime.controller.info
 pid = window_process_id(info["hwnd"]) if is_win32_controller_info(info) else None
@@ -113,7 +113,7 @@ System loopback delivers nothing while no program plays sound, so the first bloc
 Record for a while on this machine and print statistics; no audio is saved:
 
 ```powershell
-uv run --frozen python -m maapetit.agent.game_audio --seconds 10
+uv run --frozen python -m obsyc.agent.game_audio --seconds 10
 ```
 
 Add `--pid` with a process id to record only that process, and `--no-fallback` to forbid falling back to system loopback. The output lists the source in use, the stream format, block count and gaps, level, delivery delay, block spacing deviation and approximate CPU use. The exit code is 1 when the source cannot be opened, no data arrives, or the capture fails midway.

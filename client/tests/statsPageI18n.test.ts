@@ -204,7 +204,7 @@ beforeEach(() => {
         accounts: fixture.accounts,
         stats: {
           account_key: requestedKey,
-          days: { '2026-12-10': { fish: {}, sessions: [{ mode: 'coastal', fish: {}, catches: 3, meta: { maa_run_id: 'run-a' }, session_id: 'fish-a', revision: fixture.revision }] } },
+          days: { '2026-12-10': { fish: {}, sessions: [{ mode: 'coastal', fish: {}, catches: 3, meta: { obsyc_run_id: 'run-a' }, session_id: 'fish-a', revision: fixture.revision }] } },
           totals: {
             total_catches: 1234,
             total_casts: 1500,
@@ -332,7 +332,7 @@ describe('TaskStatsPage background reads', () => {
       if (command !== 'get_fishing_stats_readonly') return original(command, args);
       const candidate = await original('/fishing-stats', args);
       candidate.accounts = candidate.accounts.filter((a: { key: string }) => a.key === args?.accountKey);
-      candidate.stats.days['2026-12-10'].sessions[0] = { status: 'running', meta: { maa_run_id: 'run-a' } };
+      candidate.stats.days['2026-12-10'].sessions[0] = { status: 'running', meta: { obsyc_run_id: 'run-a' } };
       return candidate;
     });
     const dom = await renderPage('zh-CN');
@@ -640,7 +640,7 @@ describe('TaskStatsPage localization', () => {
     invokeMock.mockClear();
     await React.act(async () => buttonByText(dom, 'UID 100***001（2 天）')!.click());
     expect(getSelectedFishingAccountKey()).toBe('CN:100000001');
-    expect(storage.setItem).toHaveBeenCalledWith('maapetit.selectedFishingAccountKey', 'CN:100000001');
+    expect(storage.setItem).toHaveBeenCalledWith('obsyc.selectedFishingAccountKey', 'CN:100000001');
     expect(invokeMock).not.toHaveBeenCalled();
   });
 

@@ -1,1 +1,0 @@
-"""MaaPetit custom action modules."""

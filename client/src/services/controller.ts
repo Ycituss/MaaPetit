@@ -1,6 +1,6 @@
 import type { ControllerItem, ControllerType, SavedDeviceInfo } from '@/types/interface';
-import type { AdbDevice, ControllerConfig, GamescopeInstance } from '@/types/maa';
-import { maaService } from '@/services/maaService';
+import type { AdbDevice, ControllerConfig, GamescopeInstance } from '@/types/obsyc';
+import { obsycService } from '@/services/obsycService';
 import { loggers } from '@/utils/logger';
 import { isTauri } from '@/utils/paths';
 import {
@@ -12,7 +12,7 @@ import {
   parseMacOSScreencapMethod,
   parseWin32InputMethod,
   parseWin32ScreencapMethod,
-} from '@/types/maa';
+} from '@/types/obsyc';
 
 export type DesktopWindowControllerType = Extract<ControllerType, 'Win32' | 'MacOS' | 'Gamepad'>;
 
@@ -33,7 +33,7 @@ export function resolvePreferredController(
   );
 }
 
-/** 使用 MaaToolkit 桌面窗口发现流程的控制器类型。 */
+/** 使用 ObsycToolkit 桌面窗口发现流程的控制器类型。 */
 export function isDesktopWindowControllerType(
   type: ControllerType | undefined,
 ): type is DesktopWindowControllerType {
@@ -41,7 +41,7 @@ export function isDesktopWindowControllerType(
 }
 
 /**
- * 返回 MaaToolkit 窗口发现所需的筛选条件。
+ * 返回 ObsycToolkit 窗口发现所需的筛选条件。
  * PI V2 的 macOS 控制器只有 title_regex，不支持 Win32 的 class_regex。
  */
 export function getDesktopWindowFilters(controller: ControllerItem | undefined): {
@@ -326,7 +326,7 @@ export async function connectPreferredController(
 ): Promise<PreferredControllerConnection | null> {
   if (isDesktopWindowControllerType(controller.type)) {
     const { classRegex, titleRegex } = getDesktopWindowFilters(controller);
-    const windows = await maaService.findWin32Windows(classRegex, titleRegex, options?.quiet);
+    const windows = await obsycService.findWin32Windows(classRegex, titleRegex, options?.quiet);
     if (!windows[0]) return null;
     const config = buildDesktopWindowControllerConfig(controller, windows[0].handle, hdrOptions);
     if (!config) return null;
@@ -368,7 +368,7 @@ export async function discoverLinuxControllerConfig(
   let gamescopeInstance: GamescopeInstance | undefined;
 
   if (needs.needWlrSocket) {
-    const sockets = await maaService.findWlrootsSockets(quiet);
+    const sockets = await obsycService.findWlrootsSockets(quiet);
     const matched = savedDevice?.wlrSocketPath
       ? sockets.find((socket) => socket === savedDevice.wlrSocketPath)
       : sockets[0];
@@ -383,7 +383,7 @@ export async function discoverLinuxControllerConfig(
     wlrPath = matched;
   }
   if (needs.needGamescopeNode || needs.needEisSocket) {
-    const instances = await maaService.findGamescopeInstances(quiet);
+    const instances = await obsycService.findGamescopeInstances(quiet);
     const eligible = instances.filter((instance) => {
       if (needs.needGamescopeNode && instance.pipewire_node_id === 0) return false;
       if (needs.needEisSocket && !instance.eis_socket_path) return false;

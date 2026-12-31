@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        提交前建议先确认已升级至[最新版本](https://github.com/architect9331/MaaPetit/releases)并查阅[常见问题](https://github.com/architect9331/MaaPetit/blob/main/docs/zh-cn/manual/faq.md)。上传截图或日志前请遮挡右下角游戏 UID，并确认不含 Token 或 Webhook URL（客户端「设置 → 调试 → 导出日志」已自动脱敏）。
+        提交前建议先确认已升级至[最新版本](https://github.com/Ycituss/Obsyc/releases)并查阅[常见问题](https://github.com/Ycituss/Obsyc/blob/main/docs/zh-cn/manual/faq.md)。上传截图或日志前请遮挡右下角游戏 UID，并确认不含 Token 或 Webhook URL（客户端「设置 → 调试 → 导出日志」已自动脱敏）。
 
   - type: input
     id: version

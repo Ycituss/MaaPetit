@@ -10,12 +10,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.action import tree_chopping_side as side
-from maapetit.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
-from maapetit.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
-from maapetit.agent.game_keys import GameKeys
-from maapetit.agent.tree_chopping import side as sv
-from maapetit.agent.tree_chopping.vision import TreeChoppingVision
+from obsyc.agent.action import tree_chopping_side as side
+from obsyc.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
+from obsyc.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
+from obsyc.agent.game_keys import GameKeys
+from obsyc.agent.tree_chopping import side as sv
+from obsyc.agent.tree_chopping.vision import TreeChoppingVision
 
 from .test_tree_chopping import _VirtualTileWorld, _install_swing_recorder
 from .test_tree_chopping_line import _line_world, _patched_camera
@@ -705,7 +705,7 @@ class SunHoursWarningTests(unittest.TestCase):
             tasker=SimpleNamespace(controller=SimpleNamespace(info={"type": "linux"})),
             get_node_data=lambda name: {},
         )
-        argv = SimpleNamespace(node_name="MaaPetit_TreeChopping", custom_action_param=json.dumps(
+        argv = SimpleNamespace(node_name="Obsyc_TreeChopping", custom_action_param=json.dumps(
             {"route_style": "line", "line_walk": line_walk, "sunrise": "18:00", "sunset": "06:00"}))
         runtime = SimpleNamespace(
             log=lambda msg, *a, **k: logs.append(msg), context=ctx, controller=SimpleNamespace(info={"type": "linux"}),
@@ -717,8 +717,8 @@ class SunHoursWarningTests(unittest.TestCase):
             return SimpleNamespace(succeeded=True)
 
         with (
-            patch("maapetit.agent.action.tree_chopping.Runtime", return_value=runtime),
-            patch("maapetit.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
+            patch("obsyc.agent.action.tree_chopping.Runtime", return_value=runtime),
+            patch("obsyc.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
         ):
             TreeChoppingAction.run.__wrapped__(TreeChoppingAction(), ctx, argv)
         return logs, captured
@@ -1050,7 +1050,7 @@ def _side_sim_with_ppd(world: _VirtualTileWorld, ppd: float):
         return float(seconds), False
 
     with (
-        patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
         patch.object(world, "capture", side_effect=_capture),
         patch.object(side, "_hold_watch", side_effect=_hold_watch),
         patch.object(side, "ensure_axe_equipped", return_value=True),

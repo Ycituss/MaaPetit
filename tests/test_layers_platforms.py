@@ -12,23 +12,23 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.daily import runtime as runtime_module
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.game_keys import GameKeys
-from maapetit.agent.mac import pointer, window
-from maapetit.agent.mac.controller import MacController
-from maapetit.agent.mac.input import MacForegroundInput
-from maapetit.agent.navigation.controller import LinuxForegroundInput
-from maapetit.agent.layers.l1 import runtime_adapter
-from maapetit.agent.layers.l1.ops import Sent
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
-from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-from maapetit.agent.cooking.ingredients.l2.stack_list import StackList
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.daily import runtime as runtime_module
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.game_keys import GameKeys
+from obsyc.agent.mac import pointer, window
+from obsyc.agent.mac.controller import MacController
+from obsyc.agent.mac.input import MacForegroundInput
+from obsyc.agent.navigation.controller import LinuxForegroundInput
+from obsyc.agent.layers.l1 import runtime_adapter
+from obsyc.agent.layers.l1.ops import Sent
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.cooking.recipes.l2.recipe_list import RecipeListVision
+from obsyc.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+from obsyc.agent.cooking.ingredients.l2.stack_list import StackList
+from obsyc.agent.task_control import TaskStopped
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
-INVENTORY = "maapetit.agent.cooking.ingredients.l2.ingredient_list"
+INVENTORY = "obsyc.agent.cooking.ingredients.l2.ingredient_list"
 
 
 class Job:
@@ -39,7 +39,7 @@ class Job:
 
 
 class LinuxController:
-    """What MaaFramework's Linux controller offers; ``refused`` names inputs that fail."""
+    """What ObsycFramework's Linux controller offers; ``refused`` names inputs that fail."""
 
     connected = True
 

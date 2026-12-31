@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import numpy as np
 
-import maapetit.agent.action.minimap_goto as mg_mod
-from maapetit.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.map_objects import MapObjectResult
-from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-from maapetit.agent.navigation.weighted_grid import WeightedPath, WeightedTraversableGrid
+import obsyc.agent.action.minimap_goto as mg_mod
+from obsyc.agent.action.minimap_goto import _ChordExecOutcome, run_minimap_goto
+from obsyc.agent.navigation.island_cache import IslandCacheStore
+from obsyc.agent.navigation.map_objects import MapObjectResult
+from obsyc.agent.navigation.terrain_cost import TERRAIN_FLAT
+from obsyc.agent.navigation.weighted_grid import WeightedPath, WeightedTraversableGrid
 
 
 def _setup_flat_island(tmp_path: Path, island_id: str = "fin_approach_island") -> tuple[Path, WeightedTraversableGrid]:
@@ -334,13 +334,13 @@ def test_final_approach_anchor_none_never_reports_arrived_when_far_or_unconfirme
     monkeypatch,
 ) -> None:
     """回归：末段精近 _locate_player_anchor 返回 None 时绝不可跳过距离校验直接返回 arrived。"""
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.models import MapCheckpointDensity
 
     cache_root, grid = _setup_flat_island(tmp_path)
     start_px = grid.cell_to_world(4, 10)
@@ -461,7 +461,7 @@ def test_final_approach_anchor_none_never_reports_arrived_when_far_or_unconfirme
 
 def test_waypoints_exhausted_far_from_goal_never_reports_arrived(tmp_path: Path, monkeypatch) -> None:
     """回归：路点索引耗尽（wp_idx >= len(wps)）但当前位姿距目标仍超容差时，绝不可直接判定 arrived。"""
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     start_px = grid.cell_to_world(4, 10)
@@ -528,9 +528,9 @@ def test_waypoints_exhausted_far_from_goal_never_reports_arrived(tmp_path: Path,
 
 def test_short_chord_under_750ms_still_polls_retarget_without_capture(tmp_path: Path) -> None:
     """回归：短弦（hold_s < 0.75s）虽跳过截屏采样，但必须解耦实时改点轮询并立即中断。"""
-    from maapetit.agent.file_io import write_json
-    from maapetit.agent.navigation.minimap_bridge import default_minimap_nav_target_path
-    from maapetit.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.file_io import write_json
+    from obsyc.agent.navigation.minimap_bridge import default_minimap_nav_target_path
+    from obsyc.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
 
     runtime_base = tmp_path / "rt"
     nav_target_path = default_minimap_nav_target_path(runtime_base)
@@ -584,10 +584,10 @@ def test_executor_waypoint_skip_preserves_safe_corner_and_never_cuts_air_wall(
     monkeypatch,
 ) -> None:
     """回归：A -> B -> C 安全绕过动态空气墙时，即使 A 在 B 的 wp_tol 内也不得跳过 B 造成 A -> C 穿墙。"""
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -677,10 +677,10 @@ def test_final_approach_direct_chord_blocked_by_air_wall_replans_instead_of_cutt
     monkeypatch,
 ) -> None:
     """回归：终点精近实测位置直连目标穿越动态空气墙时，必须放弃直连微调并改由规划绕行或返回不可达。"""
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -772,9 +772,9 @@ def test_planner_output_into_executor_detours_air_wall_with_zero_barrier_crossin
     monkeypatch,
 ) -> None:
     """集成回归：真实规划器输出绕墙路径直接进入 run_minimap_goto 执行器，全程零穿墙并成功抵达。"""
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
 
     cache_root, grid = _setup_flat_island(tmp_path)
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -937,7 +937,7 @@ def test_real_chord_static_scene_never_reports_false_arrival_in_final_approach(
 
 def test_chord_pause_clock_excludes_foreground_pause_wall_time(tmp_path: Path) -> None:
     """回归（项 3）：使用有效任务时钟计时，前台暂停跳过墙钟时不计入有效移动时长，绝不高估位移。"""
-    from maapetit.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
 
     runtime_base = tmp_path / "rt"
     runtime_base.mkdir(parents=True, exist_ok=True)
@@ -995,15 +995,15 @@ def test_jump_lookahead_and_post_jump_skip_respect_corner_and_dynamic_barriers(
     monkeypatch,
 ) -> None:
     """回归（项 2）：非共线起跳前瞻不得绕过规划起跳点，落地后跳点同样受跳跃保护与动态空气墙约束。"""
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.models import MapCheckpointDensity
-    from maapetit.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -1208,11 +1208,11 @@ def test_production_combo_navmesh_real_chord_and_precision_final_approach(
     """
     import cv2
 
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import NavPolygon, WorldGrid
-    from maapetit.agent.navigation.motion_kinematics import DeadReckoningKinematics, MotionProfile
-    from maapetit.agent.navigation.navmesh_planner import NavMeshGraph
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import NavPolygon, WorldGrid
+    from obsyc.agent.navigation.motion_kinematics import DeadReckoningKinematics, MotionProfile
+    from obsyc.agent.navigation.navmesh_planner import NavMeshGraph
 
     cache_root, grid = _setup_flat_island(tmp_path, island_id="prod_combo_island")
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -1504,10 +1504,10 @@ def test_jump_lookahead_near_corner_full_jump_distance_and_bc_blocked_edge(
     monkeypatch,
 ) -> None:
     """回归（第4轮项3）：近拐点非共线不得绕过 B、前瞻校验须覆盖 1.228m 完整跳距、前瞻失败须封禁 B→C 而非 A→C。"""
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path, island_id="jump_lookahead_island")
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -1735,14 +1735,14 @@ def test_air_wall_lateral_probe_syncs_pose_relocates_and_consumes_retarget(
     monkeypatch,
 ) -> None:
     """回归（第4轮项4）：侧向探墙后须同步更新位姿（运动证据不足则补做重定位）并优先消费探墙期间收到的改点指令。"""
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.models import MapCheckpointDensity
-    from maapetit.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.odometry import OnlineSpeedEstimator, SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path, island_id="probe_sync_island")
     wg = WorldGrid(gx_min=320, gz_min=128, width=20, height=20, meters_per_cell=0.6)
@@ -1911,15 +1911,15 @@ def test_multi_hop_blocked_edge_maps_to_1hop_and_step_jump_handles_stop_and_anch
     monkeypatch,
 ) -> None:
     """回归（C2/C6/C15）：多格抽稀封边落成 1-hop 边；跨阶受停立即退不封边；重锚 None 仍重规划；超短弦光流受阻置 stalled。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.models import MapCheckpointDensity
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.odometry import MotionVerdict, SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.odometry import MotionVerdict, SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     store = IslandCacheStore(cache_root / "islands")
@@ -2060,7 +2060,7 @@ def test_fixed_camera_false_with_precision_final_approach_still_verifies_on_map(
     monkeypatch,
 ) -> None:
     """回归（C8）：fixed_camera=False 且 precision_final_approach=True 时，到达前必须开图核验，不得盲信开环推算。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
+    import obsyc.agent.action.minimap_goto as mg_mod
 
     cache_root, grid = _setup_flat_island(tmp_path)
     start_px = grid.cell_to_world(4, 8)
@@ -2169,16 +2169,16 @@ def test_step_jump_8way_quantized_barrier_check_approach_abort_and_landing_consi
     monkeypatch,
 ) -> None:
     """回归（第5轮项4）：八向按键量化偏移防穿墙、助跑后起跳轨迹复核拒跳，以及落地预测与实际按键方向一致。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.models import MapCheckpointDensity
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.air_wall import BarrierKind, DynamicBarrierSegment
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     store = IslandCacheStore(cache_root / "islands")
@@ -2320,16 +2320,16 @@ def test_air_wall_probe_retarget_with_needs_relocate_and_relocate_failure(
     monkeypatch,
 ) -> None:
     """回归（第5轮项5）：探墙未验证位移叠加改点必须先重定位再规划新目标；重定位失败绝不拿旧位姿重规划。"""
-    import maapetit.agent.action.minimap_goto as mg_mod
-    from maapetit.agent.navigation.air_wall import AirWallAssessment, BarrierKind
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache import WorldGrid
-    from maapetit.agent.navigation.models import MapCheckpointDensity
-    from maapetit.agent.navigation.motion import JumpThrottler
-    from maapetit.agent.navigation.motion_kinematics import MotionProfile
-    from maapetit.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
-    from maapetit.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
-    from maapetit.agent.navigation.weighted_grid import WeightedWaypoint
+    import obsyc.agent.action.minimap_goto as mg_mod
+    from obsyc.agent.navigation.air_wall import AirWallAssessment, BarrierKind
+    from obsyc.agent.navigation.coordinates import IslandCoordinateMapper
+    from obsyc.agent.navigation.game_cache import WorldGrid
+    from obsyc.agent.navigation.models import MapCheckpointDensity
+    from obsyc.agent.navigation.motion import JumpThrottler
+    from obsyc.agent.navigation.motion_kinematics import MotionProfile
+    from obsyc.agent.navigation.odometry import SparseLkMotionMonitor, StallDetector
+    from obsyc.agent.navigation.pose_fusion import PoseConfig, PoseEstimator2D
+    from obsyc.agent.navigation.weighted_grid import WeightedWaypoint
 
     cache_root, grid = _setup_flat_island(tmp_path)
     store = IslandCacheStore(cache_root / "islands")

@@ -1,6 +1,6 @@
 # Custom Agent Guide
 
-MaaPetit executes game automation inside the embedded Python 3.12.10 process (`maapetit.agent`). Declarative files (`tasks/*.json`, `options/*.json`, `resource/pipeline/*.json`, and `resource/i18n/*.json`) expose parameters to the UI, while Python `@agent_action` and `@agent_recognition` classes handle 3D navigation, vision loops, and input safety.
+Obsyc executes game automation inside the embedded Python 3.12.10 process (`obsyc.agent`). Declarative files (`tasks/*.json`, `options/*.json`, `resource/pipeline/*.json`, and `resource/i18n/*.json`) expose parameters to the UI, while Python `@agent_action` and `@agent_recognition` classes handle 3D navigation, vision loops, and input safety.
 
 ## Step-by-Step: Adding a New Task
 
@@ -8,20 +8,20 @@ MaaPetit executes game automation inside the embedded Python 3.12.10 process (`m
 
 First ask where it goes. Is it a task that has to walk, hold a key down, eat, or run in the background? Then it goes to `action/`. A layered task cannot do these yet; they move once L1 can. It is written as follows. Any other task about one place of the game goes to the package of that place; see [Tasks about One Place of the Game](#tasks-about-one-place-of-the-game-the-layered-framework) below. The whole list is in [Where a new file goes](layered-framework.md#where-a-new-file-goes).
 
-Create a module under `action/` (or add a handler class to an existing domain module). Always decorate with `@agent_action` from `maapetit.agent.registration`, not raw `AgentServer.custom_action`, so your handler inherits profiling, UI status scoping, telemetry summaries, failure snapshot capture, and C-callback exception containment:
+Create a module under `action/` (or add a handler class to an existing domain module). Always decorate with `@agent_action` from `obsyc.agent.registration`, not raw `AgentServer.custom_action`, so your handler inherits profiling, UI status scoping, telemetry summaries, failure snapshot capture, and C-callback exception containment:
 
 ```python
 from __future__ import annotations
 
-from maa.custom_action import CustomAction
+from obsyc.custom_action import CustomAction
 
-from maapetit.agent.client_config import parse_custom_param
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.registration import agent_action
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.client_config import parse_custom_param
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.registration import agent_action
+from obsyc.agent.task_control import TaskStopped
 
 
-@agent_action("maapetit.my_feature")
+@agent_action("obsyc.my_feature")
 class MyFeatureAction(CustomAction):
     def run(self, context, argv):
         runtime = Runtime(context)
@@ -42,18 +42,18 @@ class MyFeatureAction(CustomAction):
 
 Decorator options in `registration.py`:
 
-- `stop_on_failure=True`: calls `context.tasker.post_stop()` if the action returns `False` or raises an exception. Reserve this for queue-wide prerequisites such as `maapetit.start_game`; normal tasks keep `stop_on_failure=False` so subsequent tasks in the queue can continue.
-- `_TELEMETRY_SILENT_ACTIONS`: utility carrier or logging actions (`LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `maapetit.feature_settings`, `maapetit.game_key`) are listed in `_TELEMETRY_SILENT_ACTIONS` so high-frequency helper calls do not emit `task_summary` events.
+- `stop_on_failure=True`: calls `context.tasker.post_stop()` if the action returns `False` or raises an exception. Reserve this for queue-wide prerequisites such as `obsyc.start_game`; normal tasks keep `stop_on_failure=False` so subsequent tasks in the queue can continue.
+- `_TELEMETRY_SILENT_ACTIONS`: utility carrier or logging actions (`LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `obsyc.feature_settings`, `obsyc.game_key`) are listed in `_TELEMETRY_SILENT_ACTIONS` so high-frequency helper calls do not emit `task_summary` events.
 
 ### 2. Import the Module in `main.py`
 
 Add an explicit top-level import in `main.py`:
 
 ```python
-import maapetit.agent.action.my_feature
+import obsyc.agent.action.my_feature
 ```
 
-Both live `AgentServer` sessions and `scripts/release.py`'s `verify_runtime()` import check import `maapetit.agent.main` to populate `_ACTION_TYPES` and `_RECOGNITION_TYPES`.
+Both live `AgentServer` sessions and `scripts/release.py`'s `verify_runtime()` import check import `obsyc.agent.main` to populate `_ACTION_TYPES` and `_RECOGNITION_TYPES`.
 
 ### 3. Add a Pipeline Entry Node
 
@@ -61,10 +61,10 @@ Declare the `DirectHit` entry node and its default `custom_action_param` values 
 
 ```json
 {
-  "MaaPetit_MyFeature": {
+  "Obsyc_MyFeature": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.my_feature",
+    "custom_action": "obsyc.my_feature",
     "custom_action_param": {
       "max_rounds": 5
     },
@@ -75,22 +75,22 @@ Declare the `DirectHit` entry node and its default `custom_action_param` values 
 
 ### 4. Wire Task, Options & Translations
 
-1. Add the `task` and `option` definitions to the appropriate `tasks/*.json` fragment (if creating a new fragment file, append its path to `import` in `interface.json`). Use `pipeline_override` on each option case to patch `MaaPetit_MyFeature.custom_action_param`.
+1. Add the `task` and `option` definitions to the appropriate `tasks/*.json` fragment (if creating a new fragment file, append its path to `import` in `interface.json`). Use `pipeline_override` on each option case to patch `Obsyc_MyFeature.custom_action_param`.
 2. Add matching translation keys to **both** `resource/i18n/zh_cn.json` and `resource/i18n/en_us.json` (`tests/test_i18n_integrity.py` enforces parity).
 3. If the task belongs in a starter queue, update `tasks/Presets.json`.
 
 ## Tasks about One Place of the Game: the Layered Framework
 
-`src/maapetit/agent/layers/` has the shared part of a layered framework for the Agent. Each feature built on it is about one place of the game and a package of its own with its layers inside: `agent/cooking/` for the cooking scans, Auto-Cooking and Auto-Explore, `agent/album/` for Sync Album, `agent/backpack/` for Scan Backpack, `agent/crafting/` for Auto-Craft, and `agent/neighbors/` for Scan Preferences, the smallest and a good one to start from. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game.
+`src/obsyc/agent/layers/` has the shared part of a layered framework for the Agent. Each feature built on it is about one place of the game and a package of its own with its layers inside: `agent/cooking/` for the cooking scans, Auto-Cooking and Auto-Explore, `agent/album/` for Sync Album, `agent/backpack/` for Scan Backpack, `agent/crafting/` for Auto-Craft, and `agent/neighbors/` for Scan Preferences, the smallest and a good one to start from. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game.
 
 A task in `action/` may use what is ready-made in `agent/layers/` and `agent/shared/` as well, for example to go through a whole list or to open a tab of the backpack. It hands its own `Runtime` to `RuntimeOps`, and goes on clicking and pressing keys through that `Runtime` as before. What to do when an input is lost or a page does not turn is in there already, and a list that was not seen whole says so:
 
 ```python
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l3.coverage import ListReader, Part
-from maapetit.agent.shared.backpack_grid import BackpackCells
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS
-from maapetit.agent.shared.l2.backpack_panel import BackpackPanel
+from obsyc.agent.layers.l1.runtime_adapter import RuntimeOps
+from obsyc.agent.layers.l3.coverage import ListReader, Part
+from obsyc.agent.shared.backpack_grid import BackpackCells
+from obsyc.agent.shared.backpack_tabs import BACKPACK_TABS
+from obsyc.agent.shared.l2.backpack_panel import BackpackPanel
 
 tab = BACKPACK_TABS[0]  # 消耗品
 panel = BackpackPanel(RuntimeOps(runtime))
@@ -121,15 +121,15 @@ The full rules are in the [Agent Layered Framework](layered-framework.md); the [
 
 ## Writing a Custom Recognition (`@agent_recognition`)
 
-Use `@agent_recognition("maapetit.<name>")` when declarative MaaFramework nodes need custom OpenCV preprocessing (see `recognition/ui_template.py` for the reference `maapetit.ui_template` implementation):
+Use `@agent_recognition("obsyc.<name>")` when declarative ObsycFramework nodes need custom OpenCV preprocessing (see `recognition/ui_template.py` for the reference `obsyc.ui_template` implementation):
 
 ```python
-from maa.custom_recognition import CustomRecognition
-from maapetit.agent.client_config import parse_custom_param
-from maapetit.agent.registration import agent_recognition
+from obsyc.custom_recognition import CustomRecognition
+from obsyc.agent.client_config import parse_custom_param
+from obsyc.agent.registration import agent_recognition
 
 
-@agent_recognition("maapetit.custom_probe")
+@agent_recognition("obsyc.custom_probe")
 class CustomProbeRecognition(CustomRecognition):
     def analyze(self, context, argv):
         del context
@@ -151,13 +151,13 @@ The `@agent_recognition` wrapper in `registration.py` automatically:
 
 - **`720p` short-side baseline**: `petit_windows` sets `display_short_side: 720`. On `16:9` (`Windowed16x9`), frames arrive as `1280x720` BGR `numpy.ndarray` (`shape == (720, 1280, 3)`).
 - **`16:10` fullscreen support**: When `GameDisplayProfile` is `Fullscreen16x10`, `game_view.py` validates `16:10` dimensions and translates HUD anchors. Never hardcode assumptions that frame width is always `1280` without consulting `game_view` helpers.
-- **HDR `CustomController` compatibility**: When HDR WGC tone mapping is active, the controller info reports a `custom` proxy carrying the target `hwnd` rather than a bare Win32 controller type. Use `maapetit.agent.navigation.controller.is_win32_controller_info(info)` whenever checking whether a Win32 `hwnd` is attached.
+- **HDR `CustomController` compatibility**: When HDR WGC tone mapping is active, the controller info reports a `custom` proxy carrying the target `hwnd` rather than a bare Win32 controller type. Use `obsyc.agent.navigation.controller.is_win32_controller_info(info)` whenever checking whether a Win32 `hwnd` is attached.
 
 ## Cooperative Task Control & Mouse Guard Rules
 
-Never send raw Win32 `SetCursorPos`, `SendInput`, or `PostMessage` calls outside MaaPetit's session wrappers:
+Never send raw Win32 `SetCursorPos`, `SendInput`, or `PostMessage` calls outside Obsyc's session wrappers:
 
-1. **Cooperative pause & stop**: `task_control.ForegroundSession` tracks `MaaPetit_FocusLost` (`pause`, `return`, `background`). Long waits must poll `runtime.stopped` (or `session.wait()`) in short intervals (`<= 0.05 s`) and allow `TaskStopped` to unwind cleanly instead of swallowing `Exception` broadly without re-raising `TaskStopped`.
+1. **Cooperative pause & stop**: `task_control.ForegroundSession` tracks `Obsyc_FocusLost` (`pause`, `return`, `background`). Long waits must poll `runtime.stopped` (or `session.wait()`) in short intervals (`<= 0.05 s`) and allow `TaskStopped` to unwind cleanly instead of swallowing `Exception` broadly without re-raising `TaskStopped`.
 2. **Single controller proxy**: Do not repeatedly access `context.tasker.controller` inside tight loops. `ForegroundSession.controller` caches one proxy per active root task because repeated queries replace the native proxy and invalidate handles held by input adapters.
 3. **Background cursor borrowing**: In `background` focus mode, cursor clicks acquire a `450 ms` shared-memory lease from `mouse_guard.py` (`WH_MOUSE_LL` hook in Rust). The guard waits for user mouse buttons and movement to settle, blocks hand motion from deflecting the game click, accumulates physical `(accum_dx, accum_dy)` deltas, and restores the cursor to `saved + delta`. Bypassing `Runtime` / `mouse_guard` breaks this protection.
 4. **Logical keys**: Press a key by what it does, for example `runtime.press_key("interact")`, `"map"`, or `"skip"` (moves a dialogue on), never by a hardcoded key or key code; the names are in `game_keys.py`. An animation that offers `[Esc]` to skip it takes `"skip_cutscene"`: the game does not let the player change that key, and it is not the one of `"skip"`.
@@ -177,8 +177,8 @@ For 3D character movement and recovery, reuse the six modules in `navigation/` r
 
 When adding vision models under `resource/model/`:
 
-- Load `.onnx` graphs through `ort_ctypes.py`, which binds via `ctypes` to `maafw/onnxruntime_maa.dll` (`find_onnxruntime_dll()`). Do **not** add `onnxruntime`, `torch`, or `torchvision` to `pyproject.toml` `[project].dependencies`.
-- Guard lazy model initialization and `session.run()` behind a `threading.Lock`, check `net is None` inside the lock before running inference (matching `coastal_ai.py`), and keep an OpenCV `cv2.dnn` fallback path so unit tests on environments without `maafw/` binaries continue to pass.
+- Load `.onnx` graphs through `ort_ctypes.py`, which binds via `ctypes` to `obsycfw/onnxruntime_obs.dll` (`find_onnxruntime_dll()`). Do **not** add `onnxruntime`, `torch`, or `torchvision` to `pyproject.toml` `[project].dependencies`.
+- Guard lazy model initialization and `session.run()` behind a `threading.Lock`, check `net is None` inside the lock before running inference (matching `coastal_ai.py`), and keep an OpenCV `cv2.dnn` fallback path so unit tests on environments without `obsycfw/` binaries continue to pass.
 
 ## Masking the UID in Saved Pictures (`diagnostics.py`)
 

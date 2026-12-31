@@ -6,8 +6,8 @@ import time as wall_time
 import unittest
 from unittest import mock
 
-from maapetit.agent.navigation import controller as ctrl_mod
-from maapetit.agent.navigation.controller import (
+from obsyc.agent.navigation import controller as ctrl_mod
+from obsyc.agent.navigation.controller import (
     _DEFAULT_MOUSE_MOTION_SPEED,
     _MOUSE_MOTION_PRESETS,
     _ease_in_out,
@@ -15,7 +15,7 @@ from maapetit.agent.navigation.controller import (
     _resolve_motion_profile,
     relative_camera,
 )
-from maapetit.agent.task_control import ForegroundSession
+from obsyc.agent.task_control import ForegroundSession
 from tests.test_cursor_bounds import _FakeWin32User32, _Job, _make_win32_adapter
 from tests.test_focus_lost_debounce import _FakeContext
 
@@ -71,7 +71,7 @@ class TestResolveMotionProfile(unittest.TestCase):
         # Never let a stray env var from the test runner's shell leak into these cases.
         self._env_patch = mock.patch.dict(os.environ, {}, clear=False)
         self._env_patch.start()
-        os.environ.pop("MAAPETIT_HUMANIZE_MOUSE", None)
+        os.environ.pop("OBSYC_HUMANIZE_MOUSE", None)
         self.addCleanup(self._env_patch.stop)
 
     def test_explicit_bool_overrides_session(self) -> None:
@@ -96,14 +96,14 @@ class TestResolveMotionProfile(unittest.TestCase):
 
     def test_env_var_overrides_session(self) -> None:
         session = _FakeSession(speed="relaxed")
-        with mock.patch.dict(os.environ, {"MAAPETIT_HUMANIZE_MOUSE": "brisk"}):
+        with mock.patch.dict(os.environ, {"OBSYC_HUMANIZE_MOUSE": "brisk"}):
             self.assertEqual(_resolve_motion_profile(None, session), _MOUSE_MOTION_PRESETS["brisk"])
 
     def test_env_var_legacy_0_1_aliases(self) -> None:
         session = _FakeSession(speed="relaxed")
-        with mock.patch.dict(os.environ, {"MAAPETIT_HUMANIZE_MOUSE": "0"}):
+        with mock.patch.dict(os.environ, {"OBSYC_HUMANIZE_MOUSE": "0"}):
             self.assertIsNone(_resolve_motion_profile(None, session))
-        with mock.patch.dict(os.environ, {"MAAPETIT_HUMANIZE_MOUSE": "1"}):
+        with mock.patch.dict(os.environ, {"OBSYC_HUMANIZE_MOUSE": "1"}):
             self.assertEqual(_resolve_motion_profile(None, session), _MOUSE_MOTION_PRESETS["natural"])
 
     def test_no_session_and_no_env_defaults_to_instant_off(self) -> None:
@@ -156,7 +156,7 @@ class TestRelativeCameraHumanizedIntegration(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=session),
+            mock.patch("obsyc.agent.task_control.active_session", return_value=session),
         ):
             self.assertTrue(relative_camera(controller, 200, 0))
 
@@ -172,7 +172,7 @@ class TestRelativeCameraHumanizedIntegration(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("obsyc.agent.task_control.active_session", return_value=None),
         ):
             self.assertTrue(relative_camera(controller, 200, 0))
 
@@ -184,7 +184,7 @@ class TestRelativeCameraHumanizedIntegration(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=session),
+            mock.patch("obsyc.agent.task_control.active_session", return_value=session),
         ):
             self.assertTrue(relative_camera(controller, 200, 0, humanize=False))
 
@@ -198,7 +198,7 @@ class TestRelativeCameraHumanizedIntegration(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=session),
+            mock.patch("obsyc.agent.task_control.active_session", return_value=session),
         ):
             result = relative_camera(controller, 500, 0)
 

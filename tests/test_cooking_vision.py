@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.after_start import CookingSkipController
-from maapetit.agent.cooking.vision import CookingVision, normalize_cook_max_quality
-from maapetit.agent.cooking.vision.slots import (
+from obsyc.agent.cooking.after_start import CookingSkipController
+from obsyc.agent.cooking.vision import CookingVision, normalize_cook_max_quality
+from obsyc.agent.cooking.vision.slots import (
     SLOT_SWATCH_BLUE_BGR,
     SLOT_SWATCH_GOLD_BGR,
     SLOT_SWATCH_NORMAL_BGR,
@@ -132,8 +132,8 @@ class TestCookingVision(unittest.TestCase):
         self.assertIsNone(self.vision.detect_cook_button(frame))
 
     def test_ultrawide_english_reward_with_obscured_title(self) -> None:
-        from maapetit.agent.game_view import panel_x
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.game_view import panel_x
+        from obsyc.agent.vision import anisotropic_scale
 
         scale = 0.75
         vision = CookingVision(horizontal_scale_fn=lambda: scale)
@@ -235,7 +235,7 @@ class TestCookingVision(unittest.TestCase):
         tasks = json.loads((ROOT / "tasks" / "Exploration.json").read_text(encoding="utf-8-sig"))
         pipeline = json.loads((ROOT / "resource" / "pipeline" / "exploration.json").read_text(encoding="utf-8-sig"))
         self.assertIn("AssistCooking", tasks["option"])
-        self.assertIn("MaaPetit_Assist_Cooking", pipeline)
+        self.assertIn("Obsyc_Assist_Cooking", pipeline)
         self.assertEqual(tasks["option"]["AssistCooking"]["default_case"], "No")
 
     def _make_main_screen(
@@ -451,8 +451,8 @@ class TestCookingVision(unittest.TestCase):
 
         # 21:9: the modal stays inside the centred 16:9 band, so both buttons and the
         # inferred confirm offset must follow the same horizontal squeeze.
-        from maapetit.agent.game_view import panel_x
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.game_view import panel_x
+        from obsyc.agent.vision import anisotropic_scale
 
         scale = 0.75
         ultrawide = CookingVision(horizontal_scale_fn=lambda: scale)
@@ -541,10 +541,10 @@ class TestCookingVision(unittest.TestCase):
         self.assertEqual(cooking_cfg["option"]["AutoCook_MaxBatch"]["default_case"], "Yes")
         quality_cases = [c["name"] for c in cooking_cfg["option"]["AutoCook_MaxQuality"]["cases"]]
         self.assertEqual(quality_cases, ["white", "blue", "purple", "gold"])
-        self.assertIn("MaaPetit_AutoCook", common)
-        self.assertEqual(common["MaaPetit_AutoCook"]["custom_action"], "maapetit.next.auto_cook")
-        self.assertEqual(common["MaaPetit_AutoCook"]["custom_action_param"]["max_quality"], "blue")
-        self.assertTrue(common["MaaPetit_AutoCook"]["custom_action_param"]["auto_max_batch"])
+        self.assertIn("Obsyc_AutoCook", common)
+        self.assertEqual(common["Obsyc_AutoCook"]["custom_action"], "obsyc.next.auto_cook")
+        self.assertEqual(common["Obsyc_AutoCook"]["custom_action_param"]["max_quality"], "blue")
+        self.assertTrue(common["Obsyc_AutoCook"]["custom_action_param"]["auto_max_batch"])
         self.assertIn("option.AutoCook_MaxBatch.label", zh_i18n)
         self.assertIn("option.AutoCook_MaxBatch.label", en_i18n)
         self.assertEqual(zh_i18n["task.auto_cook.label"], "自动做菜")
@@ -559,7 +559,7 @@ class TestCookingVision(unittest.TestCase):
         cases = {case["name"]: case for case in rounds["cases"]}
         for name, count in (("unlimited", 0), ("5", 5), ("10", 10), ("20", 20), ("50", 50)):
             self.assertNotIn("AutoCook_CustomRounds", cases[name].get("option", []))
-            node = cases[name]["pipeline_override"]["MaaPetit_AutoCook"]
+            node = cases[name]["pipeline_override"]["Obsyc_AutoCook"]
             self.assertEqual(node["custom_action_param"]["max_rounds"], count)
         self.assertEqual(cases["custom"]["option"], ["AutoCook_CustomRounds"])
         custom = options["AutoCook_CustomRounds"]
@@ -568,7 +568,7 @@ class TestCookingVision(unittest.TestCase):
         self.assertEqual(custom["min_filled_msg"], field["pattern_msg"])
         self.assertEqual(field["label"], custom["label"])
         self.assertEqual(field["pipeline_type"], "int")
-        params = custom["pipeline_override"]["MaaPetit_AutoCook"]["custom_action_param"]
+        params = custom["pipeline_override"]["Obsyc_AutoCook"]["custom_action_param"]
         self.assertEqual(params, {"max_rounds": "{" + field["name"] + "}"})
         for value in (field["default"], "1", "7", "123", "999"):
             self.assertIsNotNone(re.fullmatch(field["verify"], value))
@@ -739,9 +739,9 @@ class TestCookingVision(unittest.TestCase):
     def test_resident_click_point_restore_cursor_foreground_and_background(self) -> None:
         from types import SimpleNamespace
 
-        from maapetit.agent.cooking.after_start import SAFE_CONTINUE_CLICK
-        from maapetit.agent.action.assist.hands import Hands
-        from maapetit.agent.game_view import REFERENCE_VIEWPORT
+        from obsyc.agent.cooking.after_start import SAFE_CONTINUE_CLICK
+        from obsyc.agent.action.assist.hands import Hands
+        from obsyc.agent.game_view import REFERENCE_VIEWPORT
 
         hands = Hands.__new__(Hands)
         hands._input_viewport = lambda: REFERENCE_VIEWPORT  # type: ignore[method-assign]
@@ -766,7 +766,7 @@ class TestCookingVision(unittest.TestCase):
                 restored.append((x, y))
                 return 1
 
-        from maapetit.agent.navigation.controller import Win32ForegroundInput
+        from obsyc.agent.navigation.controller import Win32ForegroundInput
 
         bg_calls: list[tuple[int, int]] = []
         adapter = Win32ForegroundInput.__new__(Win32ForegroundInput)
@@ -1046,8 +1046,8 @@ class TestCookingSkipMasksOnUltrawide(unittest.TestCase):
 
     def test_skip_is_detected_on_a_squeezed_hud(self):
         """The ESC prompt is HUD-anchored: position and template both scale horizontally."""
-        from maapetit.agent.game_view import hud_x
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.game_view import hud_x
+        from obsyc.agent.vision import anisotropic_scale
 
         vision = CookingVision(horizontal_scale_fn=lambda: self.SCALE)
         tpl_dir = ROOT / "resource" / "image" / "cooking"
@@ -1069,8 +1069,8 @@ class TestCookingSkipMasksOnUltrawide(unittest.TestCase):
 
     def test_menu_gate_arms_from_right_edge_button_then_allows_esc(self):
         """Assist cooking never reached ESC because the bottom-right button was mapped as centred."""
-        from maapetit.agent.game_view import hud_x
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.game_view import hud_x
+        from obsyc.agent.vision import anisotropic_scale
 
         vision = CookingVision(horizontal_scale_fn=lambda: self.SCALE)
         template = cv2.imdecode(
@@ -1105,7 +1105,7 @@ class TestIngredientSlotsOnUltrawide(unittest.TestCase):
     SCALE = 0.75  # 5120x2160 normalized into 1280x720
 
     def _make_frame(self, colors: list[tuple[int, int, int]]) -> np.ndarray:
-        from maapetit.agent.game_view import hud_x
+        from obsyc.agent.game_view import hud_x
 
         frame = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         cx = hud_x(1206, self.SCALE)
@@ -1152,7 +1152,7 @@ class TestQuantityPlusOnUltrawide(unittest.TestCase):
         plus_enabled: bool = True,
         blank_white_disc: bool = False,
     ) -> tuple[np.ndarray, tuple[int, int]]:
-        from maapetit.agent.game_view import hud_x
+        from obsyc.agent.game_view import hud_x
 
         base = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         bh, bw = self.start_btn_bgr.shape[:2]
@@ -1250,7 +1250,7 @@ class TestCookingOn16x10(unittest.TestCase):
 
     def test_skip_detected_over_bright_snow_on_16x10(self) -> None:
         """16:10 vertical squeeze (0.9y) must scale `[Esc]` & `⏭` templates/masks so bright sky/snow still matches."""
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         skip = vision_16x10._scaled_skip()
@@ -1274,7 +1274,7 @@ class TestCookingOn16x10(unittest.TestCase):
                 self.assertIsNone(self.vision_16x9.detect_skip(frame))
 
     def test_reward_and_start_button_detected_on_16x10(self) -> None:
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         t9 = anisotropic_scale(self.title_bgr, scale_y=self.SCALE_Y)
@@ -1299,7 +1299,7 @@ class TestCookingOn16x10(unittest.TestCase):
         self.assertTrue(btn.enabled)
 
     def test_squeezed_vertical_slots_and_hq_modal_on_16x10(self) -> None:
-        from maapetit.agent.vision import anisotropic_scale
+        from obsyc.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         normal = tuple(int(c) for c in SLOT_SWATCH_NORMAL_BGR)

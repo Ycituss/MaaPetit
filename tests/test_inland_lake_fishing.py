@@ -15,14 +15,14 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action import cast_aim_mapping
-from maapetit.agent.action import inland_lake_fishing as ilf
-from maapetit.agent.action.inland_lake_fishing import (
+from obsyc.agent.action import cast_aim_mapping
+from obsyc.agent.action import inland_lake_fishing as ilf
+from obsyc.agent.action.inland_lake_fishing import (
     InlandLakeFishingAction,
     run_inland_lake_fishing,
 )
-from maapetit.agent.coastal_ai import FishDetection
-from maapetit.agent.coastal_vision import (
+from obsyc.agent.coastal_ai import FishDetection
+from obsyc.agent.coastal_vision import (
     COASTAL_CAST_STRATEGY_SPECS,
     DEFAULT_COASTAL_CAST_STRATEGY,
     DEFAULT_INLAND_CAST_STRATEGY,
@@ -33,24 +33,24 @@ from maapetit.agent.coastal_vision import (
     FishShadow,
     aim_and_cast_reticle,
 )
-from maapetit.agent.daily.runtime import FULL_ROI, OCRHit, PopupCooldowns
-from maapetit.agent.fishing_shared import CastCaught, CastEscaped, CastMiss, StaminaReady
-from maapetit.agent.fishing_stats import VALID_MODES, FishingSessionTracker
-from maapetit.agent.fishing_stop import parse_fishing_stop_policy
-from maapetit.agent.game_keys import GameKeys
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.fishing_vision import (
+from obsyc.agent.daily.runtime import FULL_ROI, OCRHit, PopupCooldowns
+from obsyc.agent.fishing_shared import CastCaught, CastEscaped, CastMiss, StaminaReady
+from obsyc.agent.fishing_stats import VALID_MODES, FishingSessionTracker
+from obsyc.agent.fishing_stop import parse_fishing_stop_policy
+from obsyc.agent.game_keys import GameKeys
+from obsyc.agent.task_control import TaskStopped
+from obsyc.agent.fishing_vision import (
     BLOCKING_MODAL_ROI,
     BLOCKING_PROMPT_ROI,
     radiant_screenshot_dir,
 )
-from maapetit.agent.inland_ai import (
+from obsyc.agent.inland_ai import (
     InlandSegResult,
     _gate_cv_components_by_neural_seed,
     extract_soil_guided_white_line,
     extract_soil_sandwich_white_line,
 )
-from maapetit.agent.inland_fishing_vision import (
+from obsyc.agent.inland_fishing_vision import (
     detect_inland_bobber,
     detect_inland_bobber_ripple,
     detect_inland_fish_shadows,
@@ -61,7 +61,7 @@ from maapetit.agent.inland_fishing_vision import (
     is_ready_to_cast_inland,
     shift_skip_zones,
 )
-from maapetit.agent.navigation.line_contour import (
+from obsyc.agent.navigation.line_contour import (
     LineContour2DPlan,
     plan_white_line_contour_2d,
     should_white_line_sprint,
@@ -70,7 +70,7 @@ from maapetit.agent.navigation.line_contour import (
     white_line_pivot_dx,
     white_line_steer_step,
 )
-from maapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
+from obsyc.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
 
 from .test_tree_chopping import _VirtualTileWorld
 
@@ -244,7 +244,7 @@ class _DummyDialogueDetector:
 
 class _DummyNetworkGuard:
     def check_and_recover(self, _runtime, frame, **_kwargs):
-        from maapetit.agent.network_recovery import NetworkOk
+        from obsyc.agent.network_recovery import NetworkOk
 
         return NetworkOk(frame=frame)
 
@@ -305,7 +305,7 @@ class InlandFishingVisionTests(unittest.TestCase):
                 FishDetection(cx=float(OX), cy=220.0, box=(OX - 15, 205, 30, 30), area_px=495, confidence=0.65, is_gold=False, dist_to_player=200.0),
             ]
         )
-        with patch("maapetit.agent.inland_fishing_vision.get_fish_detector", return_value=fake_ai):
+        with patch("obsyc.agent.inland_fishing_vision.get_fish_detector", return_value=fake_ai):
             found = detect_inland_fish_shadows(frame, use_inland_seg=False)
 
         self.assertEqual(len(fake_ai.calls), 1)
@@ -338,7 +338,7 @@ class InlandFishingVisionTests(unittest.TestCase):
                     ]
                 return []
 
-        with patch("maapetit.agent.inland_fishing_vision.get_fish_detector", return_value=_SunsetFishAI()):
+        with patch("obsyc.agent.inland_fishing_vision.get_fish_detector", return_value=_SunsetFishAI()):
             sunset_found = detect_inland_fish_shadows(sunset_frame, water_mask=wm)
         self.assertEqual(len(dual_calls), 2)
         self.assertGreater(dual_calls[1], dual_calls[0] + 40.0)
@@ -397,9 +397,9 @@ class InlandFishingVisionTests(unittest.TestCase):
         )
         with (
             patch.object(world, "capture", return_value=frame),
-            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_fake_move),
-            patch("maapetit.agent.coastal_vision.detect_runtime_reticle", side_effect=_fake_detect),
-            patch("maapetit.agent.fishing_vision.set_left_hold"),
+            patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_fake_move),
+            patch("obsyc.agent.coastal_vision.detect_runtime_reticle", side_effect=_fake_detect),
+            patch("obsyc.agent.fishing_vision.set_left_hold"),
         ):
             res = aim_and_cast_reticle(
                 world,
@@ -442,12 +442,12 @@ class InlandFishingVisionTests(unittest.TestCase):
 
                 with (
                     patch.object(world, "capture", return_value=frame),
-                    patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_fake_move),
+                    patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_fake_move),
                     patch(
-                        "maapetit.agent.coastal_vision.detect_runtime_reticle",
+                        "obsyc.agent.coastal_vision.detect_runtime_reticle",
                         side_effect=lambda *_a, **_kw: next(rings),
                     ),
-                    patch("maapetit.agent.fishing_vision.set_left_hold"),
+                    patch("obsyc.agent.fishing_vision.set_left_hold"),
                 ):
                     res = aim_and_cast_reticle(
                         world,
@@ -573,7 +573,7 @@ class InlandFishingVisionTests(unittest.TestCase):
             )
 
         with patch(
-            "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+            "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
             return_value=False,
         ):
             accepted = confirm(segment)
@@ -583,7 +583,7 @@ class InlandFishingVisionTests(unittest.TestCase):
         self.assertIsNone(rejected_water)
 
         with patch(
-            "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+            "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
             side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
         ):
             rejected_bank = confirm(segment, bank_aware=True)
@@ -618,7 +618,7 @@ class InlandFishingVisionTests(unittest.TestCase):
             return [fish]
 
         with patch(
-            "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+            "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
             return_value=False,
         ):
             accepted = ilf._confirm_inland_fish(
@@ -788,8 +788,8 @@ class InlandFishingVisionTests(unittest.TestCase):
 
     def test_pivot_lock_does_not_force_180_uturn_on_zbend_or_overshoot(self) -> None:
         from types import SimpleNamespace
-        from maapetit.agent.action.inland_lake_fishing import _ContinuousLinePatrol
-        from maapetit.agent.navigation.line_contour import LineContour2DPlan
+        from obsyc.agent.action.inland_lake_fishing import _ContinuousLinePatrol
+        from obsyc.agent.navigation.line_contour import LineContour2DPlan
 
         cam_moves: list[int] = []
         patrol = _ContinuousLinePatrol(
@@ -820,8 +820,8 @@ class InlandFishingVisionTests(unittest.TestCase):
 
     def test_symmetric_horizontal_corner_keeps_full_monotonic_step_without_damped_wiggle(self) -> None:
         from types import SimpleNamespace
-        from maapetit.agent.action.inland_lake_fishing import _ContinuousLinePatrol
-        from maapetit.agent.navigation.line_contour import LineContour2DPlan
+        from obsyc.agent.action.inland_lake_fishing import _ContinuousLinePatrol
+        from obsyc.agent.navigation.line_contour import LineContour2DPlan
 
         cam_moves: list[int] = []
         patrol = _ContinuousLinePatrol(
@@ -1098,13 +1098,13 @@ def _run_world(
         with stack:
             if isinstance(world, _TimedPatrolWorld):
                 stack.enter_context(patch.object(ilf.task_time, "monotonic", lambda: world.elapsed_s))
-            stack.enter_context(patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam))
-            stack.enter_context(patch("maapetit.agent.action.inland_lake_fishing.relative_camera", side_effect=_rot_cam))
-            stack.enter_context(patch("maapetit.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=True))
-            stack.enter_context(patch("maapetit.agent.action.inland_lake_fishing.aim_and_cast_reticle", side_effect=aim_side_effect))
+            stack.enter_context(patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam))
+            stack.enter_context(patch("obsyc.agent.action.inland_lake_fishing.relative_camera", side_effect=_rot_cam))
+            stack.enter_context(patch("obsyc.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=True))
+            stack.enter_context(patch("obsyc.agent.action.inland_lake_fishing.aim_and_cast_reticle", side_effect=aim_side_effect))
             if reel_side_effect is not None:
                 stack.enter_context(
-                    patch("maapetit.agent.action.inland_lake_fishing.finish_cast_and_reel", side_effect=reel_side_effect)
+                    patch("obsyc.agent.action.inland_lake_fishing.finish_cast_and_reel", side_effect=reel_side_effect)
                 )
             return run_inland_lake_fishing(
                 world,
@@ -1128,7 +1128,7 @@ def test_patrol_jump_option_defaults_off():
     option = fishing["option"]["InlandLakeFishing_AutoJump"]
     assert option["default_case"] == "No"
     assert {
-        case["name"]: case["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["auto_jump"]
+        case["name"]: case["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["auto_jump"]
         for case in option["cases"]
     } == {"Yes": True, "No": False}
 
@@ -1147,7 +1147,7 @@ def _jump_world():
     {"auto_jump": True, "patrol_strategy": "water_edge"},
 ])
 def test_patrol_jump_skips_detector_unless_enabled_on_white_line(params):
-    with patch("maapetit.agent.action.inland.patrol.has_jump_prompt") as detector:
+    with patch("obsyc.agent.action.inland.patrol.has_jump_prompt") as detector:
         result = _run_world(
             _jump_world(), params={"max_grid_steps": 2, **params},
             fish_detector_fn=lambda _: [], aim_side_effect=AssertionError,
@@ -1225,7 +1225,7 @@ def test_patrol_jump_retries_once_per_persistent_prompt_on_straight_line(reach_p
     def visible(_frame, **_kwargs):
         return not 7.0 <= world.elapsed_s < 8.0
 
-    with patch("maapetit.agent.action.inland.patrol.has_jump_prompt", visible), patch.object(world, "_down", press):
+    with patch("obsyc.agent.action.inland.patrol.has_jump_prompt", visible), patch.object(world, "_down", press):
         result = _run_world(
             world, params={"auto_jump": True, "max_grid_steps": 55},
             fish_detector_fn=lambda _: [], aim_side_effect=AssertionError, plan_line_fn=lambda _: straight,
@@ -1260,7 +1260,7 @@ def test_patrol_jump_flicker_during_failed_rejoin_preserves_end_action(end_mode)
     def plan(_frame):
         return straight if not jumps or turned() else end
 
-    with patch("maapetit.agent.action.inland.patrol.has_jump_prompt", visible), patch.object(world, "_down", press):
+    with patch("obsyc.agent.action.inland.patrol.has_jump_prompt", visible), patch.object(world, "_down", press):
         result = _run_world(
             world, params={"auto_jump": True, "max_grid_steps": 12, "route_end_mode": end_mode},
             fish_detector_fn=lambda _: [], aim_side_effect=AssertionError, plan_line_fn=plan,
@@ -1286,7 +1286,7 @@ def test_patrol_jump_finishes_landing_before_pending_star_order():
         return False
 
     with (
-        patch("maapetit.agent.action.inland.patrol.has_jump_prompt", return_value=True),
+        patch("obsyc.agent.action.inland.patrol.has_jump_prompt", return_value=True),
         patch.object(ilf.star_orders, "pending", pending),
         patch.object(ilf.star_orders, "check", check),
         patch.object(ilf, "is_idle_hud", return_value=True),
@@ -1304,7 +1304,7 @@ def test_patrol_jump_prompt_rearms_only_after_consecutive_misses_and_cooldown():
     world.capture_vertical_scale = 0.9
     jump = ilf._PatrolJump(world)
     frame = world.capture()
-    with patch("maapetit.agent.action.inland.patrol.has_jump_prompt") as detector:
+    with patch("obsyc.agent.action.inland.patrol.has_jump_prompt") as detector:
         detector.return_value = True
         assert jump.observe(world, world, frame, 0.0)
         detector.assert_called_once_with(frame, vertical_scale=0.9, horizontal_scale=0.95)
@@ -1494,7 +1494,7 @@ def test_knock_gate_uses_audio_source_and_release_time(controller, source, pid):
     # Only audio capture and OS lookup are simulated. Exercise the real gate
     # with two knocks bracketing the landing delay after release at t=123.5.
     with (
-        patch("maapetit.agent.game_audio.window_process_id", return_value=9876) as lookup,
+        patch("obsyc.agent.game_audio.window_process_id", return_value=9876) as lookup,
         patch.object(ilf, "KnockMonitor") as create_monitor,
     ):
         monitor = create_monitor.return_value
@@ -1580,7 +1580,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         runtime = FakeRuntime()
         adapter = FakeForegroundInput()
         with (
-            patch("maapetit.agent.stamina.engine.perform_safe_eat", return_value=(True, 0, frame)) as check,
+            patch("obsyc.agent.stamina.engine.perform_safe_eat", return_value=(True, 0, frame)) as check,
             patch.object(ilf.task_time, "monotonic") as clock,
         ):
             for now, calls in ((1.0, 1), (2.0, 1), (6.1, 2)):
@@ -1610,16 +1610,16 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         world.frame_viewport = SimpleNamespace(content_size=(1280, 720))
         with (
             tempfile.TemporaryDirectory() as cache_dir,
-            patch.dict(os.environ, {"MAAPETIT_DATA_DIR": cache_dir}),
+            patch.dict(os.environ, {"OBSYC_DATA_DIR": cache_dir}),
             patch(
-                "maapetit.agent.cast_aim_entry.aim_and_cast_reticle_v2"
+                "obsyc.agent.cast_aim_entry.aim_and_cast_reticle_v2"
             ) as independent_aim,
             patch(
-                "maapetit.agent.action.cast_aim_mapping.run_cast_aim_calibration",
+                "obsyc.agent.action.cast_aim_mapping.run_cast_aim_calibration",
                 return_value=SimpleNamespace(succeeded=False, result=None),
             ),
             patch(
-                "maapetit.agent.action.cast_aim_mapping._apply_builtin_cast_aim",
+                "obsyc.agent.action.cast_aim_mapping._apply_builtin_cast_aim",
                 wraps=cast_aim_mapping._apply_builtin_cast_aim,
             ) as fallback_apply_aim,
         ):
@@ -1681,9 +1681,9 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as cache_dir,
-            patch.dict(os.environ, {"MAAPETIT_DATA_DIR": cache_dir}),
+            patch.dict(os.environ, {"OBSYC_DATA_DIR": cache_dir}),
             patch(
-                "maapetit.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+                "obsyc.agent.cast_aim_entry.aim_and_cast_reticle_v2",
                 side_effect=fake_v2,
             ) as independent_aim,
             patch.object(ilf._PondAimWindow, "timeout", return_value=3.25) as timeout_window,
@@ -2155,7 +2155,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         self.assertEqual(aimed, [fish, distinct_fish])
 
     def test_vitality_ocr_timer_resets_only_on_cancel_or_miss_not_normal_catch(self) -> None:
-        from maapetit.agent.fishing_shared import CastMiss
+        from obsyc.agent.fishing_shared import CastMiss
 
         fish = FishShadow(810, 330, 800, 52, (785, 310, 50, 40), 198)
         for scenario, aim_fn, reel_fn, exp_reset in (
@@ -2474,7 +2474,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             patch.object(ilf, "finish_cast_and_reel", return_value=CastMiss(frame=frame)),
             patch.object(ilf, "reacquire_nearby_fish", side_effect=retry),
             patch(
-                "maapetit.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+                "obsyc.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
                 side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
             ),
         ):
@@ -2973,7 +2973,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             patch.object(ilf, "relative_camera", return_value=None),
             patch.object(ilf, "FishingSessionTracker", return_value=fake_tracker),
             patch.object(ilf, "CoastalSampleCollector", return_value=SimpleNamespace(submit=lambda *_a, **_kw: False)),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         ):
             ilf.run_inland_lake_fishing(
                 _MinimalRuntime(),  # type: ignore[arg-type]
@@ -3094,7 +3094,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             patch.object(ilf, "relative_camera", return_value=None),
             patch.object(ilf, "FishingSessionTracker", return_value=fake_tracker),
             patch.object(ilf, "CoastalSampleCollector", return_value=SimpleNamespace(submit=lambda *_a, **_kw: False)),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("obsyc.agent.telemetry.record_task_metrics"),
         ):
             ilf.run_inland_lake_fishing(
                 _MinimalRuntime(),  # type: ignore[arg-type]
@@ -3264,7 +3264,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             caught_once[0] = True
             return CastCaught(name="青鱼", rarity="green")
 
-        with patch("maapetit.agent.fishing_stats.try_upsert_fishing_session", return_value=True) as save:
+        with patch("obsyc.agent.fishing_stats.try_upsert_fishing_session", return_value=True) as save:
             res = _run_world(
                 world,
                 params={"route_end_mode": "stop", "max_grid_steps": 50, "approach_shore": False},
@@ -3295,7 +3295,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         en_i18n = json.loads((ROOT / "resource" / "i18n" / "en_us.json").read_text(encoding="utf-8"))
         tasks_by_name = {t["name"]: t for t in fishing_cfg["task"]}
         self.assertIn("fishing_inland_lake", tasks_by_name)
-        self.assertEqual(tasks_by_name["fishing_inland_lake"]["entry"], "MaaPetit_InlandLakeFishing")
+        self.assertEqual(tasks_by_name["fishing_inland_lake"]["entry"], "Obsyc_InlandLakeFishing")
         self.assertIn("InlandLakeFishing_CastStrategy", tasks_by_name["fishing_inland_lake"]["option"])
         self.assertIn("InlandLakeFishing_IntervalNotify", tasks_by_name["fishing_inland_lake"]["option"])
         self.assertIn("InlandLakeFishing_EnableSprint", tasks_by_name["fishing_inland_lake"]["option"])
@@ -3329,11 +3329,11 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         self.assertEqual(sprint_opt["default_case"], "Yes")
         sprint_cases = {c["name"]: c for c in sprint_opt["cases"]}
         self.assertIs(
-            sprint_cases["Yes"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["enable_sprint"],
+            sprint_cases["Yes"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["enable_sprint"],
             True,
         )
         self.assertIs(
-            sprint_cases["No"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["enable_sprint"],
+            sprint_cases["No"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["enable_sprint"],
             False,
         )
         for ref in (sprint_opt["label"], sprint_opt["description"]):
@@ -3351,11 +3351,11 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             ["InlandLakeFishing_RadiantScreenshotDir", "InlandLakeFishing_RadiantScreenshotMaskUid"],
         )
         self.assertIs(
-            shot_cases["Yes"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["auto_radiant_screenshot"],
+            shot_cases["Yes"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["auto_radiant_screenshot"],
             True,
         )
         self.assertIs(
-            shot_cases["No"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["auto_radiant_screenshot"],
+            shot_cases["No"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["auto_radiant_screenshot"],
             False,
         )
 
@@ -3364,7 +3364,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         self.assertEqual(dir_opt["inputs"][0]["input_type"], "directory")
         self.assertEqual(dir_opt["inputs"][0]["placeholder"], "screenshots/fishing")
         self.assertEqual(
-            dir_opt["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_dir"],
+            dir_opt["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_dir"],
             "{directory}",
         )
 
@@ -3373,11 +3373,11 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         self.assertEqual(mask_opt["default_case"], "Yes")
         mask_cases = {c["name"]: c for c in mask_opt["cases"]}
         self.assertIs(
-            mask_cases["Yes"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_mask_uid"],
+            mask_cases["Yes"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_mask_uid"],
             True,
         )
         self.assertIs(
-            mask_cases["No"]["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_mask_uid"],
+            mask_cases["No"]["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]["radiant_screenshot_mask_uid"],
             False,
         )
 
@@ -3397,7 +3397,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             name = case["name"]
             case_names.append(name)
             self.assertIn(name, INLAND_CAST_STRATEGY_SPECS)
-            override = case["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]
+            override = case["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]
             self.assertEqual(override["cast_strategy"], name)
             i18n_refs.append(case["label"])
         self.assertEqual(case_names, list(INLAND_CAST_STRATEGY_SPECS))
@@ -3407,7 +3407,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             self.assertIn(key, zh_i18n)
             self.assertIn(key, en_i18n)
 
-        from maapetit.agent.inland_ai import DEFAULT_INLAND_LINE_MODEL, INLAND_LINE_MODEL_KEYS
+        from obsyc.agent.inland_ai import DEFAULT_INLAND_LINE_MODEL, INLAND_LINE_MODEL_KEYS
 
         line_model_opt = fishing_cfg["option"]["InlandLakeFishing_LineModel"]
         self.assertEqual(line_model_opt["type"], "select")
@@ -3416,7 +3416,7 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
         self.assertEqual(lm_names, list(INLAND_LINE_MODEL_KEYS))
         lm_i18n_refs = [line_model_opt["label"], line_model_opt["description"]]
         for case in line_model_opt["cases"]:
-            override = case["pipeline_override"]["MaaPetit_InlandLakeFishing"]["custom_action_param"]
+            override = case["pipeline_override"]["Obsyc_InlandLakeFishing"]["custom_action_param"]
             self.assertEqual(override["line_model"], case["name"])
             lm_i18n_refs.append(case["label"])
         for ref in lm_i18n_refs:
@@ -3426,16 +3426,16 @@ class InlandLakeFishingLoopTests(unittest.TestCase):
             self.assertIn(key, en_i18n)
 
         common_pipe = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-        self.assertIn("MaaPetit_InlandLakeFishing", common_pipe)
-        param = common_pipe["MaaPetit_InlandLakeFishing"]["custom_action_param"]
-        self.assertEqual(common_pipe["MaaPetit_InlandLakeFishing"]["custom_action"], "maapetit.inland_lake_fishing")
+        self.assertIn("Obsyc_InlandLakeFishing", common_pipe)
+        param = common_pipe["Obsyc_InlandLakeFishing"]["custom_action_param"]
+        self.assertEqual(common_pipe["Obsyc_InlandLakeFishing"]["custom_action"], "obsyc.inland_lake_fishing")
         self.assertEqual(param["cast_strategy"], DEFAULT_INLAND_CAST_STRATEGY)
         self.assertEqual(param["line_model"], DEFAULT_INLAND_LINE_MODEL)
         self.assertIs(param["enable_sprint"], True)
         self.assertEqual((param["sunrise"], param["sunset"]), ("07:00", "16:00"))
 
-        main_src = (ROOT / "src" / "maapetit" / "agent" / "main.py").read_text(encoding="utf-8")
-        self.assertIn("import maapetit.agent.action.inland_lake_fishing", main_src)
+        main_src = (ROOT / "src" / "obsyc" / "agent" / "main.py").read_text(encoding="utf-8")
+        self.assertIn("import obsyc.agent.action.inland_lake_fishing", main_src)
         self.assertTrue(issubclass(InlandLakeFishingAction, object))
         self.assertEqual(ilf._normalize_route_end_mode("stop"), "stop")
         self.assertEqual(ilf._normalize_route_end_mode("anything_else"), "turnaround")
@@ -4514,7 +4514,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
             patch.object(vision, "is_fishing_rod_active", return_value=True),
             patch.object(ilf, "has_fishing_blocking_popup_cue", return_value=False) as popup,
             patch.object(ilf, "dismiss_fishing_blocking_popup", return_value=(False, hidden)),
-            patch("maapetit.agent.action.inland.overlays.retract_cast_and_wait") as retract,
+            patch("obsyc.agent.action.inland.overlays.retract_cast_and_wait") as retract,
         ):
             for elapsed in (0.45, 1.5, 1.7):
                 clock.return_value = elapsed
@@ -4536,7 +4536,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
             patrol.jump.throttle.last_jump_at = 3.0
             patrol.jump.recovering = True
             clock.return_value = 6.0
-            with patch("maapetit.agent.action.inland.overlays.recover_unknown_fishing_overlay",
+            with patch("obsyc.agent.action.inland.overlays.recover_unknown_fishing_overlay",
                        side_effect=lambda _rt, img, *, is_blocked: not is_blocked(img)):
                 for _ in range(11):
                     self.assertEqual(guard(hidden), "continue")
@@ -4586,7 +4586,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
         clean = np.zeros((720, 1280, 3), dtype=np.uint8)
         vision = SimpleNamespace(tool_tab_ready=False, rod_action_ready=False)
         for guide in (True, False):
-            with self.subTest(guide=guide), patch("maapetit.agent.ui_overlays.time.monotonic", return_value=100.0):
+            with self.subTest(guide=guide), patch("obsyc.agent.ui_overlays.time.monotonic", return_value=100.0):
                 blocked = np.full_like(clean, (25, 50, 60))
                 if guide:
                     blocked[565:615, 535:746] = (217, 250, 255)
@@ -4749,7 +4749,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
 
         class _TrackingNetGuard:
             def check_and_recover(self, _rt, frame, **kwargs):
-                from maapetit.agent.network_recovery import NetworkOk
+                from obsyc.agent.network_recovery import NetworkOk
 
                 if kwargs.get("force_ocr"):
                     force_ocr_calls.append(True)
@@ -5075,9 +5075,9 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             tracker = FishingSessionTracker("inland_lake", record_harvest=True, root=Path(tmpdir), min_flush_interval_s=999.0)
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
-                patch("maapetit.agent.action.inland_lake_fishing.relative_camera", return_value=True),
-                patch("maapetit.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=True),
+                patch("obsyc.agent.navigation.controller.relative_camera", return_value=True),
+                patch("obsyc.agent.action.inland_lake_fishing.relative_camera", return_value=True),
+                patch("obsyc.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=True),
             ):
                 res = run_inland_lake_fishing(
                     world,  # type: ignore[arg-type]
@@ -5165,9 +5165,9 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             tracker = FishingSessionTracker("inland_lake", record_harvest=True, root=Path(tmpdir), min_flush_interval_s=999.0)
             with (
-                patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-                patch("maapetit.agent.action.inland_lake_fishing.relative_camera", side_effect=_rot_cam),
-                patch("maapetit.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", side_effect=_equip),
+                patch("obsyc.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+                patch("obsyc.agent.action.inland_lake_fishing.relative_camera", side_effect=_rot_cam),
+                patch("obsyc.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", side_effect=_equip),
             ):
                 res = run_inland_lake_fishing(
                     world,  # type: ignore[arg-type]
@@ -5223,7 +5223,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             tracker = FishingSessionTracker("inland_lake", record_harvest=True, root=Path(tmpdir), min_flush_interval_s=999.0)
-            with patch("maapetit.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=False):
+            with patch("obsyc.agent.action.inland_lake_fishing.ensure_fishing_rod_equipped", return_value=False):
                 res = run_inland_lake_fishing(
                     world,  # type: ignore[arg-type]
                     world,  # type: ignore[arg-type]
@@ -5259,7 +5259,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
 
         class _TrackingNetGuard:
             def check_and_recover(self, _rt, frame, **kwargs):
-                from maapetit.agent.network_recovery import NetworkOk
+                from obsyc.agent.network_recovery import NetworkOk
 
                 if kwargs.get("force_ocr"):
                     force_ocr_calls.append(True)
@@ -5327,7 +5327,7 @@ class InlandLakeBlockingPopupTests(unittest.TestCase):
 
 class InlandLineModelSwitchTests(unittest.TestCase):
     def test_normalize_inland_line_model(self) -> None:
-        from maapetit.agent.inland_ai import normalize_inland_line_model
+        from obsyc.agent.inland_ai import normalize_inland_line_model
 
         self.assertEqual(normalize_inland_line_model(None), "v7")
         self.assertEqual(normalize_inland_line_model(""), "v7")
@@ -5337,7 +5337,7 @@ class InlandLineModelSwitchTests(unittest.TestCase):
         self.assertEqual(normalize_inland_line_model("unknown"), "v7")
 
     def test_plan_white_line_contour_fuse_cv_flag(self) -> None:
-        from maapetit.agent.navigation import line_contour as lc
+        from obsyc.agent.navigation import line_contour as lc
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         empty_seg = np.zeros((720, 1280), dtype=np.uint8)
@@ -5362,7 +5362,7 @@ class InlandLineModelSwitchTests(unittest.TestCase):
             mock_cv.assert_called_once()
 
     def test_v4_model_selection_fusion_and_fallback_telemetry(self) -> None:
-        from maapetit.agent.inland_ai import InlandSegResult
+        from obsyc.agent.inland_ai import InlandSegResult
 
         class _FakeSeg:
             def __init__(self, backend: str = "onnxruntime") -> None:
@@ -5454,7 +5454,7 @@ class InlandLineModelSwitchTests(unittest.TestCase):
             patch.object(ilf, "plan_white_line_contour_2d", side_effect=_spy_plan),
             patch.object(ilf, "FishingSessionTracker", return_value=fake_tracker),
             patch.object(ilf, "CoastalSampleCollector", return_value=SimpleNamespace(submit=lambda *_a, **_kw: False)),
-            patch("maapetit.agent.telemetry.record_task_metrics", side_effect=lambda **kw: recorded_metrics.append(kw)),
+            patch("obsyc.agent.telemetry.record_task_metrics", side_effect=lambda **kw: recorded_metrics.append(kw)),
         ):
             res = ilf.run_inland_lake_fishing(
                 rt,  # type: ignore[arg-type]
@@ -5526,7 +5526,7 @@ class InlandPatrolOscillationRegressionTests(unittest.TestCase):
     """Closed-loop regression guards for left-right head oscillation root causes."""
 
     def test_high_sensitivity_mouse_corner_and_startup_converge_without_oscillation(self) -> None:
-        from maapetit.agent.navigation.line_contour import LineContour2DPlan
+        from obsyc.agent.navigation.line_contour import LineContour2DPlan
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         adapter = _PopupAdapterStub()
@@ -5607,7 +5607,7 @@ class InlandPatrolOscillationRegressionTests(unittest.TestCase):
                 self.assertLessEqual(len(start_cam), 8, f"startup oscillated at ppd={ppd}: cam={start_cam}")
 
     def test_parallel_lines_near_dead_end_does_not_ping_pong(self) -> None:
-        from maapetit.agent.navigation.line_contour import plan_white_line_contour_2d
+        from obsyc.agent.navigation.line_contour import plan_white_line_contour_2d
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         mask = np.zeros((720, 1280), dtype=np.uint8)
@@ -5640,7 +5640,7 @@ class InlandPatrolOscillationRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(patrol.cam_px_per_deg or 0.0, 2.5, delta=0.1)
 
     def test_missing_line_progressive_sweep_and_edge_flash_hysteresis_converge(self) -> None:
-        from maapetit.agent.navigation.line_contour import LineContour2DPlan
+        from obsyc.agent.navigation.line_contour import LineContour2DPlan
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         adapter = _PopupAdapterStub()
@@ -5700,7 +5700,7 @@ class InlandPatrolOscillationRegressionTests(unittest.TestCase):
         self.assertTrue(hit_lost, "3-empty + 1-edge-flash loop never terminated as line_lost")
 
     def test_smooth_turnaround_scales_with_measured_px_per_deg(self) -> None:
-        from maapetit.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
+        from obsyc.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         adapter = _PopupAdapterStub()
@@ -6639,9 +6639,9 @@ class InlandPatrolOscillationRegressionTests(unittest.TestCase):
 class InlandPipelineTests(unittest.TestCase):
     def test_pipeline_optimizations_vitality_pitch_seed_confirm_post_ripple_and_telemetry(self) -> None:
         from collections import Counter
-        from maapetit.agent import telemetry as telemetry_mod
-        from maapetit.agent.fishing_shared import CastCaught, CastEscaped
-        from maapetit.agent.time_budget import TimeBudget
+        from obsyc.agent import telemetry as telemetry_mod
+        from obsyc.agent.fishing_shared import CastCaught, CastEscaped
+        from obsyc.agent.time_budget import TimeBudget
 
         f0 = np.zeros((720, 1280, 3), dtype=np.uint8)
         water = np.full((720, 1280), 255, dtype=np.uint8)
@@ -6834,7 +6834,7 @@ class InlandPipelineTests(unittest.TestCase):
                 )
             self.assertEqual((fp_caps[0], fp_claims[0], seen_gold, seen_seed[0][0] is f_alt and seen_seed[0][1] is water), (exp_cap, exp_cap, [True], True))
         # Pond startup log formats periodic 60m and 30m labels cleanly.
-        from maapetit.agent.claim_assist import HudFootprintsClaimState
+        from obsyc.agent.claim_assist import HudFootprintsClaimState
         for interval, expected_label in ((60, "每小时整点周期领足迹"), (30, "每半小时周期领足迹")):
             fp_state = HudFootprintsClaimState.from_params(
                 {"auto_claim_footprints_mode": "periodic", "auto_claim_footprints_interval_minutes": interval}
@@ -6894,7 +6894,7 @@ class InlandPipelineTests(unittest.TestCase):
         self.assertNotIn("bite_perf", san_normal)
         self.assertEqual(san_normal["phase_detail"], {"cast_s": 0.5, "bite_wait_s": 5.0, "reel_s": 8.5, "settle_s": 1.2, "seg_in_aim_s": 0.06, "guard_s": 0.3, "patrol_scan_s": 0.9, "confirm_s": 0.4, "pitch_s": 0.2, "retract_s": 0.6, "aim_ticks": 12})
 
-        from maapetit.agent.fishing_vision import ReelResult
+        from obsyc.agent.fishing_vision import ReelResult
 
         c_full = ilf._SessionCounters(hud_recheck_false_stops=2, miss_causes=Counter({"escaped": 1}))
         c_full.eat_metrics.counts["ok"] = 2

@@ -12,33 +12,33 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.catalog import Recipe, Slot
-from maapetit.agent.cooking.names import recipe_key
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.record import mark_unlocked, read_record, record_path
-from maapetit.agent.layers.l1 import Command, Observation, Sent, TextHit
-from maapetit.agent.game_view import panel_x
-from maapetit.agent.cooking.vision.dish_pictures import REWARD_DISH_CENTER, DishAtlas, DishGuess
-from maapetit.agent.cooking.free.l2.free import TOOL_TOGGLE, FreeCookingVision, TraySlot, remove_point, tool_menu
-from maapetit.agent.cooking.start.l2.start import ResultPage
-from maapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.stove.l3.cook import CookRun
-from maapetit.agent.cooking.free.l3.free import FreeCookMacros
-from maapetit.agent.cooking.free.l3.free_cook import FreeCookResult, FreeTimings
-from maapetit.agent.cooking.free.l3.free_units import FreeDish, FreeSlot, Rival
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.free.l4.cooker import NOT_EXPLORED, NO_PICTURES, FreeCooker
-from maapetit.agent.cooking.free.l4.free_dish import FreeDishes, slot_ranks
-from maapetit.agent.cooking.plans.l4.limits import Limits, Reserve
-from maapetit.agent.cooking.plans.l4.options import Settings
-from maapetit.agent.cooking.plans.l4.plan import PlanEntry, parse_plan
-from maapetit.agent.cooking.dish.l4.cooker import SlotPick
-from maapetit.agent.cooking.free.l4.explorer import NOT_EXPLORABLE, NOT_LISTED, Explorer
-from maapetit.agent.cooking.recipes.l4.listed_dishes import ListedDishes
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.cooking.catalog import Recipe, Slot
+from obsyc.agent.cooking.names import recipe_key
+from obsyc.agent.cooking.recipe_facts import Recipes
+from obsyc.agent.cooking.record import mark_unlocked, read_record, record_path
+from obsyc.agent.layers.l1 import Command, Observation, Sent, TextHit
+from obsyc.agent.game_view import panel_x
+from obsyc.agent.cooking.vision.dish_pictures import REWARD_DISH_CENTER, DishAtlas, DishGuess
+from obsyc.agent.cooking.free.l2.free import TOOL_TOGGLE, FreeCookingVision, TraySlot, remove_point, tool_menu
+from obsyc.agent.cooking.start.l2.start import ResultPage
+from obsyc.agent.cooking.slots.l2.picker import ListCell, SlotIcon
+from obsyc.agent.cooking.stock.units import StackKey
+from obsyc.agent.cooking.stove.l3.cook import CookRun
+from obsyc.agent.cooking.free.l3.free import FreeCookMacros
+from obsyc.agent.cooking.free.l3.free_cook import FreeCookResult, FreeTimings
+from obsyc.agent.cooking.free.l3.free_units import FreeDish, FreeSlot, Rival
+from obsyc.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.layers.l3.failure import MacroFailed
+from obsyc.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from obsyc.agent.cooking.free.l4.cooker import NOT_EXPLORED, NO_PICTURES, FreeCooker
+from obsyc.agent.cooking.free.l4.free_dish import FreeDishes, slot_ranks
+from obsyc.agent.cooking.plans.l4.limits import Limits, Reserve
+from obsyc.agent.cooking.plans.l4.options import Settings
+from obsyc.agent.cooking.plans.l4.plan import PlanEntry, parse_plan
+from obsyc.agent.cooking.dish.l4.cooker import SlotPick
+from obsyc.agent.cooking.free.l4.explorer import NOT_EXPLORABLE, NOT_LISTED, Explorer
+from obsyc.agent.cooking.recipes.l4.listed_dishes import ListedDishes
+from obsyc.agent.task_control import TaskStopped
 from tests._stove_list import KitchenList, distinct
 from tests.cooking_stock_parts import free_dish, held_to, on_record
 from tests.cooking_task_parts import FakeAccount, logged, plan_run
@@ -682,7 +682,7 @@ class FreeDishesTest(unittest.TestCase):
 
     def test_the_data_come_from_the_catalog(self):
         """Tool, slot quality, labels and candidates are the catalog's; nothing reads the recipe file again."""
-        from maapetit.agent.cooking.catalog import parse_catalog
+        from obsyc.agent.cooking.catalog import parse_catalog
 
         def material(mid, name):
             return {"id": mid, "name": name, "category": "x", "quality": 0, "sellPrices": [1], "cookingTags": []}
@@ -702,13 +702,13 @@ class FreeDishesTest(unittest.TestCase):
                          ("", "pot", [("鱼", ("鲑鱼",)), ("菇", ("香菇",))]))
         self.assertEqual([rival.name for rival in dish.rivals], ["鱼粥"])  # same tool, a higher quality
         self.assertIn("紫色", data.dish("鱼粥", lambda name: 0, Limits(max_rank=1))[1])
-        source = (ROOT / "src/maapetit/agent/cooking/free/l4/free_dish.py").read_text(encoding="utf-8")
+        source = (ROOT / "src/obsyc/agent/cooking/free/l4/free_dish.py").read_text(encoding="utf-8")
         self.assertNotIn("cuisine_recipes.json", source)
         self.assertNotIn("import json", source)
 
     def test_swapped_slot_dishes_accept_normal_melon_and_wheat_in_slot_three(self):
         """甜瓜珍色花茶与珍蔬麦饮第 2 格为紫色槽、第 3 格为普通槽，不能误要求紫色甜瓜/小麦。"""
-        from maapetit.agent.cooking.free.l3.free_units import plan_units
+        from obsyc.agent.cooking.free.l3.free_units import plan_units
 
         data = FreeDishes.load()
         recipes = Recipes.load()
@@ -1050,8 +1050,8 @@ class UnlockInventoryTest(unittest.TestCase):
         return read_record(self.KEY, self.root)["inventory"]["items"]
 
     def make_env(self, statuses, free_result, shown=("香菇", "小麦"), account=None):
-        from maapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
-        from maapetit.agent.cooking.dish.l4.account import Account
+        from obsyc.agent.cooking.slots.l3.chosen_slot import SlotShown
+        from obsyc.agent.cooking.dish.l4.account import Account
 
         recipe_list = FakeRecipeList({"甲", "乙"})
         stove = FakeStove(recipe_list, statuses)
@@ -1067,7 +1067,7 @@ class UnlockInventoryTest(unittest.TestCase):
         used = (StackKey(0, 0, "香菇"), StackKey(0, 0, "香菇"), StackKey(0, 2, "鲑鱼"))
         unlocker, recipe_list, stove, account, recorded = self.make_env(
             {"甲": ["unlearned"]}, FreeCookResult("unlocked", used=used))
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
             plan_run(recipe_list, stove, self.RECIPES, SETTINGS, unlocker=unlocker, account=account).run(
                 [PlanEntry("甲", 0, unlock=True)])
         self.assertEqual(recorded, ["甲"])
@@ -1086,7 +1086,7 @@ class UnlockInventoryTest(unittest.TestCase):
                 put_stock(self.KEY, self.INITIAL, root=self.root)
                 unlocker, recipe_list, stove, account, recorded = self.make_env(
                     {"甲": ["unlearned", final_status]}, unclear)
-                with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+                with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
                     plan_run(recipe_list, stove, self.RECIPES, SETTINGS, unlocker=unlocker, account=account).run(
                         [PlanEntry("甲", 0, unlock=True)])
                 self.assertEqual(recorded, expected_recorded)
@@ -1113,7 +1113,7 @@ class UnlockInventoryTest(unittest.TestCase):
         for statuses, free_result in cases:
             with self.subTest(statuses=statuses, outcome=free_result.outcome):
                 unlocker, recipe_list, stove, account, _ = self.make_env(statuses, free_result)
-                with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+                with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
                     plan_run(recipe_list, stove, self.RECIPES, SETTINGS, unlocker=unlocker, account=account).run(
                         [PlanEntry("甲", 0, unlock=True)])
                 self.assertEqual(self.items(), self.INITIAL)
@@ -1123,7 +1123,7 @@ class UnlockInventoryTest(unittest.TestCase):
         unlocker, recipe_list, stove, account, _ = self.make_env(
             {"甲": ["unlearned"], "乙": ["cookable"]}, FreeCookResult("unlocked", used=used))
         plan = [PlanEntry("甲", 0, unlock=True), PlanEntry("乙", 5)]
-        with patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root):
+        with patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root):
             plan_run(recipe_list, stove, self.RECIPES, replace(SETTINGS, limits=Limits({"苹果": Reserve(total=5)})),
                      unlocker=unlocker, account=account).run(plan)
         # 香菇 started at 3, unlocking 甲 spent 1, so 乙 is capped at 2 portions to keep the 苹果 reserve safe.
@@ -1180,7 +1180,7 @@ class MarkUnlockedTest(unittest.TestCase):
             self.assertEqual(record["collected_recipes"]["items"], ["乙", "甲"])
 
     def test_a_free_cooking_dish_goes_only_into_a_kept_collection(self):
-        from maapetit.agent.cooking.record import mark_collected
+        from obsyc.agent.cooking.record import mark_collected
 
         with tempfile.TemporaryDirectory() as folder:
             root, key = Path(folder), "CN:123456789"
@@ -1456,7 +1456,7 @@ class LearnedDishRecordTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.root = Path(folder.name)
         self.addCleanup(folder.cleanup)
-        patching = patch("maapetit.agent.shared.account_files._root", lambda root=None: self.root)
+        patching = patch("obsyc.agent.shared.account_files._root", lambda root=None: self.root)
         patching.start()
         self.addCleanup(patching.stop)
 
@@ -1473,7 +1473,7 @@ class LearnedDishRecordTest(unittest.TestCase):
         stove.ready = True  # type: ignore[attr-defined]
         stove.overlay = lambda: contextlib.nullcontext(lambda *args: None)  # type: ignore[attr-defined]
         kitchen = SimpleNamespace(recipe_list=recipe_list, stove=stove, free=free)
-        with patch("maapetit.agent.telemetry.record_task_metrics"):
+        with patch("obsyc.agent.telemetry.record_task_metrics"):
             done = auto_cook_task(kitchen, {"plan": [{"recipe": name, **params}], "explore": "target" in params})
         return done, stove.logs, read_record(self.KEY, self.root)
 

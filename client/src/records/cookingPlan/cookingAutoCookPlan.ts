@@ -51,9 +51,9 @@ export interface AutoCookPlan extends PlanSettings {
   entries: AutoCookPlanEntry[];
 }
 
-export const AUTO_COOK_PLAN_KEY = 'maapetit-cooking-autocook-plan-v1';
+export const AUTO_COOK_PLAN_KEY = 'obsyc-cooking-autocook-plan-v1';
 /** 工作台「自动探索」页签的方案（只放先探索的菜，0 份），和「自动做菜」分开保存 */
-export const AUTO_EXPLORE_PLAN_KEY = 'maapetit-cooking-explore-plan-v1';
+export const AUTO_EXPLORE_PLAN_KEY = 'obsyc-cooking-explore-plan-v1';
 export const AUTO_COOK_MAX_DISHES = 30;
 export const AUTO_COOK_MAX_PORTIONS = 999;
 export const FOLLOW_PREVIOUS = 'follow_previous';

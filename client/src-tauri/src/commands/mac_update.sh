@@ -3,7 +3,7 @@ set -eu
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 app=$1 version=$2 digest=$3 dmg=$4 parent=$5
 kill -0 "$parent" || exit 1
-stage=$(mktemp -d "$(dirname "$app")/.MaaPetit.XXXXXXXX")
+stage=$(mktemp -d "$(dirname "$app")/.Obsyc.XXXXXXXX")
 mounted=no
 detach() {
     local attempt
@@ -25,16 +25,16 @@ actual=$(shasum -a 256 < "$dmg")
 mkdir image
 hdiutil attach -readonly -nobrowse -mountpoint "$stage/image" "$dmg" </dev/null
 mounted=yes
-ditto image/MaaPetit.app next.app
+ditto image/Obsyc.app next.app
 detach
 codesign --verify --deep --strict next.app
-[[ $(plutil -extract CFBundleIdentifier raw next.app/Contents/Info.plist) == org.maapetit.desktop ]]
+[[ $(plutil -extract CFBundleIdentifier raw next.app/Contents/Info.plist) == org.obsyc.desktop ]]
 [[ $(plutil -extract version raw next.app/Contents/Resources/runtime/interface.json) == "$version" ]]
-[[ -x next.app/Contents/MacOS/MaaPetit ]]
+[[ -x next.app/Contents/MacOS/Obsyc ]]
 # Never arm an installer orphaned during verification or staging.
 kill -0 "$parent" || exit 1
 alert() {
-    osascript -e 'on run argv' -e 'display alert "MaaPetit update failed" message (item 1 of argv)' -e 'end run' "$1" || true
+    osascript -e 'on run argv' -e 'display alert "Obsyc update failed" message (item 1 of argv)' -e 'end run' "$1" || true
 }
 (
     trap '' HUP
@@ -44,7 +44,7 @@ alert() {
         sleep 0.1
     done
     if kill -0 "$parent" 2>/dev/null; then exit 1; fi
-    if ps -axo comm= | grep -Fxq "$app/Contents/MacOS/MaaPetit"; then exit 1; fi
+    if ps -axo comm= | grep -Fxq "$app/Contents/MacOS/Obsyc"; then exit 1; fi
     if ! mv "$app" previous.app; then
         open -n "$app" || true
         alert "Cannot move the old app. Check App Management permissions."

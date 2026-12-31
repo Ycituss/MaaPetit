@@ -10,8 +10,8 @@ from collections.abc import Sequence
 
 import pytest
 
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l2.paging import NO_MOVE, RESTING, Fit, Join, JoinedRows, Move
+from obsyc.agent.layers.l2.closed_loop import DetectionFailed
+from obsyc.agent.layers.l2.paging import NO_MOVE, RESTING, Fit, Join, JoinedRows, Move
 from tests._shelf import PITCH, Row, Shelf, different, page
 
 # How far off a turn can be. The first is measured: less than half a row to either side. The other one is not, as with a

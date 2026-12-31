@@ -5,7 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
 import { isBackgroundModeEnabled, isTaskBackgroundAllowed, isTaskCompatible, isTaskSelectedForRun, isTaskAvailable } from '@/tasks';
-import { maaService } from '@/services/maaService';
+import { obsycService } from '@/services/obsycService';
 import { refreshBackendStates } from '@/services/taskRuntimeSync';
 import clsx from 'clsx';
 import { loggers } from '@/utils/logger';
@@ -180,7 +180,7 @@ export function Toolbar({
             const controller = projectInterface?.controller.find((c) => c.name === controllerName);
             return (
               Boolean(controller?.permission_required) &&
-              !(await maaService.isElevated().catch(() => false))
+              !(await obsycService.isElevated().catch(() => false))
             );
           },
           claim: async (requestId) =>
@@ -225,7 +225,7 @@ export function Toolbar({
     }
 
     // 检查当前进程是否已经是管理员
-    const isElevated = await maaService.isElevated();
+    const isElevated = await obsycService.isElevated();
     if (isElevated) {
       log.info('当前已是管理员权限');
       return false;
@@ -241,7 +241,7 @@ export function Toolbar({
   const handleRestartAsAdmin = async () => {
     setIsRestartingAsAdmin(true);
     try {
-      await maaService.restartAsAdmin();
+      await obsycService.restartAsAdmin();
       // 成功的话进程会退出，不会执行到这里
     } catch (err) {
       log.error('以管理员身份重启失败:', err);

@@ -65,10 +65,10 @@ vi.mock('@/utils/hostClient', async () => {
     },
   };
 });
-vi.mock('../src/services/maaService', () => ({
-  maaService: {
+vi.mock('../src/services/obsycService', () => ({
+  obsycService: {
     getAllStates: async () => (host.reachable
-      ? { instances: host.run ? { 'maapetit-craft-queue': { isRunning: true, activeRun: { id: host.run } } } : {} }
+      ? { instances: host.run ? { 'obsyc-craft-queue': { isRunning: true, activeRun: { id: host.run } } } : {} }
       : null),
     stopTask: async (_instance: string, run: string) => { host.stopped.push(run); },
   },
@@ -112,8 +112,8 @@ const catalog = {
   id: 'furniture', items: PIECES, ids: new Set([CHAIR, BED]), byId: new Map(PIECES.map((piece) => [String(piece.id), piece])),
 } as unknown as LivingCatalog;
 
-const QUEUE = 'maapetit-craft-queue-v1';
-const RUN = 'maapetit-craft-run-v1';
+const QUEUE = 'obsyc-craft-queue-v1';
+const RUN = 'obsyc-craft-run-v1';
 const stored = new Map<string, string>();
 const saved = () => JSON.parse(stored.get(QUEUE) ?? '{}');
 /** How many more times the browser saves something before its storage is full. */

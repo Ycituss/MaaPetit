@@ -10,7 +10,7 @@ import {
   type FlowTabCloseSnapshot,
 } from '../src/features/tasks/flowTabCloseState';
 
-const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/obsyc.css', import.meta.url), 'utf8');
 const workspace = readFileSync(
   new URL('../src/features/tasks/TasksPage.tsx', import.meta.url),
   'utf8',

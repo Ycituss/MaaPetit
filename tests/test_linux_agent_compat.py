@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent import client_config
-from maapetit.agent import task_control as tc_mod
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.navigation.controller import (
+from obsyc.agent import client_config
+from obsyc.agent import task_control as tc_mod
+from obsyc.agent.daily.runtime import Runtime
+from obsyc.agent.navigation.controller import (
     ForegroundInput,
     is_linux_controller_info,
     relative_camera,
@@ -123,7 +123,7 @@ class LinuxForegroundInputTests(unittest.TestCase):
         self.assertFalse(adapter.window_alive())
         self.assertFalse(adapter.foreground())
         self.assertFalse(adapter.capturable())
-        from maapetit.agent.navigation.models import GameWindowClosed
+        from obsyc.agent.navigation.models import GameWindowClosed
 
         with self.assertRaises(GameWindowClosed):
             adapter.check()
@@ -149,7 +149,7 @@ class LinuxForegroundInputTests(unittest.TestCase):
         self.assertFalse(adapter.buttons)
 
     def test_linux_rejects_side_buttons_instead_of_mapping_to_left(self) -> None:
-        from maapetit.agent.navigation.models import NavigationError
+        from obsyc.agent.navigation.models import NavigationError
 
         adapter = self._adapter()
         for button in (3, 4):
@@ -285,7 +285,7 @@ class ClientConfigLinuxTests(unittest.TestCase):
 @unittest.skipIf(os.name == "nt", "Linux downgrade paths")
 class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
     def test_mouse_guard_short_circuits_without_win32_apis(self) -> None:
-        from maapetit.agent import mouse_guard
+        from obsyc.agent import mouse_guard
 
         self.assertIsNone(mouse_guard._apis())
         self.assertTrue(mouse_guard.yield_for_user_idle())
@@ -294,7 +294,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
 
     def test_claim_tasks_falls_back_to_post_input_text(self) -> None:
         import numpy as np
-        from maapetit.agent.action import claim_tasks
+        from obsyc.agent.action import claim_tasks
 
         self.assertIsNone(claim_tasks._get_clipboard_text())
         self.assertFalse(claim_tasks._set_clipboard_text("code"))
@@ -338,7 +338,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
 
         argv = SimpleNamespace(
             custom_action_param="{}",
-            node_name="maapetit.redeem_codes",
+            node_name="obsyc.redeem_codes",
             task_detail=SimpleNamespace(task_id=1),
         )
         with (
@@ -353,7 +353,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
         self.assertEqual(typed, ["CODE"])
 
     def test_close_game_reports_unsupported_platform(self) -> None:
-        from maapetit.agent.action import close_game
+        from obsyc.agent.action import close_game
 
         messages: list[str] = []
 
@@ -366,7 +366,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
 
         argv = SimpleNamespace(
             custom_action_param="{}",
-            node_name="maapetit.close_game",
+            node_name="obsyc.close_game",
             task_detail=SimpleNamespace(task_id=1),
         )
         with patch.object(close_game, "Runtime", FakeRuntime), \
@@ -376,7 +376,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
         self.assertTrue(any("Windows" in message for message in messages))
 
     def test_start_game_action_uses_controller_connection(self) -> None:
-        from maapetit.agent.action import start_game
+        from obsyc.agent.action import start_game
 
         alive = SimpleNamespace(controller=SimpleNamespace(connected=True))
         dead = SimpleNamespace(controller=SimpleNamespace(connected=False))
@@ -384,7 +384,7 @@ class WindowsOnlyFeatureDowngradeTests(unittest.TestCase):
         self.assertFalse(start_game._is_hwnd_alive(dead))
 
     def test_start_game_bootstrap_skips_win32_enumeration(self) -> None:
-        from maapetit.agent import start_game
+        from obsyc.agent import start_game
 
         with patch.object(start_game.sys, "platform", "linux"), \
              patch.object(start_game.os, "name", "posix"):
@@ -440,11 +440,11 @@ class InterfaceLinuxBindingTests(unittest.TestCase):
         data = json.loads((ROOT / "tasks" / "StartGame.json").read_text(encoding="utf-8"))
         self.assertNotIn("pretask", data)
         task = next(item for item in data["task"] if item["name"] == "start_game")
-        self.assertEqual(task["entry"], "MaaPetit_StartGame")
+        self.assertEqual(task["entry"], "Obsyc_StartGame")
         self.assertEqual(task["group"], ["game_control"])
         self.assertEqual(task["controller"], ["petit_windows", "petit_macos"])
         self.assertTrue(task["default_check"])
-        self.assertIsNotNone(find_spec("maapetit.agent.start_game"))
+        self.assertIsNotNone(find_spec("obsyc.agent.start_game"))
 
     def test_linux_controller_i18n_keys_exist(self) -> None:
         expected = {

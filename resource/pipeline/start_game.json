@@ -1,86 +1,86 @@
 {
-  "MaaPetit_StartGame": {
+  "Obsyc_StartGame": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.start_game",
+    "custom_action": "obsyc.start_game",
     "custom_action_param": {"timeout": 900}
   },
-  "MaaPetit_StartGame_Enter": {
+  "Obsyc_StartGame_Enter": {
     "recognition": "OCR",
     "roi": [150, 360, 980, 340],
     "expected": "点击.*进入游戏|点击.*开始游戏|點擊.*進入遊戲|點擊.*開始遊戲|[Tt]ap.*[Ee]nter|[Cc]lick.*[Ee]nter",
     "action": "Click",
     "post_delay": 1000
   },
-  "MaaPetit_StartGame_Intro": {
+  "Obsyc_StartGame_Intro": {
     "recognition": "OCR",
     "roi": [300, 180, 680, 430],
     "expected": "健康游戏忠告|抵制不良游戏|警告.*游戏前详阅|健康遊戲忠告|抵制不良遊戲|警告.*遊戲前詳閱",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_Loading": {
+  "Obsyc_StartGame_Loading": {
     "recognition": "OCR",
     "roi": [300, 560, 680, 130],
     "expected": "正在[进進]入|加载中|加載中|載入中",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_UpdateTitle": {
+  "Obsyc_StartGame_UpdateTitle": {
     "recognition": "OCR",
     "roi": [480, 230, 320, 60],
     "expected": "发现新版本|發現新版本",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_UpdateBody": {
+  "Obsyc_StartGame_UpdateBody": {
     "recognition": "OCR",
     "roi": [490, 305, 310, 110],
     "expected": "资源文件.*更新|資源文件.*更新|資源檔案.*更新|是否更新资源|是否更新資源",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_UpdateDialog": {
+  "Obsyc_StartGame_UpdateDialog": {
     "recognition": "And",
-    "all_of": ["MaaPetit_StartGame_UpdateTitle", "MaaPetit_StartGame_UpdateBody"],
+    "all_of": ["Obsyc_StartGame_UpdateTitle", "Obsyc_StartGame_UpdateBody"],
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_UpdateButton": {
+  "Obsyc_StartGame_UpdateButton": {
     "recognition": "OCR",
     "roi": [645, 430, 195, 65],
     "expected": "^确认$|^確認$",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_UpdateConfirm": {
+  "Obsyc_StartGame_UpdateConfirm": {
     "recognition": "And",
-    "all_of": ["MaaPetit_StartGame_UpdateDialog", "MaaPetit_StartGame_UpdateButton"],
+    "all_of": ["Obsyc_StartGame_UpdateDialog", "Obsyc_StartGame_UpdateButton"],
     "box_index": 1,
     "action": "Click"
   },
-  "MaaPetit_StartGame_UpdateNext": {
+  "Obsyc_StartGame_UpdateNext": {
     "recognition": "Or",
     "any_of": [
-      "MaaPetit_StartGame_Enter", "MaaPetit_StartGame_Login",
-      "MaaPetit_StartGame_Loading",
-      "MaaPetit_RewardLayer", "MaaPetit_StartGame_RestartConfirm"
+      "Obsyc_StartGame_Enter", "Obsyc_StartGame_Login",
+      "Obsyc_StartGame_Loading",
+      "Obsyc_RewardLayer", "Obsyc_StartGame_RestartConfirm"
     ],
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_RestartText": {
+  "Obsyc_StartGame_RestartText": {
     "recognition": "OCR",
     "roi": [485, 330, 320, 55],
     "expected": "更新完成.*请重启|更新完成.*請重啟",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_RestartButton": {
+  "Obsyc_StartGame_RestartButton": {
     "recognition": "OCR",
     "roi": [545, 430, 190, 65],
     "expected": "^确认$|^確認$",
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_RestartConfirm": {
+  "Obsyc_StartGame_RestartConfirm": {
     "recognition": "And",
-    "all_of": ["MaaPetit_StartGame_RestartText", "MaaPetit_StartGame_RestartButton"],
+    "all_of": ["Obsyc_StartGame_RestartText", "Obsyc_StartGame_RestartButton"],
     "box_index": 1,
     "action": "DoNothing"
   },
-  "MaaPetit_StartGame_Login": {
+  "Obsyc_StartGame_Login": {
     "recognition": "OCR",
     "roi": [320, 340, 640, 360],
     "expected": "^登录$|^登錄$|^登入$",

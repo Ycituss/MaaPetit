@@ -34,7 +34,7 @@ export function formatShortcutFromKeyEvent(event: {
 }
 
 const SHOP_OCR_ERROR_KEYS: Readonly<Record<string, string>> = {
-  SHOP_OCR_MAA_UNAVAILABLE: 'aggregator.ocr.errors.maaUnavailable',
+  SHOP_OCR_OBSYC_UNAVAILABLE: 'aggregator.ocr.errors.obsycUnavailable',
   SHOP_OCR_TOOLKIT_UNAVAILABLE: 'aggregator.ocr.errors.toolkitUnavailable',
   SHOP_OCR_WINDOW_NOT_FOUND: 'aggregator.ocr.errors.windowNotFound',
   SHOP_OCR_CAPTURE_FAILED: 'aggregator.ocr.errors.captureFailed',

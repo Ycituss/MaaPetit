@@ -29,11 +29,11 @@ export function runSession<T extends Session>(sessions: T[] | undefined, runId: 
   const rows = sessions ?? [];
   for (let i = rows.length - 1; i >= 0; --i) {
     const row = rows[i];
-    if (row.meta?.maa_run_id === runId && (!sessionId || row.session_id === sessionId)) return row;
+    if (row.meta?.obsyc_run_id === runId && (!sessionId || row.session_id === sessionId)) return row;
   }
   // Only an unambiguous, live legacy row can stand in for an unowned run.
   const live = rows.filter(row => row.status === 'running');
-  if (live.length === 1 && !live[0].meta?.maa_run_id && !live[0].revision &&
+  if (live.length === 1 && !live[0].meta?.obsyc_run_id && !live[0].revision &&
       (!sessionId || live[0].session_id === sessionId)) return live[0];
 }
 

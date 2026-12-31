@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit import benchmark_worker as worker
+from obsyc import benchmark_worker as worker
 
 
 class _Clock:
@@ -305,7 +305,7 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
         from unittest.mock import patch
 
         with patch(
-            "maapetit.agent.ort_ctypes.find_onnxruntime_dll", return_value=Path("/tmp/ort.so"),
+            "obsyc.agent.ort_ctypes.find_onnxruntime_dll", return_value=Path("/tmp/ort.so"),
         ) as finder:
             self.assertEqual(worker._find_onnxruntime_library(Path("/tmp/root")), Path("/tmp/ort.so"))
         finder.assert_called_once_with(root=Path("/tmp/root"))
@@ -324,12 +324,12 @@ class BenchmarkWorkerComparisonTests(unittest.TestCase):
         captured_env: list[dict[str, object]] = []
 
         def factory(raw: bytes, **kwargs):
-            is_dml = os.environ.get("MAAPETIT_ORT_DML") == "1"
+            is_dml = os.environ.get("OBSYC_ORT_DML") == "1"
             model_id = str(kwargs["model_id"])
             captured_env.append({
                 "model": model_id,
                 "dml": is_dml,
-                "device": os.environ.get("MAAPETIT_DML_DEVICE_ID"),
+                "device": os.environ.get("OBSYC_DML_DEVICE_ID"),
             })
             if not is_dml:
                 return _FakeSession(clock, run_seconds=0.030)

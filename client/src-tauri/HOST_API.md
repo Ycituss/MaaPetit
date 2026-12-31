@@ -1,6 +1,6 @@
 # 宿主的接口
 
-按地址能向宿主要什么、让它做什么，写给接别的客户端或者写脚本的人。清单和 [`lib.rs`](crates/maapetit-web/src/lib.rs)、[`maa/mod.rs`](crates/maapetit-web/src/maa/mod.rs) 里的路由表一致，路径省略 `/api` 前缀。
+按地址能向宿主要什么、让它做什么，写给接别的客户端或者写脚本的人。清单和 [`lib.rs`](crates/obsyc-web/src/lib.rs)、[`obsyc/mod.rs`](crates/obsyc-web/src/obsyc/mod.rs) 里的路由表一致，路径省略 `/api` 前缀。
 
 除了 `POST /session/pair`，都要先配对。`/credentials/set`、`/credentials/remove`、`/updates/proxy`、`/sessions/revoke`、`/notifications/test`、`/notifications/qq/start`、`/notifications/qq/poll` 和 `/notifications/qq/botkey/` 下的三个还只能在宿主这台电脑上问，再有这样的，要加进 `session.rs` 的 `require`。
 
@@ -31,7 +31,7 @@
 - 配置、实例、Agent、统计和兑换码事件通过 `EventBus` 分发。WebSocket 只发送增量信号。断线或消息积压后重新连接并重读配置、实例和日志。代理与通知密钥不通过快照返回。
 - 手动启动可以在客户端进行交互式设备选择和运行前确认。定时与自启动由 Rust 根据项目声明和已保存的实例解析。宿主保留任务组、原生任务 ID 和停止标志，结算后将最近 200 条记录原子写入 `config/runs.json`。主动停止与执行失败使用不同的通知条件。已提交的任务在网页关闭后继续运行。
 - 手动启动先调用 `tasks/begin`，宿主返回本轮 `run_id`。准备期间 `connect` 和 `DELETE resource` 通过查询参数传入 `run_id`，`resource/load` 在请求体中传入。空闲时允许独立连接和切换资源。旧连接完成时不能替换当前控制器。
-- Win32 和 Gamescope 的项目任务在保存配置后调用 `POST /maa/instances/:id/prepare`，传入 `{kind:"saved", run, revision, selected}`。其中 `selected` 是选中任务的 ID 数组。宿主检查权限和锁屏状态，执行已登记的前置操作，等待设备就绪并连接。
+- Win32 和 Gamescope 的项目任务在保存配置后调用 `POST /obsyc/instances/:id/prepare`，传入 `{kind:"saved", run, revision, selected}`。其中 `selected` 是选中任务的 ID 数组。宿主检查权限和锁屏状态，执行已登记的前置操作，等待设备就绪并连接。
 - 识别画面比例并保存后，`tasks/start` 携带 `saved_revision`。宿主按该版本重新生成任务参数，核对选中 ID、顺序和入口。未指定版本的自定义任务仍使用原提交格式。
 - 指定 `saved_revision` 时，省略 `agent_configs` 或传入 `null` 会使用项目声明的 Agent，与定时执行一致。显式传入的 Agent 必须匹配项目声明。空数组表示不启动 Agent，依赖自定义动作的任务需要相应的 Agent。
 - 运行计时使用 `active_run.startedAt`（Unix 毫秒）。运行历史以 `outcome` 判断整轮结果。主动停止时，配合退出的底层任务也可能返回 `Succeeded`。
@@ -52,7 +52,7 @@
 
 配肥计时查询返回当前记录或 `null`。`hostNow`、`startedAt` 和 `dueAt` 均为 Unix 毫秒时间戳。客户端按宿主时间显示倒计时，收到 `fertilizer-timer-changed` 后重新查询，只有 `handled` 为真时才直接清除完成记录。取消计时或清除记录均需传入对应的 `id`。
 
-`GET /account-record` 返回一份按账号存的记录，`record` 是它的名字；有哪些记录见 `maapetit-account/src/account_records.rs`，每种存什么、能改什么写在同名的模块开头，一问一答的样子见 `tests/fixtures/records/`。`accountKey` 省略时是当前账号的，点名的账号这里还没有时也可能是；不是账号时 HTTP 返回 400。要给一个账号存东西、先看它现在有什么时，带上 `toChange=true`：返回的是存的时候从哪一份改起，这个账号这里还没有也答得出。只是问，什么也不改，存下东西以后它才进 `accounts`。返回里 `account_key` 是实际读的账号，`accounts` 是能选的账号，`left_out` 是读不出来、没有给出的条数，其余是记录里的内容。几个账号共用一份的记录，`account_key` 是 `default`，`accounts` 是空的。`POST /account-record` 照 `changes` 逐项修改，返回同样的内容，并发出 `account-record-changed`：收到的客户端照原来的账号重读。智能体自己写了记录，或者它的一个任务结束了，发出 `records-written`：游戏里可能换了账号，没有挑过账号的客户端要重新问当前账号的。
+`GET /account-record` 返回一份按账号存的记录，`record` 是它的名字；有哪些记录见 `obsyc-account/src/account_records.rs`，每种存什么、能改什么写在同名的模块开头，一问一答的样子见 `tests/fixtures/records/`。`accountKey` 省略时是当前账号的，点名的账号这里还没有时也可能是；不是账号时 HTTP 返回 400。要给一个账号存东西、先看它现在有什么时，带上 `toChange=true`：返回的是存的时候从哪一份改起，这个账号这里还没有也答得出。只是问，什么也不改，存下东西以后它才进 `accounts`。返回里 `account_key` 是实际读的账号，`accounts` 是能选的账号，`left_out` 是读不出来、没有给出的条数，其余是记录里的内容。几个账号共用一份的记录，`account_key` 是 `default`，`accounts` 是空的。`POST /account-record` 照 `changes` 逐项修改，返回同样的内容，并发出 `account-record-changed`：收到的客户端照原来的账号重读。智能体自己写了记录，或者它的一个任务结束了，发出 `records-written`：游戏里可能换了账号，没有挑过账号的客户端要重新问当前账号的。
 
 `record` 是 `backpack` 时，返回的是这个账号手头有什么。`inventory` 是主机端按记录算好的结论，客户端照着显示，不再自己判断：
 
@@ -66,9 +66,9 @@
 
 它的 `changes` 是手动改的件数，食材和别的东西都在这里改：物品编号 → 各星级的件数，有星级的写三项，没有星级的只有一项。某一星级是 `null` 表示没改；整个是 `null` 表示不再记着它，有没有就不知道了，肯定没有要写 0。这些修改一次写入，有一处不对就都不改。
 
-扫描背包、扫描喜好、扫描料理库存和扫描料理菜谱读到的没有接口可存：任务一结束，主机端就从报告里存进扫描时登录的账号，再通知各个页面（`maapetit-account` 的 `scan_reports.rs`）。主机端上次没来得及存的，启动时看一次：记录在那以后没有改过才补存。同一次扫描只存一遍，记录里的 `last_scan` 是最近存进去的那一次的编号；扫描开始以后手动改的不会被盖掉。每份记录一次写入，写不了时保持原样。
+扫描背包、扫描喜好、扫描料理库存和扫描料理菜谱读到的没有接口可存：任务一结束，主机端就从报告里存进扫描时登录的账号，再通知各个页面（`obsyc-account` 的 `scan_reports.rs`）。主机端上次没来得及存的，启动时看一次：记录在那以后没有改过才补存。同一次扫描只存一遍，记录里的 `last_scan` 是最近存进去的那一次的编号；扫描开始以后手动改的不会被盖掉。每份记录一次写入，写不了时保持原样。
 
-`GET /scan-report` 返回一次扫描的进度和结果。`report` 是 `album-sync`、`bag-scan`、`craft-queue`、`inventory-scan`、`neighbor-scan` 或 `recipe-scan`，`session` 是发起扫描时给的编号，还没有这一次的报告时返回 `null`；不写时是最近一次的，可能是更早的那一次。没有发起扫描的页面要接着显示，就用 `GET /maa/state` 里这个实例的 `session`：它是正在跑的这一次的编号，还在找游戏窗口、还在连接时是 `null`。由主机端存的报告里有 `kept`：存好以前是 `null`，之后的 `outcome` 是 `saved`（另有存给谁的 `account`，和页面现在显示的是不是它 `in_use`；`unsaved` 是没存下的部分，例如 `ingredients`）、`mismatch`（是别人的游戏）、`unsure`（没读到 UID，说不准是谁的）、`outdated`（主机端没赶上，记录在那以后改过）、`nothing`（什么都没读到，或者没有成功，而这种扫描只有成功才存）、`stopped`，或 `failed`（另有原因 `reason`）。`GET /album-sync` 和 `GET /bag-scan` 是早先发布的名字，读的是同一份报告；新的报告不再另起。
+`GET /scan-report` 返回一次扫描的进度和结果。`report` 是 `album-sync`、`bag-scan`、`craft-queue`、`inventory-scan`、`neighbor-scan` 或 `recipe-scan`，`session` 是发起扫描时给的编号，还没有这一次的报告时返回 `null`；不写时是最近一次的，可能是更早的那一次。没有发起扫描的页面要接着显示，就用 `GET /obsyc/state` 里这个实例的 `session`：它是正在跑的这一次的编号，还在找游戏窗口、还在连接时是 `null`。由主机端存的报告里有 `kept`：存好以前是 `null`，之后的 `outcome` 是 `saved`（另有存给谁的 `account`，和页面现在显示的是不是它 `in_use`；`unsaved` 是没存下的部分，例如 `ingredients`）、`mismatch`（是别人的游戏）、`unsure`（没读到 UID，说不准是谁的）、`outdated`（主机端没赶上，记录在那以后改过）、`nothing`（什么都没读到，或者没有成功，而这种扫描只有成功才存）、`stopped`，或 `failed`（另有原因 `reason`）。`GET /album-sync` 和 `GET /bag-scan` 是早先发布的名字，读的是同一份报告；新的报告不再另起。
 
 ### 项目与媒体
 
@@ -96,23 +96,23 @@
 
 ### 设备与运行环境
 
-- `GET /maa/initialized`、`GET /maa/devices`、`GET /maa/windows`、`GET /maa/wlroots-sockets`、`GET /maa/gamescope-instances`、`GET /maa/macos-permissions`、`POST /maa/macos-permissions`、`GET /system/directml-adapters`、`POST /system/inference-benchmark`、`GET /system/locked`、`GET /system/is-elevated`
+- `GET /obsyc/initialized`、`GET /obsyc/devices`、`GET /obsyc/windows`、`GET /obsyc/wlroots-sockets`、`GET /obsyc/gamescope-instances`、`GET /obsyc/macos-permissions`、`POST /obsyc/macos-permissions`、`GET /system/directml-adapters`、`POST /system/inference-benchmark`、`GET /system/locked`、`GET /system/is-elevated`
 
 ### 实例与资源
 
-- `GET /maa/state`、`PUT /maa/instances/:id`、`DELETE /maa/instances/:id`、`POST /maa/instances/:id/connect`、`POST /maa/instances/:id/disconnect`、`POST /maa/instances/:id/window-hold`、`DELETE /maa/instances/:id/window-hold/:hold_id`、`DELETE /maa/instances/:id/resource`、`POST /maa/instances/:id/resource/load`
+- `GET /obsyc/state`、`PUT /obsyc/instances/:id`、`DELETE /obsyc/instances/:id`、`POST /obsyc/instances/:id/connect`、`POST /obsyc/instances/:id/disconnect`、`POST /obsyc/instances/:id/window-hold`、`DELETE /obsyc/instances/:id/window-hold/:hold_id`、`DELETE /obsyc/instances/:id/resource`、`POST /obsyc/instances/:id/resource/load`
 
 ### 截图与输入
 
-- `POST /maa/instances/:id/click`、`POST /maa/instances/:id/screenshot`、`POST /maa/instances/:id/screenshot/subscribe`、`POST /maa/instances/:id/screenshot/unsubscribe`
+- `POST /obsyc/instances/:id/click`、`POST /obsyc/instances/:id/screenshot`、`POST /obsyc/instances/:id/screenshot/subscribe`、`POST /obsyc/instances/:id/screenshot/unsubscribe`
 
 ### 启动准备
 
-- `POST /preflight`、`POST /maa/instances/:id/prepare`
+- `POST /preflight`、`POST /obsyc/instances/:id/prepare`
 
 ### 任务与历史
 
-- `GET /runs`、`POST /maa/instances/:id/tasks/begin`、`POST /maa/instances/:id/tasks/renew`、`POST /maa/instances/:id/tasks/run`、`POST /maa/instances/:id/tasks/start`、`POST /maa/instances/:id/tasks/stop`、`POST /maa/instances/:id/tasks/:task_id/pipeline`
+- `GET /runs`、`POST /obsyc/instances/:id/tasks/begin`、`POST /obsyc/instances/:id/tasks/renew`、`POST /obsyc/instances/:id/tasks/run`、`POST /obsyc/instances/:id/tasks/start`、`POST /obsyc/instances/:id/tasks/stop`、`POST /obsyc/instances/:id/tasks/:task_id/pipeline`
 
 ### 通知
 
@@ -129,7 +129,7 @@
 
 浏览器打开或刷新时读取宿主已有的日志。手动清空实例日志会影响共享缓冲区，其他客户端已经显示的记录可能保留到下次刷新。
 
-- `POST /storage/usage`、`POST /storage/cleanup`、`POST /storage/logs`、`POST /maa/save-draw`、`GET /logs`、`POST /logs/:id`、`DELETE /logs/:id`、`GET /feedback-nodes`
+- `POST /storage/usage`、`POST /storage/cleanup`、`POST /storage/logs`、`POST /obsyc/save-draw`、`GET /logs`、`POST /logs/:id`、`DELETE /logs/:id`、`GET /feedback-nodes`
 
 ### 更新
 

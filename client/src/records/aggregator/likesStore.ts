@@ -3,7 +3,7 @@ import { createDeviceRecord } from '@/records/device';
 import { MAX_LIKES, readLikes, withLike } from './likes';
 
 // `services/publicationStore.ts` moves them once, from the name that an earlier version gave to the client itself
-const likesOf = (clientToken: string) => createDeviceRecord<ReadonlySet<string>>(`maapetit.aggregator.liked-items.${clientToken.slice(0, 128)}`, {
+const likesOf = (clientToken: string) => createDeviceRecord<ReadonlySet<string>>(`obsyc.aggregator.liked-items.${clientToken.slice(0, 128)}`, {
   read: readLikes,
   write: (likes) => [...likes].slice(-MAX_LIKES),
 }, null);

@@ -21,14 +21,14 @@ import i18n from '@/i18n';
 import { loggers } from '@/utils/logger';
 
 const FISHING_TASK_ENTRIES = new Set([
-  'MaaPetit_InlandLakeFishing',
-  'MaaPetit_CoastalFishing',
-  'MaaPetit_BazaarBridgeFishing',
-  'MaaPetit_SixFishing',
+  'Obsyc_InlandLakeFishing',
+  'Obsyc_CoastalFishing',
+  'Obsyc_BazaarBridgeFishing',
+  'Obsyc_SixFishing',
 ]);
 
 const BEACHCOMBING_TASK_ENTRIES = new Set([
-  'MaaPetit_Beachcombing',
+  'Obsyc_Beachcombing',
 ]);
 
 export type IslandActivityScene = 'fish' | 'beachcombing';
@@ -73,7 +73,7 @@ function classifyIslandTask(
  * 若计入会导致「仅钓鱼挂机时显示」无法自动隐藏、且悬浮窗抬头一直停在「挂机中」。
  */
 interface FishingTaskState {
-  maaTaskIdMapping?: Readonly<Record<string, Readonly<Record<number, string>>>>;
+  obsycTaskIdMapping?: Readonly<Record<string, Readonly<Record<number, string>>>>;
   instances: ReadonlyArray<Pick<Instance, 'id' | 'isRunning' | 'selectedTasks' | 'activeRunId'>>;
   activeInstanceId?: string | null;
   instanceTaskRunStatus?: Readonly<Record<string, Readonly<Record<string, TaskRunStatus>> | undefined>>;
@@ -93,14 +93,14 @@ export function islandTask(state: FishingTaskState, mode: IslandSceneMode) {
     if (!task) continue;
     const entry = entries.get(task.taskName);
     const route = task.optionValues?.SixFishing_RouteOnly;
-    if ((entry === 'MaaPetit_SixFishing' || (!entry && task.taskName === 'six_fishing')) &&
+    if ((entry === 'Obsyc_SixFishing' || (!entry && task.taskName === 'six_fishing')) &&
         route?.type === 'switch' && route.value) continue;
     const scene: IslandScene | null = entry
-      ? FISHING_TASK_ENTRIES.has(entry) ? 'fish' : entry === 'MaaPetit_Beachcombing' ? 'shore' : null
+      ? FISHING_TASK_ENTRIES.has(entry) ? 'fish' : entry === 'Obsyc_Beachcombing' ? 'shore' : null
       : task.taskName === 'beachcombing' ? 'shore'
         : ['fishing_inland_lake', 'fishing_coastal', 'fishing_bazaar_bridge', 'six_fishing'].includes(task.taskName) ? 'fish' : null;
     if (scene && (mode === 'auto' || mode === scene)) {
-      const nativeId = Object.entries(state.maaTaskIdMapping?.[inst.id] ?? {})
+      const nativeId = Object.entries(state.obsycTaskIdMapping?.[inst.id] ?? {})
         .find(([, selectedId]) => selectedId === task.id)?.[0];
       return { scene, instance: inst.id, run: inst.activeRunId ?? null, taskId: nativeId ? Number(nativeId) : undefined };
     }
@@ -363,7 +363,7 @@ export function useFishingOverlaySync(ready: boolean) {
             instances: state.instances,
             activeInstanceId: state.activeInstanceId,
             instanceTaskRunStatus: state.instanceTaskRunStatus,
-            maaTaskIdMapping: state.maaTaskIdMapping,
+            obsycTaskIdMapping: state.obsycTaskIdMapping,
             projectInterface: state.projectInterface,
           }
         : null,

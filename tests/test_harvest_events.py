@@ -6,14 +6,14 @@ from unittest.mock import patch
 
 import pytest
 
-from maapetit.agent import client_events as events, fishing_stats, harvest_stats
-from maapetit.agent.daily.clock import SERVER_TIMEZONE
+from obsyc.agent import client_events as events, fishing_stats, harvest_stats
+from obsyc.agent.daily.clock import SERVER_TIMEZONE
 
 
 @pytest.fixture
 def lines(monkeypatch):
-    monkeypatch.setenv('PI_MAAPETIT_ACCOUNT_REF_KEY', 'test-run-only')
-    monkeypatch.setenv('PI_MAAPETIT_FISHING_STATS', '1')
+    monkeypatch.setenv('PI_OBSYC_ACCOUNT_REF_KEY', 'test-run-only')
+    monkeypatch.setenv('PI_OBSYC_FISHING_STATS', '1')
     messages = []
 
     def capture(line):
@@ -36,7 +36,7 @@ def test_python_and_rust_share_wire_fixture(lines, monkeypatch):
         assert datetime.fromisoformat(message['occurred_at']).tzinfo is not None
         assert {**message, 'occurred_at': expected['occurred_at']} == expected
     assert len(lines) == 2
-    monkeypatch.delenv('PI_MAAPETIT_ACCOUNT_REF_KEY')
+    monkeypatch.delenv('PI_OBSYC_ACCOUNT_REF_KEY')
     events.emit_harvest_session_committed(entry, account_key='default', day_key='2026-12-20')
     assert len(lines) == 2  # old host: no unrecognized stdout lines
 

@@ -5,13 +5,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from maapetit.agent.progress_overlay import progress_overlay
+from obsyc.agent.progress_overlay import progress_overlay
 
 
 @pytest.mark.parametrize(("platform", "info"), [("linux", {"hwnd": 42}), ("win32", {}), ("win32", None)])
 def test_without_window_progress_does_not_load_win32(monkeypatch, platform, info):
     monkeypatch.setattr(sys, "platform", platform)
-    monkeypatch.setitem(sys.modules, "maapetit.agent.recipe_hint_window", None)
+    monkeypatch.setitem(sys.modules, "obsyc.agent.recipe_hint_window", None)
     rt = SimpleNamespace(controller=SimpleNamespace(info=info))
     with progress_overlay(rt) as show:
         show("1/2")
@@ -23,7 +23,7 @@ def test_overlay_tracks_focus_and_restores_dpi_even_when_close_fails(monkeypatch
     overlay = window.Overlay.return_value
     overlay.close.side_effect = OSError("close")
     monkeypatch.setattr(sys, "platform", "win32")
-    monkeypatch.setitem(sys.modules, "maapetit.agent.recipe_hint_window", window)
+    monkeypatch.setitem(sys.modules, "obsyc.agent.recipe_hint_window", window)
     rt = SimpleNamespace(controller=SimpleNamespace(info={"hwnd": 42}))
     with pytest.raises(OSError, match="close"), progress_overlay(rt) as show:
         show("1/2")

@@ -11,7 +11,7 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.motion_calibration import resolve_turn_mouse_dx, solve_axis_speeds
+from obsyc.agent.navigation.motion_calibration import resolve_turn_mouse_dx, solve_axis_speeds
 
 
 class AutoTurnCalibrationTests(unittest.TestCase):

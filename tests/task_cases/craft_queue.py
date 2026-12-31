@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from typing import get_args
 
-from maapetit.agent.crafting.l4.craft_queue import MAX_ORDERS, MAX_WANTED, CraftOrder, CraftPlan, CraftReport, CraftState
+from obsyc.agent.crafting.l4.craft_queue import MAX_ORDERS, MAX_WANTED, CraftOrder, CraftPlan, CraftReport, CraftState
 
 MOST = {"kinds": MAX_ORDERS, "count": MAX_WANTED}
 

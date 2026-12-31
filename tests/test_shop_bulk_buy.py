@@ -9,9 +9,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent import shop_bulk_buy_vision
-from maapetit.agent.action import shop_bulk_buy as shop_bulk_buy_mod
-from maapetit.agent.action.shop_bulk_buy import (
+from obsyc.agent import shop_bulk_buy_vision
+from obsyc.agent.action import shop_bulk_buy as shop_bulk_buy_mod
+from obsyc.agent.action.shop_bulk_buy import (
     ITEM_CN_NAME,
     ITEM_ORDER,
     ShopBulkBuyAction,
@@ -19,10 +19,10 @@ from maapetit.agent.action.shop_bulk_buy import (
     _parse_shop_params,
     run_shop_bulk_buy,
 )
-from maapetit.agent.daily.runtime import OCRHit
-from maapetit.agent.game_view import DisplayProfile, hud_x, parse_game_frame
-from maapetit.agent.network_recovery import NetworkRecovered
-from maapetit.agent.shared.reward_page import RewardPage
+from obsyc.agent.daily.runtime import OCRHit
+from obsyc.agent.game_view import DisplayProfile, hud_x, parse_game_frame
+from obsyc.agent.network_recovery import NetworkRecovered
+from obsyc.agent.shared.reward_page import RewardPage
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -627,7 +627,7 @@ class TestShopBulkBuy(unittest.TestCase):
             clock["t"] += 0.25
             return clock["t"]
 
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick):
+        with patch("obsyc.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick):
             res_ok = run_shop_bulk_buy(
                 rt_slow,
                 {"from_ui": True, "items": {"meat": True, "egg": True, "milk": True}, "loops": 2},
@@ -726,7 +726,7 @@ class TestShopBulkBuy(unittest.TestCase):
             clock["t"] += 0.8
             return clock["t"]
 
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
+        with patch("obsyc.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
             res_vanish = run_shop_bulk_buy(
                 rt_vanish,
                 {"from_ui": True, "items": {"meat": True, "egg": False, "milk": False}, "loops": 2},
@@ -740,7 +740,7 @@ class TestShopBulkBuy(unittest.TestCase):
 
         # 4. Coin insufficient timeout returns succeeded=False (not True)
         rt_ins = self._make_runtime(grid, reward, modals, stuck_modal_insufficient=True)
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
+        with patch("obsyc.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
             res_ins = run_shop_bulk_buy(
                 rt_ins,
                 {"from_ui": True, "items": {"meat": True, "egg": False, "milk": False}, "loops": 1},
@@ -942,7 +942,7 @@ class TestShopBulkBuy(unittest.TestCase):
         }
         fresh_vision = ShopBulkBuyVision()
         rt = self._make_runtime(grid, reward, modals)
-        with patch("maapetit.agent.action.shop_bulk_buy.RewardPage", wraps=RewardPage) as cv_cls:
+        with patch("obsyc.agent.action.shop_bulk_buy.RewardPage", wraps=RewardPage) as cv_cls:
             res = run_shop_bulk_buy(
                 rt,
                 {"from_ui": True, "items": {"meat": True, "egg": True, "milk": False}, "loops": 2},
@@ -955,14 +955,14 @@ class TestShopBulkBuy(unittest.TestCase):
         rt_spy = self._make_runtime(grid, reward, modals)
         argv = SimpleNamespace(
             custom_action_param='{"from_ui": true, "items": {"meat": true}, "loops": 1}',
-            node_name="MaaPetit_ShopBulkBuy",
+            node_name="Obsyc_ShopBulkBuy",
         )
         action = ShopBulkBuyAction()
         with (
-            patch("maapetit.agent.action.shop_bulk_buy.Runtime", return_value=rt_spy) as rt_cls,
-            patch("maapetit.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None) as ng_cls,
-            patch("maapetit.agent.action.shop_bulk_buy.record_task_metrics") as metrics_mock,
-            patch("maapetit.agent.action.shop_bulk_buy.RewardPage", return_value=self.reward_page),
+            patch("obsyc.agent.action.shop_bulk_buy.Runtime", return_value=rt_spy) as rt_cls,
+            patch("obsyc.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None) as ng_cls,
+            patch("obsyc.agent.action.shop_bulk_buy.record_task_metrics") as metrics_mock,
+            patch("obsyc.agent.action.shop_bulk_buy.RewardPage", return_value=self.reward_page),
         ):
             ok = ShopBulkBuyAction.run.__wrapped__(action, SimpleNamespace(), argv)
         self.assertTrue(ok)
@@ -1405,14 +1405,14 @@ class TestShopBulkBuy(unittest.TestCase):
         rt_action = _UltrawideRuntime()
         argv = SimpleNamespace(
             custom_action_param='{"from_ui": true, "items": {"egg": true}, "loops": 1}',
-            node_name="MaaPetit_ShopBulkBuy",
+            node_name="Obsyc_ShopBulkBuy",
         )
         with (
-            patch("maapetit.agent.action.shop_bulk_buy.Runtime", return_value=rt_action),
-            patch("maapetit.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None),
-            patch("maapetit.agent.action.shop_bulk_buy.record_task_metrics"),
-            patch("maapetit.agent.action.shop_bulk_buy.ShopBulkBuyVision", wraps=ShopBulkBuyVision) as vis_cls,
-            patch("maapetit.agent.action.shop_bulk_buy.RewardPage", wraps=RewardPage) as cv_cls,
+            patch("obsyc.agent.action.shop_bulk_buy.Runtime", return_value=rt_action),
+            patch("obsyc.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None),
+            patch("obsyc.agent.action.shop_bulk_buy.record_task_metrics"),
+            patch("obsyc.agent.action.shop_bulk_buy.ShopBulkBuyVision", wraps=ShopBulkBuyVision) as vis_cls,
+            patch("obsyc.agent.action.shop_bulk_buy.RewardPage", wraps=RewardPage) as cv_cls,
         ):
             ok = ShopBulkBuyAction.run.__wrapped__(ShopBulkBuyAction(), SimpleNamespace(), argv)
         self.assertTrue(ok)

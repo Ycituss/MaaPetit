@@ -287,14 +287,14 @@ describe('external notification config migration and normalization', () => {
       externalNotification: {
         delivery: { enable: false },
         configs: [
-          { type: 'bark', id: 'bk', deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive', url: 'https://invalid.test' },
+          { type: 'bark', id: 'bk', deviceKey: 'SyntheticBarkDeviceKey22', group: 'Obsyc', level: 'timeSensitive', url: 'https://invalid.test' },
           { type: 'bark', id: 'bad', enabled: true, deviceKey: 'SyntheticBarkDeviceKey22', group: 99, level: 'urgent' },
         ],
       } as unknown as ExternalNotificationSettings,
     });
     expect(runtime.configs[0]).toEqual({
       id: 'bk', type: 'bark', enabled: false,
-      deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive',
+      deviceKey: 'SyntheticBarkDeviceKey22', group: 'Obsyc', level: 'timeSensitive',
     });
     expect(runtime.configs[1]).toEqual({
       id: 'bad', type: 'bark', enabled: true,

@@ -1,7 +1,7 @@
 """「扫描料理库存」: the report, filled in with what the case says was found. ``test_cooking_inventory_scan.py`` reads the same from a list."""
 
-from maapetit.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, InventoryScan
-from maapetit.agent.layers.l3.coverage import Part, Whole
+from obsyc.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, InventoryScan
+from obsyc.agent.layers.l3.coverage import Part, Whole
 
 
 def report(params, said):

@@ -18,7 +18,7 @@ export function normalizeAlertStarCode(value: string): string {
 }
 
 /**
- * What the visit types into the game. As strict as `src/maapetit/agent/star_visit.py::normalize_code`, which checks the region on the panel
+ * What the visit types into the game. As strict as `src/obsyc/agent/star_visit.py::normalize_code`, which checks the region on the panel
  * of the game first: nothing longer is cut, and no UID is taken for a code. Empty when the game would not take it.
  */
 export function normalizeVisitStarCode(value: unknown): string {

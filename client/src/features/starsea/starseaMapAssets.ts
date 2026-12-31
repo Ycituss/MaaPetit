@@ -21,7 +21,7 @@ export interface StarseaRegionOptionBConfig {
   aspectRatio: readonly [number, number];
   /** Approximate visual center of the region station marker (percentage of aspect-locked stage). */
   station: StarseaPinCoord;
-  /** Exact Gameta-gg coordinates keyed by MaaPetit islet.id (36/36 regular islets). */
+  /** Exact Gameta-gg coordinates keyed by Obsyc islet.id (36/36 regular islets). */
   points: Readonly<Record<string, StarseaPinCoord>>;
 }
 

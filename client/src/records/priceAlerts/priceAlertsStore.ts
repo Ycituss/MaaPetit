@@ -4,7 +4,7 @@ import { randomUUID } from '@/utils/randomUUID';
 import { eachCropOnce, markedSent, readPriceAlert, refusedAlert, settledAlerts, type PriceAlert, type ReachedPrice } from './priceAlerts';
 
 const entries = listOf(readPriceAlert);
-const alerts = createDeviceRecord<readonly PriceAlert[]>('maapetit.aggregator.vegetablePriceSubscriptions', { ...entries, read: (stored) => eachCropOnce(entries.read(stored)) }, null);
+const alerts = createDeviceRecord<readonly PriceAlert[]>('obsyc.aggregator.vegetablePriceSubscriptions', { ...entries, read: (stored) => eachCropOnce(entries.read(stored)) }, null);
 
 export const usePriceAlerts = (): readonly PriceAlert[] => useDeviceRecord(alerts);
 export const readPriceAlerts = alerts.read;

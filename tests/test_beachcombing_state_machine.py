@@ -10,8 +10,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import beachcombing as beach
-from maapetit.agent.beachcombing_ai import (
+from obsyc.agent.action import beachcombing as beach
+from obsyc.agent.beachcombing_ai import (
     SEG_BEACH_SAND,
     SEG_DEEP_OCEAN,
     SEG_OTHER,
@@ -19,12 +19,12 @@ from maapetit.agent.beachcombing_ai import (
     BeachDetection,
     BeachSegResult,
 )
-from maapetit.agent.shared.dialogue import DialogueHit
-from maapetit.agent.daily.runtime import OCRHit, RESOURCE
-from maapetit.agent.stamina.vision import FoodStatus
-from maapetit.agent.game_keys import GameKeys
-from maapetit.agent.network_recovery import NetworkOk, NetworkRecovered, NetworkStopped
-from maapetit.agent.task_control import TaskStopped
+from obsyc.agent.shared.dialogue import DialogueHit
+from obsyc.agent.daily.runtime import OCRHit, RESOURCE
+from obsyc.agent.stamina.vision import FoodStatus
+from obsyc.agent.game_keys import GameKeys
+from obsyc.agent.network_recovery import NetworkOk, NetworkRecovered, NetworkStopped
+from obsyc.agent.task_control import TaskStopped
 
 
 def target(kind, x=640, y=360):
@@ -752,7 +752,7 @@ def test_patrol_holds_through_long_warning_before_moving(run, yellow, warning, s
 
 def test_distant_top_bar_lobster_rejected_and_cannot_steal_prompt(run, blank, yellow):
     # Top-bar/horizon false lobster at y=24 must be rejected by _filter_detections and never clamp on a prompt.
-    from maapetit.agent.beachcombing.species import ChaseContext, get_species_strategy
+    from obsyc.agent.beachcombing.species import ChaseContext, get_species_strategy
 
     sky_lobster = target(7, x=626, y=24)
     assert run._filter_detections([sky_lobster], blank) == []
@@ -852,7 +852,7 @@ def test_confirmation_rejects_stale_toast_until_clean_gap(run, blank, before, af
 
 @pytest.mark.parametrize("delay", [12.0, 18.0])
 def test_late_first_catch_reuses_fishing_handler_and_only_repairs_recent_miss(run, blank, monkeypatch, delay):
-    from maapetit.agent import fishing_vision
+    from obsyc.agent import fishing_vision
     finish = Mock(wraps=fishing_vision.finish_catch_dialogue)
     monkeypatch.setattr(beach, "finish_catch_dialogue", finish)
     _queue_clamp(run, blank, 10)
@@ -886,7 +886,7 @@ def test_dialogue_after_timeout_does_not_dismiss_quest_or_invent_a_catch(run, bl
 
 
 def test_visual_blocking_cue_requires_readonly_ocr_confirmation_and_throttles(run, blank, monkeypatch):
-    from maapetit.agent.ui_overlays import (
+    from obsyc.agent.ui_overlays import (
         BLOCKING_MODAL_ROI,
         BLOCKING_PROMPT_ROI,
         FRIENDSHIP_PROMPT_ROI,
@@ -1272,7 +1272,7 @@ def test_pier_flank_unstick_backs_out_flanks_inland_and_escalates(run, blank, ca
 
 
 def test_species_strategy_registry_and_mid_chase_priority_preemption(run, blank, yellow):
-    from maapetit.agent.beachcombing.species import get_species_strategy
+    from obsyc.agent.beachcombing.species import get_species_strategy
 
     assert get_species_strategy(5).name == "langoustine"
     assert get_species_strategy(9).name == "clawed_lobster"
@@ -1656,7 +1656,7 @@ def test_overlapping_langoustine_warning_vetoes_clawed_lobster_motion_only_at_sa
 
 @pytest.mark.parametrize("missing", [1, 2, 3])
 def test_occluded_lobster_uses_the_exact_resident_tongs_prompt(run, blank, camera, missing):
-    from maapetit.agent.tongs_vision import TongsVision, extract_yellow_catch_candidates
+    from obsyc.agent.tongs_vision import TongsVision, extract_yellow_catch_candidates
 
     # The full resident-assist region includes the upper right of the avatar beyond the fast crop.
     icon = _with_tool_icon(blank, x=865, y=175)
@@ -2138,7 +2138,7 @@ def test_stopping_during_sneak_releases_all_keys(run, blank):
 def test_small_seafood_walks_in_arrival_and_looks_back_instead_of_hijacking_to_far_crab(
     run, blank, yellow, camera,
 ):
-    from maapetit.agent.beachcombing.species import ChaseContext, get_species_strategy
+    from obsyc.agent.beachcombing.species import ChaseContext, get_species_strategy
 
     crab = target(1, x=660, y=420)
     small_dec = get_species_strategy(1).decide(
@@ -2207,8 +2207,8 @@ def test_confirmed_catch_sets_zero_cooldown_and_clears_stale_reefs_for_immediate
 
 
 def test_tongs_equip_vision_and_ensure_tongs_equipped_9_oclock_wheel(monkeypatch, blank):
-    from maapetit.agent.beachcombing import tool as tongs_tool
-    from maapetit.agent.fishing_vision import ROD_ACTION_ROI, WHEEL_BADGE_ROI
+    from obsyc.agent.beachcombing import tool as tongs_tool
+    from obsyc.agent.fishing_vision import ROD_ACTION_ROI, WHEEL_BADGE_ROI
 
     equip = tongs_tool.TongsEquipVision()
     assert equip.tongs_action_ready
@@ -2429,7 +2429,7 @@ def test_pivot_only_plan_does_not_open_map(run, blank, camera, monkeypatch):
 
 
 def test_visible_beach_resumes_patrol_during_scan_cooldown_without_map(run, blank, camera, monkeypatch):
-    from maapetit.agent.navigation import map_return
+    from obsyc.agent.navigation import map_return
 
     map_nav = Mock(side_effect=AssertionError("beachcombing must not open the map"))
     monkeypatch.setattr(map_return, "return_to_coast_via_map", map_nav)
@@ -2759,7 +2759,7 @@ def test_network_recovery_and_vitality_stop(run, blank):
 
 
 def test_safe_food_runs_only_after_releasing_inputs(run, blank, monkeypatch):
-    from maapetit.agent.stamina import service as food_vision
+    from obsyc.agent.stamina import service as food_vision
 
     run.food.inspect.return_value = FoodStatus(True, True, True)
     run.hud.is_tool_visible.return_value = True
@@ -2773,7 +2773,7 @@ def test_safe_food_runs_only_after_releasing_inputs(run, blank, monkeypatch):
 
 
 def test_lobsters_never_use_predictive_lead_or_clamp_ready_and_capture_on_prompt_only(run, blank, yellow):
-    from maapetit.agent.beachcombing.species import ChaseContext, get_species_strategy
+    from obsyc.agent.beachcombing.species import ChaseContext, get_species_strategy
 
     for kind in (5, 6, 7, 8, 9, 10):
         strat = get_species_strategy(kind)
@@ -2806,7 +2806,7 @@ def test_lobsters_never_use_predictive_lead_or_clamp_ready_and_capture_on_prompt
 
 def test_beachcombing_includes_empty_patrol_time_but_resident_does_not(tmp_path, run, blank):
     import json
-    from maapetit.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
+    from obsyc.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
 
     clock = [10.0]
     tracker = HarvestSessionTracker(
@@ -2826,7 +2826,7 @@ def test_beachcombing_includes_empty_patrol_time_but_resident_does_not(tmp_path,
 
 def test_beachcombing_records_shore_harvest_stats_and_finishes_session(tmp_path, run, blank, yellow):
     import json
-    from maapetit.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
+    from obsyc.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
 
     tracker = HarvestSessionTracker(
         "shore",
@@ -2906,7 +2906,7 @@ def test_late_shell_reward_does_not_credit_a_more_recent_crab(run, blank):
 def test_cross_day_pending_clamp_preserves_origin_day_counts(tmp_path, run, blank, monkeypatch, outcome):
     import json
     from datetime import datetime, timedelta, timezone
-    from maapetit.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
+    from obsyc.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
 
     start = datetime(2026, 12, 13, 5, 59, 59, tzinfo=timezone(timedelta(hours=8)))
     t0 = beach.task_time.monotonic()
@@ -3145,7 +3145,7 @@ def test_contour_survey_stops_on_popup(run, blank):
 
 @pytest.mark.parametrize("pier_present", [False, True])
 def test_contour_tracks_open_water_like_fishing_even_on_a_wide_shoal(run, blank, monkeypatch, pier_present):
-    from maapetit.agent.action import coastal_fishing as fishing
+    from obsyc.agent.action import coastal_fishing as fishing
 
     ocean = np.zeros((720, 1280), np.uint8)
     ocean[:, 960:] = 255
@@ -3169,8 +3169,8 @@ def test_contour_tracks_open_water_like_fishing_even_on_a_wide_shoal(run, blank,
     assert opts["desired_offset_px"] == 55.0
     assert opts["pier_extra_pad_px"] == 52.0 and opts["allow_pier_only"]
     assert opts["preview_px"] == 280 and opts["lookahead_px"] == (135 if pier_present else 165)
-    from maapetit.agent.action.coastal_patrol import steering
-    from maapetit.agent.beachcombing import lane_settings
+    from obsyc.agent.action.coastal_patrol import steering
+    from obsyc.agent.beachcombing import lane_settings
     assert beach.fishing_contour_options is lane_settings.fishing_contour_options
     assert beach.contour_2d_steer_step is steering._contour_2d_steer_step
     assert ("down", beach.VK_LSHIFT) not in run.adapter.events
@@ -3672,7 +3672,7 @@ def test_run_reports_exit_even_before_first_catch_and_recognizes_incomplete_run(
 
 @pytest.mark.parametrize("status", ["completed", "stopped", "interrupted", "exception"])
 def test_exit_frame_uses_last_good_capture_without_recapturing_or_leaking_uid(run, tmp_path, blank, status):
-    from maapetit.agent.diagnostics import diagnostic_image
+    from obsyc.agent.diagnostics import diagnostic_image
     run.summary_path = tmp_path / "summary.json"
     run._exit_frame = beach.ExitFrame(tmp_path)
     run._ensure_tongs = Mock(return_value=True)
@@ -3714,7 +3714,7 @@ def test_exit_frame_uses_last_good_capture_without_recapturing_or_leaking_uid(ru
 
 def test_screenshot_io_failure_does_not_swallow_original_error(run, blank, tmp_path, monkeypatch):
     run._exit_frame = beach.ExitFrame(tmp_path)
-    monkeypatch.setattr("maapetit.agent.beachcombing.recording.save_image", Mock(side_effect=OSError("disk full")))
+    monkeypatch.setattr("obsyc.agent.beachcombing.recording.save_image", Mock(side_effect=OSError("disk full")))
     run._ensure_tongs = Mock(return_value=True)
     run._level = Mock()
     run._patrol = lambda: run._frame()
@@ -3725,7 +3725,7 @@ def test_screenshot_io_failure_does_not_swallow_original_error(run, blank, tmp_p
 
 
 def test_beach_exit_retention_only_trims_managed_images(tmp_path, monkeypatch):
-    from maapetit.agent.beachcombing import recording
+    from obsyc.agent.beachcombing import recording
     images = [tmp_path / f"20261221-120000-{i:06d}.jpg" for i in range(16)]
     for image in images:
         image.write_bytes(b"img")

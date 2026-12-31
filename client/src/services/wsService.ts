@@ -2,7 +2,7 @@
  * WebSocket 服务
  *
  * 仅在浏览器（非 Tauri）环境中激活，建立与后端 /api/ws 的长连接，
- * 接收实时推送事件（Maa 回调、Agent 输出、配置变更等），
+ * 接收实时推送事件（Obsyc 回调、Agent 输出、配置变更等），
  * 通过订阅 API 将事件分发给各消费者。
  */
 
@@ -16,7 +16,7 @@ const log = createLogger('wsService');
 // 事件类型定义（与 Rust WsEvent 枚举对应）
 // ============================================================================
 
-export interface WsMaaCallbackPayload {
+export interface WsObsycCallbackPayload {
   instance_id?: string;
   message: string;
   details: string;
@@ -50,9 +50,9 @@ export interface WsAgentOutputPayload {
 
 export type WsMessage =
   | { type: JournalEvent }
-  | { type: 'maa-callback'; payload: WsMaaCallbackPayload }
-  | { type: 'maa-agent-output'; payload: WsAgentOutputPayload }
-  | { type: 'maa-agent-event'; payload: unknown }
+  | { type: 'obsyc-callback'; payload: WsObsycCallbackPayload }
+  | { type: 'obsyc-agent-output'; payload: WsAgentOutputPayload }
+  | { type: 'obsyc-agent-event'; payload: unknown }
   | { type: 'harvest-session-committed'; payload: HarvestSessionCommitPayload }
   | { type: 'config-changed'; payload: ConfigEvent }
   | { type: 'state-changed'; payload: { instance_id: string; kind: string } };
@@ -61,7 +61,7 @@ export type WsMessage =
 // 订阅者类型
 // ============================================================================
 
-type MaaCallbackHandler = (message: string, details: string, instanceId?: string) => void;
+type ObsycCallbackHandler = (message: string, details: string, instanceId?: string) => void;
 type AgentOutputHandler = (instanceId: string, stream: string, line: string) => void;
 type AgentEventHandler = (payload: unknown) => void;
 type HarvestSessionCommitHandler = (payload: HarvestSessionCommitPayload) => void;
@@ -83,7 +83,7 @@ let reconnectDelay = 1000;
 let stopped = false;
 let active = false;
 
-const maaCallbackHandlers = new Set<MaaCallbackHandler>();
+const obsycCallbackHandlers = new Set<ObsycCallbackHandler>();
 const agentOutputHandlers = new Set<AgentOutputHandler>();
 const agentEventHandlers = new Set<AgentEventHandler>();
 const harvestCommitHandlers = new Set<HarvestSessionCommitHandler>();
@@ -286,22 +286,22 @@ function onMessage(event: MessageEvent) {
   }
 
   switch (msg.type) {
-    case 'maa-callback':
+    case 'obsyc-callback':
       safeInvoke(
-        maaCallbackHandlers, 'maa-callback', msg.payload.message, msg.payload.details, msg.payload.instance_id,
+        obsycCallbackHandlers, 'obsyc-callback', msg.payload.message, msg.payload.details, msg.payload.instance_id,
       );
       break;
-    case 'maa-agent-output':
+    case 'obsyc-agent-output':
       safeInvoke(
         agentOutputHandlers,
-        'maa-agent-output',
+        'obsyc-agent-output',
         msg.payload.instance_id,
         msg.payload.stream,
         msg.payload.line,
       );
       break;
-    case 'maa-agent-event':
-      safeInvoke(agentEventHandlers, 'maa-agent-event', msg.payload);
+    case 'obsyc-agent-event':
+      safeInvoke(agentEventHandlers, 'obsyc-agent-event', msg.payload);
       break;
     case 'harvest-session-committed':
       safeInvoke(harvestCommitHandlers, 'harvest-session-committed', msg.payload);
@@ -397,13 +397,13 @@ export function ensureConnected(): void {
 // 订阅 API（返回取消订阅函数，与 Tauri unlisten 模式对齐）
 // ============================================================================
 
-/** 订阅 maa-callback 事件，返回取消订阅函数 */
-export function onMaaCallback(handler: MaaCallbackHandler): () => void {
-  maaCallbackHandlers.add(handler);
-  return () => maaCallbackHandlers.delete(handler);
+/** 订阅 obsyc-callback 事件，返回取消订阅函数 */
+export function onObsycCallback(handler: ObsycCallbackHandler): () => void {
+  obsycCallbackHandlers.add(handler);
+  return () => obsycCallbackHandlers.delete(handler);
 }
 
-/** 订阅 maa-agent-output 事件，返回取消订阅函数 */
+/** 订阅 obsyc-agent-output 事件，返回取消订阅函数 */
 export function onAgentOutput(handler: AgentOutputHandler): () => void {
   agentOutputHandlers.add(handler);
   return () => agentOutputHandlers.delete(handler);

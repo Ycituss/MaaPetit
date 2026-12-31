@@ -1,8 +1,0 @@
-[package]
-name = "maapetit-game-time"
-version.workspace = true
-edition = "2021"
-publish = false
-
-[dependencies]
-chrono.workspace = true

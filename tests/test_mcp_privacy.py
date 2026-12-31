@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from maapetit import mcp as mcp_server
-from maapetit.mcp import config_store, shared
+from obsyc import mcp as mcp_server
+from obsyc.mcp import config_store, shared
 
 
 class McpPasswordAndBackupPathTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
             path = root / "config.json"
             backups = root / "ai-backups"
             backups.mkdir()
-            history = backups / "mxu-MaaPetit-old.json"
+            history = backups / "mxu-Obsyc-old.json"
             history.write_bytes(b"{}")
             fields = {"star_code": "synthetic", "author_name": "sample"}
             option = {"type": "input", "values": fields, "encryptedValues": {"star_code": "enc:v2:kept"}}
@@ -54,7 +54,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
     def test_get_task_options_redacts_password_fields_and_strips_encrypted_values(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "mxu-MaaPetit.json"
+            cfg_path = root / "mxu-Obsyc.json"
             cfg_data = {
                 "settings": {"setupVersion": "0.2.6"},
                 "instances": [{
@@ -120,7 +120,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
 
     def test_get_task_options_reports_unconfigured_password_field_without_placeholder(self):
         with tempfile.TemporaryDirectory() as tmp:
-            cfg_path = Path(tmp) / "mxu-MaaPetit.json"
+            cfg_path = Path(tmp) / "mxu-Obsyc.json"
             cfg_data = {
                 "settings": {"setupVersion": "0.2.6"},
                 "instances": [{
@@ -151,7 +151,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
     def test_set_task_option_rejects_password_writes_and_preserves_encrypted_values(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "mxu-Obsyc.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_data = {
@@ -264,7 +264,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
     def test_save_config_only_backs_up_sealed_notification_secrets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg = root / "mxu-MaaPetit.json"
+            cfg = root / "mxu-Obsyc.json"
             backups = root / "ai-backups"
             channel = {"type": "serverChanMax", "id": "max"}
             previous = {"settings": {"externalNotification": {"configs": [channel]}}}
@@ -304,7 +304,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root_tmp, tempfile.TemporaryDirectory() as data_tmp:
             fake_root = Path(root_tmp)
             fake_data_dir = Path(data_tmp)
-            cfg_path = fake_data_dir / "config" / "mxu-MaaPetit.json"
+            cfg_path = fake_data_dir / "config" / "mxu-Obsyc.json"
             backups = fake_data_dir / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_data = {
@@ -345,7 +345,7 @@ class McpPasswordAndBackupPathTests(unittest.TestCase):
     def test_handle_set_task_enabled_with_external_data_dir_returns_no_error(self):
         with tempfile.TemporaryDirectory() as data_tmp:
             fake_data_dir = Path(data_tmp)
-            cfg_path = fake_data_dir / "config" / "mxu-MaaPetit.json"
+            cfg_path = fake_data_dir / "config" / "mxu-Obsyc.json"
             backups = fake_data_dir / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_data = {

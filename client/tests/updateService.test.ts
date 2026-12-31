@@ -50,9 +50,9 @@ afterEach(() => vi.unstubAllGlobals());
 describe('runtime package selection', () => {
   it.each([0, 100])('prefers the runtime archive even when setup comes first and size=%s', async size => {
     const asset = (name: string, bytes = size) => ({ name, size: bytes, browser_download_url: 'https://example.invalid/' + name });
-    const assets = [asset('MaaPetit-v0.2.2-win-x86_64-setup.exe', size * 2), asset('MaaPetit-v0.2.2-source.zip'),
-      asset('MaaPetit-v0.2.2-from-v0.2.1.patch.zip'), asset('MaaPetit-v0.2.2-win-x86_64.zip')];
-    expect((await matchGitHubAsset(assets))?.name).toBe('MaaPetit-v0.2.2-win-x86_64.zip');
+    const assets = [asset('Obsyc-v0.2.2-win-x86_64-setup.exe', size * 2), asset('Obsyc-v0.2.2-source.zip'),
+      asset('Obsyc-v0.2.2-from-v0.2.1.patch.zip'), asset('Obsyc-v0.2.2-win-x86_64.zip')];
+    expect((await matchGitHubAsset(assets))?.name).toBe('Obsyc-v0.2.2-win-x86_64.zip');
     expect((await matchGitHubAsset([assets[0]]))?.name).toContain('-setup.exe');
   });
 });
@@ -186,8 +186,8 @@ describe('installUpdate concurrency', () => {
     const onInstalledPathFirst = vi.fn();
     const onInstalledPathSecond = vi.fn();
     const options = {
-      zipPath: 'C:\\tmp\\MaaPetit-Setup.exe',
-      targetDir: 'C:\\MaaPetit',
+      zipPath: 'C:\\tmp\\Obsyc-Setup.exe',
+      targetDir: 'C:\\Obsyc',
       newVersion: '0.2.3',
     };
     const first = installUpdate({ ...options, onInstalledPath: onInstalledPathFirst });
@@ -197,13 +197,13 @@ describe('installUpdate concurrency', () => {
     await vi.waitFor(() => expect(openPathMock).toHaveBeenCalledTimes(1));
     resolveOpen?.();
     await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
-    expect(onInstalledPathFirst).toHaveBeenCalledWith('C:\\tmp\\MaaPetit-Setup.exe');
-    expect(onInstalledPathSecond).toHaveBeenCalledWith('C:\\tmp\\MaaPetit-Setup.exe');
+    expect(onInstalledPathFirst).toHaveBeenCalledWith('C:\\tmp\\Obsyc-Setup.exe');
+    expect(onInstalledPathSecond).toHaveBeenCalledWith('C:\\tmp\\Obsyc-Setup.exe');
   });
 
   it('reports the fallback exe path via store and onInstalledPath when incremental patch falls back to an exe installer', async () => {
-    const patchPath = 'C:\\MaaPetit\\cache\\MaaPetit-v0.2.3-from-v0.2.2.patch.zip';
-    const exePath = 'C:\\MaaPetit\\cache\\MaaPetit-v0.2.3-win-x86_64-setup.exe';
+    const patchPath = 'C:\\Obsyc\\cache\\Obsyc-v0.2.3-from-v0.2.2.patch.zip';
+    const exePath = 'C:\\Obsyc\\cache\\Obsyc-v0.2.3-win-x86_64-setup.exe';
     storeState.downloadSavePath = patchPath;
     storeState.updateInfo = {
       hasUpdate: true,
@@ -214,7 +214,7 @@ describe('installUpdate concurrency', () => {
     };
     invokeMock.mockImplementation(async (cmd: string) => {
       if (cmd === 'check_changes_json') {
-        return { maapetit_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+        return { obsyc_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
       }
       if (cmd === 'apply_project_patch') {
         throw new Error('baseline hash mismatch');
@@ -224,18 +224,18 @@ describe('installUpdate concurrency', () => {
     downloadWithProxyMock.mockResolvedValueOnce({
       session_id: 1,
       actual_save_path: exePath,
-      detected_filename: 'MaaPetit-v0.2.3-win-x86_64-setup.exe',
+      detected_filename: 'Obsyc-v0.2.3-win-x86_64-setup.exe',
     });
     const onInstalledPath = vi.fn();
 
     const ok = await installUpdate({
       zipPath: patchPath,
-      targetDir: 'C:\\MaaPetit',
+      targetDir: 'C:\\Obsyc',
       newVersion: 'v0.2.3',
       updateType: 'incremental',
       fullPackage: {
-        url: 'https://example.invalid/MaaPetit-v0.2.3-win-x86_64-setup.exe',
-        filename: 'MaaPetit-v0.2.3-win-x86_64-setup.exe',
+        url: 'https://example.invalid/Obsyc-v0.2.3-win-x86_64-setup.exe',
+        filename: 'Obsyc-v0.2.3-win-x86_64-setup.exe',
         size: 1024,
       },
       onInstalledPath,
@@ -249,8 +249,8 @@ describe('installUpdate concurrency', () => {
   });
 
   it('reports the fallback zip path when incremental patch falls back to a full zip archive', async () => {
-    const patchPath = 'C:\\MaaPetit\\cache\\MaaPetit-v0.2.3-from-v0.2.2.patch.zip';
-    const fullZipPath = 'C:\\MaaPetit\\cache\\MaaPetit-v0.2.3-win-x86_64.zip';
+    const patchPath = 'C:\\Obsyc\\cache\\Obsyc-v0.2.3-from-v0.2.2.patch.zip';
+    const fullZipPath = 'C:\\Obsyc\\cache\\Obsyc-v0.2.3-win-x86_64.zip';
     storeState.downloadSavePath = patchPath;
     let extractCount = 0;
     invokeMock.mockImplementation(async (cmd: string) => {
@@ -260,7 +260,7 @@ describe('installUpdate concurrency', () => {
       }
       if (cmd === 'check_changes_json') {
         if (extractCount === 1) {
-          return { maapetit_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+          return { obsyc_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
         }
         return null;
       }
@@ -272,18 +272,18 @@ describe('installUpdate concurrency', () => {
     downloadWithProxyMock.mockResolvedValueOnce({
       session_id: 2,
       actual_save_path: fullZipPath,
-      detected_filename: 'MaaPetit-v0.2.3-win-x86_64.zip',
+      detected_filename: 'Obsyc-v0.2.3-win-x86_64.zip',
     });
     const onInstalledPath = vi.fn();
 
     const ok = await installUpdate({
       zipPath: patchPath,
-      targetDir: 'C:\\MaaPetit',
+      targetDir: 'C:\\Obsyc',
       newVersion: 'v0.2.3',
       updateType: 'incremental',
       fullPackage: {
-        url: 'https://example.invalid/MaaPetit-v0.2.3-win-x86_64.zip',
-        filename: 'MaaPetit-v0.2.3-win-x86_64.zip',
+        url: 'https://example.invalid/Obsyc-v0.2.3-win-x86_64.zip',
+        filename: 'Obsyc-v0.2.3-win-x86_64.zip',
         size: 2048,
       },
       onInstalledPath,
@@ -292,7 +292,7 @@ describe('installUpdate concurrency', () => {
     expect(ok).toBe(true);
     expect(openPathMock).not.toHaveBeenCalled();
     expect(invokeMock).toHaveBeenCalledWith('apply_full_update', expect.objectContaining({
-      targetDir: 'C:\\MaaPetit',
+      targetDir: 'C:\\Obsyc',
     }));
     expect(storeState.downloadSavePath).toBe(fullZipPath);
     expect(onInstalledPath).toHaveBeenCalledWith(fullZipPath);
@@ -310,13 +310,13 @@ describe('installUpdate concurrency', () => {
 
 describe('release download section stripping', () => {
   const markedNote = [
-    '<!-- MAAPETIT-DOWNLOAD-TABLE:START -->',
+    '<!-- OBSYC-DOWNLOAD-TABLE:START -->',
     '### 下载指引',
     '',
     '| 系统 | 下载 | 说明 |',
     '| --- | --- | --- |',
     '| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://example.invalid/setup.exe) | 推荐安装包 |',
-    '<!-- MAAPETIT-DOWNLOAD-TABLE:END -->',
+    '<!-- OBSYC-DOWNLOAD-TABLE:END -->',
     '',
     '### ✨ 新功能',
     '- 新增自动更新日志过滤',
@@ -357,13 +357,13 @@ describe('release download section stripping', () => {
 
   it('falls back to fallbackReleaseNote when GitHub body only contains the download table', async () => {
     const onlyTable = [
-      '<!-- MAAPETIT-DOWNLOAD-TABLE:START -->',
+      '<!-- OBSYC-DOWNLOAD-TABLE:START -->',
       '### 下载指引',
       '| 系统 | 下载 | 说明 |',
       '| --- | --- | --- |',
       '| Windows | [![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://example.invalid/win.zip) | 便携包 |',
       '',
-      '<!-- MAAPETIT-DOWNLOAD-TABLE:END -->',
+      '<!-- OBSYC-DOWNLOAD-TABLE:END -->',
     ].join('\n');
     invokeMock.mockImplementation(async (cmd: string) => {
       if (cmd === 'check_mirrorchyan_update') {
@@ -383,9 +383,9 @@ describe('release download section stripping', () => {
           draft: false,
           body: onlyTable,
           assets: [{
-            name: 'MaaPetit-v0.3.0-beta.4-win-x86_64.zip',
+            name: 'Obsyc-v0.3.0-beta.4-win-x86_64.zip',
             size: 1024,
-            browser_download_url: 'https://example.invalid/MaaPetit-v0.3.0-beta.4-win-x86_64.zip',
+            browser_download_url: 'https://example.invalid/Obsyc-v0.3.0-beta.4-win-x86_64.zip',
           }],
         }];
       }
@@ -393,10 +393,10 @@ describe('release download section stripping', () => {
     });
 
     const result = await checkAndPrepareDownload({
-      resourceId: 'MaaPetit',
+      resourceId: 'Obsyc',
       currentVersion: '0.3.0-beta.3',
       channel: 'beta',
-      githubUrl: 'https://github.com/architect9331/MaaPetit',
+      githubUrl: 'https://github.com/Ycituss/Obsyc',
     });
     expect(result?.hasUpdate).toBe(true);
     expect(result?.releaseNote).toBe('### ✨ 新功能\n- 来自 Mirror酱 的更新说明');
