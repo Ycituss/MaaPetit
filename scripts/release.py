@@ -145,6 +145,12 @@ def install_obsyc_binding_pack(site_packages: Path) -> None:
     with zipfile.ZipFile(download(artifact)) as archive:
         for member in archive.infolist():
             extract_member(archive, member, site_packages, member.filename)
+    # The binding pack's __init__.py files only look inside <package>/bin;
+    # portable packages keep native libraries in <root>/obsycfw. Use the
+    # project's entrypoints so importing obsyc.agent resolves the real library
+    # directory before OBSYCFW_BINARY_PATH is set.
+    for rel in ("obsyc/__init__.py", "obsyc/agent/__init__.py"):
+        shutil.copy2(ROOT / "src" / rel, site_packages / rel)
 
 
 def verify_source():
@@ -421,6 +427,17 @@ print('Runtime verified: native imports, OCR and pipeline resource loading.')
                                 cwd=output, env=env, timeout=180)
         if result.returncode:
             raise RuntimeError(f"Runtime verification failed with exit code {result.returncode}; see output above")
+    # Agent startup runs without OBSYCFW_BINARY_PATH; importing obsyc.agent must
+    # resolve <root>/obsycfw from the installed package path on its own.
+    startup_env = os.environ.copy()
+    startup_env.pop("OBSYCFW_BINARY_PATH", None)
+    startup_env["PYTHONUTF8"] = "1"
+    result = subprocess.run(
+        [str(output / "python/python.exe"), "-B", "-c", "import obsyc.agent.main"],
+        cwd=output / "python", env=startup_env, timeout=180,
+    )
+    if result.returncode:
+        raise RuntimeError("Agent startup verification failed without OBSYCFW_BINARY_PATH")
 
 
 def write_zip(path: Path, files, base: Path):
